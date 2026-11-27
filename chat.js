@@ -1,10 +1,10 @@
-const CHAT_API_URL = "KLISTRA_IN_DIN_APPS_SCRIPT_URL_HÄR";
+const CHAT_API_URL = "https://script.google.com/macros/s/AKfycbxI31anjFM-qbaQZ5k0geof_yFzIKldXMIJ_J1_Zl6D48QDgQOyOJg6QwcNrEQvpFsd7Q/exec";
 
 async function laddaMeddelanden() {
   const listaEl = document.getElementById("chatLista");
   if (!listaEl) return;
 
-  if (CHAT_API_URL.includes("KLISTRA_IN")) {
+  if (CHAT_API_URL.includes("https://script.google.com/macros/s/AKfycbxI31anjFM-qbaQZ5k0geof_yFzIKldXMIJ_J1_Zl6D48QDgQOyOJg6QwcNrEQvpFsd7Q/exec")) {
     listaEl.innerHTML = "<p style='color:#94a3b8;'>Klistra in din Apps Script-länk i chat.js för att aktivera lagchatten.</p>";
     return;
   }
