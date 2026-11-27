@@ -79,7 +79,6 @@ function uppdateraUtskrift() {
   else if (aktivFlik === "hojdpunkter") resultat = skapaHojdpunkterRapport(info);
   else if (aktivFlik === "duell") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form") resultat = skapaFormRapport(info);
-  else if (aktivFlik === "imperieinfo") resultat = skapaImperieInfoRapport(info);
 
   document.getElementById("utskrift").textContent = resultat;
 }
