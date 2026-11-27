@@ -4,7 +4,7 @@ async function laddaMeddelanden() {
   const listaEl = document.getElementById("chatLista");
   if (!listaEl) return;
 
-  if (CHAT_API_URL.includes("https://script.google.com/macros/s/AKfycbxI31anjFM-qbaQZ5k0geof_yFzIKldXMIJ_J1_Zl6D48QDgQOyOJg6QwcNrEQvpFsd7Q/exec")) {
+  if (CHAT_API_URL.includes("KLISTRA_IN")) {
     listaEl.innerHTML = "<p style='color:#94a3b8;'>Klistra in din Apps Script-länk i chat.js för att aktivera lagchatten.</p>";
     return;
   }
