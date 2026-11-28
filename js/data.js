@@ -56,7 +56,6 @@ function tolkaDatabasJson(raw) {
 async function laddaData() {
   const statusEl = document.getElementById("status");
 
-  // 1. Visa cachad data direkt om den finns (0 ms väntetid!)
   const sparadCache = localStorage.getItem("foe_db_cache");
   if (sparadCache) {
     try {
@@ -72,7 +71,6 @@ async function laddaData() {
     statusEl.textContent = "⏳ Hämtar databas från Google Kalkylark...";
   }
 
-  // 2. Hämta färsk data i bakgrunden
   try {
     if (typeof CHAT_API_URL === "undefined" || CHAT_API_URL.includes("KLISTRA_IN")) {
       throw new Error("Saknar Apps Script-URL i chat.js");
