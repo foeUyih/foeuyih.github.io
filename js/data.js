@@ -25,7 +25,7 @@ async function laddaData() {
   const statusEl = document.getElementById("status");
 
   try {
-    const svar = await fetch("data.csv?v=" + Date.now());
+    const svar = await fetch("assets/data.csv?v=" + Date.now());
     if (!svar.ok) throw new Error("Kunde inte hitta data.csv");
 
     // Hämta när data.csv senast ändrades på servern
