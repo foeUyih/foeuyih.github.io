@@ -315,8 +315,6 @@ pre {
 }
 /* GRAFER & KURVOR */
 .chart-container {
-  position: relative;
-  height: 380px;
   width: 100%;
 }
 
@@ -325,8 +323,60 @@ pre {
   color: #000;
 }
 
-@media (max-width: 650px) {
-  .chart-container {
-    height: 290px;
-  }
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.legend-pill {
+  background-color: #0f172a;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: 0.15s;
+}
+
+.legend-pill:hover {
+  border-color: #f59e0b;
+  background-color: #1e293b;
+}
+
+.legend-pill.muted {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.chart-tooltip {
+  display: none;
+  position: absolute;
+  background-color: rgba(15, 23, 42, 0.95);
+  border: 1px solid #f59e0b;
+  color: #f8fafc;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  z-index: 10;
+}
+
+.chart-tooltip span {
+  color: #f59e0b;
+  font-weight: bold;
 }
