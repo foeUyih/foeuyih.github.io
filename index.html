@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Statistik – SE5</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
 
   <div class="container">
     <!-- SIDHUVUD MED PROFILBILD -->
     <header class="top-header">
-      <img src="assets/profilbild.png" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
+      <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
       <div>
         <h1>⚔️ FoE Stridsstatistik</h1>
         <p id="status">Laddar databas...</p>
@@ -57,16 +57,17 @@
     </div>
 
     <!-- FLIKMENY -->
-    <div class="tabs">
-      <button class="tab-btn active" onclick="bytFlik('imperier', this)">📊 Imperier</button>
-      <button class="tab-btn" onclick="bytFlik('spelare', this)">⚔️ Spelare</button>
-      <button class="tab-btn" onclick="bytFlik('effektivitet', this)">⚡ Stridsindex</button>
-      <button class="tab-btn" onclick="bytFlik('hojdpunkter', this)">🏆 Höjdpunkter</button>
-      <button class="tab-btn" onclick="bytFlik('duell', this)">🥊 Rivalduellen</button>
-      <button class="tab-btn" onclick="bytFlik('form', this)">🔥 Formkurvan</button>
-      <button class="tab-btn" onclick="bytFlik('kurvor', this)">📈 Kurvor</button>
-      <button class="tab-btn" onclick="bytFlik('guide', this)">📖 Guide & Info</button>
-    </div>
+ <div class="tabs">
+   <button class="tab-btn active" onclick="bytFlik('imperier', this)">📊 Imperier</button>
+   <button class="tab-btn" onclick="bytFlik('lageff', this)">⚖️ Lag-snitt</button>
+   <button class="tab-btn" onclick="bytFlik('spelare', this)">⚔️ Spelare</button>
+   <button class="tab-btn" onclick="bytFlik('effektivitet', this)">⚡ Stridsindex</button>
+   <button class="tab-btn" onclick="bytFlik('hojdpunkter', this)">🏆 Höjdpunkter</button>
+   <button class="tab-btn" onclick="bytFlik('duell', this)">🥊 Duellen</button>
+   <button class="tab-btn" onclick="bytFlik('form', this)">🔥 Formkurvan</button>
+   <button class="tab-btn" onclick="bytFlik('kurvor', this)">📈 Kurvor</button>
+   <button class="tab-btn" onclick="bytFlik('guide', this)">📖 Guide</button>
+ </div>
 
     <!-- FÄRDIG UTSKRIFT -->
     <div id="utskriftPanel" class="panel">
@@ -130,5 +131,7 @@
   <script src="js/reports_extra.js"></script>
   <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/reports_team.js"></script>
+  
 </body>
 </html>
