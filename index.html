@@ -79,7 +79,122 @@
         </div>
         <div style="flex: 1 1 300px;">
           <input type="text" id="chatText" placeholder="Skriv ett meddelande till laget..." style="width:100%;" onkeydown="if(event.key==='Enter') skickaMeddelande()">
+        </div><!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoE Statistik – SE5</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+
+  <div class="container">
+    <!-- SIDHUVUD MED PROFILBILD -->
+    <header class="top-header">
+      <img src="assets/profilbild.png" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
+      <div>
+        <h1>⚔️ FoE Stridsstatistik</h1>
+        <p id="status">Laddar data.csv...</p>
+      </div>
+    </header>
+
+    <!-- KONTROLLPANEL -->
+    <div class="panel">
+      <div class="row">
+        <div>
+          <label for="franDag">Från dag:</label>
+          <input type="number" id="franDag" min="1" value="1">
         </div>
+        <div>
+          <label for="tillDag">Till dag:</label>
+          <input type="number" id="tillDag" min="1" value="1">
+        </div>
+        <div>
+          <label for="stjarnLag">Stjärna (⭐) för lag:</label>
+          <input type="text" id="stjarnLag" value="Excalibur" placeholder="T.ex. Excalibur">
+        </div>
+        <div>
+          <label for="antalTopp">Antal i listor:</label>
+          <input type="number" id="antalTopp" min="5" max="200" value="20">
+        </div>
+        <div style="align-self: end;">
+          <button id="kopieraBtn" onclick="kopieraText()">📋 Kopiera till spelet</button>
+        </div>
+      </div>
+
+      <!-- IMPERIEURVAL -->
+      <div style="margin-top: 16px;">
+        <div class="imp-header">
+          <label style="margin:0;">Urval imperier (lämna tomt för Topp X • kryssa i <b>( )</b> för parentes):</label>
+          <button type="button" class="btn-mini" onclick="rensaVal()">Rensa val</button>
+        </div>
+        <div id="imperieLista" class="imp-box">Laddar imperier...</div>
+      </div>
+    </div>
+
+    <!-- FLIKMENY -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="bytFlik('imperier', this)">📊 Imperier</button>
+      <button class="tab-btn" onclick="bytFlik('spelare', this)">⚔️ Spelare</button>
+      <button class="tab-btn" onclick="bytFlik('effektivitet', this)">⚡ Stridsindex</button>
+      <button class="tab-btn" onclick="bytFlik('hojdpunkter', this)">🏆 Höjdpunkter</button>
+      <button class="tab-btn" onclick="bytFlik('duell', this)">🥊 Rivalduellen</button>
+      <button class="tab-btn" onclick="bytFlik('form', this)">🔥 Formkurvan</button>
+      <button class="tab-btn" onclick="bytFlik('kurvor', this)">📈 Kurvor</button>
+    </div>
+
+    <!-- FÄRDIG UTSKRIFT (Textrapporter) -->
+    <div id="utskriftPanel" class="panel" style="margin-top: 10px;">
+      <pre id="utskrift">Väntar på data...</pre>
+    </div>
+
+    <!-- GRAFER & KURVOR (Visas på fliken Kurvor) -->
+    <div id="kurvorVy" class="panel" style="display: none; margin-top: 10px;">
+      <div class="imp-header" style="margin-bottom: 14px; flex-wrap: wrap;">
+        <h2 class="info-rubrik" style="margin:0;">📈 Utvecklingskurvor</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini chart-mode active" onclick="bytKurva('impDag', this)">Imperier / dag</button>
+          <button type="button" class="btn-mini chart-mode" onclick="bytKurva('impAck', this)">Ackumulerat (Total)</button>
+          <button type="button" class="btn-mini chart-mode" onclick="bytKurva('spelareDag', this)">Toppspelare / dag</button>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="statChart"></canvas>
+      </div>
+    </div>
+
+    <!-- LAGCHATT / MEDDELANDEN -->
+    <div class="panel" style="margin-top: 20px;">
+      <div class="imp-header">
+        <h2 class="info-rubrik" style="margin:0;">💬 Lagchatt & Synpunkter</h2>
+        <button type="button" class="btn-mini" onclick="laddaMeddelanden()">🔄 Uppdatera</button>
+      </div>
+      <div class="row" style="margin-top: 10px;">
+        <div style="flex: 0 0 180px;">
+          <input type="text" id="chatNamn" placeholder="Ditt spelarnamn" style="width:100%;">
+        </div>
+        <div style="flex: 1 1 300px;">
+          <input type="text" id="chatText" placeholder="Skriv ett meddelande till laget..." style="width:100%;" onkeydown="if(event.key==='Enter') skickaMeddelande()">
+        </div>
+        <div>
+          <button type="button" id="chatBtn" onclick="skickaMeddelande()">📨 Skicka</button>
+        </div>
+      </div>
+      <div id="chatLista" class="chat-box">Laddar meddelanden...</div>
+    </div>
+
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/reports_main.js"></script>
+  <script src="js/reports_extra.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/chat.js"></script>
+</body>
+</html>
         <div>
           <button type="button" id="chatBtn" onclick="skickaMeddelande()">📨 Skicka</button>
         </div>
