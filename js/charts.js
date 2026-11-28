@@ -17,21 +17,15 @@ function bytKurva(typ, knapp) {
 }
 
 function vaxlaSerie(namn) {
-  if (doltSerier.has(namn)) {
-    doltSerier.delete(namn);
-  } else {
-    doltSerier.add(namn);
-  }
+  if (doltSerier.has(namn)) doltSerier.delete(namn);
+  else doltSerier.add(namn);
   ritaKurva();
 }
 
 function isoleraSerie(namn, allaNamn) {
   const andraSynliga = allaNamn.filter(n => n !== namn && !doltSerier.has(n));
-  if (andraSynliga.length === 0) {
-    doltSerier.clear();
-  } else {
-    doltSerier = new Set(allaNamn.filter(n => n !== namn));
-  }
+  if (andraSynliga.length === 0) doltSerier.clear();
+  else doltSerier = new Set(allaNamn.filter(n => n !== namn));
   ritaKurva();
 }
 
@@ -40,11 +34,11 @@ function formateraKortTal(tal) {
   return Math.round(tal).toString();
 }
 
-function visaTooltip(evt, namn, dag, varde) {
+function visaTooltip(evt, namn, datum, varde) {
   const tip = document.getElementById("chartTooltip");
   if (!tip) return;
   tip.style.display = "block";
-  tip.innerHTML = `<strong>${namn}</strong><br>Dag ${dag}: <span>${formateraTal(varde)} strider</span>`;
+  tip.innerHTML = `<strong>${namn}</strong><br>${datum}: <span>${formateraTal(varde)} strider</span>`;
   
   const rect = evt.target.ownerSVGElement.getBoundingClientRect();
   const x = evt.clientX - rect.left + 12;
@@ -60,61 +54,57 @@ function doljTooltip() {
 
 function ritaKurva() {
   const container = document.querySelector(".chart-container");
-  if (!container || allaRader.length === 0) return;
+  if (!container || db.logg.length === 0) return;
 
-  const franDag = parseInt(document.getElementById("franDag").value, 10) || 1;
-  const tillDag = parseInt(document.getElementById("tillDag").value, 10) || 1;
+  const valdSasong = document.getElementById("sasongVal").value;
+  const franDatum = document.getElementById("franDatum").value;
+  const tillDatum = document.getElementById("tillDatum").value;
   const antalTopp = parseInt(document.getElementById("antalTopp").value, 10) || 10;
-  const valdaImp = Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value);
+  const valdaImpIds = Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value);
 
-  const dagarLista = [];
-  for (let d = franDag; d <= tillDag; d++) {
-    dagarLista.push(d);
-  }
-  const periodData = allaRader.filter(r => r.dag >= franDag && r.dag <= tillDag);
+  const periodData = db.logg.filter(l => l.sasongId === valdSasong && l.datum >= franDatum && l.datum <= tillDatum);
+  const datumLista = [...new Set(periodData.map(l => l.datum))].sort();
 
   let serier = [];
 
   if (aktivKurvTyp === "impDag" || aktivKurvTyp === "impAck") {
     const impSumma = {};
-    periodData.forEach(r => { impSumma[r.imperium] = (impSumma[r.imperium] || 0) + r.strider; });
-    const sorteradeImp = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
+    periodData.forEach(r => { impSumma[r.impId] = (impSumma[r.impId] || 0) + r.strider; });
+    const sorteradeIds = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
 
-    // Samma urvalslogik som fliken Imperier: ikryssade eller Topp X
-    const malImp = valdaImp.length > 0
-      ? sorteradeImp.filter(imp => valdaImp.includes(imp))
-      : sorteradeImp.slice(0, antalTopp);
+    const malIds = valdaImpIds.length > 0
+      ? sorteradeIds.filter(id => valdaImpIds.includes(id))
+      : sorteradeIds.slice(0, antalTopp);
 
-    serier = malImp.map((imp, idx) => {
+    serier = malIds.map((impId, idx) => {
       let ack = 0;
-      const varden = dagarLista.map(dag => {
+      const varden = datumLista.map(dat => {
         const sum = periodData
-          .filter(r => r.dag === dag && r.imperium === imp)
+          .filter(r => r.datum === dat && r.impId === impId)
           .reduce((s, r) => s + r.strider, 0);
         ack += sum;
         return aktivKurvTyp === "impAck" ? ack : sum;
       });
-      return { namn: imp, varden, farg: FARG_PALETT.at(idx % FARG_PALETT.length) };
+      return { namn: db.imperier[impId]?.namn || impId, varden, farg: FARG_PALETT.at(idx % FARG_PALETT.length) };
     });
   } else if (aktivKurvTyp === "spelareDag") {
-    // Samma urvalslogik som fliken Spelare: filtrera på ikryssade imperier, sedan Topp X
-    const filtrerad = valdaImp.length > 0
-      ? periodData.filter(r => valdaImp.includes(r.imperium))
+    const filtrerad = valdaImpIds.length > 0
+      ? periodData.filter(r => valdaImpIds.includes(r.impId))
       : periodData;
 
     const spSumma = {};
-    filtrerad.forEach(r => { spSumma[r.spelare] = (spSumma[r.spelare] || 0) + r.strider; });
-    const toppSp = Object.keys(spSumma)
+    filtrerad.forEach(r => { spSumma[r.spelareId] = (spSumma[r.spelareId] || 0) + r.strider; });
+    const toppSpIds = Object.keys(spSumma)
       .sort((a, b) => spSumma[b] - spSumma[a])
       .slice(0, antalTopp);
 
-    serier = toppSp.map((sp, idx) => {
-      const varden = dagarLista.map(dag => {
+    serier = toppSpIds.map((spId, idx) => {
+      const varden = datumLista.map(dat => {
         return filtrerad
-          .filter(r => r.dag === dag && r.spelare === sp)
+          .filter(r => r.datum === dat && r.spelareId === spId)
           .reduce((s, r) => s + r.strider, 0);
       });
-      return { namn: sp, varden, farg: FARG_PALETT.at(idx % FARG_PALETT.length) };
+      return { namn: db.spelare[spId]?.namn || spId, varden, farg: FARG_PALETT.at(idx % FARG_PALETT.length) };
     });
   }
 
@@ -127,7 +117,7 @@ function ritaKurva() {
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
-  const getX = (i) => dagarLista.length <= 1 ? padL + plotW / 2 : padL + (i / (dagarLista.length - 1)) * plotW;
+  const getX = (i) => datumLista.length <= 1 ? padL + plotW / 2 : padL + (i / (datumLista.length - 1)) * plotW;
   const getY = (val) => padT + plotH - (val / maxVal) * plotH;
 
   let gridHtml = "";
@@ -139,27 +129,29 @@ function ritaKurva() {
   }
 
   let xHtml = "";
-  dagarLista.forEach((dag, i) => {
+  datumLista.forEach((dat, i) => {
     const x = getX(i);
-    xHtml += `<text x="${x}" y="${H - 10}" fill="#64748b" font-size="11" text-anchor="middle">D${dag}</text>`;
+    const kortDat = dat.length >= 10 ? dat.slice(5) : dat; // Visar MM-DD på axeln
+    xHtml += `<text x="${x}" y="${H - 10}" fill="#64748b" font-size="11" text-anchor="middle">${kortDat}</text>`;
   });
 
   let linesHtml = "";
   synligaSerier.forEach(serie => {
     const pts = serie.varden.map((v, i) => `${getX(i)},${getY(v)}`).join(" ");
-    if (dagarLista.length > 1) {
+    if (datumLista.length > 1) {
       linesHtml += `<polyline fill="none" stroke="${serie.farg}" stroke-width="2" stroke-linejoin="round" points="${pts}" />`;
     }
     serie.varden.forEach((v, i) => {
       const cx = getX(i);
       const cy = getY(v);
       const safeNamn = serie.namn.replace(/'/g, "\\'");
+      const safeDat = datumLista.at(i);
       linesHtml += `
         <circle cx="${cx}" cy="${cy}" r="3.5" fill="${serie.farg}" stroke="#0f172a" stroke-width="1.5"
           style="cursor:pointer;"
-          onmouseover="visaTooltip(evt, '${safeNamn}', ${dagarLista.at(i)}, ${v})"
+          onmouseover="visaTooltip(evt, '${safeNamn}', '${safeDat}', ${v})"
           onmouseout="doljTooltip()"
-          onclick="visaTooltip(evt, '${safeNamn}', ${dagarLista.at(i)}, ${v})" />`;
+          onclick="visaTooltip(evt, '${safeNamn}', '${safeDat}', ${v})" />`;
     });
   });
 
