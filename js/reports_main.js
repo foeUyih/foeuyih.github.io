@@ -189,9 +189,10 @@ function skapaHojdpunkterRapport(info) {
     `⚔️ Bästa enskilda dagsprestation (${tillDatum}):\n   ↳ ${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider\n\n` +
     `📈 Dagens klättrare (${forraDatum || "?"} → ${tillDatum}):\n   ↳ ${klattrareText}\n\n` +
     `🏅 Flest strider totalt (${rubrikPeriod}):\n   ↳ ${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr}/${periodDagar} dgr)\n\n` +
-    `⚡ Mest effektiva spelare (${rubrikPeriod}):\n   ↳ ${bastEffSp.namn} [${bastEffSp.impNamn}] – index ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr}/${periodDagar} dgr)\n\n +
-`🌡️ Totalt i topp 200 (${tillDatum}): ${formateraTal(serverTot)} strider (snitt ${formateraTal(serverTot / 200)}/spelare)\n────────────────────\nℹ️ Källa: https://foestats.com (Topp 200 spelare/dag);
+    `⚡ Mest effektiva spelare (${rubrikPeriod}):\n   ↳ ${bastEffSp.namn} [${bastEffSp.impNamn}] – index ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr}/${periodDagar} dgr)\n\n` +
+    `🌡️ Totalt i topp 200 (${tillDatum}): ${formateraTal(serverTot)} strider (snitt ${formateraTal(serverTot / 200)}/spelare)\n────────────────────\nℹ️ Källa: https://foestats.com (Topp 200 spelare/dag)`;
 }
+
 
 
 
