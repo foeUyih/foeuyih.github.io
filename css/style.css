@@ -217,9 +217,9 @@ button:hover {
   background-color: var(--bg-panel);
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
-  padding: 7px 6px;
+  padding: 6px 4px;
   height: auto;
-  font-size: 0.79rem;
+  font-size: 0.76rem;
   font-weight: 600;
 }
 
