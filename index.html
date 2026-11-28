@@ -20,19 +20,31 @@
 
     <!-- KONTROLLPANEL -->
     <div class="panel">
-      <div class="row">
+       <div class="row">
         <div>
-          <label for="franDag">Från dag:</label>
-          <input type="number" id="franDag" min="1" value="1">
+          <label for="sasongVal">Säsong:</label>
+          <select id="sasongVal"></select>
         </div>
         <div>
-          <label for="tillDag">Till dag:</label>
-          <input type="number" id="tillDag" min="1" value="1">
+          <label for="franDatum">Från datum:</label>
+          <select id="franDatum"></select>
+        </div>
+        <div>
+          <label for="tillDatum">Till datum:</label>
+          <select id="tillDatum"></select>
         </div>
         <div>
           <label for="stjarnLag">Stjärna (⭐) för lag:</label>
           <input type="text" id="stjarnLag" value="Excalibur" placeholder="T.ex. Excalibur">
         </div>
+        <div>
+          <label for="antalTopp">Antal i listor:</label>
+          <input type="number" id="antalTopp" min="1" max="200" value="10">
+        </div>
+        <div style="align-self: end;">
+          <button id="kopieraBtn" onclick="kopieraText()">📋 Kopiera till spelet</button>
+        </div>
+      </div>
         <div>
           <label for="antalTopp">Antal i listor:</label>
           <input type="number" id="antalTopp" min="1" max="200" value="10">
