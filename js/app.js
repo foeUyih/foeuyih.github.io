@@ -16,28 +16,48 @@ function startaApp() {
   const listaEl = document.getElementById("imperieLista");
   listaEl.innerHTML = unikaImp.map(imp => `
     <div class="imp-rad">
-      <label><input type="checkbox" class="val-imp" value="${imp}" onchange="uppdateraUtskrift()"> ${imp}</label>
-      <label><input type="checkbox" class="par-imp" value="${imp}" onchange="uppdateraUtskrift()"> ( )</label>
+      <label><input type="checkbox" class="val-imp" value="${imp}" onchange="uppdateraAllt()"> ${imp}</label>
+      <label><input type="checkbox" class="par-imp" value="${imp}" onchange="uppdateraAllt()"> ( )</label>
     </div>
   `).join("");
 
   ["franDag", "tillDag", "stjarnLag", "antalTopp"].forEach(id => {
-    document.getElementById(id).addEventListener("input", uppdateraUtskrift);
+    document.getElementById(id).addEventListener("input", uppdateraAllt);
   });
 
-  uppdateraUtskrift();
+  uppdateraAllt();
 }
 
 function bytFlik(flik, knapp) {
   aktivFlik = flik;
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   knapp.classList.add("active");
-  uppdateraUtskrift();
+
+  const utskriftPanel = document.getElementById("utskriftPanel");
+  const kurvorVy = document.getElementById("kurvorVy");
+
+  if (flik === "kurvor") {
+    utskriftPanel.style.display = "none";
+    kurvorVy.style.display = "block";
+    if (typeof ritaKurva === "function") ritaKurva();
+  } else {
+    utskriftPanel.style.display = "block";
+    kurvorVy.style.display = "none";
+    uppdateraUtskrift();
+  }
 }
 
 function rensaVal() {
   document.querySelectorAll(".val-imp, .par-imp").forEach(cb => cb.checked = false);
-  uppdateraUtskrift();
+  uppdateraAllt();
+}
+
+function uppdateraAllt() {
+  if (aktivFlik === "kurvor") {
+    if (typeof ritaKurva === "function") ritaKurva();
+  } else {
+    uppdateraUtskrift();
+  }
 }
 
 function uppdateraUtskrift() {
