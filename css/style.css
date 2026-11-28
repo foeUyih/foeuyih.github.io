@@ -69,7 +69,7 @@ label {
   font-weight: 600;
 }
 
-input[type="number"], input[type="text"] {
+input[type="number"], input[type="text"], select {
   background-color: #0f172a;
   border: 1px solid #334155;
   color: #f8fafc;
@@ -211,7 +211,7 @@ pre {
     flex: 1 1 45%;
   }
 
-  input[type="number"], input[type="text"] {
+  input[type="number"], input[type="text"], select {
     width: 100%;
   }
 
