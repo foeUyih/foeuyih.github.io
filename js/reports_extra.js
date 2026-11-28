@@ -1,10 +1,17 @@
 function skapaDuellRapport(info) {
   const { periodData, tillDatum, periodDagar, rubrikPeriod, valdaImpIds, stjarnLag } = info;
 
-  // Hitta lag 1 och lag 2 via impId
+  // Sortera alla imperier i vald period efter flest strider
+  const impSumma = {};
+  periodData.forEach(r => { impSumma[r.impId] = (impSumma[r.impId] || 0) + r.strider; });
+  const sorteradeImpIds = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
+
+  // Lag 1 = första ikryssade, annars stjärnlaget (Excalibur), annars 1:an i perioden
   const stjarnImpObj = Object.values(db.imperier).find(i => stjarnLag && i.namn.toLowerCase().includes(stjarnLag));
-  const id1 = valdaImpIds.at(0) || stjarnImpObj?.id || Object.keys(db.imperier).at(0);
-  const id2 = valdaImpIds.at(1) || Object.keys(db.imperier).find(id => id !== id1);
+  const id1 = valdaImpIds.at(0) || stjarnImpObj?.id || sorteradeImpIds.at(0);
+
+  // Lag 2 = andra ikryssade, annars det högst rankade imperiet som inte är Lag 1
+  const id2 = valdaImpIds.at(1) || sorteradeImpIds.find(id => id !== id1);
 
   const lagEtt = db.imperier[id1]?.namn || "Välj lag 1";
   const lagTva = db.imperier[id2]?.namn || "Välj lag 2";
