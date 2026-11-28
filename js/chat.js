@@ -1,4 +1,4 @@
-const CHAT_API_URL = "https://script.google.com/macros/s/AKfycbxI31anjFM-qbaQZ5k0geof_yFzIKldXMIJ_J1_Zl6D48QDgQOyOJg6QwcNrEQvpFsd7Q/exec";
+const CHAT_API_URL = "https://script.google.com/macros/s/AKfycbw-OrX_eq_6_JDXZQt9JFETmpWNgeoEO2EwWakJ0hrfv7r9-RDV5BNHL0FatKjZCRfVrw/exec";
 
 async function laddaMeddelanden() {
   const listaEl = document.getElementById("chatLista");
