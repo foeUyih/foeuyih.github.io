@@ -1,59 +1,79 @@
-let allaRader = [];
-
-function tvattaNamn(text) {
-  if (!text) return "";
-  return text.replace(/[^a-zA-ZåäöÅÄÖéÉüÜ0-9\s\.\-\?]/g, "").trim();
-}
-
-function tvattaTal(text) {
-  if (!text) return 0;
-  const baraSiffror = String(text).replace(/[^\d\-]/g, "");
-  return baraSiffror ? parseInt(baraSiffror, 10) : 0;
-}
-
-function formateraDatum(datumObj) {
-  if (!datumObj || isNaN(datumObj.getTime())) return "";
-  const ar = datumObj.getFullYear();
-  const manad = String(datumObj.getMonth() + 1).padStart(2, "0");
-  const dag = String(datumObj.getDate()).padStart(2, "0");
-  const tim = String(datumObj.getHours()).padStart(2, "0");
-  const min = String(datumObj.getMinutes()).padStart(2, "0");
-  return `${ar}-${manad}-${dag} ${tim}:${min}`;
-}
+// Global databasstruktur i minnet (normaliserad)
+let db = {
+  imperier: {},   // imp_id -> { id, namn, aktiv }
+  spelare: {},    // spelare_id -> { id, namn, impId, tidsalder, ark, status, poang }
+  sasonger: [],   // [{ id, namn, start, liga }]
+  logg: []        // [{ loggId, sasongId, datum, spelareId, impId, points, strider }]
+};
 
 async function laddaData() {
   const statusEl = document.getElementById("status");
+  statusEl.style.color = "#f59e0b";
+  statusEl.textContent = "⏳ Hämtar databas från Google Kalkylark...";
 
   try {
-    const svar = await fetch("assets/data.csv?v=" + Date.now());
-    if (!svar.ok) throw new Error("Kunde inte hitta data.csv");
-
-    // Hämta när data.csv senast ändrades på servern
-    const lastMod = svar.headers.get("Last-Modified");
-    const datumText = lastMod ? ` • Uppdaterad: ${formateraDatum(new Date(lastMod))}` : "";
-
-    const text = await svar.text();
-    const rader = text.split(/\r?\n/).filter(rad => rad.trim() !== "");
-    const avgränsare = rader.at(0).includes(";") ? ";" : ",";
-
-    allaRader = [];
-
-    for (let i = 0; i < rader.length; i++) {
-      const kolumner = rader.at(i).split(avgränsare);
-      const dag = parseInt(kolumner.at(0), 10);
-      if (isNaN(dag)) continue;
-
-      const spelare = (kolumner.at(2) || "").trim();
-      const imperium = tvattaNamn(kolumner.at(3));
-      const points = tvattaTal(kolumner.at(5));
-      const strider = tvattaTal(kolumner.at(9));
-
-      if (spelare && imperium) {
-        allaRader.push({ dag, spelare, imperium, points, strider });
-      }
+    if (typeof CHAT_API_URL === "undefined" || CHAT_API_URL.includes("KLISTRA_IN")) {
+      throw new Error("Saknar Apps Script-URL i chat.js");
     }
 
-    statusEl.textContent = `✅ Laddade in ${allaRader.length} giltiga rader!${datumText}`;
+    const svar = await fetch(`${CHAT_API_URL}?typ=databas&v=${Date.now()}`);
+    if (!svar.ok) throw new Error("Kunde inte nå databasen");
+
+    const raw = await svar.json();
+
+    // 1. Bygg uppslagstabell för Imperium (imp_id -> objekt)
+    db.imperier = {};
+    (raw.imperier || []).slice(1).forEach(r => {
+      const id = String(r.at(0)).trim();
+      if (id) {
+        db.imperier[id] = { id, namn: String(r.at(1)).trim(), aktiv: r.at(2) };
+      }
+    });
+
+    // 2. Bygg uppslagstabell för Spelarnamn (spelare_id -> objekt)
+    db.spelare = {};
+    (raw.spelare || []).slice(1).forEach(r => {
+      const id = String(r.at(0)).trim();
+      if (id) {
+        db.spelare[id] = {
+          id,
+          namn: String(r.at(1)).trim(),
+          impId: String(r.at(2)).trim(),
+          tidsalder: String(r.at(3) || "").trim(),
+          ark: Number(r.at(4)) || 0,
+          status: String(r.at(5) || "Aktiv").trim(),
+          poang: Number(r.at(6)) || 0
+        };
+      }
+    });
+
+    // 3. Läs in Säsonger
+    db.sasonger = (raw.sasonger || []).slice(1).map(r => ({
+      id: String(r.at(0)).trim(),
+      namn: String(r.at(1)).trim(),
+      start: String(r.at(2)).trim(),
+      liga: String(r.at(3) || "").trim()
+    })).filter(s => s.id);
+
+    // 4. Läs in Stridslogg (normaliserad med främmande nycklar)
+    db.logg = (raw.logg || []).slice(1).map(r => {
+      // Hantera om Google Sheets skickar datum som ISO-sträng
+      let datStr = String(r.at(2)).trim();
+      if (datStr.includes("T")) datStr = datStr.split("T").at(0);
+
+      return {
+        loggId: Number(r.at(0)),
+        sasongId: String(r.at(1)).trim(),
+        datum: datStr,
+        spelareId: String(r.at(3)).trim(),
+        impId: String(r.at(4)).trim(),
+        points: Number(r.at(5)) || 0,
+        strider: Number(r.at(6)) || 0
+      };
+    }).filter(l => l.datum && l.spelareId);
+
+    statusEl.style.color = "#10b981";
+    statusEl.textContent = `✅ Ansluten till databasen • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier)`;
 
     if (typeof startaApp === "function") {
       startaApp();
