@@ -64,7 +64,7 @@ function ritaKurva() {
 
   const franDag = parseInt(document.getElementById("franDag").value, 10) || 1;
   const tillDag = parseInt(document.getElementById("tillDag").value, 10) || 1;
-  const antalTopp = parseInt(document.getElementById("antalTopp").value, 10) || 20;
+  const antalTopp = parseInt(document.getElementById("antalTopp").value, 10) || 10;
   const valdaImp = Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value);
 
   const dagarLista = [];
