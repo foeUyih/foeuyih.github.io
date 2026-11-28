@@ -103,7 +103,8 @@ function bytFlik(flik, knapp) {
     guideVy.style.display = "block";
     const aktivKnapp = document.querySelector(".guide-filter.active");
     visaGuideSida("imperium", aktivKnapp);
-  } else {
+    } 
+  else {
     utskriftPanel.style.display = "block";
     uppdateraUtskrift();
   }
@@ -158,6 +159,7 @@ function uppdateraUtskrift() {
   else if (aktivFlik === "hojdpunkter") resultat = skapaHojdpunkterRapport(info);
   else if (aktivFlik === "duell") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form") resultat = skapaFormRapport(info);
+  else if (aktivFlik === "lageff") resultat = skapaLagEffektivitetRapport(info);
 
   document.getElementById("utskrift").textContent = resultat;
 }
