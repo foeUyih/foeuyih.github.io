@@ -1,4 +1,5 @@
 let aktivKurvTyp = "impDag";
+let doltSerier = new Set();
 
 const FARG_PALETT = [
   "#f59e0b", // Guld
@@ -13,9 +14,53 @@ const FARG_PALETT = [
 
 function bytKurva(typ, knapp) {
   aktivKurvTyp = typ;
+  doltSerier.clear();
   document.querySelectorAll(".chart-mode").forEach(b => b.classList.remove("active"));
   knapp.classList.add("active");
   ritaKurva();
+}
+
+function vaxlaSerie(namn) {
+  if (doltSerier.has(namn)) {
+    doltSerier.delete(namn);
+  } else {
+    doltSerier.add(namn);
+  }
+  ritaKurva();
+}
+
+function isoleraSerie(namn, allaNamn) {
+  // Om alla andra redan är dolda -> visa alla igen
+  const andraSynliga = allaNamn.filter(n => n !== namn && !doltSerier.has(n));
+  if (andraSynliga.length === 0) {
+    doltSerier.clear();
+  } else {
+    doltSerier = new Set(allaNamn.filter(n => n !== namn));
+  }
+  ritaKurva();
+}
+
+function formateraKortTal(tal) {
+  if (tal >= 1000) return Math.round(tal / 1000) + "k";
+  return Math.round(tal).toString();
+}
+
+function visaTooltip(evt, namn, dag, varde) {
+  const tip = document.getElementById("chartTooltip");
+  if (!tip) return;
+  tip.style.display = "block";
+  tip.innerHTML = `<strong>${namn}</strong><br>Dag ${dag}: <span>${formateraTal(varde)} strider</span>`;
+  
+  const rect = evt.target.ownerSVGElement.getBoundingClientRect();
+  const x = evt.clientX - rect.left + 12;
+  const y = evt.clientY - rect.top - 10;
+  tip.style.left = Math.min(x, rect.width - 170) + "px";
+  tip.style.top = Math.max(10, y) + "px";
+}
+
+function doljTooltip() {
+  const tip = document.getElementById("chartTooltip");
+  if (tip) tip.style.display = "none";
 }
 
 function ritaKurva() {
@@ -24,6 +69,7 @@ function ritaKurva() {
 
   const franDag = parseInt(document.getElementById("franDag").value, 10) || 1;
   const tillDag = parseInt(document.getElementById("tillDag").value, 10) || 1;
+  const antalTopp = Math.min(8, parseInt(document.getElementById("antalTopp").value, 10) || 5);
   const valdaImp = Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value);
 
   const dagarLista = [];
@@ -38,7 +84,7 @@ function ritaKurva() {
     const impSumma = {};
     periodData.forEach(r => { impSumma[r.imperium] = (impSumma[r.imperium] || 0) + r.strider; });
     const sorteradeImp = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
-    const malImp = valdaImp.length > 0 ? valdaImp : sorteradeImp.slice(0, 5);
+    const malImp = valdaImp.length > 0 ? valdaImp : sorteradeImp.slice(0, antalTopp);
 
     serier = malImp.map((imp, idx) => {
       let ack = 0;
@@ -58,7 +104,7 @@ function ritaKurva() {
 
     const spSumma = {};
     filtrerad.forEach(r => { spSumma[r.spelare] = (spSumma[r.spelare] || 0) + r.strider; });
-    const toppSp = Object.keys(spSumma).sort((a, b) => spSumma[b] - spSumma[a]).slice(0, 5);
+    const toppSp = Object.keys(spSumma).sort((a, b) => spSumma[b] - spSumma[a]).slice(0, antalTopp);
 
     serier = toppSp.map((sp, idx) => {
       const varden = dagarLista.map(dag => {
@@ -70,71 +116,77 @@ function ritaKurva() {
     });
   }
 
-  // Hitta maxvärde för Y-axeln
-  const allaVarden = serier.flatMap(s => s.varden);
+  // Räkna maxvärde enbart på synliga kurvor så att Y-axeln anpassar sig dynamiskt!
+  const synligaSerier = serier.filter(s => !doltSerier.has(s.namn));
+  const allaVarden = synligaSerier.flatMap(s => s.varden);
   const maxVal = Math.max(10, ...allaVarden);
 
-  // Bygg ren SVG-graf
-  const W = 800, H = 340;
-  const padL = 65, padR = 25, padT = 20, padB = 40;
+  // Kompaktare proportioner
+  const W = 820, H = 250;
+  const padL = 48, padR = 20, padT = 16, padB = 32;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
 
   const getX = (i) => dagarLista.length <= 1 ? padL + plotW / 2 : padL + (i / (dagarLista.length - 1)) * plotW;
   const getY = (val) => padT + plotH - (val / maxVal) * plotH;
 
-  // Stödlinjer Y-axel (5 steg)
   let gridHtml = "";
   for (let i = 0; i <= 4; i++) {
     const val = (maxVal / 4) * i;
     const y = getY(val);
-    gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3" />`;
-    gridHtml += `<text x="${padL - 8}" y="${y + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${formateraTal(val)}</text>`;
+    gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#1e293b" stroke-width="1" />`;
+    gridHtml += `<text x="${padL - 8}" y="${y + 4}" fill="#64748b" font-size="11" text-anchor="end">${formateraKortTal(val)}</text>`;
   }
 
-  // Etiketter X-axel
   let xHtml = "";
   dagarLista.forEach((dag, i) => {
     const x = getX(i);
-    xHtml += `<text x="${x}" y="${H - 12}" fill="#94a3b8" font-size="12" text-anchor="middle">Dag ${dag}</text>`;
+    xHtml += `<text x="${x}" y="${H - 10}" fill="#64748b" font-size="11" text-anchor="middle">D${dag}</text>`;
   });
 
-  // Linjer och punkter
   let linesHtml = "";
-  serier.forEach(serie => {
+  synligaSerier.forEach(serie => {
     const pts = serie.varden.map((v, i) => `${getX(i)},${getY(v)}`).join(" ");
     if (dagarLista.length > 1) {
-      linesHtml += `<polyline fill="none" stroke="${serie.farg}" stroke-width="3" points="${pts}" />`;
+      linesHtml += `<polyline fill="none" stroke="${serie.farg}" stroke-width="2" stroke-linejoin="round" points="${pts}" />`;
     }
     serie.varden.forEach((v, i) => {
       const cx = getX(i);
       const cy = getY(v);
+      const safeNamn = serie.namn.replace(/'/g, "\\'");
       linesHtml += `
-        <circle cx="${cx}" cy="${cy}" r="5" fill="${serie.farg}" stroke="#0f172a" stroke-width="2">
-          <title>${serie.namn} (Dag ${dagarLista.at(i)}): ${formateraTal(v)} strider</title>
-        </circle>`;
+        <circle cx="${cx}" cy="${cy}" r="3.5" fill="${serie.farg}" stroke="#0f172a" stroke-width="1.5"
+          style="cursor:pointer;"
+          onmouseover="visaTooltip(evt, '${safeNamn}', ${dagarLista.at(i)}, ${v})"
+          onmouseout="doljTooltip()"
+          onclick="visaTooltip(evt, '${safeNamn}', ${dagarLista.at(i)}, ${v})" />`;
     });
   });
 
-  // Färgförklaring (Legend)
-  const legendHtml = serier.map(s => `
-    <span style="display:inline-flex; align-items:center; gap:6px; margin-right:16px; margin-bottom:6px; font-size:0.88rem;">
-      <span style="width:12px; height:12px; border-radius:50%; background:${s.farg}; display:inline-block;"></span>
-      ${s.namn}
-    </span>
-  `).join("");
+  const allaNamnJson = JSON.stringify(serier.map(s => s.namn)).replace(/"/g, "&quot;");
+  const legendHtml = serier.map(s => {
+    const arDold = doltSerier.has(s.namn);
+    const safeNamn = s.namn.replace(/'/g, "\\'");
+    return `
+      <button type="button" class="legend-pill ${arDold ? 'muted' : ''}"
+        onclick="vaxlaSerie('${safeNamn}')"
+        ondblclick="isoleraSerie('${safeNamn}', ${allaNamnJson})"
+        title="Klicka för att dölja/visa • Dubbelklicka för att visa enbart denna">
+        <span class="legend-dot" style="background:${arDold ? '#475569' : s.farg};"></span>
+        ${s.namn}
+      </button>`;
+  }).join("");
 
   container.innerHTML = `
-    <div style="margin-bottom: 10px; display:flex; flex-wrap:wrap;">${legendHtml}</div>
-    <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; background:#0f172a; border:1px solid #334155; border-radius:8px;">
-      ${gridHtml}
-      ${xHtml}
-      ${linesHtml}
-    </svg>
-    <p style="font-size:0.78rem; color:#94a3b8; margin:6px 0 0 0;">💡 Håll muspekaren över en punkt för att se exakt antal strider.</p>
+    <div class="legend-bar">${legendHtml}</div>
+    <div style="position:relative;">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; max-height:280px; background:#0f172a; border:1px solid #334155; border-radius:8px; display:block;">
+        ${gridHtml}
+        ${xHtml}
+        ${linesHtml}
+      </svg>
+      <div id="chartTooltip" class="chart-tooltip"></div>
+    </div>
+    <p style="font-size:0.78rem; color:#64748b; margin:8px 0 0 0;">💡 Klicka på ett namn ovanför grafen för att tända/släcka kurvan (dubbelklicka för att isolera en kurva). Y-axeln skalas automatiskt.</p>
   `;
 }
-
-window.addEventListener("resize", () => {
-  if (aktivFlik === "kurvor") ritaKurva();
-});
