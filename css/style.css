@@ -1,13 +1,13 @@
 :root {
-  --bg-page: #111315;
-  --bg-panel: #191d21;
-  --bg-input: #0d0f11;
-  --border-subtle: #2b3138;
-  --text-main: #f3f4f6;
-  --text-muted: #9ca3af;
-  --accent-primary: #10b981;
-  --accent-hover: #059669;
-  --accent-secondary: #2dd4bf;
+  --bg-page: #0a0f1c;
+  --bg-panel: #131b2e;
+  --bg-input: #080c17;
+  --border-subtle: #24324d;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-primary: #f59e0b;
+  --accent-hover: #d97706;
+  --accent-secondary: #38bdf8;
 }
 
 * {
