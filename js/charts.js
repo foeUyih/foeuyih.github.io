@@ -2,14 +2,10 @@ let aktivKurvTyp = "impDag";
 let doltSerier = new Set();
 
 const FARG_PALETT = [
-  "#f59e0b", // Guld
-  "#3b82f6", // Blå
-  "#10b981", // Grön
-  "#ef4444", // Röd
-  "#a855f7", // Lila
-  "#ec4899", // Rosa
-  "#14b8a6", // Turkos
-  "#f97316"  // Orange
+  "#f59e0b", "#3b82f6", "#10b981", "#ef4444", "#a855f7",
+  "#ec4899", "#14b8a6", "#f97316", "#84cc16", "#06b6d4",
+  "#8b5cf6", "#f43f5e", "#eab308", "#22c55e", "#6366f1",
+  "#d946ef", "#0ea5e9", "#fb923c", "#4ade80", "#c084fc"
 ];
 
 function bytKurva(typ, knapp) {
@@ -30,7 +26,6 @@ function vaxlaSerie(namn) {
 }
 
 function isoleraSerie(namn, allaNamn) {
-  // Om alla andra redan är dolda -> visa alla igen
   const andraSynliga = allaNamn.filter(n => n !== namn && !doltSerier.has(n));
   if (andraSynliga.length === 0) {
     doltSerier.clear();
@@ -69,7 +64,7 @@ function ritaKurva() {
 
   const franDag = parseInt(document.getElementById("franDag").value, 10) || 1;
   const tillDag = parseInt(document.getElementById("tillDag").value, 10) || 1;
-  const antalTopp = Math.min(8, parseInt(document.getElementById("antalTopp").value, 10) || 5);
+  const antalTopp = parseInt(document.getElementById("antalTopp").value, 10) || 20;
   const valdaImp = Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value);
 
   const dagarLista = [];
@@ -84,7 +79,11 @@ function ritaKurva() {
     const impSumma = {};
     periodData.forEach(r => { impSumma[r.imperium] = (impSumma[r.imperium] || 0) + r.strider; });
     const sorteradeImp = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
-    const malImp = valdaImp.length > 0 ? valdaImp : sorteradeImp.slice(0, antalTopp);
+
+    // Samma urvalslogik som fliken Imperier: ikryssade eller Topp X
+    const malImp = valdaImp.length > 0
+      ? sorteradeImp.filter(imp => valdaImp.includes(imp))
+      : sorteradeImp.slice(0, antalTopp);
 
     serier = malImp.map((imp, idx) => {
       let ack = 0;
@@ -98,13 +97,16 @@ function ritaKurva() {
       return { namn: imp, varden, farg: FARG_PALETT.at(idx % FARG_PALETT.length) };
     });
   } else if (aktivKurvTyp === "spelareDag") {
+    // Samma urvalslogik som fliken Spelare: filtrera på ikryssade imperier, sedan Topp X
     const filtrerad = valdaImp.length > 0
       ? periodData.filter(r => valdaImp.includes(r.imperium))
       : periodData;
 
     const spSumma = {};
     filtrerad.forEach(r => { spSumma[r.spelare] = (spSumma[r.spelare] || 0) + r.strider; });
-    const toppSp = Object.keys(spSumma).sort((a, b) => spSumma[b] - spSumma[a]).slice(0, antalTopp);
+    const toppSp = Object.keys(spSumma)
+      .sort((a, b) => spSumma[b] - spSumma[a])
+      .slice(0, antalTopp);
 
     serier = toppSp.map((sp, idx) => {
       const varden = dagarLista.map(dag => {
@@ -116,12 +118,10 @@ function ritaKurva() {
     });
   }
 
-  // Räkna maxvärde enbart på synliga kurvor så att Y-axeln anpassar sig dynamiskt!
   const synligaSerier = serier.filter(s => !doltSerier.has(s.namn));
   const allaVarden = synligaSerier.flatMap(s => s.varden);
   const maxVal = Math.max(10, ...allaVarden);
 
-  // Kompaktare proportioner
   const W = 820, H = 250;
   const padL = 48, padR = 20, padT = 16, padB = 32;
   const plotW = W - padL - padR;
@@ -171,7 +171,7 @@ function ritaKurva() {
       <button type="button" class="legend-pill ${arDold ? 'muted' : ''}"
         onclick="vaxlaSerie('${safeNamn}')"
         ondblclick="isoleraSerie('${safeNamn}', ${allaNamnJson})"
-        title="Klicka för att dölja/visa • Dubbelklicka för att visa enbart denna">
+        title="Klicka för att dölja/visa • Dubbelklicka för att isolera en kurva">
         <span class="legend-dot" style="background:${arDold ? '#475569' : s.farg};"></span>
         ${s.namn}
       </button>`;
