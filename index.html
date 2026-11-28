@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -80,12 +79,10 @@
           <button type="button" class="btn-mini chart-mode" onclick="bytKurva('spelareDag', this)">Toppspelare / dag</button>
         </div>
       </div>
-      <div class="chart-container">
-        <canvas id="statChart"></canvas>
-      </div>
+      <div class="chart-container"></div>
     </div>
 
-   <!-- GUIDE & INFO (Laddar små HTML-moduler från pages/) -->
+    <!-- GUIDE & INFO (Laddar små HTML-moduler från pages/) -->
     <div id="guideVy" style="display: none; margin-top: 10px;">
       <div class="panel" style="padding: 12px 16px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
@@ -99,86 +96,6 @@
         </div>
       </div>
       <div id="guideInnehall"></div>
-    </div>
-      
-      <!-- Undermeny för snabbfiltrering -->
-      <div class="panel" style="padding: 12px 16px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-          <span style="font-size:0.85rem; color:#94a3b8; font-weight:600;">Välj avsnitt:</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button type="button" class="btn-mini guide-filter active" onclick="filtreraGuide('alla', this)">Alla avsnitt</button>
-            <button type="button" class="btn-mini guide-filter" onclick="filtreraGuide('imperium', this)">🏰 Imperieguide</button>
-            <button type="button" class="btn-mini guide-filter" onclick="filtreraGuide('isf', this)">🛡️ ISF</button>
-            <button type="button" class="btn-mini guide-filter" onclick="filtreraGuide('ie', this)">🗿 IE</button>
-            <button type="button" class="btn-mini guide-filter" onclick="filtreraGuide('kvantum', this)">🌀 Kvantum</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- 1. IMPERIEGUIDE -->
-      <div class="panel guide-sektion" data-kategori="imperium">
-        <h2 class="info-rubrik">🏰 Imperieguide & Grundregler</h2>
-        <p class="info-text"><em>[Brödtext kommer här – introduktion till imperiet, gemenskap och grundläggande mål]</em></p>
-        <div class="info-grid">
-          <div class="info-kort">
-            <h4>👑 Ledning & Roller</h4>
-            <p class="info-placeholder">[Text om grundare, ledare, ISF-ansvariga och kontaktvägar]</p>
-          </div>
-          <div class="info-kort">
-            <h4>🏛️ Imperiebyggnader & 1,9-trådar</h4>
-            <p class="info-placeholder">[Text om Ark, Observatorium, Hydra och hur våra 1,9-trådar fungerar]</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 2. IMPERIESLAGFÄLTEN (ISF) -->
-      <div class="panel guide-sektion" data-kategori="isf">
-        <h2 class="info-rubrik">🛡️ Imperieslagfälten (ISF)</h2>
-        <p class="info-text"><em>[Brödtext kommer här – övergripande strategi och förhållningssätt i ISF]</em></p>
-        <div class="info-grid">
-          <div class="info-kort">
-            <h4>🎯 Markeringar (Mål & Stopp)</h4>
-            <p class="info-placeholder">[Regler kring sikten, stopp-skyltar och när sektorer får stängas]</p>
-          </div>
-          <div class="info-kort">
-            <h4>⚡ Utmattning & Byggnader</h4>
-            <p class="info-placeholder">[Tips om belägringsläger, utmattningshantering och taktik]</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 3. IMPERIEEXPEDITIONEN (IE) -->
-      <div class="panel guide-sektion" data-kategori="ie">
-        <h2 class="info-rubrik">🗿 Imperieexpeditionen (IE)</h2>
-        <p class="info-text"><em>[Brödtext kommer här – krav och mål i Imperieexpeditionen]</em></p>
-        <div class="info-grid">
-          <div class="info-kort">
-            <h4>🔓 Nivåer & Tempelreliker</h4>
-            <p class="info-placeholder">[Vilka nivåer som öppnas och hur vi siktar på pallplatser]</p>
-          </div>
-          <div class="info-kort">
-            <h4>🤝 Strid vs. Förhandling</h4>
-            <p class="info-placeholder">[Tips kring trupper, förhandlingsvaror och värdshusbonusar]</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4. KVANTUMINVASIONER (KI) -->
-      <div class="panel guide-sektion" data-kategori="kvantum">
-        <h2 class="info-rubrik">🌀 Kvantuminvasioner (KI)</h2>
-        <p class="info-text"><em>[Brödtext kommer här – hur vi samarbetar i Kvantuminvasionerna]</em></p>
-        <div class="info-grid">
-          <div class="info-kort">
-            <h4>🏗️ Bosättningsstart & Resurser</h4>
-            <p class="info-placeholder">[Uppstartstips för kvantumbosättningen, mynt och förnödenheter]</p>
-          </div>
-          <div class="info-kort">
-            <h4>📦 Noder & Kistor</h4>
-            <p class="info-placeholder">[Prioritering av noder, donationer och slutmål för kistor]</p>
-          </div>
-        </div>
-      </div>
-
     </div>
 
     <!-- LAGCHATT / MEDDELANDEN -->
