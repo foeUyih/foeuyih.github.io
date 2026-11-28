@@ -313,3 +313,20 @@ pre {
   color: #f8fafc;
   word-wrap: break-word;
 }
+/* GRAFER & KURVOR */
+.chart-container {
+  position: relative;
+  height: 380px;
+  width: 100%;
+}
+
+.chart-mode.active {
+  background-color: #f59e0b;
+  color: #000;
+}
+
+@media (max-width: 650px) {
+  .chart-container {
+    height: 290px;
+  }
+}
