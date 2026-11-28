@@ -1,31 +1,69 @@
 let aktivFlik = "imperier";
 
 function startaApp() {
-  if (allaRader.length === 0) return;
+  if (db.logg.length === 0) return;
 
-  const dagar = allaRader.map(r => r.dag);
-  document.getElementById("franDag").value = Math.min(...dagar);
-  document.getElementById("tillDag").value = Math.max(...dagar);
+  // 1. Fyll säsongsväljaren (senaste säsongen vald som standard)
+  const sasongEl = document.getElementById("sasongVal");
+  const unikaSasonger = db.sasonger.length > 0
+    ? db.sasonger
+    : [...new Set(db.logg.map(l => l.sasongId))].map(id => ({ id, namn: id }));
 
-  const impSumma = {};
-  allaRader.forEach(r => {
-    impSumma[r.imperium] = (impSumma[r.imperium] || 0) + r.strider;
+  sasongEl.innerHTML = unikaSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`).join("");
+  sasongEl.value = unikaSasonger.at(-1).id;
+
+  sasongEl.addEventListener("change", () => {
+    fyllDatumMenyer();
+    uppdateraAllt();
   });
-  const unikaImp = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
 
-  const listaEl = document.getElementById("imperieLista");
-  listaEl.innerHTML = unikaImp.map(imp => `
-    <div class="imp-rad">
-      <label><input type="checkbox" class="val-imp" value="${imp}" onchange="uppdateraAllt()"> ${imp}</label>
-      <label><input type="checkbox" class="par-imp" value="${imp}" onchange="uppdateraAllt()"> ( )</label>
-    </div>
-  `).join("");
+  // 2. Fyll datumväljare och imperie-kryssrutor
+  fyllDatumMenyer();
+  fyllImperieLista();
 
-  ["franDag", "tillDag", "stjarnLag", "antalTopp"].forEach(id => {
+  ["franDatum", "tillDatum", "stjarnLag", "antalTopp"].forEach(id => {
     document.getElementById(id).addEventListener("input", uppdateraAllt);
   });
 
   uppdateraAllt();
+}
+
+function fyllDatumMenyer() {
+  const valdSasong = document.getElementById("sasongVal").value;
+  const sasongLogg = db.logg.filter(l => l.sasongId === valdSasong);
+  const datumLista = [...new Set(sasongLogg.map(l => l.datum))].sort();
+
+  const franEl = document.getElementById("franDatum");
+  const tillEl = document.getElementById("tillDatum");
+
+  const optionsHtml = datumLista.map(d => `<option value="${d}">${d}</option>`).join("");
+  franEl.innerHTML = optionsHtml;
+  tillEl.innerHTML = optionsHtml;
+
+  if (datumLista.length > 0) {
+    franEl.value = datumLista.at(0);
+    tillEl.value = datumLista.at(-1);
+  }
+}
+
+function fyllImperieLista() {
+  const impSumma = {};
+  db.logg.forEach(l => {
+    impSumma[l.impId] = (impSumma[l.impId] || 0) + l.strider;
+  });
+
+  const sorteradeImpIds = Object.keys(db.imperier).sort((a, b) => (impSumma[b] || 0) - (impSumma[a] || 0));
+
+  const listaEl = document.getElementById("imperieLista");
+  listaEl.innerHTML = sorteradeImpIds.map(id => {
+    const impNamn = db.imperier[id]?.namn || id;
+    return `
+      <div class="imp-rad">
+        <label><input type="checkbox" class="val-imp" value="${id}" onchange="uppdateraAllt()"> ${impNamn}</label>
+        <label><input type="checkbox" class="par-imp" value="${id}" onchange="uppdateraAllt()"> ( )</label>
+      </div>
+    `;
+  }).join("");
 }
 
 async function visaGuideSida(filNamn, knapp) {
@@ -33,11 +71,9 @@ async function visaGuideSida(filNamn, knapp) {
     document.querySelectorAll(".guide-filter").forEach(b => b.classList.remove("active"));
     knapp.classList.add("active");
   }
-
   const malEl = document.getElementById("guideInnehall");
   if (!malEl) return;
   malEl.innerHTML = "<div class='panel'>Laddar...</div>";
-
   try {
     const svar = await fetch(`pages/${filNamn}.html?v=` + Date.now());
     if (!svar.ok) throw new Error("Kunde inte ladda sidan");
@@ -87,24 +123,32 @@ function uppdateraAllt() {
 }
 
 function uppdateraUtskrift() {
-  const franDag = parseInt(document.getElementById("franDag").value, 10) || 1;
-  const tillDag = parseInt(document.getElementById("tillDag").value, 10) || 1;
-  const arEnskild = franDag === tillDag;
+  const valdSasong = document.getElementById("sasongVal").value;
+  const franDatum = document.getElementById("franDatum").value;
+  const tillDatum = document.getElementById("tillDatum").value;
+  const arEnskild = franDatum === tillDatum;
   const stjarnLagRaw = document.getElementById("stjarnLag").value.trim();
 
+  const sasongLogg = db.logg.filter(l => l.sasongId === valdSasong);
+  const periodData = sasongLogg.filter(l => l.datum >= franDatum && l.datum <= tillDatum);
+  const dagData = sasongLogg.filter(l => l.datum === tillDatum);
+  const unikaDagarIPeriod = new Set(periodData.map(l => l.datum));
+
   const info = {
-    franDag,
-    tillDag,
-    periodDagar: Math.max(1, tillDag - franDag + 1),
+    valdSasong,
+    sasongLogg,
+    franDatum,
+    tillDatum,
+    periodDagar: Math.max(1, unikaDagarIPeriod.size),
     arEnskild,
-    rubrikPeriod: arEnskild ? `DAG ${franDag}` : `DAG ${franDag}–${tillDag}`,
+    rubrikPeriod: arEnskild ? franDatum : `${franDatum} – ${tillDatum}`,
     stjarnLagRaw,
     stjarnLag: stjarnLagRaw.toLowerCase(),
     antalTopp: parseInt(document.getElementById("antalTopp").value, 10) || 10,
-    valdaImp: Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value),
-    parentesImp: Array.from(document.querySelectorAll(".par-imp:checked")).map(cb => cb.value),
-    periodData: allaRader.filter(r => r.dag >= franDag && r.dag <= tillDag),
-    dagData: allaRader.filter(r => r.dag === tillDag)
+    valdaImpIds: Array.from(document.querySelectorAll(".val-imp:checked")).map(cb => cb.value),
+    parentesImpIds: Array.from(document.querySelectorAll(".par-imp:checked")).map(cb => cb.value),
+    periodData,
+    dagData
   };
 
   let resultat = "";
