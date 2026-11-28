@@ -85,8 +85,21 @@
       </div>
     </div>
 
-    <!-- GUIDE & INFO (Visas på fliken Guide & Info) -->
+   <!-- GUIDE & INFO (Laddar små HTML-moduler från pages/) -->
     <div id="guideVy" style="display: none; margin-top: 10px;">
+      <div class="panel" style="padding: 12px 16px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <span style="font-size:0.85rem; color:#94a3b8; font-weight:600;">Välj guide:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-mini guide-filter active" onclick="visaGuideSida('imperium', this)">🏰 Imperieguide</button>
+            <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('isf', this)">🛡️ ISF</button>
+            <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('ie', this)">🗿 IE</button>
+            <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('kvantum', this)">🌀 Kvantum</button>
+          </div>
+        </div>
+      </div>
+      <div id="guideInnehall"></div>
+    </div>
       
       <!-- Undermeny för snabbfiltrering -->
       <div class="panel" style="padding: 12px 16px;">
