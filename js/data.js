@@ -1,16 +1,78 @@
 // Global databasstruktur i minnet (normaliserad)
 let db = {
-  imperier: {},   // imp_id -> { id, namn, aktiv }
-  spelare: {},    // spelare_id -> { id, namn, impId, tidsalder, ark, status, poang }
-  sasonger: [],   // [{ id, namn, start, liga }]
-  logg: []        // [{ loggId, sasongId, datum, spelareId, impId, points, strider }]
+  imperier: {},
+  spelare: {},
+  sasonger: [],
+  logg: []
 };
+
+function tolkaDatabasJson(raw) {
+  db.imperier = {};
+  (raw.imperier || []).slice(1).forEach(r => {
+    const id = String(r.at(0)).trim();
+    if (id) {
+      db.imperier[id] = { id, namn: String(r.at(1)).trim(), aktiv: r.at(2) };
+    }
+  });
+
+  db.spelare = {};
+  (raw.spelare || []).slice(1).forEach(r => {
+    const id = String(r.at(0)).trim();
+    if (id) {
+      db.spelare[id] = {
+        id,
+        namn: String(r.at(1)).trim(),
+        impId: String(r.at(2)).trim(),
+        tidsalder: String(r.at(3) || "").trim(),
+        ark: Number(r.at(4)) || 0,
+        status: String(r.at(5) || "Aktiv").trim(),
+        poang: Number(r.at(6)) || 0
+      };
+    }
+  });
+
+  db.sasonger = (raw.sasonger || []).slice(1).map(r => ({
+    id: String(r.at(0)).trim(),
+    namn: String(r.at(1)).trim(),
+    start: String(r.at(2)).trim(),
+    liga: String(r.at(3) || "").trim()
+  })).filter(s => s.id);
+
+  db.logg = (raw.logg || []).slice(1).map(r => {
+    let datStr = String(r.at(2)).trim();
+    if (datStr.includes("T")) datStr = datStr.split("T").at(0);
+    return {
+      loggId: Number(r.at(0)),
+      sasongId: String(r.at(1)).trim(),
+      datum: datStr,
+      spelareId: String(r.at(3)).trim(),
+      impId: String(r.at(4)).trim(),
+      points: Number(r.at(5)) || 0,
+      strider: Number(r.at(6)) || 0
+    };
+  }).filter(l => l.datum && l.spelareId);
+}
 
 async function laddaData() {
   const statusEl = document.getElementById("status");
-  statusEl.style.color = "#f59e0b";
-  statusEl.textContent = "⏳ Hämtar databas från Google Kalkylark...";
 
+  // 1. Visa cachad data direkt om den finns (0 ms väntetid!)
+  const sparadCache = localStorage.getItem("foe_db_cache");
+  if (sparadCache) {
+    try {
+      tolkaDatabasJson(JSON.parse(sparadCache));
+      statusEl.style.color = "#2dd4bf";
+      statusEl.textContent = `⚡ Visar sparad data (${db.logg.length} rader) • Synkar med databasen...`;
+      if (typeof startaApp === "function") startaApp();
+    } catch (e) {
+      localStorage.removeItem("foe_db_cache");
+    }
+  } else {
+    statusEl.style.color = "#f59e0b";
+    statusEl.textContent = "⏳ Hämtar databas från Google Kalkylark...";
+  }
+
+  // 2. Hämta färsk data i bakgrunden
   try {
     if (typeof CHAT_API_URL === "undefined" || CHAT_API_URL.includes("KLISTRA_IN")) {
       throw new Error("Saknar Apps Script-URL i chat.js");
@@ -20,67 +82,21 @@ async function laddaData() {
     if (!svar.ok) throw new Error("Kunde inte nå databasen");
 
     const raw = await svar.json();
-
-    // 1. Bygg uppslagstabell för Imperium (imp_id -> objekt)
-    db.imperier = {};
-    (raw.imperier || []).slice(1).forEach(r => {
-      const id = String(r.at(0)).trim();
-      if (id) {
-        db.imperier[id] = { id, namn: String(r.at(1)).trim(), aktiv: r.at(2) };
-      }
-    });
-
-    // 2. Bygg uppslagstabell för Spelarnamn (spelare_id -> objekt)
-    db.spelare = {};
-    (raw.spelare || []).slice(1).forEach(r => {
-      const id = String(r.at(0)).trim();
-      if (id) {
-        db.spelare[id] = {
-          id,
-          namn: String(r.at(1)).trim(),
-          impId: String(r.at(2)).trim(),
-          tidsalder: String(r.at(3) || "").trim(),
-          ark: Number(r.at(4)) || 0,
-          status: String(r.at(5) || "Aktiv").trim(),
-          poang: Number(r.at(6)) || 0
-        };
-      }
-    });
-
-    // 3. Läs in Säsonger
-    db.sasonger = (raw.sasonger || []).slice(1).map(r => ({
-      id: String(r.at(0)).trim(),
-      namn: String(r.at(1)).trim(),
-      start: String(r.at(2)).trim(),
-      liga: String(r.at(3) || "").trim()
-    })).filter(s => s.id);
-
-    // 4. Läs in Stridslogg (normaliserad med främmande nycklar)
-    db.logg = (raw.logg || []).slice(1).map(r => {
-      // Hantera om Google Sheets skickar datum som ISO-sträng
-      let datStr = String(r.at(2)).trim();
-      if (datStr.includes("T")) datStr = datStr.split("T").at(0);
-
-      return {
-        loggId: Number(r.at(0)),
-        sasongId: String(r.at(1)).trim(),
-        datum: datStr,
-        spelareId: String(r.at(3)).trim(),
-        impId: String(r.at(4)).trim(),
-        points: Number(r.at(5)) || 0,
-        strider: Number(r.at(6)) || 0
-      };
-    }).filter(l => l.datum && l.spelareId);
+    localStorage.setItem("foe_db_cache", JSON.stringify(raw));
+    tolkaDatabasJson(raw);
 
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ Ansluten till databasen • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier)`;
+    statusEl.textContent = `✅ Synkad med databasen • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier)`;
 
     if (typeof startaApp === "function") {
       startaApp();
     }
-
   } catch (fel) {
-    statusEl.style.color = "#ef4444";
-    statusEl.textContent = `❌ Fel: ${fel.message}`;
+    if (db.logg.length > 0) {
+      statusEl.style.color = "#f59e0b";
+      statusEl.textContent = `⚠️ Offline-läge (visar sparad data: ${db.logg.length} loggrader)`;
+    } else {
+      statusEl.style.color = "#ef4444";
+      statusEl.textContent = `❌ Fel: ${fel.message}`;
+    }
   }
-}
