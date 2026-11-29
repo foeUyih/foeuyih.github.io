@@ -99,4 +99,4 @@ async function laddaData() {
     }
   }
 }
-laddaData();
+
