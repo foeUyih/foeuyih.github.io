@@ -13,7 +13,7 @@
     <!-- SIDHUVUD MED PROFILBILD & SNABBKOMMANDON TILL HÖGER -->
     <header class="top-header">
       <div style="display:flex; align-items:center; gap:14px;">
-        <img src="assets/profilbild.png" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
+        <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
         <div>
           <h1>⚔️ FoE Stridsstatistik</h1>
           <p id="status">Laddar statistik...</p>
@@ -21,7 +21,7 @@
       </div>
       <div style="margin-left:auto; display:flex; gap:8px;">
         <button type="button" class="btn-mini" onclick="vaxlaHjalp()">❓ Så funkar det</button>
-        <button type="button" class="btn-mini" onclick="oppnaOmSida()">ℹ️ Om</button>
+        <button type="button" class="btn-mini guide-filter" data-sida="om" onclick="visaGuideSida('om', this)">ℹ️ Om</button>
       </div>
     </header>
 
@@ -116,7 +116,7 @@
             <button type="button" class="btn-mini guide-filter" data-sida="isf" onclick="visaGuideSida('isf', this)">🛡️ ISF</button>
             <button type="button" class="btn-mini guide-filter" data-sida="ie" onclick="visaGuideSida('ie', this)">🗿 IE</button>
             <button type="button" class="btn-mini guide-filter" data-sida="kvantum" onclick="visaGuideSida('kvantum', this)">🌀 Kvantum</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="om" onclick="visaGuideSida('om', this)">ℹ️ Om</button>
+            
           </div>
         </div>
       </div>
