@@ -144,3 +144,5 @@ const { chromium } = require("playwright");
 
   const svarText = await res.text();
   console.log("Svar från databasen:", svarText);
+})();
+
