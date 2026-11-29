@@ -5,10 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Statistik – SE5</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
+
   <div class="container">
+    <!-- SIDHUVUD MED PROFILBILD & SNABBKOMMANDON TILL HÖGER -->
     <header class="top-header">
       <div style="display:flex; align-items:center; gap:14px;">
         <img src="assets/profilbild.png" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
@@ -18,20 +20,138 @@
         </div>
       </div>
       <div style="margin-left:auto; display:flex; gap:8px;">
-        <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">❓ Så funkar det</button>
-        <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">ℹ️ Om</button>
+        <button type="button" class="btn-mini" onclick="vaxlaHjalp()">❓ Så funkar det</button>
+        <button type="button" class="btn-mini" onclick="oppnaOmSida()">ℹ️ Om</button>
       </div>
     </header>
 
+    <!-- UTFÄLLBAR SNABBHJÄLP -->
     <div id="panelHjalp" class="panel" style="display:none; border-color: var(--accent-secondary);">
-      <!-- Snabbguideinnehåll -->
+      <div class="imp-header" style="margin-bottom:6px;">
+        <strong style="color:var(--accent-secondary); font-size:0.9rem;">💡 Snabbguide till kontrollpanelen</strong>
+        <button type="button" class="btn-mini" onclick="vaxlaHjalp()">✕ Stäng</button>
+      </div>
+      <p style="margin:0; font-size:0.84rem; color:#cbd5e1; line-height:1.55;">
+        Alla tabeller och kurvor styrs av dina val i rutan nedan. Välj <b>samma datum</b> i Från och Till för en enskild dagsrapport, eller ett datumintervall för totalstatistik. 
+        Kryssa i <b>2 imperier</b> i listan för att styra <i>Duellen</i>, eller klicka på lagnamnen ovanför grafen i <i>Kurvor</i> för att tända/släcka enskilda linjer.
+      </p>
     </div>
 
-    <div id="panelOm" class="panel" style="display:none; border-color: var(--accent-primary);">
-      <!-- Om-innehåll -->
+    <!-- KONTROLLPANEL -->
+    <div class="panel sektion-avstand">
+      <div class="row">
+        <div>
+          <label for="sasongVal">Säsong:</label>
+          <select id="sasongVal"></select>
+        </div>
+        <div>
+          <label for="franDatum">Från datum:</label>
+          <select id="franDatum"></select>
+        </div>
+        <div>
+          <label for="tillDatum">Till datum:</label>
+          <select id="tillDatum"></select>
+        </div>
+        <div>
+          <label for="stjarnLag">Stjärna (⭐) för lag:</label>
+          <input type="text" id="stjarnLag" value="Excalibur" placeholder="T.ex. Excalibur">
+        </div>
+        <div>
+          <label for="antalTopp">Antal i listor:</label>
+          <input type="number" id="antalTopp" min="1" max="200" value="10">
+        </div>
+        <div style="margin-left:auto; align-self: end;">
+          <button id="kopieraBtn" onclick="kopieraText()">📋 Kopiera till spelet</button>
+        </div>
+      </div>
+
+      <!-- IMPERIEURVAL -->
+      <div style="margin-top: 16px;">
+        <div class="imp-header">
+          <label style="margin:0;">Urval imperier (lämna tomt för Topp X • kryssa i <b>( )</b> för parentes):</label>
+          <button type="button" class="btn-mini" style="margin-left:auto;" onclick="rensaVal()">Rensa val</button>
+        </div>
+        <div id="imperieLista" class="imp-box">Laddar imperier...</div>
+      </div>
     </div>
-    <!-- Övriga moduler och kontrollpaneler (se fullständig kod i webbkällan) -->
+
+    <!-- FLIKMENY (Sitter ihop med utdatarutan nedanför) -->
+    <div class="tabs sektion-avstand">
+      <button class="tab-btn active" onclick="bytFlik('imperier', this)">Imperier</button>
+      <button class="tab-btn" onclick="bytFlik('lageff', this)">Lag-snitt</button>
+      <button class="tab-btn" onclick="bytFlik('spelare', this)">Spelare</button>
+      <button class="tab-btn" onclick="bytFlik('effektivitet', this)">Stridsindex</button>
+      <button class="tab-btn" onclick="bytFlik('hojdpunkter', this)">Höjdpunkter</button>
+      <button class="tab-btn" onclick="bytFlik('duell', this)">Duellen</button>
+      <button class="tab-btn" onclick="bytFlik('form', this)">Formkurvan</button>
+      <button class="tab-btn" onclick="bytFlik('kurvor', this)">Kurvor</button>
+      <button class="tab-btn" id="tabGuideBtn" onclick="bytFlik('guide', this)">Guide</button>
+    </div>
+
+    <!-- FÄRDIG UTSKRIFT -->
+    <div id="utskriftPanel" class="panel flik-innehall">
+      <pre id="utskrift">Väntar på data...</pre>
+    </div>
+
+    <!-- GRAFER & KURVOR -->
+    <div id="kurvorVy" class="panel flik-innehall" style="display: none;">
+      <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap;">
+        <h2 class="info-rubrik" style="margin:0;">📈 Utvecklingskurvor</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini chart-mode active" onclick="bytKurva('impDag', this)">Imperier / dag</button>
+          <button type="button" class="btn-mini chart-mode" onclick="bytKurva('impAck', this)">Ackumulerat (Total)</button>
+          <button type="button" class="btn-mini chart-mode" onclick="bytKurva('spelareDag', this)">Toppspelare / dag</button>
+        </div>
+      </div>
+      <div class="chart-container"></div>
+    </div>
+
+    <!-- GUIDE & INFO -->
+    <div id="guideVy" style="display: none;">
+      <div class="panel flik-innehall" style="padding: 12px 16px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <span style="font-size:0.84rem; color:#94a3b8; font-weight:600;">Välj avsnitt:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-mini guide-filter active" data-sida="imperium" onclick="visaGuideSida('imperium', this)">🏰 Imperieguide</button>
+            <button type="button" class="btn-mini guide-filter" data-sida="isf" onclick="visaGuideSida('isf', this)">🛡️ ISF</button>
+            <button type="button" class="btn-mini guide-filter" data-sida="ie" onclick="visaGuideSida('ie', this)">🗿 IE</button>
+            <button type="button" class="btn-mini guide-filter" data-sida="kvantum" onclick="visaGuideSida('kvantum', this)">🌀 Kvantum</button>
+            <button type="button" class="btn-mini guide-filter" data-sida="om" onclick="visaGuideSida('om', this)">ℹ️ Om</button>
+          </div>
+        </div>
+      </div>
+      <div id="guideInnehall"></div>
+    </div>
+
+    <!-- LAGCHATT / MEDDELANDEN -->
+    <div class="panel sektion-avstand">
+      <div class="imp-header">
+        <h2 class="info-rubrik" style="margin:0;">💬 Lagchatt & Synpunkter</h2>
+        <button type="button" class="btn-mini" onclick="laddaMeddelanden()">🔄 Uppdatera</button>
+      </div>
+      <div class="chat-row">
+        <div class="chat-col-namn">
+          <input type="text" id="chatNamn" placeholder="Ditt spelarnamn">
+        </div>
+        <div class="chat-col-text">
+          <input type="text" id="chatText" placeholder="Skriv ett meddelande till laget..." onkeydown="if(event.key==='Enter') skickaMeddelande()">
+        </div>
+        <div class="chat-col-btn">
+          <button type="button" id="chatBtn" onclick="skickaMeddelande()">📨 Skicka</button>
+        </div>
+      </div>
+      <div id="chatLista" class="chat-box">Laddar meddelanden...</div>
+    </div>
+
   </div>
+
+  <script src="js/chat.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/reports_main.js"></script>
+  <script src="js/reports_extra.js"></script>
+  <script src="js/reports_team.js"></script>
+  <script src="js/charts.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
+
