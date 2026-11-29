@@ -98,4 +98,6 @@ async function laddaData() {
       statusEl.textContent = `❌ Fel: ${fel.message}`;
     }
   }
+  
+laddaData();
 }
