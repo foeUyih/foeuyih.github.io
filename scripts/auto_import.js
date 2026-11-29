@@ -41,13 +41,14 @@ const { chromium } = require("playwright");
 
   const behovOmvand = await page.evaluate(() => {
     const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
-    if (rader.length < 2) return false;
+    if (rader.length < 2) return true;
     const forstaCeller = [...rader.at(0).querySelectorAll("td")];
     const sistaCeller = [...rader.at(-1).querySelectorAll("td")];
     const forsta = Number((forstaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
     const sista = Number((sistaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-    return forsta < sista;
+    return forsta <= sista;
   });
+
 
   if (behovOmvand) {
     await page.evaluate(() => {
