@@ -172,5 +172,9 @@ function kopieraText() {
     setTimeout(() => { btn.textContent = "📋 Kopiera till spelet"; }, 2500);
   });
 }
+function vaxlaHjalp() {
+  const ruta = document.getElementById("panelHjalp");
+  if (ruta) ruta.style.display = ruta.style.display === "none" ? "block" : "none";
+}
 
 laddaData();
