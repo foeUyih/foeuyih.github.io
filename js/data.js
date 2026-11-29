@@ -61,14 +61,14 @@ async function laddaData() {
     try {
       tolkaDatabasJson(JSON.parse(sparadCache));
       statusEl.style.color = "#2dd4bf";
-      statusEl.textContent = `⚡ Visar sparad data (${db.logg.length} rader) • Synkar med databasen...`;
+      statusEl.textContent = `⚡ Visar sparad data (${db.logg.length} rader) • Uppdaterar...`;
       if (typeof startaApp === "function") startaApp();
     } catch (e) {
       localStorage.removeItem("foe_db_cache");
     }
   } else {
     statusEl.style.color = "#f59e0b";
-    statusEl.textContent = "⏳ Hämtar databas från Google Kalkylark...";
+    statusEl.textContent = "⏳ Laddar stridsstatistik...";
   }
 
   try {
@@ -84,7 +84,7 @@ async function laddaData() {
     tolkaDatabasJson(raw);
 
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ Synkad med databasen • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier)`;
+    statusEl.textContent = `✅ Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier)`;
 
     if (typeof startaApp === "function") {
       startaApp();
