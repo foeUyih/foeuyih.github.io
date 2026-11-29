@@ -64,16 +64,34 @@ function fyllImperieLista() {
   }).join("");
 }
 
-function vaxlaHjalp() {
-  const ruta = document.getElementById("panelHjalp");
-  if (ruta) {
-    ruta.style.display = ruta.style.display === "none" ? "block" : "none";
-  }
-}
+async function vaxlaToppPanel(panelId) {
+  const hjalpEl = document.getElementById("panelHjalp");
+  const omEl = document.getElementById("panelOm");
+  const malEl = document.getElementById(panelId);
+  if (!malEl) return;
 
-function oppnaOmSida() {
-  const guideBtn = document.getElementById("tabGuideBtn");
-  bytFlik("guide", guideBtn, "om");
+  const skaOppnas = malEl.style.display === "none";
+
+  // Stäng båda först så att de aldrig krockar
+  if (hjalpEl) hjalpEl.style.display = "none";
+  if (omEl) omEl.style.display = "none";
+
+  if (skaOppnas) {
+    malEl.style.display = "block";
+    if (panelId === "panelOm") {
+      const innehallEl = document.getElementById("panelOmInnehall");
+      if (innehallEl && !innehallEl.dataset.laddad) {
+        try {
+          const svar = await fetch("pages/om.html?v=" + Date.now());
+          if (!svar.ok) throw new Error("Kunde inte ladda pages/om.html");
+          innehallEl.innerHTML = await svar.text();
+          innehallEl.dataset.laddad = "ja";
+        } catch (e) {
+          innehallEl.innerHTML = `<span style="color:#f59e0b;">⚠️ ${e.message}</span>`;
+        }
+      }
+    }
+  }
 }
 
 async function visaGuideSida(filNamn, knapp) {
