@@ -9,10 +9,22 @@ const { chromium } = require("playwright");
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
   });
 
-  const malUrl = "https://foestats.com" + "/se/se5/players/";
+const malUrl = "https://foestats.com" + "/se/se5/players/";
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForSelector("table tbody tr", { timeout: 30000 });
+
+  // Vänta tills en tabellrad med riktig text har laddats in
+  await page.waitForFunction(() => {
+    const rader = document.querySelectorAll("table tr");
+    return rader.length > 2 && rader.at(1)?.innerText.trim().length > 0;
+  }, { timeout: 30000 });
+
+  // Skriv ut hur kolumnerna ser ut på rad 1 innan vi klickar något
+  const debugRad = await page.evaluate(() => {
+    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length > 3);
+    return rader.length > 0 ? [...rader.at(0).querySelectorAll("td")].map(c => c.innerText.trim()) : [];
+  });
+  console.log("Kolumner i tabellen:", JSON.stringify(debugRad));
 
   // 1. Välj 100 rader per sida
   await page.evaluate(() => {
@@ -24,19 +36,20 @@ const { chromium } = require("playwright");
       sel.dispatchEvent(new Event("change", { bubbles: true }));
     }
   });
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3000);
 
   // 2. Sortera på BattlesChange (högst först)
   await page.evaluate(() => {
     const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
     if (th) th.click();
   });
-  await page.waitForTimeout(2000);
+  await page.waitForTimeout(3000);
 
-  // Kontrollera att högsta värdet ligger överst, klicka en gång till annars
   const behovOmvand = await page.evaluate(() => {
-    const forsta = Number((document.querySelector("table tbody tr td:nth-child(9)")?.innerText || "0").replace(/\D/g, ""));
-    const sista = Number((document.querySelector("table tbody tr:last-child td:nth-child(9)")?.innerText || "0").replace(/\D/g, ""));
+    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length > 5);
+    if (rader.length < 2) return false;
+    const forsta = Number((rader.at(0).querySelectorAll("td").at(8)?.innerText || "0").replace(/\D/g, ""));
+    const sista = Number((rader.at(-1).querySelectorAll("td").at(8)?.innerText || "0").replace(/\D/g, ""));
     return forsta < sista;
   });
   if (behovOmvand) {
@@ -44,21 +57,24 @@ const { chromium } = require("playwright");
       const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
       if (th) th.click();
     });
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(3000);
   }
 
   const lasTabell = () => page.evaluate(() => {
-    return [...document.querySelectorAll("table tbody tr")].map(tr => {
-      const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
-      const strider = Number((td.at(8) || "0").replace(/[^\d\-]/g, "")) || 0;
-      return {
-        spelare: td.at(1) || "",
-        imperium: td.at(2) || "",
-        poang: td.at(3) || "0",
-        pointsChange: td.at(4) || "0",
-        battlesChange: strider
-      };
-    }).filter(r => r.spelare && r.imperium);
+    return [...document.querySelectorAll("table tr")]
+      .filter(tr => tr.querySelectorAll("td").length >= 8)
+      .map(tr => {
+        const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
+        const strider = Number((td.at(8) || "0").replace(/[^\d\-]/g, "")) || 0;
+        return {
+          spelare: td.at(1) || "",
+          imperium: td.at(2) || "",
+          poang: td.at(3) || "0",
+          pointsChange: td.at(4) || "0",
+          battlesChange: strider
+        };
+      })
+      .filter(r => r.spelare && r.imperium);
   });
 
   // 3. Bläddra sida för sida tills BattlesChange når 0 (max 10 sidor som säkerhetsspärr)
