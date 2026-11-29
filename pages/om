@@ -1,0 +1,28 @@
+<div class="panel">
+  <h2 class="info-rubrik">ℹ️ Om FoE Stridsstatistik (SE5)</h2>
+  <p class="info-text">
+    Detta verktyg samlar in och analyserar daglig stridsstatistik för svenska servern <strong>SE5 (East-Nagach)</strong>, 
+    med fokus på att ge ledare och medlemmar snabb överblick över insatser i Imperieslagfälten (ISF) och serverns toppstrid.
+  </p>
+
+  <div class="info-grid">
+    <div class="info-kort">
+      <h4>🎛️ Så styr du kontrollpanelen</h4>
+      <ul class="guide-lista">
+        <li><strong>Säsong & Datum:</strong> Välj hela säsongen eller isolera en enskild dag (sätt samma datum i Från och Till).</li>
+        <li><strong>Stjärna (⭐):</strong> Skriv in ditt imperium för att markera laget och dess spelare i alla listor.</li>
+        <li><strong>Urval & ( ):</strong> Kryssa i specifika imperier för att filtrera, eller kryssa i <b>( )</b> för att sätta lagnamnet inom parentes i chattutskriften.</li>
+        <li><strong>🥊 Duellen:</strong> Jämför två valfria imperier (välj två i listan, annars möter ditt stjärnlag automatiskt ledaren/2:an).</li>
+      </ul>
+    </div>
+
+    <div class="info-kort">
+      <h4>📐 Datakälla & Beräkningar</h4>
+      <ul class="guide-lista">
+        <li><strong>Datakälla:</strong> Baseras på dagliga topp 200-listan från <em>foestats.com</em>. Spelare utanför topp 200 en viss dag syns inte den dagen.</li>
+        <li><strong>⚡ Stridsindex:</strong> Ett viktat mått som kombinerar snittstrider per dag med mediankvoten mellan strider och poängökning (fångar upp aktivt stridande kontra enbart stadsbyggande).</li>
+        <li><strong>⚖️ Lag-snitt:</strong> Visar snittstrider per aktiv medlem och dag (kräver minst 3 aktiva spelare i topp 200) samt lagets procentuella andel av servern.</li>
+      </ul>
+    </div>
+  </div>
+</div>
