@@ -9,9 +9,10 @@ const { chromium } = require("playwright");
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
   });
 
-  console.log("Öppnar foestats.com...");
-  await page.goto("https://foestats.com", { waitUntil: "networkidle", timeout: 60000 });
-  await page.waitForSelector("table tbody tr", { timeout: 25000 });
+  const malUrl = "https://foestats.com" + "/se/se5/players/";
+  console.log("Öppnar " + malUrl);
+  await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForSelector("table tbody tr", { timeout: 30000 });
 
   // 1. Välj 100 rader per sida
   await page.evaluate(() => {
@@ -94,8 +95,7 @@ const { chromium } = require("playwright");
     throw new Error(`Fick bara ut ${allaAktiva.length} aktiva spelare, avbryter för säkerhets skull.`);
   }
 
-  // Svenskt datum (ÅÅÅÅ-MM-DD)
-    // Gårdagens datum (dagens datum - 1) i svensk tidszon (ÅÅÅÅ-MM-DD)
+  // Gårdagens datum (dagens datum - 1) i svensk tidszon (ÅÅÅÅ-MM-DD)
   const igar = new Date(Date.now() - 86400000);
   const svensktDatum = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(igar);
 
