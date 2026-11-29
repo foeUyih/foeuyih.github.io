@@ -15,21 +15,10 @@ const { chromium } = require("playwright");
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
 
-  // Vänta tills tabellen har laddats in med riktiga datarader
   await page.waitForFunction(() => {
     const rader = [...document.querySelectorAll("table tr")];
     return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
   }, { timeout: 30000 });
-
-  // Skriv ut hur rubrikerna och första raden ser ut för enkel felsökning i loggen
-  const tabellInfo = await page.evaluate(() => {
-    const rubriker = [...document.querySelectorAll("table th")].map(th => th.innerText.trim());
-    const forstaRad = [...document.querySelectorAll("table tr")].find(tr => tr.querySelectorAll("td").length > 3);
-    const celler = forstaRad ? [...forstaRad.querySelectorAll("td")].map(td => td.innerText.trim()) : [];
-    return { rubriker, celler };
-  });
-  console.log("Rubriker:", JSON.stringify(tabellInfo.rubriker));
-  console.log("Första raden:", JSON.stringify(tabellInfo.celler));
 
   // 1. Välj 100 rader per sida
   await page.evaluate(() => {
@@ -43,19 +32,20 @@ const { chromium } = require("playwright");
   });
   await page.waitForTimeout(2500);
 
-  // 2. Sortera på BattlesChange (högst först)
+  // 2. Sortera på Battles Change (index 9, högst först)
   await page.evaluate(() => {
     const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
     if (th) th.click();
   });
   await page.waitForTimeout(2500);
 
-  // Kontrollera att högsta stridsvärdet ligger överst, klicka en gång till annars
   const behovOmvand = await page.evaluate(() => {
-    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length > 5);
+    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
     if (rader.length < 2) return false;
-    const forsta = Number((rader.at(0).querySelectorAll("td").at(8)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-    const sista = Number((rader.at(-1).querySelectorAll("td").at(8)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+    const forstaCeller = [...rader.at(0).querySelectorAll("td")];
+    const sistaCeller = [...rader.at(-1).querySelectorAll("td")];
+    const forsta = Number((forstaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+    const sista = Number((sistaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
     return forsta < sista;
   });
 
@@ -67,25 +57,25 @@ const { chromium } = require("playwright");
     await page.waitForTimeout(2500);
   }
 
-  // Hjälpfunktion för att läsa av alla rader på aktuell tabellsida
+  // Hjälpfunktion med exakta kolumnindex: 2=Spelare, 3=Imperium, 4=Poäng, 5=PointsChange, 9=BattlesChange
   const lasTabell = () => page.evaluate(() => {
     return [...document.querySelectorAll("table tr")]
-      .filter(tr => tr.querySelectorAll("td").length >= 8)
+      .filter(tr => tr.querySelectorAll("td").length >= 10)
       .map(tr => {
         const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
-        const strider = Number((td.at(8) || "0").replace(/[^\d\-]/g, "")) || 0;
+        const strider = Number((td.at(9) || "0").replace(/[^\d\-]/g, "")) || 0;
         return {
-          spelare: td.at(1) || "",
-          imperium: td.at(2) || "",
-          poang: td.at(3) || "0",
-          pointsChange: td.at(4) || "0",
+          spelare: td.at(2) || "",
+          imperium: td.at(3) || "",
+          poang: td.at(4) || "0",
+          pointsChange: td.at(5) || "0",
           battlesChange: strider
         };
       })
       .filter(r => r.spelare && r.imperium);
   });
 
-  // 3. Bläddra sida för sida tills BattlesChange når 0 (max 10 sidor)
+  // 3. Bläddra sida för sida tills Battles Change når 0 (max 10 sidor)
   const allaAktiva = [];
   let sidaNr = 1;
 
@@ -127,7 +117,7 @@ const { chromium } = require("playwright");
     throw new Error(`Fick bara ut ${allaAktiva.length} aktiva spelare, avbryter för säkerhets skull.`);
   }
 
-  // Beräkna gårdagens datum (dagens datum - 1) i svensk tidszon (ÅÅÅÅ-MM-DD)
+  // Gårdagens datum (dagens datum - 1) i svensk tidszon (ÅÅÅÅ-MM-DD)
   const igar = new Date(Date.now() - 86400000);
   const svensktDatum = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(igar);
 
@@ -145,4 +135,3 @@ const { chromium } = require("playwright");
   const svarText = await res.text();
   console.log("Svar från databasen:", svarText);
 })();
-
