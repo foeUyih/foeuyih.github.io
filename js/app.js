@@ -3,7 +3,6 @@ let aktivFlik = "imperier";
 function startaApp() {
   if (db.logg.length === 0) return;
 
-  // 1. Fyll säsongsväljaren (senaste säsongen vald som standard)
   const sasongEl = document.getElementById("sasongVal");
   const unikaSasonger = db.sasonger.length > 0
     ? db.sasonger
@@ -17,7 +16,6 @@ function startaApp() {
     uppdateraAllt();
   });
 
-  // 2. Fyll datumväljare och imperie-kryssrutor
   fyllDatumMenyer();
   fyllImperieLista();
 
@@ -66,27 +64,44 @@ function fyllImperieLista() {
   }).join("");
 }
 
-async function visaGuideSida(filNamn, knapp) {
-  if (knapp) {
-    document.querySelectorAll(".guide-filter").forEach(b => b.classList.remove("active"));
-    knapp.classList.add("active");
-  }
-  const malEl = document.getElementById("guideInnehall");
-  if (!malEl) return;
-  malEl.innerHTML = "<div class='panel'>Laddar...</div>";
-  try {
-    const svar = await fetch(`pages/${filNamn}.html?v=` + Date.now());
-    if (!svar.ok) throw new Error("Kunde inte ladda sidan");
-    malEl.innerHTML = await svar.text();
-  } catch (e) {
-    malEl.innerHTML = "<div class='panel'>Kunde inte ladda guiden.</div>";
+function vaxlaHjalp() {
+  const ruta = document.getElementById("panelHjalp");
+  if (ruta) {
+    ruta.style.display = ruta.style.display === "none" ? "block" : "none";
   }
 }
 
-function bytFlik(flik, knapp) {
+function oppnaOmSida() {
+  const guideBtn = document.getElementById("tabGuideBtn");
+  bytFlik("guide", guideBtn, "om");
+}
+
+async function visaGuideSida(filNamn, knapp) {
+  document.querySelectorAll(".guide-filter").forEach(b => b.classList.remove("active"));
+  if (knapp) {
+    knapp.classList.add("active");
+  } else {
+    const match = document.querySelector(`.guide-filter[data-sida="${filNamn}"]`);
+    if (match) match.classList.add("active");
+  }
+
+  const malEl = document.getElementById("guideInnehall");
+  if (!malEl) return;
+  malEl.innerHTML = "<div class='panel'>Laddar...</div>";
+
+  try {
+    const svar = await fetch(`pages/${filNamn}.html?v=` + Date.now());
+    if (!svar.ok) throw new Error(`Kunde inte hitta pages/${filNamn}.html (404)`);
+    malEl.innerHTML = await svar.text();
+  } catch (e) {
+    malEl.innerHTML = `<div class='panel' style='color:#f59e0b;'>⚠️ ${e.message} – kontrollera att filen ligger i mappen <b>pages/</b> med små bokstäver.</div>`;
+  }
+}
+
+function bytFlik(flik, knapp, startGuideSida = "imperium") {
   aktivFlik = flik;
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  knapp.classList.add("active");
+  if (knapp) knapp.classList.add("active");
 
   const utskriftPanel = document.getElementById("utskriftPanel");
   const kurvorVy = document.getElementById("kurvorVy");
@@ -101,10 +116,8 @@ function bytFlik(flik, knapp) {
     if (typeof ritaKurva === "function") ritaKurva();
   } else if (flik === "guide") {
     guideVy.style.display = "block";
-    const aktivKnapp = document.querySelector(".guide-filter.active");
-    visaGuideSida("imperium", aktivKnapp);
-    } 
-  else {
+    visaGuideSida(startGuideSida, null);
+  } else {
     utskriftPanel.style.display = "block";
     uppdateraUtskrift();
   }
@@ -154,12 +167,12 @@ function uppdateraUtskrift() {
 
   let resultat = "";
   if (aktivFlik === "imperier") resultat = skapaImperieRapport(info);
+  else if (aktivFlik === "lageff") resultat = skapaLagEffektivitetRapport(info);
   else if (aktivFlik === "spelare") resultat = skapaSpelarRapport(info);
   else if (aktivFlik === "effektivitet") resultat = skapaEffektivitetsRapport(info);
   else if (aktivFlik === "hojdpunkter") resultat = skapaHojdpunkterRapport(info);
   else if (aktivFlik === "duell") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form") resultat = skapaFormRapport(info);
-  else if (aktivFlik === "lageff") resultat = skapaLagEffektivitetRapport(info);
 
   document.getElementById("utskrift").textContent = resultat;
 }
@@ -172,9 +185,3 @@ function kopieraText() {
     setTimeout(() => { btn.textContent = "📋 Kopiera till spelet"; }, 2500);
   });
 }
-function vaxlaHjalp() {
-  const ruta = document.getElementById("panelHjalp");
-  if (ruta) ruta.style.display = ruta.style.display === "none" ? "block" : "none";
-}
-
-laddaData();
