@@ -50,12 +50,12 @@ const { chromium } = require("playwright");
   const lasTabell = () => page.evaluate(() => {
     return [...document.querySelectorAll("table tbody tr")].map(tr => {
       const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
-      const strider = Number((td[8] || "0").replace(/[^\d\-]/g, "")) || 0;
+      const strider = Number((td.at(8) || "0").replace(/[^\d\-]/g, "")) || 0;
       return {
-        spelare: td[1] || "",
-        imperium: td[2] || "",
-        poang: td[3] || "0",
-        pointsChange: td[4] || "0",
+        spelare: td.at(1) || "",
+        imperium: td.at(2) || "",
+        poang: td.at(3) || "0",
+        pointsChange: td.at(4) || "0",
         battlesChange: strider
       };
     }).filter(r => r.spelare && r.imperium);
@@ -67,6 +67,10 @@ const { chromium } = require("playwright");
 
   while (sidaNr <= 10) {
     const sidRader = await lasTabell();
+    if (sidaNr === 1 && sidRader.length > 0) {
+      console.log("Exempelrad (etta på sidan):", sidRader.at(0));
+    }
+
     const aktivaPaSidan = sidRader.filter(r => r.battlesChange > 0);
     allaAktiva.push(...aktivaPaSidan);
     console.log(`Sida ${sidaNr}: ${aktivaPaSidan.length} av ${sidRader.length} spelare hade >= 1 strid.`);
