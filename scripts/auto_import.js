@@ -1,77 +1,123 @@
-
 const { chromium } = require("playwright");
 
 (async () => {
   const apiUrl = process.env.FOE_API_URL;
-  if (!apiUrl) {
-    throw new Error("Saknar FOE_API_URL i GitHub Secrets!");
-  }
+  if (!apiUrl) throw new Error("Saknar FOE_API_URL i GitHub Secrets!");
 
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({
+    viewport: { width: 1400, height: 900 },
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
   });
 
- // 1. Lyssna efter sidans eget API-anrop mot ://forge-db.com (oavsett sökväg)
-  let fangadApiUrl = null;
+  // Logga alla XHR/Fetch-anrop så vi ser exakt vad sidan gör
+  const apiAnrop = [];
   page.on("request", req => {
-    const url = req.url();
-    if (url.includes("://forge-db.com") && !url.includes("dashboard") && !fangadApiUrl) {
-      fangadApiUrl = url;
-      console.log("Hittade API-URL:", url.split("?").at(0));
+    if (["fetch", "xhr"].includes(req.resourceType())) {
+      apiAnrop.push(req.url());
     }
   });
-  
+
   const malUrl = "https://foestats.com" + "/se/se5/players/";
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.waitForTimeout(4000);
 
-  // Vänta tills sidan gjort sitt API-anrop (max 20 sek)
-  for (let i = 0; i < 40 && !fangadApiUrl; i++) {
+  console.log("Upptäckta XHR/Fetch-anrop:", JSON.stringify(apiAnrop.map(u => u.split("?").at(0))));
+
+  // 1. Stäng eventuell cookie- eller välkomstpopup på riktigt genom att klicka på dess knapp
+  const popupKnappar = page.locator("button, a").filter({
+    hasText: /accept|agree|godkänn|tillåt|ok|got it|close|stäng|continue|fortsätt/i
+  });
+  const antalPopupKnappar = await popupKnappar.count();
+  console.log("Hittade popup/stäng-knappar:", antalPopupKnappar);
+  for (let i = 0; i < Math.min(antalPopupKnappar, 3); i++) {
+    await popupKnappar.nth(i).click({ timeout: 2000 }).catch(() => {});
     await page.waitForTimeout(500);
   }
 
-  if (!fangadApiUrl) {
-    await browser.close();
-    throw new Error("Fångade inget API-anrop från foestats.com!");
+  // Om en .modal-overlay ändå ligger kvar, ta bort den
+  await page.evaluate(() => {
+    document.querySelectorAll(".modal-overlay").forEach(el => el.remove());
+  });
+
+  // Vänta in tabellen
+  await page.waitForSelector("table tbody tr", { timeout: 20000 });
+
+  // 2. Välj 100 rader per sida
+  const select100 = page.locator("select").filter({ has: page.locator('option[value="100"]') }).first();
+  if (await select100.count() > 0) {
+    await select100.selectOption("100");
+    await page.waitForTimeout(2500);
   }
 
-  console.log("Fångade giltig API-länk! Hämtar alla aktiva spelare...");
+  // 3. Sortera på Battles Change (kolumn 9) – klicka 1 gång och kolla ordningen
+  const battlesTh = page.locator('th[data-dt-column="9"], th').filter({ hasText: /battles\s*change/i }).first();
+  if (await battlesTh.count() > 0) {
+    await battlesTh.click();
+    await page.waitForTimeout(2500);
 
-  // 2. Anropa samma API inifrån webbläsaren med limit=1000 och sortering på battles_change
-  const resultat = await page.evaluate(async (basUrl) => {
-    const u = new URL(basUrl);
-    u.searchParams.set("limit", "1000");
-    u.searchParams.set("page", "1");
-    u.searchParams.set("sort", "battles_change");
-    u.searchParams.set("order", "desc");
-    const svar = await fetch(u.toString());
-    return await svar.json();
-  }, fangadApiUrl);
+    const behovOmvand = await page.evaluate(() => {
+      const rader = [...document.querySelectorAll("table tbody tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
+      if (rader.length < 2) return true;
+      const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+      const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+      return forsta <= sista;
+    });
+
+    if (behovOmvand) {
+      await battlesTh.click();
+      await page.waitForTimeout(2500);
+    }
+  }
+
+  const lasTabell = () => page.evaluate(() => {
+    return [...document.querySelectorAll("table tbody tr")]
+      .filter(tr => tr.querySelectorAll("td").length >= 10)
+      .map(tr => {
+        const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
+        const strider = Number((td.at(9) || "0").replace(/[^\d\-]/g, "")) || 0;
+        return {
+          spelare: td.at(2) || "",
+          imperium: td.at(3) || "",
+          poang: td.at(4) || "0",
+          pointsChange: td.at(5) || "0",
+          battlesChange: strider
+        };
+      })
+      .filter(r => r.spelare && r.imperium);
+  });
+
+  // 4. Bläddra sida för sida tills Battles Change når 0
+  const allaAktiva = [];
+  let sidaNr = 1;
+
+  while (sidaNr <= 10) {
+    const sidRader = await lasTabell();
+    if (sidaNr === 1 && sidRader.length > 0) {
+      console.log("Toppspelare efter sortering:", JSON.stringify(sidRader.at(0)));
+    }
+
+    const aktivaPaSidan = sidRader.filter(r => r.battlesChange > 0);
+    allaAktiva.push(...aktivaPaSidan);
+    console.log(`Sida ${sidaNr}: ${aktivaPaSidan.length} av ${sidRader.length} spelare hade >= 1 strid.`);
+
+    if (aktivaPaSidan.length < sidRader.length || sidRader.length === 0) break;
+
+    sidaNr++;
+    const nastaBtn = page.locator("button, a").filter({ hasText: new RegExp(`^${sidaNr}$|next|nästa`, "i") }).first();
+    if (await nastaBtn.count() === 0 || await nastaBtn.isDisabled()) break;
+
+    await nastaBtn.click();
+    await page.waitForTimeout(2500);
+  }
 
   await browser.close();
-
-  const lista = resultat.data || resultat.players || resultat.rows || (Array.isArray(resultat) ? resultat : []);
-  console.log("Antal rader i JSON-svar:", lista.length);
-  if (lista.length > 0) {
-    console.log("Exempelpost:", JSON.stringify(lista.at(0)));
-  }
-
-  const allaAktiva = lista
-    .map(p => ({
-      spelare: String(p.name || p.player_name || "").trim(),
-      imperium: String(p.guild_name || p.guild || "").trim(),
-      poang: String(p.points || "0"),
-      pointsChange: String(p.points_change || "0"),
-      battlesChange: Number(p.battles_change || 0)
-    }))
-    .filter(r => r.spelare && r.imperium && r.battlesChange > 0);
 
   if (allaAktiva.length < 50) {
     throw new Error(`Fick bara ut ${allaAktiva.length} aktiva spelare, avbryter för säkerhets skull.`);
   }
 
-  // Gårdagens datum (dagens datum - 1) i svensk tidszon (ÅÅÅÅ-MM-DD)
   const igar = new Date(Date.now() - 86400000);
   const svensktDatum = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(igar);
 
