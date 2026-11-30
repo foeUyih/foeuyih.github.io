@@ -1,4 +1,4 @@
-javascript
+
 const { chromium } = require("playwright");
 
 (async () => {
