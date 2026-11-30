@@ -2,117 +2,111 @@ const { chromium } = require("playwright");
 
 (async () => {
   const apiUrl = process.env.FOE_API_URL;
-  if (!apiUrl) {
-    throw new Error("Saknar FOE_API_URL i GitHub Secrets!");
-  }
+  if (!apiUrl) throw new Error("Saknar FOE_API_URL i GitHub Secrets!");
 
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
   });
 
+  // Fånga sidans eget anrop till DataTables-API:et (inkl. giltig fs-nyckel och metod)
+  let dtReq = null;
+  page.on("request", req => {
+    if (req.url().includes("/api/datatables/players/se/se5") && !dtReq) {
+      dtReq = {
+        url: req.url(),
+        method: req.method(),
+        postData: req.postData()
+      };
+    }
+  });
+
   const malUrl = "https://foestats.com" + "/se/se5/players/";
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
 
-  await page.waitForFunction(() => {
-    const rader = [...document.querySelectorAll("table tr")];
-    return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
-  }, { timeout: 30000 });
-
-  // 1. Välj 100 rader per sida via DOM (precis som igår!)
-  await page.evaluate(() => {
-    document.querySelectorAll(".modal-overlay").forEach(el => el.remove());
-    const sel = [...document.querySelectorAll("select")].find(s =>
-      [...s.options].some(o => o.value === "100" || o.text.trim() === "100")
-    );
-    if (sel && sel.value !== "100") {
-      sel.value = "100";
-      sel.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-  await page.waitForTimeout(3000);
-
-  // 2. Sortera på Battles Change via DOM (klick 1)
-  await page.evaluate(() => {
-    const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
-    if (th) th.click();
-  });
-  await page.waitForTimeout(3000);
-
-  // Kontrollera om högsta stridsvärdet ligger överst, klicka en gång till annars (<=)
-  const behovOmvand = await page.evaluate(() => {
-    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
-    if (rader.length < 2) return true;
-    const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-    const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-    return forsta <= sista;
-  });
-
-  if (behovOmvand) {
-    await page.evaluate(() => {
-      const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
-      if (th) th.click();
-    });
-    await page.waitForTimeout(3000);
+  // Vänta tills DataTables-anropet har fångats (max 25 sek)
+  for (let i = 0; i < 50 && !dtReq; i++) {
+    await page.waitForTimeout(500);
   }
 
-  // Hjälpfunktion med exakta kolumnindex: 2=Spelare, 3=Imperium, 4=Poäng, 5=PointsChange, 9=BattlesChange
-  const lasTabell = () => page.evaluate(() => {
-    return [...document.querySelectorAll("table tr")]
-      .filter(tr => tr.querySelectorAll("td").length >= 10)
-      .map(tr => {
-        const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
-        const strider = Number((td.at(9) || "0").replace(/[^\d\-]/g, "")) || 0;
-        return {
-          spelare: td.at(2) || "",
-          imperium: td.at(3) || "",
-          poang: td.at(4) || "0",
-          pointsChange: td.at(5) || "0",
-          battlesChange: strider
-        };
-      })
-      .filter(r => r.spelare && r.imperium);
-  });
+  if (!dtReq) {
+    await browser.close();
+    throw new Error("Kunde inte fånga DataTables-anropet från sidan!");
+  }
 
-  // 3. Bläddra sida för sida tills Battles Change når 0 (max 10 sidor)
-  const allaAktiva = [];
-  let sidaNr = 1;
+  console.log("Fångade DataTables-anrop! Metod:", dtReq.method);
 
-  while (sidaNr <= 10) {
-    const sidRader = await lasTabell();
-    if (sidaNr === 1 && sidRader.length > 0) {
-      console.log("Toppspelare efter sortering:", JSON.stringify(sidRader.at(0)));
-    }
+  // Kör ett eget anrop inifrån webbläsaren mot samma slutpunkt med length=1000 & order på kolumn 9 desc
+  const jsonSvar = await page.evaluate(async (reqInfo) => {
+    const u = new URL(reqInfo.url);
 
-    const aktivaPaSidan = sidRader.filter(r => r.battlesChange > 0);
-    allaAktiva.push(...aktivaPaSidan);
-    console.log(`Sida ${sidaNr}: ${aktivaPaSidan.length} av ${sidRader.length} spelare hade >= 1 strid.`);
-
-    if (aktivaPaSidan.length < sidRader.length || sidRader.length === 0) {
-      break;
-    }
-
-    sidaNr++;
-    const klickadeNasta = await page.evaluate((malSida) => {
-      const btn = [...document.querySelectorAll("button, a")].find(b =>
-        b.innerText.trim() === String(malSida) || /next|nästa/i.test(b.innerText)
-      );
-      if (btn && !btn.disabled) {
-        btn.click();
-        return true;
+    if (reqInfo.method === "POST" && reqInfo.postData) {
+      let bodyObj = {};
+      try {
+        bodyObj = JSON.parse(reqInfo.postData);
+      } catch {
+        const params = new URLSearchParams(reqInfo.postData);
+        params.set("length", "1000");
+        params.set("start", "0");
+        params.set("order[column]", "9");
+        params.set("order[dir]", "desc");
+        const r = await fetch(u.toString(), {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+          body: params.toString()
+        });
+        return await r.json();
       }
-      return false;
-    }, sidaNr);
-
-    if (!klickadeNasta) {
-      break;
+      bodyObj.length = 1000;
+      bodyObj.start = 0;
+      bodyObj.order = [{ column: 9, dir: "desc" }];
+      const r = await fetch(u.toString(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(bodyObj)
+      });
+      return await r.json();
+    } else {
+      u.searchParams.set("length", "1000");
+      u.searchParams.set("start", "0");
+      u.searchParams.set("order[column]", "9");
+      u.searchParams.set("order[dir]", "desc");
+      const r = await fetch(u.toString());
+      return await r.json();
     }
-    await page.waitForTimeout(3000);
-  }
+  }, dtReq);
 
   await browser.close();
 
+  const rader = jsonSvar.data || [];
+  console.log("Antal rader hämtade direkt från API:", rader.length);
+  if (rader.length > 0) {
+    console.log("Exempelpost:", JSON.stringify(rader.at(0)));
+  }
+
+  const allaAktiva = rader
+    .map(p => {
+      if (Array.isArray(p)) {
+        return {
+          spelare: String(p.at(2) || "").replace(/<[^>]*>/g, "").trim(),
+          imperium: String(p.at(3) || "").replace(/<[^>]*>/g, "").trim(),
+          poang: String(p.at(4) || "0").replace(/<[^>]*>/g, "").trim(),
+          pointsChange: String(p.at(5) || "0").replace(/<[^>]*>/g, "").trim(),
+          battlesChange: Number(String(p.at(9) || "0").replace(/[^\d\-]/g, "")) || 0
+        };
+      }
+      return {
+        spelare: String(p.name || p.player_name || "").trim(),
+        imperium: String(p.guild_name || p.guild || "").trim(),
+        poang: String(p.points || "0"),
+        pointsChange: String(p.points_change || "0"),
+        battlesChange: Number(p.battles_change || 0)
+      };
+    })
+    .filter(r => r.spelare && r.imperium && r.battlesChange > 0);
+
+  console.log("Antal aktiva spelare (>= 1 strid):", allaAktiva.length);
   if (allaAktiva.length < 50) {
     throw new Error(`Fick bara ut ${allaAktiva.length} aktiva spelare, avbryter för säkerhets skull.`);
   }
