@@ -1,3 +1,4 @@
+javascript
 const { chromium } = require("playwright");
 
 (async () => {
@@ -11,99 +12,59 @@ const { chromium } = require("playwright");
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
   });
 
+  // 1. Lyssna efter sidans eget API-anrop för att fånga den färska fs-nyckeln
+  let fangadApiUrl = null;
+  page.on("request", req => {
+    const url = req.url();
+    if (url.includes("://forge-db.com") && url.includes("players") && !fangadApiUrl) {
+      fangadApiUrl = url;
+    }
+  });
+
   const malUrl = "https://foestats.com" + "/se/se5/players/";
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
 
-  await page.waitForFunction(() => {
-    const rader = [...document.querySelectorAll("table tr")];
-    return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
-  }, { timeout: 30000 });
-
-  // Rensa bort eventuell cookie- eller välkomstpopup (.modal-overlay)
-  await page.evaluate(() => {
-    document.querySelectorAll(".modal-overlay, [class*='modal'], [class*='cookie']").forEach(el => el.remove());
-    document.body.style.overflow = "auto";
-  });
-
-  // 1. Välj 100 rader per sida och vänta tills tabellen faktiskt har > 50 rader
-  const select100 = page.locator("select").filter({ has: page.locator('option[value="100"]') }).first();
-  if (await select100.count() > 0) {
-    await select100.selectOption("100", { force: true });
-    await page.waitForFunction(() => document.querySelectorAll("table tbody tr").length > 50, { timeout: 20000 }).catch(() => {});
+  // Vänta tills sidan gjort sitt API-anrop (max 20 sek)
+  for (let i = 0; i < 40 && !fangadApiUrl; i++) {
+    await page.waitForTimeout(500);
   }
 
-  // 2. Sortera på Battles Change (kolumn 9) och vänta tills toppspelaren har > 50 strider
-  const battlesTh = page.locator('th[data-dt-column="9"], th').filter({ hasText: /battles\s*change/i }).first();
-  if (await battlesTh.count() > 0) {
-    await battlesTh.click({ force: true });
-    await page.waitForTimeout(2000);
-
-    const behovOmvand = await page.evaluate(() => {
-      const rader = [...document.querySelectorAll("table tbody tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
-      if (rader.length < 2) return true;
-      const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-      const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-      return forsta <= sista;
-    });
-
-    if (behovOmvand) {
-      await battlesTh.click({ force: true });
-      await page.waitForFunction(() => {
-        const forstaCeller = [...document.querySelectorAll("table tbody tr:first-child td")];
-        const strider = Number((forstaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-        return strider > 50;
-      }, { timeout: 20000 }).catch(() => {});
-    }
+  if (!fangadApiUrl) {
+    await browser.close();
+    throw new Error("Fångade inget API-anrop från foestats.com!");
   }
 
-  // Hjälpfunktion med exakta kolumnindex: 2=Spelare, 3=Imperium, 4=Poäng, 5=PointsChange, 9=BattlesChange
-  const lasTabell = () => page.evaluate(() => {
-    return [...document.querySelectorAll("table tbody tr")]
-      .filter(tr => tr.querySelectorAll("td").length >= 10)
-      .map(tr => {
-        const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
-        const strider = Number((td.at(9) || "0").replace(/[^\d\-]/g, "")) || 0;
-        return {
-          spelare: td.at(2) || "",
-          imperium: td.at(3) || "",
-          poang: td.at(4) || "0",
-          pointsChange: td.at(5) || "0",
-          battlesChange: strider
-        };
-      })
-      .filter(r => r.spelare && r.imperium);
-  });
+  console.log("Fångade giltig API-länk! Hämtar alla aktiva spelare...");
 
-  // 3. Bläddra sida för sida tills Battles Change når 0 (max 10 sidor)
-  const allaAktiva = [];
-  let sidaNr = 1;
-
-  while (sidaNr <= 10) {
-    const sidRader = await lasTabell();
-    if (sidaNr === 1 && sidRader.length > 0) {
-      console.log("Toppspelare efter sortering:", JSON.stringify(sidRader.at(0)));
-    }
-
-    const aktivaPaSidan = sidRader.filter(r => r.battlesChange > 0);
-    allaAktiva.push(...aktivaPaSidan);
-    console.log(`Sida ${sidaNr}: ${aktivaPaSidan.length} av ${sidRader.length} spelare hade >= 1 strid.`);
-
-    if (aktivaPaSidan.length < sidRader.length || sidRader.length === 0) {
-      break;
-    }
-
-    sidaNr++;
-    const nastaBtn = page.locator("button, a").filter({ hasText: new RegExp(`^${sidaNr}$|next|nästa`, "i") }).first();
-    if (await nastaBtn.count() === 0 || await nastaBtn.isDisabled()) {
-      break;
-    }
-
-    await nastaBtn.click({ force: true });
-    await page.waitForTimeout(2000);
-  }
+  // 2. Anropa samma API inifrån webbläsaren med limit=1000 och sortering på battles_change
+  const resultat = await page.evaluate(async (basUrl) => {
+    const u = new URL(basUrl);
+    u.searchParams.set("limit", "1000");
+    u.searchParams.set("page", "1");
+    u.searchParams.set("sort", "battles_change");
+    u.searchParams.set("order", "desc");
+    const svar = await fetch(u.toString());
+    return await svar.json();
+  }, fangadApiUrl);
 
   await browser.close();
+
+  const lista = resultat.data || resultat.players || resultat.rows || (Array.isArray(resultat) ? resultat : []);
+  console.log("Antal rader i JSON-svar:", lista.length);
+  if (lista.length > 0) {
+    console.log("Exempelpost:", JSON.stringify(lista.at(0)));
+  }
+
+  const allaAktiva = lista
+    .map(p => ({
+      spelare: String(p.name || p.player_name || "").trim(),
+      imperium: String(p.guild_name || p.guild || "").trim(),
+      poang: String(p.points || "0"),
+      pointsChange: String(p.points_change || "0"),
+      battlesChange: Number(p.battles_change || 0)
+    }))
+    .filter(r => r.spelare && r.imperium && r.battlesChange > 0);
 
   if (allaAktiva.length < 50) {
     throw new Error(`Fick bara ut ${allaAktiva.length} aktiva spelare, avbryter för säkerhets skull.`);
