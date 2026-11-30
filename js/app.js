@@ -189,4 +189,5 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 });
 
-const initieraApp = initieraKontroller;
+const startaApp = initieraKontroller;
+
