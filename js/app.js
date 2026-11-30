@@ -1,6 +1,6 @@
 let aktivFlik = "imperier";
 
-function initieraKontroller() {
+function startaApp() {
   const sasongEl = document.getElementById("sasongVal");
   const unikaSasonger = db.sasonger.length > 0
     ? db.sasonger
@@ -67,8 +67,9 @@ function byggImperieLista() {
       </div>`;
   }).join("");
 }
+
 function rensaVal() {
-  document.querySelectorAll(".imp-cb, .imp-par").forEach(cb => cb.checked = false);
+  document.querySelectorAll(".imp-filter, .imp-paren").forEach(cb => cb.checked = false);
   uppdateraRapport();
 }
 
@@ -136,7 +137,6 @@ function uppdateraRapport() {
 
   if (aktivFlik === "kurvor") {
     if (typeof ritaKurvor === "function") ritaKurvor();
-    if (typeof ritaKurva === "function") ritaKurva();
     return;
   }
   if (aktivFlik === "serverpuls") {
@@ -148,51 +148,55 @@ function uppdateraRapport() {
   const sasong = document.getElementById("sasongVal").value;
   const fran = document.getElementById("franDatum").value;
   const till = document.getElementById("tillDatum").value;
-  const minD = fran <= till ? fran : till;
-  const maxD = fran <= till ? till : fran;
+  const franDatum = fran <= till ? fran : till;
+  const tillDatum = fran <= till ? till : fran;
 
-  const allaDagar = [...new Set(db.logg.filter(l => l.sasongId === sasong).map(l => l.datum))].sort();
-  const periodData = db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD);
-  const forraDag = allaDagar[allaDagar.indexOf(minD) - 1] || null;
-  const forraData = forraDag ? db.logg.filter(l => l.sasongId === sasong && l.datum === forraDag) : [];
+  const sasongObj = db.sasonger.find(s => s.id === sasong);
+  const rubrikPeriod = sasongObj?.namn || sasong;
+  const sasongLogg = db.logg.filter(l => l.sasongId === sasong);
+  const periodData = sasongLogg.filter(l => l.datum >= franDatum && l.datum <= tillDatum);
+  const dagData = sasongLogg.filter(l => l.datum === tillDatum);
+  const periodDagar = Math.max(1, new Set(periodData.map(l => l.datum)).size);
+  const arEnskild = franDatum === tillDatum;
 
-  const valdaImp = [...document.querySelectorAll(".imp-cb:checked")].map(cb => cb.value);
-  const parImp = new Set([...document.querySelectorAll(".imp-par:checked")].map(cb => cb.value));
+  const valdaImpIds = [...document.querySelectorAll(".imp-filter:checked")].map(cb => cb.value);
+  const parentesImpIds = [...document.querySelectorAll(".imp-paren:checked")].map(cb => cb.value);
   const stjarnLag = document.getElementById("stjarnLag").value.trim().toLowerCase();
-  const antal = parseInt(document.getElementById("antalTopp").value, 10) || 10;
-  const rubrikDatum = minD === maxD ? minD : `${minD} – ${maxD}`;
+  const antalTopp = parseInt(document.getElementById("antalTopp").value, 10) || 10;
 
-  const ctx = { sasong, minD, maxD, periodData, forraData, valdaImp, parImp, stjarnLag, antal, rubrikDatum, arEnDag: minD === maxD };
+  const info = {
+    sasongLogg,
+    periodData,
+    dagData,
+    franDatum,
+    tillDatum,
+    periodDagar,
+    arEnskild,
+    rubrikPeriod,
+    valdaImpIds,
+    parentesImpIds,
+    antalTopp,
+    stjarnLag
+  };
+
   let resultat = "";
-
-  if (aktivFlik === "imperier" && typeof genereraImperieRapport === "function") {
-    resultat = genereraImperieRapport(ctx);
-  } else if (aktivFlik === "lageff" && typeof genereraLagSnittRapport === "function") {
-    resultat = genereraLagSnittRapport(ctx);
-  } else if (aktivFlik === "spelare" && typeof genereraSpelarRapport === "function") {
-    resultat = genereraSpelarRapport(ctx);
-  } else if (aktivFlik === "effektivitet" && typeof genereraStridsindexRapport === "function") {
-    resultat = genereraStridsindexRapport(ctx);
-  } else if (aktivFlik === "hojdpunkter" && typeof genereraHojdpunkterRapport === "function") {
-    resultat = genereraHojdpunkterRapport(ctx);
-  } else if (aktivFlik === "duell" && typeof genereraDuellRapport === "function") {
-    resultat = genereraDuellRapport(ctx);
-  } else if (aktivFlik === "form" && typeof genereraFormkurvaRapport === "function") {
-    resultat = genereraFormkurvaRapport(ctx);
+  if (aktivFlik === "imperier" && typeof skapaImperieRapport === "function") {
+    resultat = skapaImperieRapport(info);
+  } else if (aktivFlik === "lageff" && typeof skapaLagEffektivitetRapport === "function") {
+    resultat = skapaLagEffektivitetRapport(info);
+  } else if (aktivFlik === "spelare" && typeof skapaSpelarRapport === "function") {
+    resultat = skapaSpelarRapport(info);
+  } else if (aktivFlik === "effektivitet" && typeof skapaEffektivitetsRapport === "function") {
+    resultat = skapaEffektivitetsRapport(info);
+  } else if (aktivFlik === "hojdpunkter" && typeof skapaHojdpunkterRapport === "function") {
+    resultat = skapaHojdpunkterRapport(info);
+  } else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") {
+    resultat = skapaDuellRapport(info);
+  } else if (aktivFlik === "form" && typeof skapaFormRapport === "function") {
+    resultat = skapaFormRapport(info);
   }
 
-  if (resultat) {
-    document.getElementById("utskrift").innerText = resultat;
-  }
+  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  if (typeof hamtaData === "function") {
-    hamtaData();
-  } else if (typeof laddaData === "function") {
-    laddaData();
-  }
-});
-
-const startaApp = initieraKontroller;
-
+window.addEventListener("DOMContentLoaded", laddaData);
