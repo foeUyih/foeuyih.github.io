@@ -95,7 +95,7 @@
       <button class="tab-btn" onclick="bytFlik('duell', this)">Duellen</button>
       <button class="tab-btn" onclick="bytFlik('form', this)">Formkurvan</button>
       <button class="tab-btn" onclick="bytFlik('kurvor', this)">Stridskurvor</button>
-      <button class="tab" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
+      <button class="tab-btn" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
       <button class="tab-btn" id="tabGuideBtn" onclick="bytFlik('guide', this)">Guide</button>
     </div>
 
@@ -117,20 +117,20 @@
       <div class="chart-container"></div>
     </div>
 
-    <!-- SERVERPULS (SEPARAT FLIK) -->
-  <div id="tab-serverpuls" class="card hidden">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-      <h2 style="margin:0;">💓 Serverpuls – SE5</h2>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button type="button" class="btn-mini puls-mode active" onclick="bytPulsKurva('serverTotal', this)">⚔️ Totalstrider / dag</button>
-        <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSpelare', this)">👥 Aktiva krigare / dag</button>
-        <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSnitt', this)">🎯 Snitt / krigare</button>
+ <!-- SERVERPULS (SEPARAT FLIK) -->
+    <div id="serverpulsVy" class="panel flik-innehall" style="display: none;">
+      <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap;">
+        <h2 class="info-rubrik" style="margin:0;">💓 Serverpuls – SE5</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini puls-mode active" onclick="bytPulsKurva('serverTotal', this)">⚔️ Totalstrider / dag</button>
+          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSpelare', this)">👥 Aktiva krigare / dag</button>
+          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSnitt', this)">🎯 Snitt / krigare</button>
+        </div>
       </div>
+      <p style="margin:0 0 12px 0; font-size:0.84rem; color:#94a3b8;">Följer serverns totala stridsaktivitet över tid (alla aktiva spelare ≥ 1 strid/dag).</p>
+      <div id="pulsLegend" class="chart-legend"></div>
+      <div id="pulsContainer" class="chart-container"></div>
     </div>
-    <p class="sub" style="margin-bottom:10px;">Följer serverns totala stridsaktivitet över tid (alla aktiva spelare ≥ 1 strid/dag).</p>
-    <div id="pulsLegend" class="chart-legend"></div>
-    <div id="pulsContainer" style="width:100%; overflow-x:auto;"></div>
-  </div>
     
     <!-- GUIDE & INFO -->
     <div id="guideVy" style="display: none;">
