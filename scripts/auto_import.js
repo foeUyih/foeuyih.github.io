@@ -20,42 +20,41 @@ const { chromium } = require("playwright");
     return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
   }, { timeout: 30000 });
 
-  // 1. Välj 100 rader per sida
-  await page.evaluate(() => {
-    const sel = [...document.querySelectorAll("select")].find(s =>
-      [...s.options].some(o => o.value === "100" || o.text.trim() === "100")
-    );
-    if (sel && sel.value !== "100") {
-      sel.value = "100";
-      sel.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-  await page.waitForTimeout(2500);
+  // 1. Välj 100 rader per sida och invänta API-svaret
+  const select100 = page.locator("select").filter({ has: page.locator('option[value="100"]') }).first();
+  if (await select100.count() > 0) {
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
+      select100.selectOption("100")
+    ]);
+    await page.waitForTimeout(1000);
+  }
 
-  // 2. Sortera på Battles Change (index 9, högst först)
-  await page.evaluate(() => {
-    const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
-    if (th) th.click();
-  });
-  await page.waitForTimeout(2500);
+  // 2. Klicka på kolumnrubriken "Battles Change" och invänta API-svaret
+  const battlesTh = page.locator("th").filter({ hasText: /battles\s*change/i }).first();
+  if (await battlesTh.count() > 0) {
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
+      battlesTh.click()
+    ]);
+    await page.waitForTimeout(1000);
 
-  const behovOmvand = await page.evaluate(() => {
-    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
-    if (rader.length < 2) return true;
-    const forstaCeller = [...rader.at(0).querySelectorAll("td")];
-    const sistaCeller = [...rader.at(-1).querySelectorAll("td")];
-    const forsta = Number((forstaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-    const sista = Number((sistaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-    return forsta <= sista;
-  });
-
-
-  if (behovOmvand) {
-    await page.evaluate(() => {
-      const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
-      if (th) th.click();
+    // Dubbelkolla att högsta värdet ligger överst, klicka en gång till annars
+    const behovOmvand = await page.evaluate(() => {
+      const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
+      if (rader.length < 2) return true;
+      const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+      const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+      return forsta <= sista;
     });
-    await page.waitForTimeout(2500);
+
+    if (behovOmvand) {
+      await Promise.all([
+        page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
+        battlesTh.click()
+      ]);
+      await page.waitForTimeout(1000);
+    }
   }
 
   // Hjälpfunktion med exakta kolumnindex: 2=Spelare, 3=Imperium, 4=Poäng, 5=PointsChange, 9=BattlesChange
@@ -95,21 +94,16 @@ const { chromium } = require("playwright");
     }
 
     sidaNr++;
-    const klickadeNasta = await page.evaluate((malSida) => {
-      const btn = [...document.querySelectorAll("button, a")].find(b =>
-        b.innerText.trim() === String(malSida) || /next|nästa/i.test(b.innerText)
-      );
-      if (btn && !btn.disabled) {
-        btn.click();
-        return true;
-      }
-      return false;
-    }, sidaNr);
-
-    if (!klickadeNasta) {
+    const nastaBtn = page.locator("button, a").filter({ hasText: new RegExp(`^${sidaNr}$|next|nästa`, "i") }).first();
+    if (await nastaBtn.count() === 0 || await nastaBtn.isDisabled()) {
       break;
     }
-    await page.waitForTimeout(2500);
+
+    await Promise.all([
+      page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
+      nastaBtn.click()
+    ]);
+    await page.waitForTimeout(1000);
   }
 
   await browser.close();
