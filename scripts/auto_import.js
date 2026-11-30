@@ -12,15 +12,16 @@ const { chromium } = require("playwright");
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
   });
 
-  // 1. Lyssna efter sidans eget API-anrop för att fånga den färska fs-nyckeln
+ // 1. Lyssna efter sidans eget API-anrop mot ://forge-db.com (oavsett sökväg)
   let fangadApiUrl = null;
   page.on("request", req => {
     const url = req.url();
-    if (url.includes("://forge-db.com") && url.includes("players") && !fangadApiUrl) {
+    if (url.includes("://forge-db.com") && !url.includes("dashboard") && !fangadApiUrl) {
       fangadApiUrl = url;
+      console.log("Hittade API-URL:", url.split("?").at(0));
     }
   });
-
+  
   const malUrl = "https://foestats.com" + "/se/se5/players/";
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
