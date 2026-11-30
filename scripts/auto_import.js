@@ -2,77 +2,64 @@ const { chromium } = require("playwright");
 
 (async () => {
   const apiUrl = process.env.FOE_API_URL;
-  if (!apiUrl) throw new Error("Saknar FOE_API_URL i GitHub Secrets!");
+  if (!apiUrl) {
+    throw new Error("Saknar FOE_API_URL i GitHub Secrets!");
+  }
 
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({
-    viewport: { width: 1400, height: 900 },
     userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-  });
-
-  // Logga alla XHR/Fetch-anrop så vi ser exakt vad sidan gör
-  const apiAnrop = [];
-  page.on("request", req => {
-    if (["fetch", "xhr"].includes(req.resourceType())) {
-      apiAnrop.push(req.url());
-    }
   });
 
   const malUrl = "https://foestats.com" + "/se/se5/players/";
   console.log("Öppnar " + malUrl);
   await page.goto(malUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
-  await page.waitForTimeout(4000);
 
-  console.log("Upptäckta XHR/Fetch-anrop:", JSON.stringify(apiAnrop.map(u => u.split("?").at(0))));
+  await page.waitForFunction(() => {
+    const rader = [...document.querySelectorAll("table tr")];
+    return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
+  }, { timeout: 30000 });
 
-  // 1. Stäng eventuell cookie- eller välkomstpopup på riktigt genom att klicka på dess knapp
-  const popupKnappar = page.locator("button, a").filter({
-    hasText: /accept|agree|godkänn|tillåt|ok|got it|close|stäng|continue|fortsätt/i
-  });
-  const antalPopupKnappar = await popupKnappar.count();
-  console.log("Hittade popup/stäng-knappar:", antalPopupKnappar);
-  for (let i = 0; i < Math.min(antalPopupKnappar, 3); i++) {
-    await popupKnappar.nth(i).click({ timeout: 2000 }).catch(() => {});
-    await page.waitForTimeout(500);
-  }
-
-  // Om en .modal-overlay ändå ligger kvar, ta bort den
+  // 1. Välj 100 rader per sida via DOM (precis som igår!)
   await page.evaluate(() => {
     document.querySelectorAll(".modal-overlay").forEach(el => el.remove());
+    const sel = [...document.querySelectorAll("select")].find(s =>
+      [...s.options].some(o => o.value === "100" || o.text.trim() === "100")
+    );
+    if (sel && sel.value !== "100") {
+      sel.value = "100";
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+  });
+  await page.waitForTimeout(3000);
+
+  // 2. Sortera på Battles Change via DOM (klick 1)
+  await page.evaluate(() => {
+    const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
+    if (th) th.click();
+  });
+  await page.waitForTimeout(3000);
+
+  // Kontrollera om högsta stridsvärdet ligger överst, klicka en gång till annars (<=)
+  const behovOmvand = await page.evaluate(() => {
+    const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
+    if (rader.length < 2) return true;
+    const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+    const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+    return forsta <= sista;
   });
 
-  // Vänta in tabellen
-  await page.waitForSelector("table tbody tr", { timeout: 20000 });
-
-  // 2. Välj 100 rader per sida
-  const select100 = page.locator("select").filter({ has: page.locator('option[value="100"]') }).first();
-  if (await select100.count() > 0) {
-    await select100.selectOption("100");
-    await page.waitForTimeout(2500);
-  }
-
-  // 3. Sortera på Battles Change (kolumn 9) – klicka 1 gång och kolla ordningen
-  const battlesTh = page.locator('th[data-dt-column="9"], th').filter({ hasText: /battles\s*change/i }).first();
-  if (await battlesTh.count() > 0) {
-    await battlesTh.click();
-    await page.waitForTimeout(2500);
-
-    const behovOmvand = await page.evaluate(() => {
-      const rader = [...document.querySelectorAll("table tbody tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
-      if (rader.length < 2) return true;
-      const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-      const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
-      return forsta <= sista;
+  if (behovOmvand) {
+    await page.evaluate(() => {
+      const th = [...document.querySelectorAll("th")].find(h => /battles\s*change/i.test(h.innerText));
+      if (th) th.click();
     });
-
-    if (behovOmvand) {
-      await battlesTh.click();
-      await page.waitForTimeout(2500);
-    }
+    await page.waitForTimeout(3000);
   }
 
+  // Hjälpfunktion med exakta kolumnindex: 2=Spelare, 3=Imperium, 4=Poäng, 5=PointsChange, 9=BattlesChange
   const lasTabell = () => page.evaluate(() => {
-    return [...document.querySelectorAll("table tbody tr")]
+    return [...document.querySelectorAll("table tr")]
       .filter(tr => tr.querySelectorAll("td").length >= 10)
       .map(tr => {
         const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
@@ -88,7 +75,7 @@ const { chromium } = require("playwright");
       .filter(r => r.spelare && r.imperium);
   });
 
-  // 4. Bläddra sida för sida tills Battles Change når 0
+  // 3. Bläddra sida för sida tills Battles Change når 0 (max 10 sidor)
   const allaAktiva = [];
   let sidaNr = 1;
 
@@ -102,14 +89,26 @@ const { chromium } = require("playwright");
     allaAktiva.push(...aktivaPaSidan);
     console.log(`Sida ${sidaNr}: ${aktivaPaSidan.length} av ${sidRader.length} spelare hade >= 1 strid.`);
 
-    if (aktivaPaSidan.length < sidRader.length || sidRader.length === 0) break;
+    if (aktivaPaSidan.length < sidRader.length || sidRader.length === 0) {
+      break;
+    }
 
     sidaNr++;
-    const nastaBtn = page.locator("button, a").filter({ hasText: new RegExp(`^${sidaNr}$|next|nästa`, "i") }).first();
-    if (await nastaBtn.count() === 0 || await nastaBtn.isDisabled()) break;
+    const klickadeNasta = await page.evaluate((malSida) => {
+      const btn = [...document.querySelectorAll("button, a")].find(b =>
+        b.innerText.trim() === String(malSida) || /next|nästa/i.test(b.innerText)
+      );
+      if (btn && !btn.disabled) {
+        btn.click();
+        return true;
+      }
+      return false;
+    }, sidaNr);
 
-    await nastaBtn.click();
-    await page.waitForTimeout(2500);
+    if (!klickadeNasta) {
+      break;
+    }
+    await page.waitForTimeout(3000);
   }
 
   await browser.close();
@@ -118,6 +117,7 @@ const { chromium } = require("playwright");
     throw new Error(`Fick bara ut ${allaAktiva.length} aktiva spelare, avbryter för säkerhets skull.`);
   }
 
+  // Gårdagens datum (dagens datum - 1) i svensk tidszon (ÅÅÅÅ-MM-DD)
   const igar = new Date(Date.now() - 86400000);
   const svensktDatum = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(igar);
 
