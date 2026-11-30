@@ -20,35 +20,27 @@ const { chromium } = require("playwright");
     return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
   }, { timeout: 30000 });
 
-  // Rensa bort eventuell cookie- eller välkomstpopup (.modal-overlay) som täcker sidan
+  // Rensa bort eventuell cookie- eller välkomstpopup (.modal-overlay)
   await page.evaluate(() => {
     document.querySelectorAll(".modal-overlay, [class*='modal'], [class*='cookie']").forEach(el => el.remove());
     document.body.style.overflow = "auto";
   });
-  await page.waitForTimeout(500);
 
-  // 1. Välj 100 rader per sida och invänta API-svaret
+  // 1. Välj 100 rader per sida och vänta tills tabellen faktiskt har > 50 rader
   const select100 = page.locator("select").filter({ has: page.locator('option[value="100"]') }).first();
   if (await select100.count() > 0) {
-    await Promise.all([
-      page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-      select100.selectOption("100", { force: true })
-    ]);
-    await page.waitForTimeout(1000);
+    await select100.selectOption("100", { force: true });
+    await page.waitForFunction(() => document.querySelectorAll("table tbody tr").length > 50, { timeout: 20000 }).catch(() => {});
   }
 
-  // 2. Klicka på kolumnrubriken "Battles Change" och invänta API-svaret
-  const battlesTh = page.locator("th").filter({ hasText: /battles\s*change/i }).first();
+  // 2. Sortera på Battles Change (kolumn 9) och vänta tills toppspelaren har > 50 strider
+  const battlesTh = page.locator('th[data-dt-column="9"], th').filter({ hasText: /battles\s*change/i }).first();
   if (await battlesTh.count() > 0) {
-    await Promise.all([
-      page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-      battlesTh.click({ force: true })
-    ]);
-    await page.waitForTimeout(1000);
+    await battlesTh.click({ force: true });
+    await page.waitForTimeout(2000);
 
-    // Dubbelkolla att högsta värdet ligger överst, klicka en gång till annars
     const behovOmvand = await page.evaluate(() => {
-      const rader = [...document.querySelectorAll("table tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
+      const rader = [...document.querySelectorAll("table tbody tr")].filter(tr => tr.querySelectorAll("td").length >= 10);
       if (rader.length < 2) return true;
       const forsta = Number(([...rader.at(0).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
       const sista = Number(([...rader.at(-1).querySelectorAll("td")].at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
@@ -56,17 +48,18 @@ const { chromium } = require("playwright");
     });
 
     if (behovOmvand) {
-      await Promise.all([
-        page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-        battlesTh.click({ force: true })
-      ]);
-      await page.waitForTimeout(1000);
+      await battlesTh.click({ force: true });
+      await page.waitForFunction(() => {
+        const forstaCeller = [...document.querySelectorAll("table tbody tr:first-child td")];
+        const strider = Number((forstaCeller.at(9)?.innerText || "0").replace(/[^\d\-]/g, "")) || 0;
+        return strider > 50;
+      }, { timeout: 20000 }).catch(() => {});
     }
   }
 
   // Hjälpfunktion med exakta kolumnindex: 2=Spelare, 3=Imperium, 4=Poäng, 5=PointsChange, 9=BattlesChange
   const lasTabell = () => page.evaluate(() => {
-    return [...document.querySelectorAll("table tr")]
+    return [...document.querySelectorAll("table tbody tr")]
       .filter(tr => tr.querySelectorAll("td").length >= 10)
       .map(tr => {
         const td = [...tr.querySelectorAll("td")].map(c => c.innerText.trim());
@@ -106,11 +99,8 @@ const { chromium } = require("playwright");
       break;
     }
 
-    await Promise.all([
-      page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-      nastaBtn.click({ force: true })
-    ]);
-    await page.waitForTimeout(1000);
+    await nastaBtn.click({ force: true });
+    await page.waitForTimeout(2000);
   }
 
   await browser.close();
