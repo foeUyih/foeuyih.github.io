@@ -8,8 +8,11 @@ function startaApp() {
     ? db.sasonger
     : [...new Set(db.logg.map(l => l.sasongId))].map(id => ({ id, namn: id }));
 
-  sasongEl.innerHTML = unikaSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`).join("");
-  sasongEl.value = unikaSasonger.at(-1).id;
+  // Vänd ordningen så att nyaste (aktuell) säsong hamnar överst och väljs som default
+  const sorteradeSasonger = [...unikaSasonger].reverse();
+  sasongEl.innerHTML = sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`).join("");
+  sasongEl.value = sorteradeSasonger.at(0).id;
+
 
   sasongEl.addEventListener("change", () => {
     fyllDatumMenyer();
