@@ -20,12 +20,19 @@ const { chromium } = require("playwright");
     return rader.length > 2 && (rader.at(1)?.innerText || "").trim().length > 0;
   }, { timeout: 30000 });
 
+  // Rensa bort eventuell cookie- eller välkomstpopup (.modal-overlay) som täcker sidan
+  await page.evaluate(() => {
+    document.querySelectorAll(".modal-overlay, [class*='modal'], [class*='cookie']").forEach(el => el.remove());
+    document.body.style.overflow = "auto";
+  });
+  await page.waitForTimeout(500);
+
   // 1. Välj 100 rader per sida och invänta API-svaret
   const select100 = page.locator("select").filter({ has: page.locator('option[value="100"]') }).first();
   if (await select100.count() > 0) {
     await Promise.all([
       page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-      select100.selectOption("100")
+      select100.selectOption("100", { force: true })
     ]);
     await page.waitForTimeout(1000);
   }
@@ -35,7 +42,7 @@ const { chromium } = require("playwright");
   if (await battlesTh.count() > 0) {
     await Promise.all([
       page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-      battlesTh.click()
+      battlesTh.click({ force: true })
     ]);
     await page.waitForTimeout(1000);
 
@@ -51,7 +58,7 @@ const { chromium } = require("playwright");
     if (behovOmvand) {
       await Promise.all([
         page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-        battlesTh.click()
+        battlesTh.click({ force: true })
       ]);
       await page.waitForTimeout(1000);
     }
@@ -101,7 +108,7 @@ const { chromium } = require("playwright");
 
     await Promise.all([
       page.waitForResponse(r => r.url().includes("://forge-db.com") && r.status() === 200, { timeout: 20000 }).catch(() => {}),
-      nastaBtn.click()
+      nastaBtn.click({ force: true })
     ]);
     await page.waitForTimeout(1000);
   }
