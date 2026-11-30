@@ -182,3 +182,70 @@ function ritaKurva() {
     <p style="font-size:0.78rem; color:#64748b; margin:8px 0 0 0;">💡 Klicka på ett namn ovanför grafen för att tända/släcka kurvan (dubbelklicka för att isolera en kurva). Y-axeln skalas automatiskt.</p>
   `;
 }
+let aktivPulsKurva = "serverTotal";
+
+function bytPulsKurva(lage, btn) {
+  aktivPulsKurva = lage;
+  document.querySelectorAll(".puls-mode").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  ritaServerpuls();
+}
+
+function ritaServerpuls() {
+  const container = document.getElementById("pulsContainer");
+  const legendEl = document.getElementById("pulsLegend");
+  if (!container) return;
+
+  // Använd dagar från 2026-11-28 och framåt (där samtliga ~500 aktiva krigare är loggade)
+  // så att grafen får en helt rättvis mätserie utan hopp från gamla Topp 200-dagar
+  const allaDagar = [...new Set(db.logg.map(l => l.datum))].sort();
+  const komplettaDagar = allaDagar.filter(d => d >= "2026-11-28");
+  const datumLista = komplettaDagar.length >= 2 ? komplettaDagar : allaDagar;
+
+  if (datumLista.length === 0) {
+    container.innerHTML = "<p class='sub'>Ingen stridsdata tillgänglig ännu.</p>";
+    return;
+  }
+
+  const dagStat = {};
+  datumLista.forEach(d => {
+    dagStat[d] = { strider: 0, spelare: new Set() };
+  });
+
+  db.logg.forEach(r => {
+    if (dagStat[r.datum]) {
+      dagStat[r.datum].strider += r.strider;
+      if (r.strider > 0) dagStat[r.datum].spelare.add(r.spelareId);
+    }
+  });
+
+  let titel = "⚔️ Totalstrider på servern per dag";
+  let farg = "#ef4444";
+  let varden = datumLista.map(d => dagStat[d].strider);
+
+  if (aktivPulsKurva === "serverSpelare") {
+    titel = "👥 Antal aktiva krigare per dag (≥ 1 strid)";
+    farg = "#38bdf8";
+    varden = datumLista.map(d => dagStat[d].spelare.size);
+  } else if (aktivPulsKurva === "serverSnitt") {
+    titel = "🎯 Snitt antal strider per aktiv krigare";
+    farg = "#f59e0b";
+    varden = datumLista.map(d => {
+      const ant = dagStat[d].spelare.size;
+      return ant > 0 ? Math.round(dagStat[d].strider / ant) : 0;
+    });
+  }
+
+  if (legendEl) {
+    legendEl.innerHTML = `<span class="legend-item active" style="border-color:${farg}; color:#fff;">
+      <span class="legend-dot" style="background:${farg};"></span>${titel}
+    </span>`;
+  }
+
+  ritaSvgLinjediagram(container, datumLista, [{
+    id: aktivPulsKurva,
+    namn: titel,
+    farg,
+    varden
+  }]);
+}
