@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
   if (await acceptBtn.isVisible()) {
     console.log("Klickar på Accept i cookie-popupen...");
     await acceptBtn.click();
-    await page.waitForTimeout(1500);
+    await page.waitForTimeout(2000);
   }
   const cancelBtn = page.locator("button.close-btn").first();
   if (await cancelBtn.isVisible()) {
@@ -29,9 +29,13 @@ const { chromium } = require("playwright");
     await page.waitForTimeout(1000);
   }
 
-  // 2. Välj 100 rader per sida via det exakta ID:t #dt-length-0
-  console.log("Väljer 100 rader i #dt-length-0...");
-  await page.selectOption("#dt-length-0", "100");
+  // Vänta tills tabellens längdväljare dyker upp efter att sidan laddat om
+  const lengthSel = page.locator('select[id^="dt-length-"]').first();
+  await lengthSel.waitFor({ state: "visible", timeout: 30000 });
+
+  // 2. Välj 100 rader per sida
+  console.log("Väljer 100 rader...");
+  await lengthSel.selectOption("100");
   await page.waitForFunction(() => document.querySelectorAll("table tbody tr").length > 50, { timeout: 20000 });
 
   // 3. Klicka på kolumn 9 (Battles Change) och vänta tills listan vänds med flest strider överst
