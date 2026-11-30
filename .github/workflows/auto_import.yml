@@ -2,10 +2,9 @@ name: Automatisk FoE Import
 
 on:
   schedule:
-    # Kör varje morgon kl 06:45 UTC (07:45 svensk vintertid / 08:45 sommartid)
-    - cron: '45 6 * * *'
+    # Kör varje morgon kl 08:15 UTC (09:15 svensk vintertid / 10:15 sommartid)
+    - cron: '15 8 * * *'
   workflow_dispatch:
-
 jobs:
   importera:
     runs-on: ubuntu-latest
