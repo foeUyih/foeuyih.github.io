@@ -54,16 +54,10 @@ function byggImperieLista() {
 
   container.innerHTML = sorterade.map(id => {
     const namn = db.imperier[id]?.namn || id;
-     return `
-      <div class="imp-chip" data-id="${id}" style="display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
-        <label class="main-lbl" title="Visa i lista/graf" style="display:inline-flex; align-items:center; gap:4px; margin:0; cursor:pointer;">
-          <input type="checkbox" class="imp-filter" value="${id}" onchange="uppdateraRapport()" style="width:auto; margin:0;">
-          <span>${namn}</span>
-        </label>
-        <label class="par-lbl" title="Sätt ( ) runt namnet vid kopiering" style="display:inline-flex; align-items:center; gap:3px; margin:0; cursor:pointer; opacity:0.8;">
-          <input type="checkbox" class="imp-paren" value="${id}" onchange="uppdateraRapport()" style="width:auto; margin:0;">
-          <span>( )</span>
-        </label>
+    return `
+      <div class="imp-rad">
+        <label><input type="checkbox" class="imp-filter" value="${id}" onchange="uppdateraRapport()"> ${namn}</label>
+        <label title="Sätt ( ) runt namnet vid kopiering"><input type="checkbox" class="imp-paren" value="${id}" onchange="uppdateraRapport()"> ( )</label>
       </div>`;
   }).join("");
 }
