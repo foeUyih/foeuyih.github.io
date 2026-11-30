@@ -1,20 +1,33 @@
-function startaApp() {
+let aktivFlik = "imperier";
+
+function initieraKontroller() {
   const sasongEl = document.getElementById("sasongVal");
   const unikaSasonger = db.sasonger.length > 0
     ? db.sasonger
     : [...new Set(db.logg.map(l => l.sasongId))].map(id => ({ id, namn: id }));
 
-  // Vänd ordningen så att nyaste (aktuell) säsong hamnar överst och väljs som default
+  // Vänd ordningen så att nyaste (aktuell) säsong hamnar överst och väljs som standard
   const sorteradeSasonger = [...unikaSasonger].reverse();
   sasongEl.innerHTML = sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`).join("");
-  sasongEl.value = sorteradeSasonger.at(0).id;
+  sasongEl.value = sorteradeSasonger.at(0)?.id || "";
 
-  fyllDatumMenyer();
-  byggImperieValjare();
-  uppdateraAllt();
+  sasongEl.onchange = () => {
+    uppdateraDatumMenyer();
+    byggImperieLista();
+    uppdateraRapport();
+  };
+
+  document.getElementById("franDatum").onchange = uppdateraRapport;
+  document.getElementById("tillDatum").onchange = uppdateraRapport;
+  document.getElementById("stjarnLag").oninput = uppdateraRapport;
+  document.getElementById("antalTopp").oninput = uppdateraRapport;
+
+  uppdateraDatumMenyer();
+  byggImperieLista();
+  uppdateraRapport();
 }
 
-function fyllDatumMenyer() {
+function uppdateraDatumMenyer() {
   const valdSasong = document.getElementById("sasongVal").value;
   const dagar = [...new Set(db.logg.filter(l => l.sasongId === valdSasong).map(l => l.datum))].sort();
   const franEl = document.getElementById("franDatum");
@@ -24,117 +37,154 @@ function fyllDatumMenyer() {
   tillEl.innerHTML = dagar.map(d => `<option value="${d}">${d}</option>`).join("");
 
   if (dagar.length > 0) {
-    franEl.value = dagar[0];
-    tillEl.value = dagar[dagar.length - 1];
+    franEl.value = dagar.at(0);
+    tillEl.value = dagar.at(-1);
   }
 }
 
-function byggImperieValjare() {
+function byggImperieLista() {
   const valdSasong = document.getElementById("sasongVal").value;
   const impSum = {};
   db.logg.filter(l => l.sasongId === valdSasong).forEach(l => {
     impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
   });
 
-  const sorteradeImp = Object.keys(impSum).sort((a, b) => impSum[b] - impSum[a]);
-  const container = document.getElementById("impCheckboxes");
+  const sorterade = Object.keys(impSum).sort((a, b) => impSum[b] - impSum[a]);
+  const container = document.getElementById("imperieLista");
 
-  container.innerHTML = sorteradeImp.map(id => {
+  container.innerHTML = sorterade.map(id => {
     const namn = db.imperier[id]?.namn || id;
     return `
-      <div class="imp-chip" data-id="${id}">
-        <label class="main-lbl" title="Visa i lista/graf">
-          <input type="checkbox" class="imp-filter" value="${id}" onchange="uppdateraAllt()">
-          <span>${namn}</span>
-        </label>
-        <label class="par-lbl" title="Sätt ( ) runt namnet vid kopiering">
-          <input type="checkbox" class="imp-paren" value="${id}">
-          <span>( )</span>
-        </label>
+      <div class="imp-item">
+        <label><input type="checkbox" class="imp-cb" value="${id}" onchange="uppdateraRapport()"> ${namn}</label>
+        <label class="par-cb" title="Parentes vid kopiering"><input type="checkbox" class="imp-par" value="${id}" onchange="uppdateraRapport()"> ( )</label>
       </div>`;
   }).join("");
 }
 
-function rensaImperieVal() {
-  document.querySelectorAll(".imp-filter, .imp-paren").forEach(cb => cb.checked = false);
-  uppdateraAllt();
-}
-
-function hamtaFiltreradData() {
-  const sasong = document.getElementById("sasongVal").value;
-  const fran = document.getElementById("franDatum").value;
-  const till = document.getElementById("tillDatum").value;
-
-  const allaDagar = [...new Set(db.logg.filter(l => l.sasongId === sasong).map(l => l.datum))].sort();
-  const minD = fran <= till ? fran : till;
-  const maxD = fran <= till ? till : fran;
-
-  const periodData = db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD);
-  const forraDatum = allaDagar[allaDagar.indexOf(minD) - 1] || null;
-  const forraData = forraDatum ? db.logg.filter(l => l.sasongId === sasong && l.datum === forraDatum) : [];
-
-  const valdaImp = [...document.querySelectorAll(".imp-filter:checked")].map(cb => cb.value);
-  const parImp = new Set([...document.querySelectorAll(".imp-paren:checked")].map(cb => cb.value));
-  const hemmaLag = document.getElementById("hemmaLag").value.trim().toLowerCase();
-  const antal = parseInt(document.getElementById("antalRader").value, 10) || 10;
-
-  return {
-    sasong, minD, maxD, periodData, forraData, valdaImp, parImp, hemmaLag, antal,
-    arEnDag: minD === maxD,
-    datumLista: allaDagar.filter(d => d >= minD && d <= maxD)
-  };
-}
-
-function uppdateraAllt() {
-  if (!db.logg.length) return;
-  const f = hamtaFiltreradData();
-  const rubrikDatum = f.arEnDag ? f.minD : `${f.minD} – ${f.maxD}`;
-
-  uppdateraGrundRapporter(f, rubrikDatum);
-  uppdateraExtraRapporter(f, rubrikDatum);
-  uppdateraLagEffektivitet(f, rubrikDatum);
-
-  if (!document.getElementById("tab-kurvor").classList.contains("hidden")) {
-    ritaKurva();
-  }
-  if (!document.getElementById("tab-serverpuls").classList.contains("hidden")) {
-    ritaServerpuls();
-  }
+function rensaVal() {
+  document.querySelectorAll(".imp-cb, .imp-par").forEach(cb => cb.checked = false);
+  uppdateraRapport();
 }
 
 function bytFlik(flik, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  btn.classList.add("active");
-  ["rapport", "kurvor", "serverpuls", "guide"].forEach(id => {
-    document.getElementById("tab-" + id).classList.toggle("hidden", id !== flik);
-  });
-  if (flik === "kurvor") ritaKurva();
-  if (flik === "serverpuls") ritaServerpuls();
+  aktivFlik = flik;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  document.getElementById("utskriftPanel").style.display =
+    (flik === "kurvor" || flik === "serverpuls" || flik === "guide") ? "none" : "block";
+  document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
+  document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
+  document.getElementById("guideVy").style.display = (flik === "guide") ? "block" : "none";
+
+  if (flik === "guide" && !document.getElementById("guideInnehall").innerHTML.trim()) {
+    visaGuideSida("imperium", document.querySelector(".guide-filter"));
+  }
+  uppdateraRapport();
 }
 
-function toggleInfo(id) {
-  const el = document.getElementById(id);
-  const skaOppnas = el.classList.contains("hidden");
-  ["info-hjalp", "info-om"].forEach(boxId => document.getElementById(boxId).classList.add("hidden"));
-  if (skaOppnas) {
-    el.classList.remove("hidden");
-    if (id === "info-om") laddaSida("om", document.getElementById("info-om-innehall"));
+function vaxlaToppPanel(panelId) {
+  const el = document.getElementById(panelId);
+  const skaVisas = el.style.display === "none";
+  document.getElementById("panelHjalp").style.display = "none";
+  document.getElementById("panelOm").style.display = "none";
+  if (skaVisas) {
+    el.style.display = "block";
+    if (panelId === "panelOm") {
+      visaGuideSida("om", null, document.getElementById("panelOmInnehall"));
+    }
   }
 }
 
-async function laddaSida(sida, targetEl, btn) {
+function vaxlaHjalp() {
+  vaxlaToppPanel("panelHjalp");
+}
+
+async function visaGuideSida(sida, btn, malEl) {
   if (btn) {
-    document.querySelectorAll(".guide-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".guide-filter").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
   }
-  const mal = targetEl || document.getElementById("guideInnehall");
+  const container = malEl || document.getElementById("guideInnehall");
   try {
     const res = await fetch(`pages/${sida}.html?v=${Date.now()}`);
     if (!res.ok) throw new Error();
-    mal.innerHTML = await res.text();
+    container.innerHTML = await res.text();
   } catch {
-    mal.innerHTML = `<p class="sub">Kunde inte ladda sidan <strong>pages/${sida}.html</strong>.</p>`;
+    container.innerHTML = `<div class="panel"><p>Kunde inte ladda <b>pages/${sida}.html</b>.</p></div>`;
   }
 }
 
-window.addEventListener("DOMContentLoaded", laddaData);
+function kopieraText() {
+  const text = document.getElementById("utskrift").innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById("kopieraBtn");
+    const orig = btn.innerText;
+    btn.innerText = "✅ Kopierat!";
+    setTimeout(() => btn.innerText = orig, 1800);
+  });
+}
+
+function uppdateraRapport() {
+  if (!db.logg || db.logg.length === 0) return;
+
+  if (aktivFlik === "kurvor") {
+    if (typeof ritaKurvor === "function") ritaKurvor();
+    if (typeof ritaKurva === "function") ritaKurva();
+    return;
+  }
+  if (aktivFlik === "serverpuls") {
+    if (typeof ritaServerpuls === "function") ritaServerpuls();
+    return;
+  }
+  if (aktivFlik === "guide") return;
+
+  const sasong = document.getElementById("sasongVal").value;
+  const fran = document.getElementById("franDatum").value;
+  const till = document.getElementById("tillDatum").value;
+  const minD = fran <= till ? fran : till;
+  const maxD = fran <= till ? till : fran;
+
+  const allaDagar = [...new Set(db.logg.filter(l => l.sasongId === sasong).map(l => l.datum))].sort();
+  const periodData = db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD);
+  const forraDag = allaDagar[allaDagar.indexOf(minD) - 1] || null;
+  const forraData = forraDag ? db.logg.filter(l => l.sasongId === sasong && l.datum === forraDag) : [];
+
+  const valdaImp = [...document.querySelectorAll(".imp-cb:checked")].map(cb => cb.value);
+  const parImp = new Set([...document.querySelectorAll(".imp-par:checked")].map(cb => cb.value));
+  const stjarnLag = document.getElementById("stjarnLag").value.trim().toLowerCase();
+  const antal = parseInt(document.getElementById("antalTopp").value, 10) || 10;
+  const rubrikDatum = minD === maxD ? minD : `${minD} – ${maxD}`;
+
+  const ctx = { sasong, minD, maxD, periodData, forraData, valdaImp, parImp, stjarnLag, antal, rubrikDatum, arEnDag: minD === maxD };
+  let resultat = "";
+
+  if (aktivFlik === "imperier" && typeof genereraImperieRapport === "function") {
+    resultat = genereraImperieRapport(ctx);
+  } else if (aktivFlik === "lageff" && typeof genereraLagSnittRapport === "function") {
+    resultat = genereraLagSnittRapport(ctx);
+  } else if (aktivFlik === "spelare" && typeof genereraSpelarRapport === "function") {
+    resultat = genereraSpelarRapport(ctx);
+  } else if (aktivFlik === "effektivitet" && typeof genereraStridsindexRapport === "function") {
+    resultat = genereraStridsindexRapport(ctx);
+  } else if (aktivFlik === "hojdpunkter" && typeof genereraHojdpunkterRapport === "function") {
+    resultat = genereraHojdpunkterRapport(ctx);
+  } else if (aktivFlik === "duell" && typeof genereraDuellRapport === "function") {
+    resultat = genereraDuellRapport(ctx);
+  } else if (aktivFlik === "form" && typeof genereraFormkurvaRapport === "function") {
+    resultat = genereraFormkurvaRapport(ctx);
+  }
+
+  if (resultat) {
+    document.getElementById("utskrift").innerText = resultat;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  if (typeof hamtaData === "function") {
+    hamtaData();
+  } else if (typeof laddaData === "function") {
+    laddaData();
+  }
+});
