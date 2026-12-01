@@ -152,8 +152,6 @@ function uppdateraRapport() {
   const till = document.getElementById("tillDatum").value;
   const franDatum = fran <= till ? fran : till;
   const tillDatum = fran <= till ? till : fran;
-
-  const sasongObj = db.sasonger.find(s => s.id === sasong);
   const sasongObj = db.sasonger.find(s => s.id === sasong);
   const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (sasongObj?.namn || sasong);
   const sasongLogg = hamtaSasongLogg(sasong);
