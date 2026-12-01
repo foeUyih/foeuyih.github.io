@@ -41,7 +41,9 @@ function ritaKurvor() {
     return;
   }
 
-  const periodData = db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD);
+    const { filtrerad: periodData } = filtreraLoggEfterStrider(
+    db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD)
+  );
   const valdaImp = [...document.querySelectorAll(".imp-cb:checked")].map(cb => cb.value);
   const antal = parseInt(document.getElementById("antalTopp").value, 10) || 10;
 
