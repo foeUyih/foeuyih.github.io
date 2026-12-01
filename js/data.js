@@ -6,6 +6,8 @@ let db = {
   logg: []
 };
 
+const CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 timmar
+
 function tolkaDatabasJson(raw) {
   db.imperier = {};
   (raw.imperier || []).slice(1).forEach(r => {
@@ -53,18 +55,30 @@ function tolkaDatabasJson(raw) {
   }).filter(l => l.datum && l.spelareId);
 }
 
-async function laddaData() {
+async function laddaData(tvingaUppdatering = false) {
   const statusEl = document.getElementById("status");
-
   const sparadCache = localStorage.getItem("foe_db_cache");
+  const sparadTid = Number(localStorage.getItem("foe_db_cache_time") || 0);
+  const arFarskCache = sparadCache && (Date.now() - sparadTid < CACHE_TTL_MS);
+
   if (sparadCache) {
     try {
       tolkaDatabasJson(JSON.parse(sparadCache));
-      statusEl.style.color = "#2dd4bf";
-      statusEl.textContent = `⚡ Visar sparad data (${db.logg.length} rader) • Uppdaterar...`;
       if (typeof startaApp === "function") startaApp();
+
+      // Om cachen är yngre än 2 timmar och användaren inte klickat på "Synka" -> stanna här (0,05 sek)!
+      if (arFarskCache && !tvingaUppdatering) {
+        const klockslag = new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+        statusEl.style.color = "#10b981";
+        statusEl.textContent = `✅ Redo • ${db.logg.length} loggrader (synkad ${klockslag})`;
+        return;
+      }
+
+      statusEl.style.color = "#2dd4bf";
+      statusEl.textContent = `⚡ Visar sparad data (${db.logg.length} rader) • Hämtar färskt...`;
     } catch (e) {
       localStorage.removeItem("foe_db_cache");
+      localStorage.removeItem("foe_db_cache_time");
     }
   } else {
     statusEl.style.color = "#f59e0b";
@@ -81,10 +95,12 @@ async function laddaData() {
 
     const raw = await svar.json();
     localStorage.setItem("foe_db_cache", JSON.stringify(raw));
+    localStorage.setItem("foe_db_cache_time", String(Date.now()));
     tolkaDatabasJson(raw);
 
+    const nuTid = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier)`;
+    statusEl.textContent = `✅ Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${nuTid})`;
 
     if (typeof startaApp === "function") {
       startaApp();
@@ -99,4 +115,3 @@ async function laddaData() {
     }
   }
 }
-
