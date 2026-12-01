@@ -21,6 +21,14 @@ function startaApp() {
   document.getElementById("tillDatum").onchange = uppdateraRapport;
   document.getElementById("stjarnLag").oninput = uppdateraRapport;
   document.getElementById("antalTopp").oninput = uppdateraRapport;
+    document.getElementById("stridFilter").onchange = () => {
+    const lage = document.getElementById("stridFilter").value;
+    document.getElementById("egenStridBox").style.display = (lage === "custom") ? "block" : "none";
+    document.getElementById("antalTopp").value = (lage === "all") ? 10 : 999;
+    uppdateraRapport();
+  };
+  document.getElementById("egenStridGrans").oninput = uppdateraRapport;
+
 
   uppdateraDatumMenyer();
   byggImperieLista();
@@ -126,6 +134,29 @@ function kopieraText() {
   });
 }
 
+function filtreraLoggEfterStrider(rader) {
+  const lage = document.getElementById("stridFilter")?.value || "all";
+  if (lage === "min50") return { filtrerad: rader.filter(r => r.strider >= 50), etikett: "Minst 50 strider/dag" };
+  if (lage === "min100") return { filtrerad: rader.filter(r => r.strider >= 100), etikett: "Minst 100 strider/dag" };
+  if (lage === "min200") return { filtrerad: rader.filter(r => r.strider >= 200), etikett: "Minst 200 strider/dag" };
+  if (lage === "custom") {
+    const grans = parseInt(document.getElementById("egenStridGrans")?.value, 10) || 1;
+    return { filtrerad: rader.filter(r => r.strider >= grans), etikett: `Minst ${grans} strider/dag` };
+  }
+  if (lage === "topp200") {
+    const perDag = {};
+    rader.forEach(r => {
+      if (!perDag[r.datum]) perDag[r.datum] = [];
+      perDag[r.datum].push(r);
+    });
+    const toppLista = Object.values(perDag).flatMap(dagRader =>
+      [...dagRader].sort((a, b) => b.strider - a.strider).slice(0, 200)
+    );
+    return { filtrerad: toppLista, etikett: "Topp 200 spelare/dag" };
+  }
+  return { filtrerad: rader, etikett: "" };
+}
+
 function uppdateraRapport() {
   if (!db.logg || db.logg.length === 0) return;
 
@@ -147,7 +178,9 @@ function uppdateraRapport() {
 
   const sasongObj = db.sasonger.find(s => s.id === sasong);
   const rubrikPeriod = sasongObj?.namn || sasong;
-  const sasongLogg = db.logg.filter(l => l.sasongId === sasong);
+  const { filtrerad: sasongLogg, etikett: filterEtikett } = filtreraLoggEfterStrider(
+  db.logg.filter(l => l.sasongId === sasong)
+  );
   const periodData = sasongLogg.filter(l => l.datum >= franDatum && l.datum <= tillDatum);
   const dagData = sasongLogg.filter(l => l.datum === tillDatum);
   const periodDagar = Math.max(1, new Set(periodData.map(l => l.datum)).size);
@@ -190,7 +223,11 @@ function uppdateraRapport() {
     resultat = skapaFormRapport(info);
   }
 
+    if (resultat && filterEtikett) {
+    resultat = resultat.replace("────────────────────", `🔎 Urval: ${filterEtikett}\n────────────────────`);
+  }
   document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
+
 }
 
 window.addEventListener("DOMContentLoaded", laddaData);
