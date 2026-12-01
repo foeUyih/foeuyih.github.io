@@ -66,9 +66,24 @@
           <label for="stjarnLag">Stjärna (⭐) för lag:</label>
           <input type="text" id="stjarnLag" value="Excalibur" placeholder="T.ex. Excalibur">
         </div>
+                <div>
+          <label for="stridFilter">Stridsurval:</label>
+          <select id="stridFilter">
+            <option value="all" selected>Alla strider (≥ 1)</option>
+            <option value="min50">Minst 50 strider/dag</option>
+            <option value="min100">Minst 100 strider/dag</option>
+            <option value="min200">Minst 200 strider/dag</option>
+            <option value="topp200">Topp 200 spelare/dag</option>
+            <option value="custom">Valfri siffra...</option>
+          </select>
+        </div>
+        <div id="egenStridBox" style="display:none;">
+          <label for="egenStridGrans">Minst strider/dag:</label>
+          <input type="number" id="egenStridGrans" min="1" max="10000" value="50">
+        </div>
         <div>
           <label for="antalTopp">Antal i listor:</label>
-          <input type="number" id="antalTopp" min="1" max="200" value="10">
+          <input type="number" id="antalTopp" min="1" max="999" value="10">
         </div>
         <div style="margin-left:auto; align-self: end;">
           <button id="kopieraBtn" onclick="kopieraText()">📋 Kopiera till spelet</button>
