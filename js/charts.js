@@ -32,7 +32,8 @@ function ritaKurvor() {
   const minD = fran <= till ? fran : till;
   const maxD = fran <= till ? till : fran;
 
-  const datumLista = [...new Set(db.logg.filter(l => l.sasongId === sasong).map(l => l.datum))]
+  const basLogg = hamtaSasongLogg(sasong);
+  const datumLista = [...new Set(basLogg.map(l => l.datum))]
     .filter(d => d >= minD && d <= maxD)
     .sort();
 
@@ -40,9 +41,9 @@ function ritaKurvor() {
     container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata för vald period.</p>";
     return;
   }
-  
-  const periodData = db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD);
-  const valdaImp = [...document.querySelectorAll(".imp-cb:checked")].map(cb => cb.value);
+
+  const periodData = basLogg.filter(l => l.datum >= minD && l.datum <= maxD);
+  const valdaImp = [...document.querySelectorAll(".imp-filter:checked")].map(cb => cb.value);
   const antal = parseInt(document.getElementById("antalTopp").value, 10) || 10;
 
   let serier = [];
@@ -100,13 +101,18 @@ function ritaKurvor() {
   ritaSvgDiagram(container, datumLista, serier, true);
 }
 
+function beraknaMedianTal(lista) {
+  if (!lista.length) return 0;
+  const s = [...lista].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 !== 0 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+}
+
 function ritaServerpuls() {
   const container = document.getElementById("pulsContainer");
   const legendEl = document.getElementById("pulsLegend");
   if (!container || !db.logg || db.logg.length === 0) return;
 
-  // Använd dagar från 2026-11-28 och framåt (där samtliga ~500 aktiva krigare är loggade)
-  // så att mätserien blir helt rättvis utan falskt hopp från gamla Topp 200-dagar
   const allaDagar = [...new Set(db.logg.map(l => l.datum))].sort();
   const komplettaDagar = allaDagar.filter(d => d >= "2026-11-28");
   const datumLista = komplettaDagar.length >= 2 ? komplettaDagar : allaDagar;
@@ -118,43 +124,64 @@ function ritaServerpuls() {
 
   const dagStat = {};
   datumLista.forEach(d => {
-    dagStat[d] = { strider: 0, spelare: new Set() };
+    dagStat[d] = { strider: 0, spelare: new Set(), lista: [] };
   });
 
   db.logg.forEach(r => {
-    if (dagStat[r.datum]) {
+    if (dagStat[r.datum] && r.strider > 0) {
       dagStat[r.datum].strider += r.strider;
-      if (r.strider > 0) dagStat[r.datum].spelare.add(r.spelareId);
+      dagStat[r.datum].spelare.add(r.spelareId);
+      dagStat[r.datum].lista.push(r.strider);
     }
   });
 
-  let titel = "⚔️ Totalstrider på servern per dag";
-  let farg = "#ef4444";
-  let varden = datumLista.map(d => dagStat[d].strider);
+  let serier = [];
+  let sammanfattning = "";
 
-  if (aktivPulsKurva === "serverSpelare") {
-    titel = "👥 Antal aktiva krigare per dag (≥ 1 strid)";
-    farg = "#38bdf8";
-    varden = datumLista.map(d => dagStat[d].spelare.size);
+  if (aktivPulsKurva === "serverTotal") {
+    const varden = datumLista.map(d => dagStat[d].strider);
+    const med = beraknaMedianTal(varden);
+    const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
+    serier = [{ id: "serverTotal", namn: "⚔️ Totalstrider / dag", farg: "#ef4444", varden }];
+    sammanfattning = `Periodens dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Periodens median: <b>${med.toLocaleString("sv-SE")}</b> strider/dag`;
+  } else if (aktivPulsKurva === "serverSpelare") {
+    const varden = datumLista.map(d => dagStat[d].spelare.size);
+    const med = beraknaMedianTal(varden);
+    const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
+    serier = [{ id: "serverSpelare", namn: "👥 Aktiva krigare / dag", farg: "#38bdf8", varden }];
+    sammanfattning = `Periodens dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Periodens median: <b>${med.toLocaleString("sv-SE")}</b> krigare/dag`;
   } else if (aktivPulsKurva === "serverSnitt") {
-    titel = "🎯 Snitt antal strider per aktiv krigare";
-    farg = "#f59e0b";
-    varden = datumLista.map(d => {
+    const snittVarden = datumLista.map(d => {
       const ant = dagStat[d].spelare.size;
       return ant > 0 ? Math.round(dagStat[d].strider / ant) : 0;
     });
+    const medianVarden = datumLista.map(d => beraknaMedianTal(dagStat[d].lista));
+    const periodSnitt = beraknaMedianTal(snittVarden);
+    const periodMedian = beraknaMedianTal(medianVarden);
+
+    serier = [
+      { id: "pulsSnitt", namn: "📊 Medelvärde (Snitt / krigare)", farg: "#f59e0b", varden: snittVarden },
+      { id: "pulsMedian", namn: "🎯 Median (Typisk krigare)", farg: "#10b981", varden: medianVarden }
+    ];
+    sammanfattning = `Typiskt dagssnitt: <b>${periodSnitt}</b> strider • Typisk median (50%-gränsen): <b>${periodMedian}</b> strider`;
   }
 
   if (legendEl) {
+    const badges = serier.map(s => `
+      <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid ${s.farg}; background:rgba(255,255,255,0.04); font-size:0.82rem; color:#f8fafc;">
+        <span style="width:10px; height:10px; border-radius:50%; background:${s.farg}; display:inline-block;"></span>${s.namn}
+      </span>`).join("");
+
     legendEl.innerHTML = `
-      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
-        <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid ${farg}; background:rgba(255,255,255,0.04); font-size:0.82rem; color:#f8fafc;">
-          <span style="width:10px; height:10px; border-radius:50%; background:${farg}; display:inline-block;"></span>${titel}
-        </span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">${badges}</div>
+        <div style="font-size:0.82rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:5px 10px; border-radius:6px; border:1px solid #1e293b;">
+          ${sammanfattning}
+        </div>
       </div>`;
   }
 
-  ritaSvgDiagram(container, datumLista, [{ id: aktivPulsKurva, namn: titel, farg, varden }], false);
+  ritaSvgDiagram(container, datumLista, serier, false);
 }
 
 function ritaSvgDiagram(container, datumLista, serier, visaLegend) {
