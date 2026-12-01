@@ -40,10 +40,8 @@ function ritaKurvor() {
     container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata för vald period.</p>";
     return;
   }
-
-    const { filtrerad: periodData } = filtreraLoggEfterStrider(
-    db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD)
-  );
+  
+  const periodData = db.logg.filter(l => l.sasongId === sasong && l.datum >= minD && l.datum <= maxD);
   const valdaImp = [...document.querySelectorAll(".imp-cb:checked")].map(cb => cb.value);
   const antal = parseInt(document.getElementById("antalTopp").value, 10) || 10;
 
