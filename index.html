@@ -16,8 +16,12 @@
         <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
         <div>
           <h1>⚔️ FoE Stridsstatistik</h1>
-          <p id="status">Laddar statistik...</p>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <p id="status" style="margin:0;">Laddar statistik...</p>
+            <button type="button" class="btn-mini" onclick="laddaData(true)" title="Hämta färsk statistik från databasen">🔄 Synka</button>
+          </div>
         </div>
+        
       </div>
       <div style="margin-left:auto; display:flex; gap:8px;">
               <div style="margin-left:auto; display:flex; gap:8px;">
