@@ -6,10 +6,12 @@ function startaApp() {
     ? db.sasonger
     : [...new Set(db.logg.map(l => l.sasongId))].map(id => ({ id, namn: id }));
 
-  // Vänd ordningen så att nyaste (aktuell) säsong hamnar överst och väljs som standard
   const sorteradeSasonger = [...unikaSasonger].reverse();
-  sasongEl.innerHTML = sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`).join("");
-  sasongEl.value = sorteradeSasonger.at(0)?.id || "";
+  sasongEl.innerHTML = [
+    `<option value="ALLA">🌐 Alla säsonger (Totalhistorik)</option>`,
+    ...sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`)
+  ].join("");
+  sasongEl.value = "ALLA";
 
   sasongEl.onchange = () => {
     uppdateraDatumMenyer();
@@ -27,9 +29,15 @@ function startaApp() {
   uppdateraRapport();
 }
 
+function hamtaSasongLogg(valdSasong) {
+  return valdSasong === "ALLA"
+    ? db.logg
+    : db.logg.filter(l => l.sasongId === valdSasong);
+}
+
 function uppdateraDatumMenyer() {
   const valdSasong = document.getElementById("sasongVal").value;
-  const dagar = [...new Set(db.logg.filter(l => l.sasongId === valdSasong).map(l => l.datum))].sort();
+  const dagar = [...new Set(hamtaSasongLogg(valdSasong).map(l => l.datum))].sort();
   const franEl = document.getElementById("franDatum");
   const tillEl = document.getElementById("tillDatum");
 
@@ -45,7 +53,7 @@ function uppdateraDatumMenyer() {
 function byggImperieLista() {
   const valdSasong = document.getElementById("sasongVal").value;
   const impSum = {};
-  db.logg.filter(l => l.sasongId === valdSasong).forEach(l => {
+  hamtaSasongLogg(valdSasong).forEach(l => {
     impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
   });
 
@@ -146,8 +154,9 @@ function uppdateraRapport() {
   const tillDatum = fran <= till ? till : fran;
 
   const sasongObj = db.sasonger.find(s => s.id === sasong);
-  const rubrikPeriod = sasongObj?.namn || sasong;
-  const sasongLogg = db.logg.filter(l => l.sasongId === sasong);
+  const sasongObj = db.sasonger.find(s => s.id === sasong);
+  const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (sasongObj?.namn || sasong);
+  const sasongLogg = hamtaSasongLogg(sasong);
   const periodData = sasongLogg.filter(l => l.datum >= franDatum && l.datum <= tillDatum);
   const dagData = sasongLogg.filter(l => l.datum === tillDatum);
   const periodDagar = Math.max(1, new Set(periodData.map(l => l.datum)).size);
