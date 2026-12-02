@@ -116,7 +116,8 @@ function skapaEffektivitetsRapport(info) {
 }
 
 function skapaHojdpunkterRapport(info) {
-  const { sasongLogg, periodData, dagData, tillDatum, periodDagar, rubrikPeriod } = info;
+  const { sasongLogg, periodData, dagData, tillDatum, periodDagar, rubrikPeriod, stjarnLag } = info;
+  const tagga = (str) => (stjarnLag && str && str.toLowerCase().includes(stjarnLag)) ? `⭐ ${str}` : str;
 
   const impKarta = {};
   periodData.forEach(rad => {
@@ -185,19 +186,19 @@ function skapaHojdpunkterRapport(info) {
 
     if (raketer.length > 0) {
       const r1 = raketer.at(0);
-      klattrareText = `${r1.namn} [${r1.impNamn}]: +${formateraTal(r1.diff)} strider (${formateraTal(r1.igar)} → ${formateraTal(r1.idag)})`;
+      klattrareText = tagga(`${r1.namn} [${r1.impNamn}]: +${formateraTal(r1.diff)} strider (${formateraTal(r1.igar)} → ${formateraTal(r1.idag)})`);
     } else {
       klattrareText = `Ingen spelare ökade sina strider jämfört med ${forraDatum}.`;
     }
   }
 
   return `══ ✨ HÖJDPUNKTER (${rubrikPeriod}) ══\n\n` +
-    `🏆 Periodens dominant:\n   ↳ ${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (+${formateraTal(ettaImp.tot - tvaaImp.tot)} före ${tvaaImp.namn})\n\n` +
-    `👥 Bredaste laguppställningen:\n   ↳ ${bredastImp.namn} – ${bredastImp.sp.size} aktiva krigare\n\n` +
-    `🎯 Högsta lagsnitt (minst 5 krigare):\n   ↳ ${snittImp.namn} – ${formateraTal(snittImp.snitt)} strider/spelare/dag\n\n` +
-    `👑 Periodens stridskung:\n   ↳ ${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr} dgr)\n\n` +
-    `⚡ Högsta stridsindex:\n   ↳ ${bastEffSp.namn} [${bastEffSp.impNamn}] – ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr} dgr)\n\n` +
-    `💥 Vassaste dagstopp (${tillDatum}):\n   ↳ ${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider\n\n` +
+    `🏆 Periodens dominant:\n   ↳ ${tagga(`${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (+${formateraTal(ettaImp.tot - tvaaImp.tot)} före ${tvaaImp.namn})`)}\n\n` +
+    `👥 Bredaste laguppställningen:\n   ↳ ${tagga(`${bredastImp.namn} – ${bredastImp.sp.size} aktiva krigare`)}\n\n` +
+    `🎯 Högsta lagsnitt (minst 5 krigare):\n   ↳ ${tagga(`${snittImp.namn} – ${formateraTal(snittImp.snitt)} strider/spelare/dag`)}\n\n` +
+    `👑 Periodens stridskung:\n   ↳ ${tagga(`${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr} dgr)`)}\n\n` +
+    `⚡ Högsta stridsindex:\n   ↳ ${tagga(`${bastEffSp.namn} [${bastEffSp.impNamn}] – ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr} dgr)`)}\n\n` +
+    `💥 Vassaste dagstopp (${tillDatum}):\n   ↳ ${tagga(`${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider`)}\n\n` +
     `🚀 Dagens raket (${tillDatum} vs ${forraDatum || "-"}):\n   ↳ ${klattrareText}\n\n` +
     `🌐 Serverns totala strider (${tillDatum}):\n   ↳ ${formateraTal(serverTot)} strider (${dagData.length} aktiva krigare)\n` +
     `────────────────────\nℹ️ Källa: https://foestats.com`;
