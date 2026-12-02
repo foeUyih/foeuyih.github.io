@@ -159,56 +159,46 @@ function skapaHojdpunkterRapport(info) {
   const bastPerSp = [...spLista].sort((a, b) => b.tot - a.tot).at(0) || { namn: "-", impNamn: "-", tot: 0, dgr: 0 };
   const bastEffSp = [...spLista].sort((a, b) => b.index - a.index).at(0) || { namn: "-", impNamn: "-", index: 0, dgr: 0 };
 
-  // Hitta föregående datum i säsongen
+  // Hitta föregående datum i säsongen för Dagens raket
   const unikaDatum = [...new Set(sasongLogg.map(r => r.datum))].sort();
   const nuIndex = unikaDatum.indexOf(tillDatum);
   const forraDatum = nuIndex > 0 ? unikaDatum.at(nuIndex - 1) : null;
-  let klattrareText = "Ingen föregående dag att jämföra med";
+  let klattrareText = "Ingen föregående dag att jämföra med.";
 
   if (forraDatum) {
-    const forraData = sasongLogg.filter(r => r.datum === forraDatum);
-    const klattrare = dagData.map(r => {
-      const igar = forraData.find(f => f.spelareId === r.spelareId)?.strider || 0;
-      return {
+    const forraKarta = {};
+    sasongLogg.filter(r => r.datum === forraDatum).forEach(r => {
+      forraKarta[r.spelareId] = r.strider;
+    });
+
+    const raketer = dagData
+      .filter(r => forraKarta[r.spelareId] !== undefined)
+      .map(r => ({
         namn: db.spelare[r.spelareId]?.namn || r.spelareId,
         impNamn: db.imperier[r.impId]?.namn || r.impId,
-        diff: r.strider - igar,
-        idag: r.strider
-      };
-    }).sort((a, b) => b.diff - a.diff).at(0);
-    if (klattrare) {
-      klattrareText = `${klattrare.namn} [${klattrare.impNamn}] – +${formateraTal(klattrare.diff)} strider (tot. ${formateraTal(klattrare.idag)})`;
+        diff: r.strider - forraKarta[r.spelareId],
+        idag: r.strider,
+        igar: forraKarta[r.spelareId]
+      }))
+      .filter(x => x.diff > 0)
+      .sort((a, b) => b.diff - a.diff);
+
+    if (raketer.length > 0) {
+      const r1 = raketer.at(0);
+      klattrareText = `${r1.namn} [${r1.impNamn}]: +${formateraTal(r1.diff)} strider (${formateraTal(r1.igar)} → ${formateraTal(r1.idag)})`;
+    } else {
+      klattrareText = `Ingen spelare ökade sina strider jämfört med ${forraDatum}.`;
     }
   }
 
-  return `══ 🏆 HÖJDPUNKTER – ${rubrikPeriod} ══\n\n` +
-    `🔥 Mest aktiva imperium (${rubrikPeriod}):\n   ↳ ${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (${ettaImp.sp.size} unika spelare)\n\n` +
-    `⚖️ Toppstriden (1:an vs 2:an):\n   ↳ ${ettaImp.namn} leder före ${tvaaImp.namn} med ${formateraTal(ettaImp.tot - tvaaImp.tot)} strider\n\n` +
-    `👥 Bredaste trupp (${rubrikPeriod}):\n   ↳ ${bredastImp.namn} – ${bredastImp.sp.size} unika spelare i topp 200\n\n` +
-    `🎯 Bäst snitt/dag per spelare (min. 5 st):\n   ↳ ${snittImp.namn} – ${formateraTal(snittImp.snitt)} strider/dag\n\n` +
-    `⚔️ Bästa enskilda dagsprestation (${tillDatum}):\n   ↳ ${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider\n\n` +
-    `📈 Dagens klättrare (${forraDatum || "?"} → ${tillDatum}):\n   ↳ ${klattrareText}\n\n` +
-    `🏅 Flest strider totalt (${rubrikPeriod}):\n   ↳ ${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr}/${periodDagar} dgr)\n\n` +
-    `⚡ Mest effektiva spelare (${rubrikPeriod}):\n   ↳ ${bastEffSp.namn} [${bastEffSp.impNamn}] – index ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr}/${periodDagar} dgr)\n\n` +
-    `🌡️ Totalt i topp 200 (${tillDatum}): ${formateraTal(serverTot)} strider (snitt ${formateraTal(serverTot / 200)}/spelare)\n────────────────────\nℹ️ Källa: https://foestats.com (Topp 200 spelare/dag)`;
+  return `══ ✨ HÖJDPUNKTER (${rubrikPeriod}) ══\n\n` +
+    `🏆 Periodens dominant:\n   ↳ ${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (+${formateraTal(ettaImp.tot - tvaaImp.tot)} före ${tvaaImp.namn})\n\n` +
+    `👥 Bredaste laguppställningen:\n   ↳ ${bredastImp.namn} – ${bredastImp.sp.size} aktiva krigare\n\n` +
+    `🎯 Högsta lagsnitt (minst 5 krigare):\n   ↳ ${snittImp.namn} – ${formateraTal(snittImp.snitt)} strider/spelare/dag\n\n` +
+    `👑 Periodens stridskung:\n   ↳ ${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr} dgr)\n\n` +
+    `⚡ Högsta stridsindex:\n   ↳ ${bastEffSp.namn} [${bastEffSp.impNamn}] – ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr} dgr)\n\n` +
+    `💥 Vassaste dagstopp (${tillDatum}):\n   ↳ ${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider\n\n` +
+    `🚀 Dagens raket (${tillDatum} vs ${forraDatum || "-"}):\n   ↳ ${klattrareText}\n\n` +
+    `🌐 Serverns totala strider (${tillDatum}):\n   ↳ ${formateraTal(serverTot)} strider (${dagData.length} aktiva krigare)\n` +
+    `────────────────────\nℹ️ Källa: https://foestats.com`;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    
