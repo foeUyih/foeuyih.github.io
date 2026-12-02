@@ -1,6 +1,8 @@
 let aktivKurvTyp = "impDag";
 let aktivPulsKurva = "serverTotal";
+let senastSasongGraf = "";
 const doldSerie = new Set();
+const doldPulsSerie = new Set();
 
 const GRAF_FARGER = [
   "#38bdf8", "#f59e0b", "#10b981", "#ef4444", "#a855f7",
@@ -17,9 +19,17 @@ function bytKurva(typ, btn) {
 
 function bytPulsKurva(lage, btn) {
   aktivPulsKurva = lage;
+  doldPulsSerie.clear();
   document.querySelectorAll(".puls-mode").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
   ritaServerpuls();
+}
+
+function beraknaMedianTal(lista) {
+  if (!lista || lista.length === 0) return 0;
+  const s = [...lista].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 !== 0 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
 }
 
 function ritaKurvor() {
@@ -27,6 +37,11 @@ function ritaKurvor() {
   if (!container || !db.logg || db.logg.length === 0) return;
 
   const sasong = document.getElementById("sasongVal").value;
+  if (sasong !== senastSasongGraf) {
+    doldSerie.clear();
+    senastSasongGraf = sasong;
+  }
+
   const fran = document.getElementById("franDatum").value;
   const till = document.getElementById("tillDatum").value;
   const minD = fran <= till ? fran : till;
@@ -98,14 +113,7 @@ function ritaKurvor() {
     });
   }
 
-  ritaSvgDiagram(container, datumLista, serier, true);
-}
-
-function beraknaMedianTal(lista) {
-  if (!lista.length) return 0;
-  const s = [...lista].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 !== 0 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+  ritaSvgDiagram(container, datumLista, serier, doldSerie, "vaxlaSerie");
 }
 
 function ritaServerpuls() {
@@ -143,13 +151,13 @@ function ritaServerpuls() {
     const med = beraknaMedianTal(varden);
     const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
     serier = [{ id: "serverTotal", namn: "⚔️ Totalstrider / dag", farg: "#ef4444", varden }];
-    sammanfattning = `Periodens dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Periodens median: <b>${med.toLocaleString("sv-SE")}</b> strider/dag`;
+    sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> strider/dag`;
   } else if (aktivPulsKurva === "serverSpelare") {
     const varden = datumLista.map(d => dagStat[d].spelare.size);
     const med = beraknaMedianTal(varden);
     const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
     serier = [{ id: "serverSpelare", namn: "👥 Aktiva krigare / dag", farg: "#38bdf8", varden }];
-    sammanfattning = `Periodens dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Periodens median: <b>${med.toLocaleString("sv-SE")}</b> krigare/dag`;
+    sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> krigare/dag`;
   } else if (aktivPulsKurva === "serverSnitt") {
     const snittVarden = datumLista.map(d => {
       const ant = dagStat[d].spelare.size;
@@ -163,48 +171,36 @@ function ritaServerpuls() {
       { id: "pulsSnitt", namn: "📊 Medelvärde (Snitt / krigare)", farg: "#f59e0b", varden: snittVarden },
       { id: "pulsMedian", namn: "🎯 Median (Typisk krigare)", farg: "#10b981", varden: medianVarden }
     ];
-    sammanfattning = `Typiskt dagssnitt: <b>${periodSnitt}</b> strider • Typisk median (50%-gränsen): <b>${periodMedian}</b> strider`;
+    sammanfattning = `Typiskt dagssnitt: <b>${periodSnitt}</b> strider • Typisk median: <b>${periodMedian}</b> strider`;
   }
 
   if (legendEl) {
-    const badges = serier.map(s => `
-      <span style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; border:1px solid ${s.farg}; background:rgba(255,255,255,0.04); font-size:0.82rem; color:#f8fafc;">
-        <span style="width:10px; height:10px; border-radius:50%; background:${s.farg}; display:inline-block;"></span>${s.namn}
-      </span>`).join("");
-
     legendEl.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">${badges}</div>
-        <div style="font-size:0.82rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:5px 10px; border-radius:6px; border:1px solid #1e293b;">
-          ${sammanfattning}
-        </div>
+      <div style="font-size:0.82rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px 10px; border-radius:6px; border:1px solid #1e293b; margin-bottom:10px; display:inline-block;">
+        ${sammanfattning}
       </div>`;
   }
 
-  ritaSvgDiagram(container, datumLista, serier, false);
+  ritaSvgDiagram(container, datumLista, serier, doldPulsSerie, "vaxlaPulsSerie");
 }
 
-function ritaSvgDiagram(container, datumLista, serier, visaLegend) {
-  let html = "";
+function ritaSvgDiagram(container, datumLista, serier, doldSet, toggleFnNamn) {
+  let html = `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">`;
+  serier.forEach(s => {
+    const arDold = doldSet.has(s.id);
+    html += `
+      <button type="button" onclick="${toggleFnNamn}('${s.id}')"
+        style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; cursor:pointer; font-size:0.8rem;
+               border:1px solid ${arDold ? "#334155" : s.farg};
+               background:${arDold ? "transparent" : "rgba(255,255,255,0.06)"};
+               color:${arDold ? "#64748b" : "#f8fafc"};">
+        <span style="width:9px; height:9px; border-radius:50%; background:${arDold ? "#475569" : s.farg};"></span>
+        ${s.namn}
+      </button>`;
+  });
+  html += `</div>`;
 
-  if (visaLegend) {
-    html += `<div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">`;
-    serier.forEach(s => {
-      const arDold = doldSerie.has(s.id);
-      html += `
-        <button type="button" onclick="vaxlaSerie('${s.id}')"
-          style="display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; cursor:pointer; font-size:0.8rem;
-                 border:1px solid ${arDold ? "#334155" : s.farg};
-                 background:${arDold ? "transparent" : "rgba(255,255,255,0.06)"};
-                 color:${arDold ? "#64748b" : "#f8fafc"};">
-          <span style="width:9px; height:9px; border-radius:50%; background:${arDold ? "#475569" : s.farg};"></span>
-          ${s.namn}
-        </button>`;
-    });
-    html += `</div>`;
-  }
-
-  const synligaSerier = visaLegend ? serier.filter(s => !doldSerie.has(s.id)) : serier;
+  const synligaSerier = serier.filter(s => !doldSet.has(s.id));
   const allaVarden = synligaSerier.flatMap(s => s.varden);
   const maxVal = Math.max(10, ...allaVarden);
 
@@ -226,11 +222,14 @@ function ritaSvgDiagram(container, datumLista, serier, visaLegend) {
     svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#64748b" font-size="11">${v.toLocaleString("sv-SE")}</text>`;
   }
 
-  // X-axel (datum)
+  // X-axel (glesas ut automatiskt när fler än 10 dagar loggats så datumen aldrig krockar)
+  const steg = datumLista.length > 10 ? Math.ceil(datumLista.length / 10) : 1;
   datumLista.forEach((d, i) => {
-    const x = getX(i);
-    const kortDatum = d.slice(5);
-    svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="11">${kortDatum}</text>`;
+    if (i % steg === 0 || i === datumLista.length - 1) {
+      const x = getX(i);
+      const kortDatum = d.slice(5);
+      svg += `<text x="${x}" y="${H - 12}" text-anchor="middle" fill="#94a3b8" font-size="11">${kortDatum}</text>`;
+    }
   });
 
   // Linjer & datapunkter med hover-tooltip
@@ -253,10 +252,13 @@ function ritaSvgDiagram(container, datumLista, serier, visaLegend) {
 }
 
 function vaxlaSerie(id) {
-  if (doldSerie.has(id)) {
-    doldSerie.delete(id);
-  } else {
-    doldSerie.add(id);
-  }
+  if (doldSerie.has(id)) doldSerie.delete(id);
+  else doldSerie.add(id);
   ritaKurvor();
+}
+
+function vaxlaPulsSerie(id) {
+  if (doldPulsSerie.has(id)) doldPulsSerie.delete(id);
+  else doldPulsSerie.add(id);
+  ritaServerpuls();
 }
