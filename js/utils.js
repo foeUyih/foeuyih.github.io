@@ -19,4 +19,5 @@ function arStjarnLag(lagNamn, stjarnLag) {
   return Boolean(stjarnLag && lagNamn && lagNamn.toLowerCase().includes(stjarnLag));
 }
 
-const RAPPORT_FOTNOT = "\n\n────────────────────\nℹ️ Källa: https://foestats.com";
+const RAPPORT_FOTNOT = "\n\n────────────────────\n📊 Analys: foeuyih.github.io • Grunddata: foestats.com";
+
