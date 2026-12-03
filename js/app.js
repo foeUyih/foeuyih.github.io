@@ -81,12 +81,12 @@ function bytFlik(flik, btn) {
   if (btn) btn.classList.add("active");
 
   document.getElementById("utskriftPanel").style.display =
-    (flik === "kurvor" || flik === "serverpuls" || flik === "guide") ? "none" : "block";
+    (flik === "kurvor" || flik === "serverpuls" || flik === "regler") ? "none" : "block";
   document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
   document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
-  document.getElementById("guideVy").style.display = (flik === "guide") ? "block" : "none";
+  document.getElementById("reglerVy").style.display = (flik === "regler") ? "block" : "none";
 
-  if (flik === "guide" && !document.getElementById("guideInnehall").innerHTML.trim()) {
+  if (flik === "regler" && !document.getElementById("reglerInnehall").innerHTML.trim()) {
     visaGuideSida("imperium", document.querySelector(".guide-filter"));
   }
   uppdateraRapport();
