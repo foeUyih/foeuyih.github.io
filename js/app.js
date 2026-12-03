@@ -114,7 +114,7 @@ async function visaGuideSida(sida, btn, malEl) {
     document.querySelectorAll(".guide-filter").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
   }
-  const container = malEl || document.getElementById("guideInnehall");
+  const container = malEl || document.getElementById("reglerInnehall");
   try {
     const res = await fetch(`pages/${sida}.html?v=${Date.now()}`);
     if (!res.ok) throw new Error();
@@ -145,13 +145,14 @@ function uppdateraRapport() {
     if (typeof ritaServerpuls === "function") ritaServerpuls();
     return;
   }
-  if (aktivFlik === "guide") return;
+  if (aktivFlik === "regler") return;
 
   const sasong = document.getElementById("sasongVal").value;
   const fran = document.getElementById("franDatum").value;
   const till = document.getElementById("tillDatum").value;
   const franDatum = fran <= till ? fran : till;
   const tillDatum = fran <= till ? till : fran;
+
   const sasongObj = db.sasonger.find(s => s.id === sasong);
   const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (sasongObj?.namn || sasong);
   const sasongLogg = hamtaSasongLogg(sasong);
@@ -191,20 +192,15 @@ function uppdateraRapport() {
     resultat = skapaEffektivitetsRapport(info);
   } else if (aktivFlik === "hojdpunkter" && typeof skapaHojdpunkterRapport === "function") {
     resultat = skapaHojdpunkterRapport(info);
+  } else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") {
+    resultat = skapaMedlemsRapport(info);
   } else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") {
     resultat = skapaDuellRapport(info);
   } else if (aktivFlik === "form" && typeof skapaFormRapport === "function") {
     resultat = skapaFormRapport(info);
-  } else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") {
-    resultat = skapaMedlemsRapport(info);
   }
 
-
-//    if (resultat && filterEtikett) {
-//    resultat = resultat.replace("────────────────────", `🔎 Urval: ${filterEtikett}\n────────────────────`);
-//  }
   document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
-
 }
 
 window.addEventListener("DOMContentLoaded", laddaData);
