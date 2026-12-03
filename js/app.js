@@ -195,7 +195,10 @@ function uppdateraRapport() {
     resultat = skapaDuellRapport(info);
   } else if (aktivFlik === "form" && typeof skapaFormRapport === "function") {
     resultat = skapaFormRapport(info);
+  } else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") {
+    resultat = skapaMedlemsRapport(info);
   }
+
 
 //    if (resultat && filterEtikett) {
 //    resultat = resultat.replace("────────────────────", `🔎 Urval: ${filterEtikett}\n────────────────────`);
