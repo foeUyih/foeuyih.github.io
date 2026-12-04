@@ -310,21 +310,37 @@ async function migreraFranGoogleSheets() {
       }, session?.access_token);
     }
 
-    // 4. Stridslogg (skickas i paket om 500 rader)
-    const loggRader = (raw.logg || []).slice(1).map(r => {
+    // 4. Stridslogg (rensa eventuella dubbletter på samma datum+spelare & avrunda heltal)
+    const unikaLoggar = new Map();
+    (raw.logg || []).slice(1).forEach(r => {
       let datStr = String(r.at(2) || "").trim();
       if (datStr.includes("T")) datStr = datStr.split("T").at(0);
-      return {
-        varld_id: "se5",
-        sasong_id: String(r.at(1) || "S_01").trim(),
-        datum: datStr.slice(0, 10),
-        spelare_id: String(r.at(3) || "").trim(),
-        imp_id: String(r.at(4) || "").trim(),
-        points: Number(r.at(5)) || 0,
-        strider: Number(r.at(6)) || 0
-      };
-    }).filter(x => x.datum && x.spelare_id);
+      const datum = datStr.slice(0, 10);
+      const spelareId = String(r.at(3) || "").trim();
+      if (!datum || !spelareId) return;
 
+      const nyckel = `${datum}_${spelareId}`;
+      const bef = unikaLoggar.get(nyckel);
+      const nyStrider = Math.round(Number(r.at(6)) || 0);
+      const nyPoints = Math.round(Number(r.at(5)) || 0);
+
+      if (bef) {
+        bef.strider += nyStrider;
+        bef.points = Math.max(bef.points, nyPoints);
+      } else {
+        unikaLoggar.set(nyckel, {
+          varld_id: "se5",
+          sasong_id: String(r.at(1) || "S_01").trim(),
+          datum,
+          spelare_id: spelareId,
+          imp_id: String(r.at(4) || "").trim(),
+          points: nyPoints,
+          strider: nyStrider
+        });
+      }
+    });
+
+    const loggRader = [...unikaLoggar.values()];
     for (let i = 0; i < loggRader.length; i += 500) {
       const batch = loggRader.slice(i, i + 500);
       statusEl.textContent = `⏳ Sparar stridslogg (${Math.min(i + 500, loggRader.length)} / ${loggRader.length})...`;
