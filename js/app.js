@@ -152,7 +152,7 @@ function uppdateraRapport() {
     if (typeof ritaServerpuls === "function") ritaServerpuls();
     return;
   }
-  if (aktivFlik === "regler") || aktivFlik === "byggnader") return;)
+  if (aktivFlik === "regler" || aktivFlik === "byggnader") return;)
 
   const sasong = document.getElementById("sasongVal").value;
   const fran = document.getElementById("franDatum").value;
