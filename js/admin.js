@@ -167,7 +167,7 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=4"></script>
-  <script src="js/admin.js?v=4"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/admin.js?v=6"></script>
 </body>
 </html>
