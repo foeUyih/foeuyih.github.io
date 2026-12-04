@@ -242,20 +242,21 @@ async function migreraFranGoogleSheets() {
   const btn = document.getElementById("migreraSheetsBtn");
   const statusEl = document.getElementById("migreraStatus");
 
-  const STATS_API = "https://google.com";
-  const CHAT_API = "https://google.com";
+  const APPS_SCRIPT_URL = "https://google.com";
 
   btn.disabled = true;
+  statusEl.style.color = "#cbd5e1";
   try {
-    statusEl.textContent = "⏳ Hämtar data från Google Sheets...";
-    const res = await fetch(STATS_API);
+    statusEl.textContent = "⏳ Hämtar hela databasen från Google Sheets...";
+    const res = await fetch(`${APPS_SCRIPT_URL}?typ=databas&v=${Date.now()}`);
+    if (!res.ok) throw new Error("Kunde inte nå Google Apps Script");
     const raw = await res.json();
 
-    // 1. Imperier
-    const impRader = (raw.imperier || []).map(i => ({
+    // 1. Imperier (Hoppar över rubrikraden .slice(1))
+    const impRader = (raw.imperier || []).slice(1).map(r => ({
       varld_id: "se5",
-      id: String(i.id || i.imp_id || "").trim(),
-      namn: String(i.namn || i.id || "").trim()
+      id: String(r.at(0) || "").trim(),
+      namn: String(r.at(1) || "").trim()
     })).filter(x => x.id);
 
     if (impRader.length > 0) {
@@ -268,12 +269,16 @@ async function migreraFranGoogleSheets() {
     }
 
     // 2. Säsonger
-    const sasRader = (raw.sasonger || []).map(s => ({
-      varld_id: "se5",
-      id: String(s.id || s.sasong_id || "").trim(),
-      namn: String(s.namn || s.id || "").trim(),
-      start_datum: String(s.start_datum || s.startDatum || "2026-11-01").slice(0, 10)
-    })).filter(x => x.id);
+    const sasRader = (raw.sasonger || []).slice(1).map(r => {
+      let startStr = String(r.at(2) || "2026-11-01").trim();
+      if (startStr.includes("T")) startStr = startStr.split("T").at(0);
+      return {
+        varld_id: "se5",
+        id: String(r.at(0) || "").trim(),
+        namn: String(r.at(1) || r.at(0) || "").trim(),
+        start_datum: startStr.slice(0, 10)
+      };
+    }).filter(x => x.id);
 
     if (sasRader.length > 0) {
       statusEl.textContent = `⏳ Sparar ${sasRader.length} säsonger...`;
@@ -285,14 +290,14 @@ async function migreraFranGoogleSheets() {
     }
 
     // 3. Spelare
-    const spRader = (raw.spelare || []).map(p => ({
+    const spRader = (raw.spelare || []).slice(1).map(r => ({
       varld_id: "se5",
-      id: String(p.id || p.spelare_id || "").trim(),
-      namn: String(p.namn || p.id || "").trim(),
-      imp_id: String(p.imp_id || p.impId || "").trim() || null,
-      tidsalder: String(p.tidsalder || "-").trim(),
-      poang: Number(p.poang || p.points || 0) || 0,
-      status: String(p.status || "Aktiv").trim()
+      id: String(r.at(0) || "").trim(),
+      namn: String(r.at(1) || "").trim(),
+      imp_id: String(r.at(2) || "").trim() || null,
+      tidsalder: String(r.at(3) || "-").trim(),
+      status: String(r.at(5) || "Aktiv").trim(),
+      poang: Number(r.at(6)) || 0
     })).filter(x => x.id);
 
     if (spRader.length > 0) {
@@ -305,15 +310,19 @@ async function migreraFranGoogleSheets() {
     }
 
     // 4. Stridslogg (skickas i paket om 500 rader)
-    const loggRader = (raw.logg || []).map(l => ({
-      varld_id: "se5",
-      sasong_id: String(l.sasong_id || l.sasongId || "S_01").trim(),
-      datum: String(l.datum || "").slice(0, 10),
-      spelare_id: String(l.spelare_id || l.spelareId || "").trim(),
-      imp_id: String(l.imp_id || l.impId || "").trim(),
-      points: Number(l.points || l.poang || 0) || 0,
-      strider: Number(l.strider || 0) || 0
-    })).filter(x => x.datum && x.spelare_id);
+    const loggRader = (raw.logg || []).slice(1).map(r => {
+      let datStr = String(r.at(2) || "").trim();
+      if (datStr.includes("T")) datStr = datStr.split("T").at(0);
+      return {
+        varld_id: "se5",
+        sasong_id: String(r.at(1) || "S_01").trim(),
+        datum: datStr.slice(0, 10),
+        spelare_id: String(r.at(3) || "").trim(),
+        imp_id: String(r.at(4) || "").trim(),
+        points: Number(r.at(5)) || 0,
+        strider: Number(r.at(6)) || 0
+      };
+    }).filter(x => x.datum && x.spelare_id);
 
     for (let i = 0; i < loggRader.length; i += 500) {
       const batch = loggRader.slice(i, i + 500);
@@ -327,7 +336,7 @@ async function migreraFranGoogleSheets() {
 
     // 5. Chattmeddelanden
     try {
-      const chatRes = await fetch(CHAT_API);
+      const chatRes = await fetch(APPS_SCRIPT_URL);
       const chatRaw = await chatRes.json();
       const chatRader = (chatRaw || []).map(c => ({
         varld_id: "se5",
