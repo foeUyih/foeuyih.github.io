@@ -160,7 +160,7 @@
         <textarea id="csvInput" rows="8" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:6px; padding:10px; font-family:monospace; font-size:0.82rem;" placeholder="se5;S_02;2026-12-02;SP_001;IMP_01;45000000;320"></textarea>
         <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
           <span id="importStatus" style="font-size:0.84rem; color:#94a3b8;"></span>
-          <button type="button" onclick="importeraCsvData()">🚀 Importera rader till Supabase</button>
+          <button type="button" id="migreraSheetsBtn" onclick="migreraFranGoogleSheets()" style="background:var(--accent-secondary); color:#0f172a; font-weight:700;">⚡ Migrera allt från Google Sheets nu</button>
         </div>
       </div>
     </div>
