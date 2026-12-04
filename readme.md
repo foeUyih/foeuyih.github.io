@@ -6,7 +6,7 @@ En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** 
 
 ---
 
-## ✅ Nuvarande status (v1.0 – Klar i drift på Google Sheets)
+## ✅ Nuvarande status (v1.5 – Databas migrerad till Supabase)
 
 ### 📊 8 Kopieringsklara Rapporter (anpassade för spelets chatt)
 * **Imperier (`js/reports/imperier.js`):** Dagens strider och periodens totaler med aktiva spelare, stjärnmarkering (`⭐`) och valfria parenteser `( )`.
@@ -22,47 +22,40 @@ En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** 
 * **Stridskurvor:** Imperier per dag, ackumulerad total och toppspelare över tid med klickbara legend-brickor och automatisk utglesning av X-axeln.
 * **💓 Serverpuls:** Mäter hela serverns totala stridsaktivitet, antal aktiva krigare (`≥ 1` strid/dag) samt både **medelvärde och median** per krigare.
 
-### ⚔️ Spelhandbok, Prestanda & Lagchatt
-* **Spelhandbok (`pages/`):** Standardmallar för *Imperium*, *ISF*, *IE*, *Kvantum*, *Bosättningar*, *PvP-arena* och *Event* (uppdaterade efter senaste spelmekaniken).
-* **Prestanda (`js/data.js`):** 2-timmars lokal cachespärr i `localStorage` (~0,05 sek laddtid) + manuell **`🔄 Synka`**-knapp.
-* **Admin-skal (`admin.html` & `js/admin.js`):** Färdigbyggt gränssnitt för Supabase Auth, säsonger, global byggnadsdatabas, chattmoderering och CSV-import.
+### ⚔️ Spelhandbok, Admin & Databas
+* **Spelhandbok (`pages/`):** 7 uppdaterade avsnitt (*Imperium*, *ISF*, *IE*, *Kvantum*, *Bosättningar*, *PvP-arena* och *Event*).
+* **Supabase PostgreSQL:** Multi-world-databas (`SE1`–`SE5`), global byggnadsdatabas (`vy_byggnader`), säkerhetsregler (RLS) och all historik från Google Sheets färdigmigrerad.
+* **Adminpanel (`admin.html` & `js/admin.js`):** Inloggning via Supabase Auth, säsongshantering, byggnadskalkylator, chattmoderering och 1-klicks migrering.
 
 ---
 
-## 📋 Att göra-lista (Inför v2.0 – Supabase & Multi-world)
+## 📋 Att göra-lista (Inför v2.0 – Full Supabase-drift)
 
-### Etapp 1: Databas & SQL-motor i Supabase
-- [ ] Skapa gratisprojekt på [Supabase](https://supabase.com) och klistra in URL + `anon`-nyckel i `js/config.js`.
-- [ ] Köra det kompletta PostgreSQL-schemat med multi-world-stöd (`SE1`–`SE5` + internationellt) för `varldar`, `imperier`, `spelare`, `sasonger`, `stridslogg`, `byggnader`, `handbok` och `chatt`.
-- [ ] Skapa SQL-vyer (`vy_byggnader` för *Eff/ruta* och *ISF E/R*) samt **serverbaserade SQL-summeringsfunktioner (RPC)** så att databasen gör grovjobbet i stället för användarens mobil.
-- [ ] Konfigurera säkerhetsregler (**Row Level Security**): publik läsning av statistik, öppen chattpostning, samt skriv-/raderingsbehörighet låst till inloggad admin.
-
-### Etapp 2: Migrering av befintlig historik & API
-- [ ] Exportera befintliga flikar från Google Sheets till CSV och importera historiken till Supabase.
-- [ ] Följa upp svar från **ForgeDB (`foestats.com`)** angående eventuell API-nyckel för automatisk nattlig datasynk (annars uppdatera 1-klicks bokmärket till att posta direkt mot Supabase).
-
-### Etapp 3: Koppla på Multi-world & Byggnadsanalys i Frontend
+- [x] Skapa Supabase-projekt och köra PostgreSQL-schemat (`varldar`, `imperier`, `spelare`, `sasonger`, `stridslogg`, `byggnader`, `handbok`, `chatt`).
+- [x] Konfigurera Row Level Security (RLS) och `GRANT`-behörigheter samt skapa adminkonto.
+- [x] Bygga `admin.html` och migrera all befintlig historik från Google Sheets till Supabase.
 - [ ] Lägga till världsväljare (`SE1`–`SE5`) längst upp i kontrollpanelen i `index.html`.
-- [ ] Byta ut `js/data.js` och `js/chat.js` till att anropa Supabase RPC/REST i stället för Google Apps Script.
-- [ ] Skapa publik byggnadsvy (`js/buildings.js`) med sortering på *Eff/ruta*, *ISF E/R* och *FP*.
-- [ ] Aktivera imperiespecifik redigering av **Spelhandboken** i `admin.html` (med fall-back till `pages/*.html`).
+- [ ] Koppla om `js/data.js` och `js/chat.js` från Google Apps Script till Supabase REST API (med bibehållen 2h cachespärr).
+- [ ] Skapa publik byggnadsanalys (`js/buildings.js`) med sortering på *Eff/ruta*, *ISF E/R* och *FP*.
+- [ ] Uppdatera 1-klicks bokmärket på `foestats.com` till att posta direkt mot Supabase (eller koppla in ForgeDB API).
+- [ ] *(Framtid)* Lägga till serverbaserade SQL-summeringsfunktioner (RPC) när historiken växer över flera världar.
 
 ---
 
-## 📁 Nuvarande filstruktur
+## 📁 Filstruktur
 
 ```text
 foeuyih.github.io/
 │
 ├── index.html              # Huvudportal (kontrollpanel, rapporter, kurvor, handbok & chatt)
-├── admin.html              # Admingränssnitt (förberett för Supabase Auth)
+├── admin.html              # Admingränssnitt (Supabase Auth, säsonger, byggnader & moderering)
 ├── README.md               # Projektdokumentation & Att göra-lista
 │
 ├── css/
 │   └── style.css           # Mörkt tema & responsiv layout
 │
 ├── js/
-│   ├── config.js           # Supabase URL & publik anon-nyckel
+│   ├── config.js           # Supabase URL & publik nyckel
 │   ├── data.js             # Datahämtning, normalisering & 2h cachespärr
 │   ├── app.js              # Applikationsmotor (säsonger, datum, filter & fliknavigering)
 │   ├── utils.js            # Gemensamma formaterings-, median- och fotnotsfunktioner
