@@ -133,7 +133,10 @@ function kopieraText() {
 }
 
 function uppdateraRapport() {
-  if (!db.logg || db.logg.length === 0) return;
+  if (!db.logg || db.logg.length === 0) {
+    document.getElementById("utskrift").innerText = `Ingen stridsstatistik inlagd för ${hamtaValdVarld().toUpperCase()} ännu.`;
+    return;
+  }
 
   if (aktivFlik === "kurvor") {
     if (typeof ritaKurvor === "function") ritaKurvor();
