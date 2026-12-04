@@ -242,8 +242,7 @@ async function migreraFranGoogleSheets() {
   const btn = document.getElementById("migreraSheetsBtn");
   const statusEl = document.getElementById("migreraStatus");
 
-  const SCRIPT_ID = "AKfycbw-OrX_eq_6_JDXZQt9JFETmpWNgeoEO2EwWakJ0hrfv7r9-RDV5BNHL0FatKjZCRfVrw";
-  const APPS_SCRIPT_URL = ["https:/", "https://google.com", "macros", "s", SCRIPT_ID, "exec"].join("/");
+  const APPS_SCRIPT_URL = CHAT_API_URL;
 
 
   btn.disabled = true;
