@@ -236,6 +236,125 @@ async function importeraCsvData() {
     statusEl.textContent = `❌ Fel: ${err.message}`;
   }
 }
+// --- 1-KLICKS MIGRERING FRÅN GOOGLE SHEETS ---
+async function migreraFranGoogleSheets() {
+  const session = hamtaSparadSession();
+  const btn = document.getElementById("migreraSheetsBtn");
+  const statusEl = document.getElementById("migreraStatus");
+
+  const STATS_API = "https://google.com";
+  const CHAT_API = "https://google.com";
+
+  btn.disabled = true;
+  try {
+    statusEl.textContent = "⏳ Hämtar data från Google Sheets...";
+    const res = await fetch(STATS_API);
+    const raw = await res.json();
+
+    // 1. Imperier
+    const impRader = (raw.imperier || []).map(i => ({
+      varld_id: "se5",
+      id: String(i.id || i.imp_id || "").trim(),
+      namn: String(i.namn || i.id || "").trim()
+    })).filter(x => x.id);
+
+    if (impRader.length > 0) {
+      statusEl.textContent = `⏳ Sparar ${impRader.length} imperier...`;
+      await supabaseFetch("/rest/v1/imperier?on_conflict=varld_id,id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(impRader)
+      }, session?.access_token);
+    }
+
+    // 2. Säsonger
+    const sasRader = (raw.sasonger || []).map(s => ({
+      varld_id: "se5",
+      id: String(s.id || s.sasong_id || "").trim(),
+      namn: String(s.namn || s.id || "").trim(),
+      start_datum: String(s.start_datum || s.startDatum || "2026-11-01").slice(0, 10)
+    })).filter(x => x.id);
+
+    if (sasRader.length > 0) {
+      statusEl.textContent = `⏳ Sparar ${sasRader.length} säsonger...`;
+      await supabaseFetch("/rest/v1/sasonger?on_conflict=varld_id,id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(sasRader)
+      }, session?.access_token);
+    }
+
+    // 3. Spelare
+    const spRader = (raw.spelare || []).map(p => ({
+      varld_id: "se5",
+      id: String(p.id || p.spelare_id || "").trim(),
+      namn: String(p.namn || p.id || "").trim(),
+      imp_id: String(p.imp_id || p.impId || "").trim() || null,
+      tidsalder: String(p.tidsalder || "-").trim(),
+      poang: Number(p.poang || p.points || 0) || 0,
+      status: String(p.status || "Aktiv").trim()
+    })).filter(x => x.id);
+
+    if (spRader.length > 0) {
+      statusEl.textContent = `⏳ Sparar ${spRader.length} spelare...`;
+      await supabaseFetch("/rest/v1/spelare?on_conflict=varld_id,id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(spRader)
+      }, session?.access_token);
+    }
+
+    // 4. Stridslogg (skickas i paket om 500 rader)
+    const loggRader = (raw.logg || []).map(l => ({
+      varld_id: "se5",
+      sasong_id: String(l.sasong_id || l.sasongId || "S_01").trim(),
+      datum: String(l.datum || "").slice(0, 10),
+      spelare_id: String(l.spelare_id || l.spelareId || "").trim(),
+      imp_id: String(l.imp_id || l.impId || "").trim(),
+      points: Number(l.points || l.poang || 0) || 0,
+      strider: Number(l.strider || 0) || 0
+    })).filter(x => x.datum && x.spelare_id);
+
+    for (let i = 0; i < loggRader.length; i += 500) {
+      const batch = loggRader.slice(i, i + 500);
+      statusEl.textContent = `⏳ Sparar stridslogg (${Math.min(i + 500, loggRader.length)} / ${loggRader.length})...`;
+      await supabaseFetch("/rest/v1/stridslogg?on_conflict=varld_id,datum,spelare_id", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(batch)
+      }, session?.access_token);
+    }
+
+    // 5. Chattmeddelanden
+    try {
+      const chatRes = await fetch(CHAT_API);
+      const chatRaw = await chatRes.json();
+      const chatRader = (chatRaw || []).map(c => ({
+        varld_id: "se5",
+        namn: String(c.namn || "Anonym").slice(0, 30),
+        meddelande: String(c.text || "").slice(0, 300),
+        skapad_tid: c.tid ? new Date(c.tid.replace(" ", "T") + ":00Z").toISOString() : new Date().toISOString()
+      })).filter(x => x.meddelande);
+
+      if (chatRader.length > 0) {
+        await supabaseFetch("/rest/v1/chatt", {
+          method: "POST",
+          body: JSON.stringify(chatRader)
+        }, session?.access_token);
+      }
+    } catch {}
+
+    statusEl.style.color = "#10b981";
+    statusEl.textContent = `✅ Migrering klar! ${impRader.length} imperier, ${sasRader.length} säsonger, ${spRader.length} spelare och ${loggRader.length} stridsrader är nu inne i Supabase!`;
+    laddaAdminSasonger();
+    laddaAdminChatt();
+  } catch (err) {
+    statusEl.style.color = "#ef4444";
+    statusEl.textContent = `❌ Fel vid migrering: ${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+}
 
 window.addEventListener("DOMContentLoaded", kontrolleraAdminSession);
 
