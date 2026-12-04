@@ -1,117 +1,93 @@
-// Global databasstruktur i minnet (normaliserad)
-let db = {
-  imperier: {},
-  spelare: {},
-  sasonger: [],
-  logg: []
-};
+async function laddaMeddelanden() {
+  const listaEl = document.getElementById("chatLista");
+  if (!listaEl) return;
 
-const CACHE_TTL_MS = 2 * 60 * 60 * 1000; // 2 timmar
-
-function tolkaDatabasJson(raw) {
-  db.imperier = {};
-  (raw.imperier || []).slice(1).forEach(r => {
-    const id = String(r.at(0)).trim();
-    if (id) {
-      db.imperier[id] = { id, namn: String(r.at(1)).trim(), aktiv: r.at(2) };
-    }
-  });
-
-  db.spelare = {};
-  (raw.spelare || []).slice(1).forEach(r => {
-    const id = String(r.at(0)).trim();
-    if (id) {
-      db.spelare[id] = {
-        id,
-        namn: String(r.at(1)).trim(),
-        impId: String(r.at(2)).trim(),
-        tidsalder: String(r.at(3) || "").trim(),
-        ark: Number(r.at(4)) || 0,
-        status: String(r.at(5) || "Aktiv").trim(),
-        poang: Number(r.at(6)) || 0
-      };
-    }
-  });
-
-  db.sasonger = (raw.sasonger || []).slice(1).map(r => ({
-    id: String(r.at(0)).trim(),
-    namn: String(r.at(1)).trim(),
-    start: String(r.at(2)).trim(),
-    liga: String(r.at(3) || "").trim()
-  })).filter(s => s.id);
-
-  db.logg = (raw.logg || []).slice(1).map(r => {
-    let datStr = String(r.at(2)).trim();
-    if (datStr.includes("T")) datStr = datStr.split("T").at(0);
-    return {
-      loggId: Number(r.at(0)),
-      sasongId: String(r.at(1)).trim(),
-      datum: datStr,
-      spelareId: String(r.at(3)).trim(),
-      impId: String(r.at(4)).trim(),
-      points: Number(r.at(5)) || 0,
-      strider: Number(r.at(6)) || 0
-    };
-  }).filter(l => l.datum && l.spelareId);
-}
-
-async function laddaData(tvingaUppdatering = false) {
-  const statusEl = document.getElementById("status");
-  const sparadCache = localStorage.getItem("foe_db_cache");
-  const sparadTid = Number(localStorage.getItem("foe_db_cache_time") || 0);
-  const arFarskCache = sparadCache && (Date.now() - sparadTid < CACHE_TTL_MS);
-
-  if (sparadCache) {
-    try {
-      tolkaDatabasJson(JSON.parse(sparadCache));
-      if (typeof startaApp === "function") startaApp();
-
-      // Om cachen är yngre än 2 timmar och användaren inte klickat på "Synka" -> stanna här (0,05 sek)!
-      if (arFarskCache && !tvingaUppdatering) {
-        const klockslag = new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
-        statusEl.style.color = "#10b981";
-        statusEl.textContent = `✅ Redo • ${db.logg.length} loggrader (synkad ${klockslag})`;
-        return;
-      }
-
-      statusEl.style.color = "#2dd4bf";
-      statusEl.textContent = `⚡ Visar sparad data (${db.logg.length} rader) • Hämtar färskt...`;
-    } catch (e) {
-      localStorage.removeItem("foe_db_cache");
-      localStorage.removeItem("foe_db_cache_time");
-    }
-  } else {
-    statusEl.style.color = "#f59e0b";
-    statusEl.textContent = "⏳ Laddar stridsstatistik...";
-  }
+  const varldId = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
 
   try {
-    if (typeof CHAT_API_URL === "undefined" || CHAT_API_URL.includes("KLISTRA_IN")) {
-      throw new Error("Saknar Apps Script-URL i chat.js");
+    const url = `${SUPABASE_URL}/rest/v1/chatt?varld_id=eq.${varldId}&select=*&order=skapad_tid.desc&limit=30`;
+    const svar = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+      }
+    });
+    if (!svar.ok) throw new Error();
+    const meddelanden = await svar.json();
+
+    if (meddelanden.length === 0) {
+      listaEl.innerHTML = `<p style='color:#94a3b8;'>Inga meddelanden för ${varldId.toUpperCase()} ännu. Bli först med att skriva!</p>`;
+      return;
     }
 
-    const svar = await fetch(`${CHAT_API_URL}?typ=databas&v=${Date.now()}`);
-    if (!svar.ok) throw new Error("Kunde inte nå databasen");
-
-    const raw = await svar.json();
-    localStorage.setItem("foe_db_cache", JSON.stringify(raw));
-    localStorage.setItem("foe_db_cache_time", String(Date.now()));
-    tolkaDatabasJson(raw);
-
-    const nuTid = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
-    statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${nuTid})`;
-
-    if (typeof startaApp === "function") {
-      startaApp();
-    }
-  } catch (fel) {
-    if (db.logg.length > 0) {
-      statusEl.style.color = "#f59e0b";
-      statusEl.textContent = `⚠️ Offline-läge (visar sparad data: ${db.logg.length} loggrader)`;
-    } else {
-      statusEl.style.color = "#ef4444";
-      statusEl.textContent = `❌ Fel: ${fel.message}`;
-    }
+    listaEl.innerHTML = meddelanden.map(m => {
+      const tidStr = m.skapad_tid
+        ? new Date(m.skapad_tid).toLocaleString("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "";
+      return `
+        <div class="chat-msg">
+          <div class="chat-meta"><strong>${escapeHtml(m.namn)}</strong> • <span>${escapeHtml(tidStr)}</span></div>
+          <div class="chat-body">${escapeHtml(m.meddelande)}</div>
+        </div>`;
+    }).join("");
+  } catch {
+    listaEl.innerHTML = "<p style='color:#ef4444;'>Kunde inte ladda meddelanden just nu.</p>";
   }
 }
+
+async function skickaMeddelande() {
+  const namnEl = document.getElementById("chatNamn");
+  const textEl = document.getElementById("chatText");
+  const btn = document.getElementById("chatBtn");
+
+  const namn = namnEl.value.trim() || "Anonym";
+  const meddelande = textEl.value.trim();
+  if (!meddelande) return;
+
+  const varldId = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
+  localStorage.setItem("foe_chat_namn", namn);
+
+  btn.disabled = true;
+  btn.textContent = "Skickar...";
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/chatt`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ varld_id: varldId, namn, meddelande })
+    });
+
+    if (!res.ok) throw new Error();
+    textEl.value = "";
+    await laddaMeddelanden();
+  } catch {
+    alert("Kunde inte skicka meddelandet just nu.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "📨 Skicka";
+  }
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const sparatNamn = localStorage.getItem("foe_chat_namn");
+  if (sparatNamn && document.getElementById("chatNamn")) {
+    document.getElementById("chatNamn").value = sparatNamn;
+  }
+  const sparadVarld = localStorage.getItem("foe_vald_varld");
+  if (sparadVarld && document.getElementById("varldVal")) {
+    document.getElementById("varldVal").value = sparadVarld;
+  }
+  laddaMeddelanden();
+});
