@@ -159,7 +159,22 @@
       </div>
       <div id="reglerInnehall"></div>
     </div>
+    
+    <!-- BYGGNADSANALYS VY -->
+    <div id="byggnaderVy" class="panel flik-innehall" style="display: none;">
+      <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+        <h2 class="info-rubrik" style="margin: 0;">🏰 Global Byggnadsanalys (Effektivitet per ruta)</h2>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+          <input type="text" id="bygSokInput" placeholder="Sök byggnad eller era..." oninput="ritaByggnadTabell()" style="padding: 5px 10px; font-size: 0.82rem; width: 180px;">
+          <button type="button" class="btn-mini byg-sort-btn active" onclick="sorteraByggnader('eff_per_ruta', this)">⚡ Eff/ruta</button>
+          <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_isf_tot', this)">🛡️ ISF E/R</button>
+          <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
+        </div>
+      </div>
+      <div id="byggnaderListaPublik"></div>
+    </div>
 
+    
     <!-- LAGCHATT -->
     <div class="panel sektion-avstand">
       <div class="imp-header">
@@ -188,6 +203,7 @@
   <script src="js/reports/duell.js"></script>
   <script src="js/reports/formkurva.js"></script>
   <script src="js/charts.js"></script>
+  <script src="js/buildings.js?v=1"></script>
   <script src="js/app.js?v=14"></script>
 </body>
 </html>
