@@ -1,172 +1,173 @@
-async function kontrolleraAdminSession() {
-  const statusEl = document.getElementById("adminStatus");
-  if (!supabaseClient) {
-    statusEl.style.color = "#f59e0b";
-    statusEl.textContent = "⚠️ Fyll i SUPABASE_URL och SUPABASE_ANON_KEY i js/config.js för att aktivera.";
-    return;
-  }
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin – FoE Stridsstatistik</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+  <link rel="stylesheet" href="css/style.css?v=10">
+  <script src="https://unpkg.com"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- SIDHUVUD -->
+    <header class="top-header">
+      <div class="header-left">
+        <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
+        <div>
+          <h1>🛡️ FoE Adminpanel</h1>
+          <p id="adminStatus" style="margin:0; color:#94a3b8;">Kontrollerar inloggning...</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="btn-mini" style="text-decoration:none;">← Tillbaka till portalen</a>
+        <button type="button" id="logoutBtn" class="btn-mini" style="display:none; border-color:#ef4444; color:#fca5a5;" onclick="loggaUtAdmin()">🚪 Logga ut</button>
+      </div>
+    </header>
 
-  const { data: { session } } = await supabaseClient.auth.getSession();
-  if (session) {
-    visaInloggatLage(session.user);
-  } else {
-    statusEl.textContent = "Utloggad • Kräver adminbehörighet";
-    document.getElementById("loginPanel").style.display = "block";
-    document.getElementById("adminContent").style.display = "none";
-    document.getElementById("logoutBtn").style.display = "none";
-  }
-}
+    <!-- INLOGGNINGSRUTA -->
+    <div id="loginPanel" class="panel sektion-avstand" style="max-width:420px; margin:40px auto;">
+      <h2 class="info-rubrik" style="margin-top:0;">🔐 Logga in som administratör</h2>
+      <p style="font-size:0.84rem; color:#94a3b8; margin-bottom:14px;">
+        Logga in med ditt adminkonto från Supabase för att hantera säsonger, byggnader och chatt.
+      </p>
+      <form onsubmit="loggaInAdmin(event)" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="adminEmail">E-postadress:</label>
+          <input type="email" id="adminEmail" required placeholder="namn@exempel.se" style="width:100%;">
+        </div>
+        <div>
+          <label for="adminPass">Lösenord:</label>
+          <input type="password" id="adminPass" required placeholder="••••••••" style="width:100%;">
+        </div>
+        <button type="submit" id="loginBtn" style="margin-top:6px;">Logga in</button>
+      </form>
+      <p id="loginFel" style="color:#ef4444; font-size:0.84rem; margin-top:10px; display:none;"></p>
+    </div>
 
-function visaInloggatLage(user) {
-  const statusEl = document.getElementById("adminStatus");
-  statusEl.style.color = "#10b981";
-  statusEl.textContent = `✅ Inloggad som ${user.email}`;
-  document.getElementById("loginPanel").style.display = "none";
-  document.getElementById("adminContent").style.display = "block";
-  document.getElementById("logoutBtn").style.display = "inline-block";
+    <!-- HUVUDINNEHÅLL -->
+    <div id="adminContent" style="display:none;">
+      <div class="tabs sektion-avstand">
+        <button class="tab-btn active" onclick="bytAdminFlik('sasonger', this)">🏆 Säsonger</button>
+        <button class="tab-btn" onclick="bytAdminFlik('byggnader', this)">🏰 Byggnader</button>
+        <button class="tab-btn" onclick="bytAdminFlik('chatt', this)">💬 Chattmoderering</button>
+        <button class="tab-btn" onclick="bytAdminFlik('import', this)">📥 CSV-import</button>
+      </div>
 
-  laddaAdminSasonger();
-  laddaAdminByggnader();
-  laddaAdminChatt();
-}
+      <!-- FLIK 1: SÄSONGER -->
+      <div id="adm-sasonger" class="panel flik-innehall">
+        <h2 class="info-rubrik" style="margin-top:0;">🏆 Skapa ny säsong</h2>
+        <form onsubmit="sparaSasong(event)" class="row" style="align-items:flex-end;">
+          <div>
+            <label for="nySasongVarld">Värld:</label>
+            <select id="nySasongVarld">
+              <option value="se5" selected>SE5 – East-Nagach</option>
+              <option value="se1">SE1 – Arvahall</option>
+              <option value="se2">SE2 – Brisgard</option>
+              <option value="se3">SE3 – Cirgard</option>
+              <option value="se4">SE4 – Dinegu</option>
+            </select>
+          </div>
+          <div>
+            <label for="nySasongId">Säsongs-ID:</label>
+            <input type="text" id="nySasongId" required placeholder="T.ex. S_03">
+          </div>
+          <div>
+            <label for="nySasongNamn">Visningsnamn:</label>
+            <input type="text" id="nySasongNamn" required placeholder="T.ex. ISF Säsong 3 (Dec)">
+          </div>
+          <div>
+            <label for="nySasongStart">Startdatum:</label>
+            <input type="date" id="nySasongStart" required>
+          </div>
+          <div>
+            <button type="submit">➕ Spara säsong</button>
+          </div>
+        </form>
+        <div id="sasongListaAdmin" style="margin-top:18px; font-size:0.86rem; color:#cbd5e1;">Laddar säsonger...</div>
+      </div>
 
-async function loggaInAdmin(e) {
-  e.preventDefault();
-  const felEl = document.getElementById("loginFel");
-  felEl.style.display = "none";
-  if (!supabaseClient) return;
+      <!-- FLIK 2: BYGGNADER -->
+      <div id="adm-byggnader" class="panel flik-innehall" style="display:none;">
+        <h2 class="info-rubrik" style="margin-top:0;">🏰 Lägg till / uppdatera global byggnad</h2>
+        <form onsubmit="sparaByggnad(event)">
+          <div class="row">
+            <div>
+              <label for="bygNamn">Byggnadsnamn & Nivå:</label>
+              <input type="text" id="bygNamn" required placeholder="T.ex. CdM nivå 103">
+            </div>
+            <div>
+              <label for="bygEra">Era:</label>
+              <input type="text" id="bygEra" placeholder="T.ex. Rymdålder Titan">
+            </div>
+            <div>
+              <label for="bygStorlek">Yta (rutor):</label>
+              <input type="number" id="bygStorlek" step="0.5" required value="25" oninput="raknaByggnadPreview()">
+            </div>
+            <div>
+              <label for="bygVag">Kräver väg:</label>
+              <select id="bygVag" onchange="raknaByggnadPreview()">
+                <option value="1" selected>Ja (1)</option>
+                <option value="0">Nej / Väglös (0)</option>
+              </select>
+            </div>
+            <div>
+              <label for="bygFp">FP / dygn:</label>
+              <input type="number" id="bygFp" value="0">
+            </div>
+          </div>
 
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPass").value;
+          <div class="row" style="margin-top:10px;">
+            <div><label>🔴 Att Stad %</label><input type="number" id="rAttStad" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔴 Att ISF %</label><input type="number" id="rAttIsf" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔴 Att IE %</label><input type="number" id="rAttIe" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔴 Försv Stad %</label><input type="number" id="rForStad" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔴 Försv ISF %</label><input type="number" id="rForIsf" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔴 Försv IE %</label><input type="number" id="rForIe" value="0" oninput="raknaByggnadPreview()"></div>
+          </div>
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-  if (error) {
-    felEl.textContent = `❌ Inloggning misslyckades: ${error.message}`;
-    felEl.style.display = "block";
-  } else {
-    visaInloggatLage(data.user);
-  }
-}
+          <div class="row" style="margin-top:10px;">
+            <div><label>🔵 Att Stad %</label><input type="number" id="bAttStad" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔵 Att ISF %</label><input type="number" id="bAttIsf" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔵 Att IE %</label><input type="number" id="bAttIe" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔵 Försv Stad %</label><input type="number" id="bForStad" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔵 Försv ISF %</label><input type="number" id="bForIsf" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🔵 Försv IE %</label><input type="number" id="bForIe" value="0" oninput="raknaByggnadPreview()"></div>
+          </div>
 
-async function loggaUtAdmin() {
-  if (supabaseClient) await supabaseClient.auth.signOut();
-  location.reload();
-}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;">
+            <span id="bygPreview" style="font-size:0.86rem; color:#2dd4bf; font-weight:600;">Eff/ruta: 0,0 • Ren ISF E/R: 0,0</span>
+            <button type="submit">💾 Spara byggnad i databasen</button>
+          </div>
+        </form>
+        <div id="byggnadListaAdmin" style="margin-top:18px; font-size:0.85rem; color:#cbd5e1;"></div>
+      </div>
 
-function bytAdminFlik(flik, btn) {
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  ["sasonger", "byggnader", "chatt", "import"].forEach(id => {
-    document.getElementById("adm-" + id).style.display = (id === flik) ? "block" : "none";
-  });
-}
+      <!-- FLIK 3: CHATTMODERERING -->
+      <div id="adm-chatt" class="panel flik-innehall" style="display:none;">
+        <div class="imp-header">
+          <h2 class="info-rubrik" style="margin:0;">💬 Moderera lagchatt</h2>
+          <button type="button" class="btn-mini" onclick="laddaAdminChatt()">🔄 Uppdatera</button>
+        </div>
+        <div id="chattListaAdmin" style="margin-top:12px;">Laddar meddelanden...</div>
+      </div>
 
-// --- SÄSONGER ---
-async function laddaAdminSasonger() {
-  const box = document.getElementById("sasongListaAdmin");
-  const { data, error } = await supabaseClient.from("sasonger").select("*").order("start_datum", { ascending: false });
-  if (error) { box.textContent = `Fel: ${error.message}`; return; }
-  box.innerHTML = data.map(s => `<div class="imp-rad"><span><b>[${s.varld_id.toUpperCase()}]</b> ${s.id} – ${s.namn}</span><span>Start: ${s.start_datum}</span></div>`).join("") || "Inga säsonger ännu.";
-}
+      <!-- FLIK 4: CSV-IMPORT -->
+      <div id="adm-import" class="panel flik-innehall" style="display:none;">
+        <h2 class="info-rubrik" style="margin-top:0;">📥 Snabbimport från CSV (Google Sheets)</h2>
+        <p style="font-size:0.84rem; color:#94a3b8;">
+          Klistra in rader med formatet: <code>varld_id;sasong_id;datum;spelare_id;imp_id;points;strider</code> (semikolon- eller kommaseparerat).
+        </p>
+        <textarea id="csvInput" rows="8" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:6px; padding:10px; font-family:monospace; font-size:0.82rem;" placeholder="se5;S_02;2026-12-02;SP_001;IMP_01;45000000;320"></textarea>
+        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+          <span id="importStatus" style="font-size:0.84rem; color:#94a3b8;"></span>
+          <button type="button" onclick="importeraCsvData()">🚀 Importera rader till Supabase</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-async function sparaSasong(e) {
-  e.preventDefault();
-  const rad = {
-    varld_id: document.getElementById("nySasongVarld").value,
-    id: document.getElementById("nySasongId").value.trim(),
-    namn: document.getElementById("nySasongNamn").value.trim(),
-    start_datum: document.getElementById("nySasongStart").value
-  };
-  const { error } = await supabaseClient.from("sasonger").upsert(rad);
-  if (error) alert("Kunde inte spara: " + error.message);
-  else { e.target.reset(); laddaAdminSasonger(); }
-}
-
-// --- BYGGNADER ---
-function raknaByggnadPreview() {
-  const n = id => Number(document.getElementById(id).value) || 0;
-  const yta = n("bygStorlek") + n("bygVag");
-  if (yta <= 0) return;
-
-  const totAlla =
-    n("rAttStad") + (n("rAttStad") + n("rAttIsf")) + (n("rAttStad") + n("rAttIe")) +
-    n("rForStad") + (n("rForStad") + n("rForIsf")) + (n("rForStad") + n("rForIe")) +
-    n("bAttStad") + (n("bAttStad") + n("bAttIsf")) + (n("bAttStad") + n("bAttIe")) +
-    n("bForStad") + (n("bForStad") + n("bForIsf")) + (n("bForStad") + n("bForIe"));
-
-  const totIsf =
-    (n("rAttStad") + n("rAttIsf")) + (n("rForStad") + n("rForIsf")) +
-    (n("bAttStad") + n("bAttIsf")) + (n("bForStad") + n("bForIsf"));
-
-  document.getElementById("bygPreview").textContent =
-    `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • Ren ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")}`;
-}
-
-async function laddaAdminByggnader() {
-  const box = document.getElementById("byggnadListaAdmin");
-  const { data, error } = await supabaseClient.from("vy_byggnader").select("*").order("eff_per_ruta", { ascending: false }).limit(20);
-  if (error) { box.textContent = `Fel: ${error.message}`; return; }
-  box.innerHTML = data.map(b => `<div class="imp-rad"><span><b>${b.namn}</b> (${b.era || "-"})</span><span>Eff/ruta: <b>${b.eff_per_ruta}</b> • ISF E/R: ${b.er_isf_tot}</span></div>`).join("");
-}
-
-async function sparaByggnad(e) {
-  e.preventDefault();
-  const n = id => Number(document.getElementById(id).value) || 0;
-  const rad = {
-    namn: document.getElementById("bygNamn").value.trim(),
-    era: document.getElementById("bygEra").value.trim(),
-    storlek: n("bygStorlek"),
-    vag: n("bygVag"),
-    fp: n("bygFp"),
-    rod_att_stad: n("rAttStad"), rod_att_isf: n("rAttIsf"), rod_att_ie: n("rAttIe"),
-    rod_forsv_stad: n("rForStad"), rod_forsv_isf: n("rForIsf"), rod_forsv_ie: n("rForIe"),
-    bla_att_stad: n("bAttStad"), bla_att_isf: n("bAttIsf"), bla_att_ie: n("bAttIe"),
-    bla_forsv_stad: n("bForStad"), bla_forsv_isf: n("bForIsf"), bla_forsv_ie: n("bForIe")
-  };
-  const { error } = await supabaseClient.from("byggnader").insert(rad);
-  if (error) alert("Fel vid sparande: " + error.message);
-  else { e.target.reset(); raknaByggnadPreview(); laddaAdminByggnader(); }
-}
-
-// --- CHATTMODERERING ---
-async function laddaAdminChatt() {
-  const box = document.getElementById("chattListaAdmin");
-  const { data, error } = await supabaseClient.from("chatt").select("*").order("skapad_tid", { ascending: false }).limit(30);
-  if (error) { box.textContent = `Fel: ${error.message}`; return; }
-  box.innerHTML = data.map(m => `
-    <div class="imp-rad">
-      <span><b>${m.namn}:</b> ${m.meddelande}</span>
-      <button type="button" class="btn-mini" style="border-color:#ef4444; color:#fca5a5;" onclick="raderaChattRad(${m.id})">🗑️ Radera</button>
-    </div>`).join("") || "Inga chattmeddelanden.";
-}
-
-async function raderaChattRad(id) {
-  const { error } = await supabaseClient.from("chatt").delete().eq("id", id);
-  if (!error) laddaAdminChatt();
-}
-
-// --- CSV-IMPORT ---
-async function importeraCsvData() {
-  const statusEl = document.getElementById("importStatus");
-  const rader = document.getElementById("csvInput").value.trim().split("\n").filter(Boolean);
-  if (!rader.length) return;
-
-  const objektLista = rader.map(rad => {
-    const delar = rad.includes(";") ? rad.split(";") : rad.split(",");
-    return {
-      varld_id: delar[0]?.trim(),
-      sasong_id: delar[1]?.trim(),
-      datum: delar[2]?.trim(),
-      spelare_id: delar[3]?.trim(),
-      imp_id: delar[4]?.trim(),
-      points: Number(delar[5]) || 0,
-      strider: Number(delar[6]) || 0
-    };
-  }).filter(x => x.varld_id && x.datum && x.spelare_id);
-
-  statusEl.textContent = `⏳ Importerar ${objektLista.length} rader...`;
-  const { error } = await supabaseClient.from("stridslogg").upsert(objektLista, { onConflict: "varld_id,datum,spelare_id" });
-  statusEl.textContent = error ? `❌ Fel: ${error.message}` : `✅ Klart! ${objektLista.length} rader importerade.`;
-}
-
-window.addEventListener("DOMContentLoaded", kontrolleraAdminSession);
+  <script src="js/config.js?v=4"></script>
+  <script src="js/admin.js?v=4"></script>
+</body>
+</html>
