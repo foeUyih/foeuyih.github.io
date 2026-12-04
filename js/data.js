@@ -1,93 +1,139 @@
-async function laddaMeddelanden() {
-  const listaEl = document.getElementById("chatLista");
-  if (!listaEl) return;
+let db = {
+  imperier: {},
+  spelare: {},
+  sasonger: [],
+  logg: []
+};
 
-  const varldId = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
+const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
-  try {
-    const url = `${SUPABASE_URL}/rest/v1/chatt?varld_id=eq.${varldId}&select=*&order=skapad_tid.desc&limit=30`;
-    const svar = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-      }
-    });
-    if (!svar.ok) throw new Error();
-    const meddelanden = await svar.json();
-
-    if (meddelanden.length === 0) {
-      listaEl.innerHTML = `<p style='color:#94a3b8;'>Inga meddelanden för ${varldId.toUpperCase()} ännu. Bli först med att skriva!</p>`;
-      return;
-    }
-
-    listaEl.innerHTML = meddelanden.map(m => {
-      const tidStr = m.skapad_tid
-        ? new Date(m.skapad_tid).toLocaleString("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
-        : "";
-      return `
-        <div class="chat-msg">
-          <div class="chat-meta"><strong>${escapeHtml(m.namn)}</strong> • <span>${escapeHtml(tidStr)}</span></div>
-          <div class="chat-body">${escapeHtml(m.meddelande)}</div>
-        </div>`;
-    }).join("");
-  } catch {
-    listaEl.innerHTML = "<p style='color:#ef4444;'>Kunde inte ladda meddelanden just nu.</p>";
-  }
+function hamtaValdVarld() {
+  return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
 }
 
-async function skickaMeddelande() {
-  const namnEl = document.getElementById("chatNamn");
-  const textEl = document.getElementById("chatText");
-  const btn = document.getElementById("chatBtn");
+function bytVarld() {
+  const varld = hamtaValdVarld();
+  localStorage.setItem("foe_vald_varld", varld);
+  laddaData(false);
+  if (typeof laddaMeddelanden === "function") laddaMeddelanden();
+}
 
-  const namn = namnEl.value.trim() || "Anonym";
-  const meddelande = textEl.value.trim();
-  if (!meddelande) return;
+async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
+  let alla = [];
+  let start = 0;
+  const steg = 1000;
 
-  const varldId = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
-  localStorage.setItem("foe_chat_namn", namn);
-
-  btn.disabled = true;
-  btn.textContent = "Skickar...";
-
-  try {
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/chatt`, {
-      method: "POST",
+  while (true) {
+    const orderParam = ordning ? `&order=${ordning}` : "";
+    const url = `${SUPABASE_URL}/rest/v1/${tabell}?varld_id=eq.${varldId}&select=*${orderParam}`;
+    const res = await fetch(url, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ varld_id: varldId, namn, meddelande })
+        Range: `${start}-${start + steg - 1}`
+      }
     });
-
-    if (!res.ok) throw new Error();
-    textEl.value = "";
-    await laddaMeddelanden();
-  } catch {
-    alert("Kunde inte skicka meddelandet just nu.");
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "📨 Skicka";
+    if (!res.ok) throw new Error(`Kunde inte hämta ${tabell} (HTTP ${res.status})`);
+    const del = await res.json();
+    alla = alla.concat(del);
+    if (del.length < steg) break;
+    start += steg;
   }
+  return alla;
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+function appliceraSupabaseData(raw) {
+  db.imperier = {};
+  (raw.imperier || []).forEach(r => {
+    db.imperier[r.id] = { id: r.id, namn: r.namn, aktiv: true };
+  });
+
+  db.spelare = {};
+  (raw.spelare || []).forEach(r => {
+    db.spelare[r.id] = {
+      id: r.id,
+      namn: r.namn,
+      impId: r.imp_id || "",
+      tidsalder: r.tidsalder || "-",
+      poang: Number(r.poang) || 0,
+      status: r.status || "Aktiv"
+    };
+  });
+
+  db.sasonger = (raw.sasonger || []).map(r => ({
+    id: r.id,
+    namn: r.namn,
+    start: r.start_datum
+  }));
+
+  db.logg = (raw.logg || []).map(r => ({
+    sasongId: r.sasong_id,
+    datum: r.datum,
+    spelareId: r.spelare_id,
+    impId: r.imp_id,
+    points: Number(r.points) || 0,
+    strider: Number(r.strider) || 0
+  }));
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  const sparatNamn = localStorage.getItem("foe_chat_namn");
-  if (sparatNamn && document.getElementById("chatNamn")) {
-    document.getElementById("chatNamn").value = sparatNamn;
+async function laddaData(tvingaUppdatering = false) {
+  const statusEl = document.getElementById("status");
+  const varldId = hamtaValdVarld();
+  const cacheKey = `foe_sb_cache_${varldId}`;
+  const timeKey = `foe_sb_time_${varldId}`;
+
+  const sparadCache = localStorage.getItem(cacheKey);
+  const sparadTid = Number(localStorage.getItem(timeKey) || 0);
+  const arFarskCache = sparadCache && (Date.now() - sparadTid < CACHE_TTL_MS);
+
+  if (sparadCache) {
+    try {
+      appliceraSupabaseData(JSON.parse(sparadCache));
+      if (typeof startaApp === "function") startaApp();
+
+      if (arFarskCache && !tvingaUppdatering) {
+        const klockslag = new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+        statusEl.style.color = "#10b981";
+        statusEl.textContent = `✅ [${varldId.toUpperCase()}] Redo • ${db.logg.length} loggrader (synkad ${klockslag})`;
+        return;
+      }
+      statusEl.style.color = "#2dd4bf";
+      statusEl.textContent = `⚡ [${varldId.toUpperCase()}] Visar sparad data (${db.logg.length} rader) • Hämtar färskt...`;
+    } catch {
+      localStorage.removeItem(cacheKey);
+      localStorage.removeItem(timeKey);
+    }
+  } else {
+    statusEl.style.color = "#f59e0b";
+    statusEl.textContent = `⏳ [${varldId.toUpperCase()}] Laddar stridsstatistik från Supabase...`;
   }
-  const sparadVarld = localStorage.getItem("foe_vald_varld");
-  if (sparadVarld && document.getElementById("varldVal")) {
-    document.getElementById("varldVal").value = sparadVarld;
+
+  try {
+    const [imperier, spelare, sasonger, logg] = await Promise.all([
+      hamtaAllaRaderSupabase("imperier", varldId),
+      hamtaAllaRaderSupabase("spelare", varldId),
+      hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
+      hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc")
+    ]);
+
+    const raw = { imperier, spelare, sasonger, logg };
+    localStorage.setItem(cacheKey, JSON.stringify(raw));
+    localStorage.setItem(timeKey, String(Date.now()));
+    appliceraSupabaseData(raw);
+
+    const nuTid = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+    statusEl.style.color = "#10b981";
+    statusEl.textContent = `✅ [${varldId.toUpperCase()}] Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${nuTid})`;
+
+    if (typeof startaApp === "function") startaApp();
+  } catch (fel) {
+    if (db.logg.length > 0) {
+      statusEl.style.color = "#f59e0b";
+      statusEl.textContent = `⚠️ [${varldId.toUpperCase()}] Offline-läge (sparad data: ${db.logg.length} rader)`;
+    } else {
+      statusEl.style.color = "#ef4444";
+      statusEl.textContent = `❌ Fel [${varldId.toUpperCase()}]: ${fel.message}`;
+    }
   }
-  laddaMeddelanden();
-});
+}
+// SLUT PÅ DATA.JS
