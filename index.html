@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Stridsstatistik</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
   <div class="container">
     <!-- SIDHUVUD -->
     <header class="top-header">
-      <div style="display:flex; align-items:center; gap:14px;">
+      <div class="header-left">
         <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
         <div>
           <h1>⚔️ FoE Stridsstatistik</h1>
@@ -21,7 +21,7 @@
           </div>
         </div>
       </div>
-      <div style="margin-left:auto; display:flex; gap:8px; flex-wrap:wrap;">
+      <div class="header-actions">
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">❓ Så funkar det</button>
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">ℹ️ Om</button>
       </div>
@@ -34,10 +34,10 @@
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">✖ Stäng</button>
       </div>
       <ul style="margin: 10px 0 0 0; padding-left: 20px; color: var(--text-main); font-size: 0.86rem; line-height: 1.6;">
-        <li><b>Säsong & Datum:</b> Välj en specifik säsong eller <i>Alla säsonger</i>. Sätter du samma datum i <i>Från</i> och <i>Till</i> visas statistik för enbart den dagen.</li>
-        <li><b>Imperier & ( ):</b> Kryssa i ett eller flera imperier för att filtrera listor och grafer. Kryssrutan <b>( )</b> sätter parentes runt namnet vid kopiering.</li>
-        <li><b>Eget imperium (⭐):</b> Skriv in ditt imperiums namn för att markera dina lagkamrater och ditt lag med stjärna.</li>
-        <li><b>Kopiera till spelet:</b> Klicka på <i>📋 Kopiera text</i> för att klistra in rapporten direkt i spelets meddelandecenter.</li>
+        <li><b>Säsong & Datum:</b> Välj säsong eller <i>Alla säsonger</i>. Sätter du samma datum i <i>Från</i> och <i>Till</i> visas enskild dag.</li>
+        <li><b>Imperier & ( ):</b> Kryssa i ett eller flera imperier för att filtrera. Kryssrutan <b>( )</b> sätter parentes runt namnet vid kopiering.</li>
+        <li><b>Eget imperium (⭐):</b> Skriv in ditt imperiums namn för stjärnmarkering.</li>
+        <li><b>Kopiera till spelet:</b> Klicka på <i>📋 Kopiera text</i> för att klistra in rapporten i spelets meddelandecenter.</li>
       </ul>
     </div>
 
@@ -84,18 +84,15 @@
       </div>
     </div>
 
-    <!-- FLIKMENY RAD 1: RAPPORTER -->
-    <div class="tabs sektion-avstand" style="margin-bottom: 6px;">
+    <!-- FLIKMENY (2 RADER) -->
+    <div class="tabs sektion-avstand" style="flex-wrap: wrap;">
       <button class="tab-btn active" onclick="bytFlik('imperier', this)">Imperier</button>
       <button class="tab-btn" onclick="bytFlik('lageff', this)">Lag-snitt</button>
       <button class="tab-btn" onclick="bytFlik('spelare', this)">Spelare</button>
       <button class="tab-btn" onclick="bytFlik('effektivitet', this)">Stridsindex</button>
       <button class="tab-btn" onclick="bytFlik('hojdpunkter', this)">Höjdpunkter</button>
       <button class="tab-btn" onclick="bytFlik('medlemmar', this)">Laguppställning</button>
-    </div>
-
-    <!-- FLIKMENY RAD 2: ANALYS, KURVOR & HANDBOK -->
-    <div class="tabs" style="margin-top: 0;">
+      <div style="flex-basis: 100%; height: 0;"></div>
       <button class="tab-btn" onclick="bytFlik('duell', this)">Duellen</button>
       <button class="tab-btn" onclick="bytFlik('form', this)">Formkurvan</button>
       <button class="tab-btn" onclick="bytFlik('kurvor', this)">Stridskurvor</button>
@@ -113,9 +110,9 @@
 
     <!-- KURVOR VY -->
     <div id="kurvorVy" class="panel flik-innehall" style="display: none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 class="info-rubrik" style="margin:0;">📈 Stridskurvor</h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="imp-header" style="margin-bottom: 12px;">
+        <h2 class="info-rubrik" style="margin: 0;">📈 Stridskurvor</h2>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button type="button" class="btn-mini chart-mode active" onclick="bytKurva('impDag', this)">Imperier / dag</button>
           <button type="button" class="btn-mini chart-mode" onclick="bytKurva('impAck', this)">Imperier ackumulerat</button>
           <button type="button" class="btn-mini chart-mode" onclick="bytKurva('spelareDag', this)">Toppspelare / dag</button>
@@ -126,9 +123,9 @@
 
     <!-- SERVERPULS VY -->
     <div id="serverpulsVy" class="panel flik-innehall" style="display: none;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h2 class="info-rubrik" style="margin:0;">💓 Serverpuls – Total aktivitet över tid</h2>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+      <div class="imp-header" style="margin-bottom: 12px;">
+        <h2 class="info-rubrik" style="margin: 0;">💓 Serverpuls – Total aktivitet över tid</h2>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
           <button type="button" class="btn-mini puls-mode active" onclick="bytPulsKurva('serverTotal', this)">⚔️ Totalstrider / dag</button>
           <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSpelare', this)">👥 Aktiva krigare / dag</button>
           <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSnitt', this)">🎯 Snitt & Median</button>
@@ -141,9 +138,9 @@
     <!-- SPELHANDBOK -->
     <div id="reglerVy" style="display: none;">
       <div class="panel flik-innehall" style="padding: 12px 16px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
-          <span style="font-size:0.84rem; color:#94a3b8; font-weight:600;">Välj avsnitt:</span>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <div class="imp-header">
+          <span style="font-size: 0.84rem; color: #94a3b8; font-weight: 600;">Välj avsnitt:</span>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
             <button type="button" class="btn-mini guide-filter active" data-sida="imperium" onclick="visaGuideSida('imperium', this)">🏰 Imperium</button>
             <button type="button" class="btn-mini guide-filter" data-sida="isf" onclick="visaGuideSida('isf', this)">🛡️ ISF</button>
             <button type="button" class="btn-mini guide-filter" data-sida="ie" onclick="visaGuideSida('ie', this)">🗿 IE</button>
@@ -160,7 +157,7 @@
     <!-- LAGCHATT -->
     <div class="panel sektion-avstand">
       <div class="imp-header">
-        <h2 class="info-rubrik" style="margin:0;">💬 Lagchatt</h2>
+        <h2 class="info-rubrik" style="margin: 0;">💬 Lagchatt</h2>
         <button type="button" class="btn-mini" onclick="hamtaChatt(true)">🔄 Uppdatera</button>
       </div>
       <div id="chattBox" class="chatt-box">Laddar chatt...</div>
@@ -179,3 +176,12 @@
   <script src="js/reports/imperier.js"></script>
   <script src="js/reports/lagsnitt.js"></script>
   <script src="js/reports/spelare.js"></script>
+  <script src="js/reports/stridsindex.js"></script>
+  <script src="js/reports/hojdpunkter.js"></script>
+  <script src="js/reports/medlemmar.js"></script>
+  <script src="js/reports/duell.js"></script>
+  <script src="js/reports/formkurva.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
