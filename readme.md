@@ -22,8 +22,8 @@ En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** 
 * **Stridskurvor:** Imperier per dag, ackumulerad total och toppspelare över tid med klickbara legend-brickor och automatisk utglesning av X-axeln.
 * **💓 Serverpuls:** Mäter hela serverns totala stridsaktivitet, antal aktiva krigare (`≥ 1` strid/dag) samt både **medelvärde och median** per krigare.
 
-### ⚔️ Spelhandbok, Admin & Databas
-* **Spelhandbok (`pages/`):** 7 uppdaterade avsnitt (*Imperium*, *ISF*, *IE*, *Kvantum*, *Bosättningar*, *PvP-arena* och *Event*).
+### ⚔️ Spelhandbok, Hjälp, Admin & Databas
+* **Spelhandbok & Info (`pages/`):** Samtliga texter utbrutna till fristående HTML-mallar (*Imperium*, *ISF*, *IE*, *Kvantum*, *Bosättningar*, *PvP-arena*, *Event*, *Hjälp* och *Om*).
 * **Supabase PostgreSQL:** Multi-world-databas (`SE1`–`SE5`), global byggnadsdatabas (`vy_byggnader`), säkerhetsregler (RLS) och all historik från Google Sheets färdigmigrerad.
 * **Adminpanel (`admin.html` & `js/admin.js`):** Inloggning via Supabase Auth, säsongshantering, byggnadskalkylator, chattmoderering och 1-klicks migrering.
 
@@ -34,11 +34,52 @@ En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** 
 - [x] Skapa Supabase-projekt och köra PostgreSQL-schemat (`varldar`, `imperier`, `spelare`, `sasonger`, `stridslogg`, `byggnader`, `handbok`, `chatt`).
 - [x] Konfigurera Row Level Security (RLS) och `GRANT`-behörigheter samt skapa adminkonto.
 - [x] Bygga `admin.html` och migrera all befintlig historik från Google Sheets till Supabase.
+- [x] Bryta ut samtliga texter (`hjalp.html`, `om.html` och Spelhandboken) till `pages/`.
 - [ ] Lägga till världsväljare (`SE1`–`SE5`) längst upp i kontrollpanelen i `index.html`.
 - [ ] Koppla om `js/data.js` och `js/chat.js` från Google Apps Script till Supabase REST API (med bibehållen 2h cachespärr).
 - [ ] Skapa publik byggnadsanalys (`js/buildings.js`) med sortering på *Eff/ruta*, *ISF E/R* och *FP*.
 - [ ] Uppdatera 1-klicks bokmärket på `foestats.com` till att posta direkt mot Supabase (eller koppla in ForgeDB API).
 - [ ] *(Framtid)* Lägga till serverbaserade SQL-summeringsfunktioner (RPC) när historiken växer över flera världar.
+
+---
+
+## 🗄️ Databasmodell (PostgreSQL / Supabase)
+
+```text
+                        ┌───────────────────────────┐
+                        │        🌍 varldar         │
+                        │ 🔑 id (se1, se2 ... se5)  │
+                        │    namn, aktiv            │
+                        └─────────────┬─────────────┘
+                                      │
+        ┌──────────────┬──────────────┼──────────────┬──────────────┐
+        ▼              ▼              ▼              ▼              ▼
+┌──────────────┐┌──────────────┐┌──────────────┐┌──────────────┐┌──────────────┐
+│ 🛡️ imperier  ││ 👥 spelare   ││ 🏆 sasonger  ││ ⚔️ stridslogg││ 💬 chatt     │
+│ 🔑 varld_id  ││ 🔑 varld_id  ││ 🔑 varld_id  ││ 🔑 varld_id  ││ 🔑 id        │
+│ 🔑 id        ││ 🔑 id        ││ 🔑 id        ││ 🔑 datum     ││ 🔗 varld_id  │
+│    namn      ││    namn      ││    namn      ││ 🔑 spelare_id││    namn      │
+└──────▲───────┘│ 🔗 imp_id ───┼┘    start_dat ││    sasong_id ││    meddelande│
+       │        │    tidsalder │               ││    imp_id    ││    skapad_tid│
+       └────────┤    poang     │               ││    points    │└──────────────┘
+                │    status    │               ││    strider   │
+                └──────────────┘               │└──────────────┘
+                                               │
+                                               ▼
+                                      ┌──────────────────┐
+                                      │ 📘 handbok       │
+                                      │ 🔑 varld_id      │
+                                      │ 🔑 imp_id        │
+                                      │ 🔑 avsnitt       │
+                                      │    html_innehall │
+                                      └──────────────────┘
+
+        ┌──────────────────────────────────────────────────────────┐
+        │ 🏰 byggnader  ──►  📊 vy_byggnader (Global, delas av alla) │
+        │ 🔑 id, namn, era, storlek, vag, 12x strids-%, fp, skattis │
+        │ ⚡ Beräknas automatiskt: eff_per_ruta & er_isf_tot        │
+        └──────────────────────────────────────────────────────────┘
+```
 
 ---
 
@@ -49,7 +90,7 @@ foeuyih.github.io/
 │
 ├── index.html              # Huvudportal (kontrollpanel, rapporter, kurvor, handbok & chatt)
 ├── admin.html              # Admingränssnitt (Supabase Auth, säsonger, byggnader & moderering)
-├── README.md               # Projektdokumentation & Att göra-lista
+├── README.md               # Projektdokumentation, databasmodell & Att göra-lista
 │
 ├── css/
 │   └── style.css           # Mörkt tema & responsiv layout
@@ -72,7 +113,8 @@ foeuyih.github.io/
 │       ├── duell.js
 │       └── formkurva.js
 │
-├── pages/                  # Statiska HTML-mallar för Spelhandbok & Om
+├── pages/                  # Statiska HTML-mallar för Spelhandbok, Hjälp & Om
+│   ├── hjalp.html
 │   ├── om.html
 │   ├── imperium.html
 │   ├── isf.html
