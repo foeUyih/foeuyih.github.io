@@ -50,6 +50,16 @@
     <div class="panel">
       <div class="row">
         <div>
+          <label for="varldVal">Värld:</label>
+          <select id="varldVal" onchange="bytVarld()">
+            <option value="se5" selected>SE5 – East-Nagach</option>
+            <option value="se1">SE1 – Arvahall</option>
+            <option value="se2">SE2 – Brisgard</option>
+            <option value="se3">SE3 – Cirgard</option>
+            <option value="se4">SE4 – Dinegu</option>
+          </select>
+        </div>
+        <div>
           <label for="sasongVal">Säsong:</label>
           <select id="sasongVal"></select>
         </div>
@@ -163,8 +173,9 @@
     </div>
 
   <!-- SKRIPT -->
-  <script src="js/chat.js"></script>
-  <script src="js/data.js"></script>
+  <script src="js/config.js?v=14"></script>
+  <script src="js/chat.js?v=14"></script>
+  <script src="js/data.js?v=14"></script>
   <script src="js/utils.js"></script>
   <script src="js/reports/imperier.js"></script>
   <script src="js/reports/lagsnitt.js"></script>
@@ -175,6 +186,6 @@
   <script src="js/reports/duell.js"></script>
   <script src="js/reports/formkurva.js"></script>
   <script src="js/charts.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=14"></script>
 </body>
 </html>
