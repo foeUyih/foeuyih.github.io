@@ -99,11 +99,14 @@ function vaxlaToppPanel(panelId) {
   document.getElementById("panelOm").style.display = "none";
   if (skaVisas) {
     el.style.display = "block";
-    if (panelId === "panelOm") {
+    if (panelId === "panelHjalp") {
+      visaGuideSida("hjalp", null, document.getElementById("panelHjalpInnehall"));
+    } else if (panelId === "panelOm") {
       visaGuideSida("om", null, document.getElementById("panelOmInnehall"));
     }
   }
 }
+
 
 function vaxlaHjalp() {
   vaxlaToppPanel("panelHjalp");
