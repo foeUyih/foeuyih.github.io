@@ -151,22 +151,31 @@
         <div id="chattListaAdmin" style="margin-top:12px;">Laddar meddelanden...</div>
       </div>
 
-      <!-- FLIK 4: CSV-IMPORT -->
+           <!-- FLIK 4: CSV-IMPORT & MIGRERING -->
       <div id="adm-import" class="panel flik-innehall" style="display:none;">
-        <h2 class="info-rubrik" style="margin-top:0;">📥 Snabbimport från CSV (Google Sheets)</h2>
+        <h2 class="info-rubrik" style="margin-top:0;">⚡ 1-klicks migrering från Google Sheets</h2>
+        <p style="font-size:0.84rem; color:#94a3b8; margin-bottom:10px;">
+          Hämtar automatiskt samtliga imperier, säsonger, spelare, stridsloggar och chattmeddelanden från nuvarande Google Kalkylark och sparar dem i Supabase under <b>SE5</b>.
+        </p>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:18px; padding-bottom:16px; border-bottom:1px solid var(--border-subtle);">
+          <button type="button" id="migreraSheetsBtn" onclick="migreraFranGoogleSheets()" style="background:var(--accent-secondary); color:#0f172a; font-weight:700;">⚡ Migrera allt från Google Sheets nu</button>
+          <span id="migreraStatus" style="font-size:0.85rem; color:#cbd5e1;"></span>
+        </div>
+
+        <h3 class="info-rubrik" style="margin-top:0; font-size:0.95rem;">📥 Manuell CSV-import (Stridslogg)</h3>
         <p style="font-size:0.84rem; color:#94a3b8;">
           Klistra in rader med formatet: <code>varld_id;sasong_id;datum;spelare_id;imp_id;points;strider</code> (semikolon- eller kommaseparerat).
         </p>
-        <textarea id="csvInput" rows="8" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:6px; padding:10px; font-family:monospace; font-size:0.82rem;" placeholder="se5;S_02;2026-12-02;SP_001;IMP_01;45000000;320"></textarea>
+        <textarea id="csvInput" rows="6" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:6px; padding:10px; font-family:monospace; font-size:0.82rem;" placeholder="se5;S_02;2026-12-02;SP_001;IMP_01;45000000;320"></textarea>
         <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
           <span id="importStatus" style="font-size:0.84rem; color:#94a3b8;"></span>
-          <button type="button" id="migreraSheetsBtn" onclick="migreraFranGoogleSheets()" style="background:var(--accent-secondary); color:#0f172a; font-weight:700;">⚡ Migrera allt från Google Sheets nu</button>
+          <button type="button" onclick="importeraCsvData()">🚀 Importera CSV-rader</button>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/admin.js"></script>
+  <script src="js/config.js?v=9"></script>
+  <script src="js/admin.js?v=9"></script>
 </body>
 </html>
