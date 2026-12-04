@@ -156,16 +156,15 @@
     <div class="panel sektion-avstand">
       <div class="imp-header">
         <h2 class="info-rubrik" style="margin: 0;">💬 Lagchatt</h2>
-        <button type="button" class="btn-mini" onclick="hamtaChatt(true)">🔄 Uppdatera</button>
+        <button type="button" class="btn-mini" onclick="laddaMeddelanden()">🔄 Uppdatera</button>
       </div>
-      <div id="chattBox" class="chatt-box">Laddar chatt...</div>
-      <form onsubmit="skickaChatt(event)" class="chatt-form">
-        <input type="text" id="chattNamn" placeholder="Ditt namn" required maxlength="30">
-        <input type="text" id="chattText" placeholder="Skriv ett meddelande..." required maxlength="300">
-        <button type="submit" id="chattBtn">Skicka</button>
-      </form>
+      <div id="chatLista" class="chat-lista">Laddar meddelanden...</div>
+      <div class="chat-form">
+        <input type="text" id="chatNamn" placeholder="Ditt namn" maxlength="30">
+        <input type="text" id="chatText" placeholder="Skriv ett meddelande..." maxlength="300" onkeydown="if(event.key==='Enter') skickaMeddelande()">
+        <button type="button" id="chatBtn" onclick="skickaMeddelande()">📨 Skicka</button>
+      </div>
     </div>
-  </div>
 
   <!-- SKRIPT -->
   <script src="js/chat.js"></script>
