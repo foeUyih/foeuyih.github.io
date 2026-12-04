@@ -97,7 +97,6 @@ function bytFlik(flik, btn) {
   uppdateraRapport();
 }
 
-
 function vaxlaToppPanel(panelId) {
   const el = document.getElementById(panelId);
   const skaVisas = el.style.display === "none";
@@ -152,7 +151,7 @@ function uppdateraRapport() {
     if (typeof ritaServerpuls === "function") ritaServerpuls();
     return;
   }
-  if (aktivFlik === "regler" || aktivFlik === "byggnader") return;)
+  if (aktivFlik === "regler" || aktivFlik === "byggnader") return;
 
   const sasong = document.getElementById("sasongVal").value;
   const fran = document.getElementById("franDatum").value;
@@ -193,3 +192,4 @@ function uppdateraRapport() {
 }
 
 window.addEventListener("DOMContentLoaded", laddaData);
+// SLUT PÅ APP.JS
