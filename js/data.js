@@ -136,4 +136,3 @@ async function laddaData(tvingaUppdatering = false) {
     }
   }
 }
-// SLUT PÅ DATA.JS
