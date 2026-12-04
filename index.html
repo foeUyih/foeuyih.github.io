@@ -9,9 +9,10 @@
 </head>
 <body>
   <div class="container">
+
     <!-- SIDHUVUD -->
-    <header class="top-header">
-      <div class="header-left">
+    <header class="top-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+      <div class="header-left" style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
         <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
         <div>
           <h1>⚔️ FoE Stridsstatistik</h1>
@@ -21,7 +22,7 @@
           </div>
         </div>
       </div>
-      <div class="header-actions">
+      <div class="header-actions" style="display: flex; gap: 8px; margin-left: auto; flex-shrink: 0;">
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">❓ Så funkar det</button>
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">ℹ️ Om</button>
       </div>
