@@ -18,6 +18,12 @@ function bytKurva(typ, btn) {
 }
 
 function bytPulsKurva(lage, btn) {
+    if (lage === "varldskamp" && typeof ritaVarldskampPuls === "function") {
+    const fran = document.getElementById("franDatum").value;
+    const till = document.getElementById("tillDatum").value;
+    ritaVarldskampPuls(fran <= till ? fran : till, fran <= till ? till : fran);
+    return;
+  }
   aktivPulsKurva = lage;
   doldPulsSerie.clear();
   document.querySelectorAll(".puls-mode").forEach(b => b.classList.remove("active"));
