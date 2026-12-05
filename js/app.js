@@ -140,21 +140,6 @@ function kopieraText() {
 function uppdateraRapport() {
   if (aktivFlik === "regler" || aktivFlik === "byggnader") return;
 
-  const fran = document.getElementById("franDatum").value;
-  const till = document.getElementById("tillDatum").value;
-  const franDatum = fran && till ? (fran <= till ? fran : till) : new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-  const tillDatum = fran && till ? (fran <= till ? till : fran) : franDatum;
-
-  if (typeof hamtaValdVarld === "function" && hamtaValdVarld() === "kamp") {
-    if (typeof visaVarldskampRapport === "function") {
-      const dagar = db.logg.length > 0
-        ? Math.max(1, new Set(db.logg.filter(l => l.datum >= franDatum && l.datum <= tillDatum).map(l => l.datum)).size)
-        : 1;
-      visaVarldskampRapport({ franDatum, tillDatum, periodDagar: dagar, arEnskild: franDatum === tillDatum });
-    }
-    return;
-  }
-
   if (!db.logg || db.logg.length === 0) {
     document.getElementById("utskrift").innerText = `Ingen stridsstatistik inlagd för ${hamtaValdVarld().toUpperCase()} ännu.`;
     return;
@@ -170,6 +155,11 @@ function uppdateraRapport() {
   }
 
   const sasong = document.getElementById("sasongVal").value;
+  const fran = document.getElementById("franDatum").value;
+  const till = document.getElementById("tillDatum").value;
+  const franDatum = fran <= till ? fran : till;
+  const tillDatum = fran <= till ? till : fran;
+
   const sasongObj = db.sasonger.find(s => s.id === sasong);
   const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (sasongObj?.namn || sasong);
   const sasongLogg = hamtaSasongLogg(sasong);
