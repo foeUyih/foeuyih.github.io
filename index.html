@@ -49,8 +49,8 @@
 
     <!-- KONTROLLPANEL -->
     <div class="panel">
-      <div class="row">
-        <div style="flex: 1.5; min-width: 195px;">
+            <div class="row" style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <div style="flex: 1.2; min-width: 145px;">
           <label for="varldVal">Värld:</label>
           <select id="varldVal" onchange="bytVarld()" style="width: 100%;">
             <option value="se5" selected>SE5 – East-Nagach</option>
@@ -60,25 +60,25 @@
             <option value="se4">SE4 – Dinegu</option>
           </select>
         </div>
-        <div style="flex: 1.8; min-width: 220px;">
+        <div style="flex: 1.4; min-width: 165px;">
           <label for="sasongVal">Säsong:</label>
           <select id="sasongVal" style="width: 100%;"></select>
         </div>
-      <div>
+        <div style="flex: 1; min-width: 120px;">
           <label for="franDatum">Från datum:</label>
-          <select id="franDatum"></select>
+          <select id="franDatum" style="width: 100%;"></select>
         </div>
-        <div>
-          <label for="tillDatum">Till datum (Aktuell dag):</label>
-          <select id="tillDatum"></select>
+        <div style="flex: 1; min-width: 120px;">
+          <label for="tillDatum">Till datum:</label>
+          <select id="tillDatum" style="width: 100%;"></select>
         </div>
-        <div>
-          <label for="stjarnLag">Eget imperium (⭐):</label>
-          <input type="text" id="stjarnLag" value="Excalibur" placeholder="T.ex. Excalibur">
+        <div style="flex: 1; min-width: 120px;">
+          <label for="stjarnLag">Eget lag (⭐):</label>
+          <input type="text" id="stjarnLag" value="Excalibur" placeholder="Excalibur" style="width: 100%;">
         </div>
-        <div>
-          <label for="antalTopp">Antal i listor:</label>
-          <input type="number" id="antalTopp" min="1" max="200" value="10">
+        <div style="flex: 0.6; min-width: 75px;">
+          <label for="antalTopp">Antal:</label>
+          <input type="number" id="antalTopp" min="1" max="200" value="10" style="width: 100%;">
         </div>
       </div>
 
