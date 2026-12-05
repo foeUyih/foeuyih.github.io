@@ -81,17 +81,18 @@ function bytFlik(flik, btn) {
   if (btn) btn.classList.add("active");
 
   document.getElementById("utskriftPanel").style.display =
-    (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader") ? "none" : "block";
+    (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader" || flik === "byggduell") ? "none" : "block";
   document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
   document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
   document.getElementById("reglerVy").style.display = (flik === "regler") ? "block" : "none";
   document.getElementById("byggnaderVy").style.display = (flik === "byggnader") ? "block" : "none";
+  document.getElementById("byggDuellVy").style.display = (flik === "byggduell") ? "block" : "none";
 
   if (flik === "regler" && !document.getElementById("reglerInnehall").innerHTML.trim()) {
     visaGuideSida("imperium", document.querySelector(".guide-filter"));
   }
-  if (flik === "byggnader" && typeof laddaByggnaderVy === "function") {
-    laddaByggnaderVy();
+  if ((flik === "byggnader" || flik === "byggduell") && typeof laddaByggnaderVy === "function") {
+    laddaByggnaderVy(flik === "byggduell");
     return;
   }
   uppdateraRapport();
@@ -151,7 +152,7 @@ function uppdateraRapport() {
     if (typeof ritaServerpuls === "function") ritaServerpuls();
     return;
   }
-  if (aktivFlik === "regler" || aktivFlik === "byggnader") return;
+  if (aktivFlik === "regler" || aktivFlik === "byggnader" || aktivFlik === "byggduell") return;
 
   const sasong = document.getElementById("sasongVal").value;
   const fran = document.getElementById("franDatum").value;
