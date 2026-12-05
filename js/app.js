@@ -52,23 +52,28 @@ function uppdateraDatumMenyer() {
 
 function byggImperieLista() {
   const valdSasong = document.getElementById("sasongVal").value;
-  const impSum = {};
-  hamtaSasongLogg(valdSasong).forEach(l => {
-    impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
+  const aktivaImpIds = new Set(Object.keys(db.imperier));
+  hamtaSasongLogg(valdSasong).forEach(l => aktivaImpIds.add(l.impId));
+
+  const sorterade = [...aktivaImpIds].sort((a, b) => {
+    const namnA = db.imperier[a]?.namn || a;
+    const namnB = db.imperier[b]?.namn || b;
+    return namnA.localeCompare(namnB, "sv", { sensitivity: "base" });
   });
 
-  const sorterade = Object.keys(impSum).sort((a, b) => impSum[b] - impSum[a]);
   const container = document.getElementById("imperieLista");
-
   container.innerHTML = sorterade.map(id => {
     const namn = db.imperier[id]?.namn || id;
     return `
-      <div class="imp-rad">
+      <div class="imp-rad" data-namn="${namn.toLowerCase()}">
         <label><input type="checkbox" class="imp-filter" value="${id}" onchange="uppdateraRapport()"> ${namn}</label>
         <label title="Sätt ( ) runt namnet vid kopiering"><input type="checkbox" class="imp-paren" value="${id}" onchange="uppdateraRapport()"> ( )</label>
       </div>`;
   }).join("");
+
+  filtreraImperieLista();
 }
+
 
 function rensaVal() {
   document.querySelectorAll(".imp-filter, .imp-paren").forEach(cb => cb.checked = false);
