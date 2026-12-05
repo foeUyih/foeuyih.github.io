@@ -14,9 +14,14 @@ function hamtaValdVarld() {
 function bytVarld() {
   const varld = hamtaValdVarld();
   localStorage.setItem("foe_vald_varld", varld);
+  if (varld === "kamp") {
+    if (typeof bytFlik === "function") bytFlik("imperier", document.querySelector(".tab-btn"));
+    return;
+  }
   laddaData(false);
   if (typeof laddaMeddelanden === "function") laddaMeddelanden();
 }
+
 
 async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
   let alla = [];
