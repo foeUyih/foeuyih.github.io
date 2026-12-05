@@ -50,9 +50,9 @@
     <!-- KONTROLLPANEL -->
     <div class="panel">
       <div class="row">
-        <div>
+        <div style="flex: 1.5; min-width: 195px;">
           <label for="varldVal">Värld:</label>
-          <select id="varldVal" onchange="bytVarld()">
+          <select id="varldVal" onchange="bytVarld()" style="width: 100%;">
             <option value="se5" selected>SE5 – East-Nagach</option>
             <option value="se1">SE1 – Arvahall</option>
             <option value="se2">SE2 – Brisgard</option>
@@ -60,11 +60,11 @@
             <option value="se4">SE4 – Dinegu</option>
           </select>
         </div>
-        <div>
+        <div style="flex: 1.8; min-width: 220px;">
           <label for="sasongVal">Säsong:</label>
-          <select id="sasongVal"></select>
+          <select id="sasongVal" style="width: 100%;"></select>
         </div>
-        <div>
+      <div>
           <label for="franDatum">Från datum:</label>
           <select id="franDatum"></select>
         </div>
@@ -106,6 +106,8 @@
       <button class="tab-btn" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
       <button class="tab-btn" id="tabReglerBtn" onclick="bytFlik('regler', this)">⚔️ Spelhandbok</button>
       <button class="tab-btn" id="tabByggnaderBtn" onclick="bytFlik('byggnader', this)">🏰 Byggnader</button>
+      <button class="tab-btn" id="tabBygDuellBtn" onclick="bytFlik('bygduell', this)">⚔️ Byggnadsduell</button>
+
     </div>
 
     <!-- UTSKRIFTSRUTA -->
@@ -172,6 +174,24 @@
         </div>
       </div>
       <div id="byggnaderListaPublik"></div>
+    </div>
+
+    <!-- BYGGNADSDUELL VY -->
+    <div id="byggDuellVy" class="panel flik-innehall" style="display: none;">
+      <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+        <h2 class="info-rubrik" style="margin: 0;">⚔️ Byggnadsduell – Jämför två byggnader</h2>
+      </div>
+      <div class="row" style="margin-bottom: 14px;">
+        <div style="flex: 1; min-width: 220px;">
+          <label for="byggDuellVal1">Byggnad 1:</label>
+          <select id="byggDuellVal1" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
+        </div>
+        <div style="flex: 1; min-width: 220px;">
+          <label for="byggDuellVal2">Byggnad 2:</label>
+          <select id="byggDuellVal2" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
+        </div>
+      </div>
+      <div id="byggDuellResultat"></div>
     </div>
 
     
