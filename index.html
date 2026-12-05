@@ -106,8 +106,6 @@
       <button class="tab-btn" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
       <button class="tab-btn" id="tabReglerBtn" onclick="bytFlik('regler', this)">⚔️ Spelhandbok</button>
       <button class="tab-btn" id="tabByggnaderBtn" onclick="bytFlik('byggnader', this)">🏰 Byggnader</button>
-      <button class="tab-btn" id="tabBygDuellBtn" onclick="bytFlik('bygduell', this)">⚔️ Byggnadsduell</button>
-
     </div>
 
     <!-- UTSKRIFTSRUTA -->
@@ -165,33 +163,38 @@
     <!-- BYGGNADSANALYS VY -->
     <div id="byggnaderVy" class="panel flik-innehall" style="display: none;">
       <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-        <h2 class="info-rubrik" style="margin: 0;">🏰 Global Byggnadsanalys (Effektivitet per ruta)</h2>
+        <h2 class="info-rubrik" style="margin: 0;">🏰 Global Byggnadsanalys</h2>
         <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-          <input type="text" id="bygSokInput" placeholder="Sök byggnad eller era..." oninput="ritaByggnadTabell()" style="padding: 5px 10px; font-size: 0.82rem; width: 180px;">
+          <button type="button" class="btn-mini byg-tab-btn active" onclick="bytByggnadUnderflik('lista', this)">📋 Topplista</button>
+          <button type="button" class="btn-mini byg-tab-btn" onclick="bytByggnadUnderflik('duell', this)">⚔️ Byggnadsduell</button>
+        </div>
+      </div>
+
+      <!-- UNDERFLIK 1: TOPPLISTA -->
+      <div id="bygUnderLista">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
+          <input type="text" id="bygSokInput" placeholder="Sök byggnad eller era..." oninput="ritaByggnadTabell()" style="padding: 5px 10px; font-size: 0.82rem; width: 200px;">
           <button type="button" class="btn-mini byg-sort-btn active" onclick="sorteraByggnader('eff_per_ruta', this)">⚡ Eff/ruta</button>
           <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_isf_tot', this)">🛡️ ISF E/R</button>
           <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
         </div>
+        <div id="byggnaderListaPublik"></div>
       </div>
-      <div id="byggnaderListaPublik"></div>
-    </div>
 
-    <!-- BYGGNADSDUELL VY -->
-    <div id="byggDuellVy" class="panel flik-innehall" style="display: none;">
-      <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-        <h2 class="info-rubrik" style="margin: 0;">⚔️ Byggnadsduell – Jämför två byggnader</h2>
-      </div>
-      <div class="row" style="margin-bottom: 14px;">
-        <div style="flex: 1; min-width: 220px;">
-          <label for="byggDuellVal1">Byggnad 1:</label>
-          <select id="byggDuellVal1" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
+      <!-- UNDERFLIK 2: BYGGNADSDUELL -->
+      <div id="bygUnderDuell" style="display: none;">
+        <div class="row" style="margin-bottom: 14px;">
+          <div style="flex: 1; min-width: 220px;">
+            <label for="byggDuellVal1">Byggnad 1:</label>
+            <select id="byggDuellVal1" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
+          </div>
+          <div style="flex: 1; min-width: 220px;">
+            <label for="byggDuellVal2">Byggnad 2:</label>
+            <select id="byggDuellVal2" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
+          </div>
         </div>
-        <div style="flex: 1; min-width: 220px;">
-          <label for="byggDuellVal2">Byggnad 2:</label>
-          <select id="byggDuellVal2" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
-        </div>
+        <div id="byggDuellResultat"></div>
       </div>
-      <div id="byggDuellResultat"></div>
     </div>
 
     
