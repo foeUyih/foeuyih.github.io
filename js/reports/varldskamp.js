@@ -89,8 +89,8 @@ async function visaVarldskampRapport(info) {
       linjer.push("", `Utan inlagd data: ${tommaVarldar.map(v => v.id.toUpperCase()).join(", ")}`);
     }
 
-    linjer.push(skapaFotnot(info));
-    utskriftEl.innerText = linjer.join("\n");
+    utskriftEl.innerText = linjer.join("\n") + (typeof RAPPORT_FOTNOT !== "undefined" ? RAPPORT_FOTNOT : "");
+
   } catch (err) {
     utskriftEl.innerText = `❌ Kunde inte hämta data för Världskampen: ${err.message}`;
   }
