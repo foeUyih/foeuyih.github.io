@@ -162,8 +162,9 @@
     
         <!-- BYGGNADSANALYS VY -->
     <div id="byggnaderVy" class="panel flik-innehall" style="display: none;">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
-        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
+        <input type="text" id="bygSokInput" placeholder="🔍 Sök byggnad..." oninput="ritaByggnadTabell()" style="padding: 4px 10px; font-size: 0.82rem; width: 180px;">
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto;">
           <button type="button" class="btn-mini byg-tab-btn active" onclick="bytByggnadUnderflik('lista', this)">📋 Topplista</button>
           <button type="button" class="btn-mini byg-tab-btn" onclick="bytByggnadUnderflik('duell', this)">⚔️ Byggnadsduell</button>
           <span id="bygSortGrupp" style="display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 6px;">
@@ -172,8 +173,8 @@
             <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
           </span>
         </div>
-        <input type="text" id="bygSokInput" placeholder="🔍 Sök byggnad..." oninput="ritaByggnadTabell()" style="padding: 4px 10px; font-size: 0.82rem; width: 170px; margin-left: auto;">
       </div>
+
 
       <!-- UNDERFLIK 1: TOPPLISTA -->
       <div id="bygUnderLista">
