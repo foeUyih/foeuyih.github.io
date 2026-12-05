@@ -14,10 +14,28 @@ function hamtaValdVarld() {
 function bytVarld() {
   const varld = hamtaValdVarld();
   localStorage.setItem("foe_vald_varld", varld);
-  if (varld === "kamp") {
+  const arKamp = varld === "kamp";
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    const arAllman = btn.id === "tabReglerBtn" || btn.id === "tabByggnaderBtn";
+    const arForsta = btn.getAttribute("onclick")?.includes("'imperier'");
+    if (arKamp) {
+      btn.style.display = (arAllman || arForsta) ? "inline-block" : "none";
+      if (arForsta) btn.textContent = "🌍 Världskampen";
+    } else {
+      btn.style.display = "inline-block";
+      if (arForsta) btn.textContent = "Imperier";
+    }
+  });
+
+  if (arKamp) {
     if (typeof bytFlik === "function") bytFlik("imperier", document.querySelector(".tab-btn"));
     return;
   }
+  laddaData(false);
+  if (typeof laddaMeddelanden === "function") laddaMeddelanden();
+}
+
   laddaData(false);
   if (typeof laddaMeddelanden === "function") laddaMeddelanden();
 }
