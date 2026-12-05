@@ -160,24 +160,23 @@
       <div id="reglerInnehall"></div>
     </div>
     
-    <!-- BYGGNADSANALYS VY -->
+        <!-- BYGGNADSANALYS VY -->
     <div id="byggnaderVy" class="panel flik-innehall" style="display: none;">
-      <div class="imp-header" style="margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
-        <h2 class="info-rubrik" style="margin: 0;">🏰 Global Byggnadsanalys</h2>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
           <button type="button" class="btn-mini byg-tab-btn active" onclick="bytByggnadUnderflik('lista', this)">📋 Topplista</button>
           <button type="button" class="btn-mini byg-tab-btn" onclick="bytByggnadUnderflik('duell', this)">⚔️ Byggnadsduell</button>
+          <span id="bygSortGrupp" style="display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 6px;">
+            <button type="button" class="btn-mini byg-sort-btn active" onclick="sorteraByggnader('eff_per_ruta', this)">⚡ Eff/ruta</button>
+            <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_isf_tot', this)">🛡️ ISF E/R</button>
+            <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
+          </span>
         </div>
+        <input type="text" id="bygSokInput" placeholder="🔍 Sök byggnad..." oninput="ritaByggnadTabell()" style="padding: 4px 10px; font-size: 0.82rem; width: 170px; margin-left: auto;">
       </div>
 
       <!-- UNDERFLIK 1: TOPPLISTA -->
       <div id="bygUnderLista">
-        <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 12px;">
-          <input type="text" id="bygSokInput" placeholder="Sök byggnad eller era..." oninput="ritaByggnadTabell()" style="padding: 5px 10px; font-size: 0.82rem; width: 200px;">
-          <button type="button" class="btn-mini byg-sort-btn active" onclick="sorteraByggnader('eff_per_ruta', this)">⚡ Eff/ruta</button>
-          <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_isf_tot', this)">🛡️ ISF E/R</button>
-          <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
-        </div>
         <div id="byggnaderListaPublik"></div>
       </div>
 
@@ -197,6 +196,7 @@
       </div>
     </div>
 
+
     
     <!-- LAGCHATT -->
     <div class="panel sektion-avstand">
@@ -213,8 +213,8 @@
     </div>
 
   <!-- SKRIPT -->
-  <script src="js/config.js?v=14"></script>
-  <script src="js/chat.js?v=14"></script>
+  <script src="js/config.js?v=16"></script>
+  <script src="js/chat.js?v=16"></script>
   <script src="js/data.js?v=14"></script>
   <script src="js/utils.js"></script>
   <script src="js/reports/imperier.js"></script>
