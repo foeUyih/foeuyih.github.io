@@ -47,7 +47,8 @@ function appliceraSupabaseData(raw, arKamp = false) {
   db.imperier = {};
   (raw.imperier || []).forEach(r => {
     const id = arKamp ? `${r.varld_id}_${r.id}` : r.id;
-    const namn = arKamp ? `${r.namn} [${r.varld_id.toUpperCase()}]` : r.namn;
+    const rent = typeof renaNamn === "function" ? renaNamn(r.namn) : r.namn;
+    const namn = arKamp ? `${rent} [${r.varld_id.toUpperCase()}]` : rent;
     db.imperier[id] = { id, namn, varldId: r.varld_id, aktiv: true };
   });
 
@@ -55,7 +56,8 @@ function appliceraSupabaseData(raw, arKamp = false) {
   (raw.spelare || []).forEach(r => {
     const id = arKamp ? `${r.varld_id}_${r.id}` : r.id;
     const impId = r.imp_id ? (arKamp ? `${r.varld_id}_${r.imp_id}` : r.imp_id) : "";
-    const namn = arKamp ? `${r.namn} [${r.varld_id.toUpperCase()}]` : r.namn;
+    const rent = typeof renaNamn === "function" ? renaNamn(r.namn) : r.namn;
+    const namn = arKamp ? `${rent} [${r.varld_id.toUpperCase()}]` : rent;
     db.spelare[id] = {
       id,
       namn,
