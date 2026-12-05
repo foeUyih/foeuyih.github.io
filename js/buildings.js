@@ -2,29 +2,26 @@ let allaByggnader = [];
 let byggnadSortering = "eff_per_ruta";
 let valdaByggnadIds = [];
 
-async function laddaByggnaderVy() {
+async function laddaByggnaderVy(arDuellFlik = false) {
   const container = document.getElementById("byggnaderListaPublik");
-  if (!container) return;
-
-  if (allaByggnader.length > 0) {
-    ritaByggnadTabell();
-    return;
+  if (allaByggnader.length === 0) {
+    if (container) container.innerHTML = "<p style='color:#94a3b8;'>⏳ Hämtar global byggnadsdatabas...</p>";
+    try {
+      const url = `${SUPABASE_URL}/rest/v1/vy_byggnader?select=*&order=eff_per_ruta.desc`;
+      const res = await fetch(url, {
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      allaByggnader = await res.json();
+    } catch (err) {
+      if (container) container.innerHTML = `<p style='color:#ef4444;'>❌ Kunde inte ladda byggnader: ${err.message}</p>`;
+      return;
+    }
   }
-
-  container.innerHTML = "<p style='color:#94a3b8;'>⏳ Hämtar global byggnadsdatabas...</p>";
-  try {
-    const url = `${SUPABASE_URL}/rest/v1/vy_byggnader?select=*&order=eff_per_ruta.desc`;
-    const res = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
-      }
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    allaByggnader = await res.json();
+  if (arDuellFlik) {
+    fyllByggDuellMenyer();
+  } else {
     ritaByggnadTabell();
-  } catch (err) {
-    container.innerHTML = `<p style='color:#ef4444;'>❌ Kunde inte ladda byggnader: ${err.message}</p>`;
   }
 }
 
@@ -133,4 +130,60 @@ function ritaByggnadTabell() {
         <tbody>${rader}</tbody>
       </table>
     </div>`;
+}
+
+function fyllByggDuellMenyer() {
+  const sel1 = document.getElementById("byggDuellVal1");
+  const sel2 = document.getElementById("byggDuellVal2");
+  const resEl = document.getElementById("byggDuellResultat");
+  if (!sel1 || !sel2) return;
+
+  if (allaByggnader.length === 0) {
+    resEl.innerHTML = "<p style='color:#94a3b8;'>Inga byggnader i databasen ännu (lägg till byggnader via Adminpanelen).</p>";
+    return;
+  }
+
+  if (!sel1.options.length) {
+    const opts = allaByggnader.map(b => `<option value="${b.id}">${b.namn} (${b.eff_per_ruta} Eff/r)</option>`).join("");
+    sel1.innerHTML = opts;
+    sel2.innerHTML = opts;
+    if (allaByggnader.length > 1) sel2.selectedIndex = 1;
+  }
+  ritaFristaendeByggDuell();
+}
+
+function ritaFristaendeByggDuell() {
+  const resEl = document.getElementById("byggDuellResultat");
+  const id1 = Number(document.getElementById("byggDuellVal1")?.value);
+  const id2 = Number(document.getElementById("byggDuellVal2")?.value);
+  const b1 = allaByggnader.find(b => b.id === id1);
+  const b2 = allaByggnader.find(b => b.id === id2);
+  if (!b1 || !b2 || !resEl) return;
+
+  const isfRod1 = (Number(b1.rod_att_stad) || 0) + (Number(b1.rod_att_isf) || 0) + (Number(b1.rod_forsv_stad) || 0) + (Number(b1.rod_forsv_isf) || 0);
+  const isfRod2 = (Number(b2.rod_att_stad) || 0) + (Number(b2.rod_att_isf) || 0) + (Number(b2.rod_forsv_stad) || 0) + (Number(b2.rod_forsv_isf) || 0);
+  const isfBla1 = (Number(b1.bla_att_stad) || 0) + (Number(b1.bla_att_isf) || 0) + (Number(b1.bla_forsv_stad) || 0) + (Number(b1.bla_forsv_isf) || 0);
+  const isfBla2 = (Number(b2.bla_att_stad) || 0) + (Number(b2.bla_att_isf) || 0) + (Number(b2.bla_forsv_stad) || 0) + (Number(b2.bla_forsv_isf) || 0);
+
+  const vinnare = Number(b1.eff_per_ruta) >= Number(b2.eff_per_ruta) ? b1.namn : b2.namn;
+
+  const rader = [
+    ["📐 Effektiv yta (inkl. väg)", `<b>${b1.effektiv_yta}</b> rutor (${b1.vag ? "Väg" : "Väglös"})`, `<b>${b2.effektiv_yta}</b> rutor (${b2.vag ? "Väg" : "Väglös"})`],
+    ["⚡ Total Eff/ruta", `<span style="color:#2dd4bf;font-weight:700;">${b1.eff_per_ruta}</span>`, `<span style="color:#38bdf8;font-weight:700;">${b2.eff_per_ruta}</span>`],
+    ["🛡️ ISF Eff/ruta", `<b>${b1.er_isf_tot}</b>`, `<b>${b2.er_isf_tot}</b>`],
+    ["🔴 Total Röd ISF (Att+Försv)", `${isfRod1}%`, `${isfRod2}%`],
+    ["🔵 Total Blå ISF (Att+Försv)", `${isfBla1}%`, `${isfBla2}%`],
+    ["📚 FP / dygn", `<b>${b1.fp || 0}</b>`, `<b>${b2.fp || 0}</b>`],
+    ["🏛️ Skattkammarvaror", `${b1.skattis || 0}`, `${b2.skattis || 0}`]
+  ].map(([etikett, v1, v2]) => `
+    <tr style="border-bottom:1px solid var(--border-subtle);">
+      <td style="padding:8px;">${etikett}</td>
+      <td style="padding:8px; text-align:right;">${v1}</td>
+      <td style="padding:8px; text-align:right;">${v2}</td>
+    </tr>`).join("");
+
+  resEl.innerHTML = `
+    <div style="overflow-x:auto;">
+🏆 Yteffektivast totalt: ${vinnare}
+`;
 }
