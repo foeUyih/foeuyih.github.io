@@ -91,28 +91,54 @@
         <h2 class="info-rubrik" style="margin-top:0;">🏰 Lägg till / uppdatera global byggnad</h2>
         <form onsubmit="sparaByggnad(event)">
           <div class="row">
-            <div>
+            <div style="flex:1.5; min-width:180px;">
               <label for="bygNamn">Byggnadsnamn & Nivå:</label>
-              <input type="text" id="bygNamn" required placeholder="T.ex. CdM nivå 103">
+              <input type="text" id="bygNamn" required placeholder="T.ex. Torn av utmärkelse nv 2" style="width:100%;">
             </div>
-            <div>
-              <label for="bygEra">Era:</label>
-              <input type="text" id="bygEra" placeholder="T.ex. Rymdålder Titan">
-            </div>
-            <div>
-              <label for="bygStorlek">Yta (rutor):</label>
-              <input type="number" id="bygStorlek" step="0.5" required value="25" oninput="raknaByggnadPreview()">
-            </div>
-            <div>
-              <label for="bygVag">Kräver väg:</label>
-              <select id="bygVag" onchange="raknaByggnadPreview()">
-                <option value="1" selected>Ja (1)</option>
-                <option value="0">Nej / Väglös (0)</option>
+            <div style="flex:1.2; min-width:150px;">
+              <label for="bygEra">Tidsålder (Era):</label>
+              <select id="bygEra" style="width:100%;">
+                <option value="Rymdhubben" selected>Rymdhubben</option>
+                <option value="Titan">Rymdålder Titan</option>
+                <option value="Jupiters måne">Rymdålder Jupiters måne</option>
+                <option value="Venus">Rymdålder Venus</option>
+                <option value="Asteroidbältet">Rymdålder Asteroidbältet</option>
+                <option value="Mars">Rymdålder Mars</option>
+                <option value="Virtuell framtid">Virtuell framtid</option>
+                <option value="Oceanisk framtid">Oceanisk framtid</option>
+                <option value="Arktisk framtid">Arktisk framtid</option>
+                <option value="Framtiden">Framtiden</option>
+                <option value="Morgondagen">Morgondagen</option>
+                <option value="Nutid">Nutid</option>
+                <option value="Postmodern tid">Postmodern tid</option>
+                <option value="Modern tid">Modern tid</option>
+                <option value="Progressiva eran">Progressiva eran</option>
+                <option value="Industriåldern">Industriåldern</option>
+                <option value="Kolonialåldern">Kolonialåldern</option>
+                <option value="Senmedeltiden">Senmedeltiden</option>
+                <option value="Högmedeltiden">Högmedeltiden</option>
+                <option value="Tidig medeltid">Tidig medeltid</option>
+                <option value="Järnåldern">Järnåldern</option>
               </select>
             </div>
-            <div>
+            <div style="flex:0.7; min-width:85px;">
+              <label for="bygStorlek">Yta (rutor):</label>
+              <input type="number" id="bygStorlek" step="0.5" required value="25" oninput="raknaByggnadPreview()" style="width:100%;">
+            </div>
+            <div style="flex:0.8; min-width:95px;">
+              <label for="bygVag">Kräver väg:</label>
+              <select id="bygVag" onchange="raknaByggnadPreview()" style="width:100%;">
+                <option value="1" selected>Ja (1)</option>
+                <option value="0">Nej (0)</option>
+              </select>
+            </div>
+            <div style="flex:0.7; min-width:80px;">
               <label for="bygFp">FP / dygn:</label>
-              <input type="number" id="bygFp" value="0">
+              <input type="number" id="bygFp" value="0" style="width:100%;">
+            </div>
+            <div style="flex:0.7; min-width:85px;">
+              <label for="bygSkattis">Skattis:</label>
+              <input type="number" id="bygSkattis" value="0" style="width:100%;">
             </div>
           </div>
 
@@ -134,11 +160,32 @@
             <div><label>🔵 Försv IE %</label><input type="number" id="bForIe" value="0" oninput="raknaByggnadPreview()"></div>
           </div>
 
+          <div class="row" style="margin-top:10px;">
+            <div><label>🌀 Kvantum 🔴 Att %</label><input type="number" id="kvRodAtt" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🌀 Kvantum 🔴 Försv %</label><input type="number" id="kvRodFor" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🌀 Kvantum 🔵 Att %</label><input type="number" id="kvBlaAtt" value="0" oninput="raknaByggnadPreview()"></div>
+            <div><label>🌀 Kvantum 🔵 Försv %</label><input type="number" id="kvBlaFor" value="0" oninput="raknaByggnadPreview()"></div>
+          </div>
+
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;">
-            <span id="bygPreview" style="font-size:0.86rem; color:#2dd4bf; font-weight:600;">Eff/ruta: 0,0 • Ren ISF E/R: 0,0</span>
+            <span id="bygPreview" style="font-size:0.86rem; color:#2dd4bf; font-weight:600;">Eff/ruta: 0,0 • ISF E/R: 0,0 • Kvantum E/R: 0,0</span>
             <button type="submit">💾 Spara byggnad i databasen</button>
           </div>
         </form>
+
+        <div style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+          <h3 class="info-rubrik" style="margin-top:0; font-size:0.95rem;">📋 Massimport av byggnader från Excel / Google Sheets</h3>
+          <p style="font-size:0.8rem; color:#94a3b8; margin-bottom:8px;">
+            Klistra in rader (utan rubrikrad) i ordningen:<br>
+            <code>Namn | Era | Yta | Väg(1/0) | FP | Skattis | R_Att_Stad | R_Att_ISF | R_Att_IE | R_För_Stad | R_För_ISF | R_För_IE | B_Att_Stad | B_Att_ISF | B_Att_IE | B_För_Stad | B_För_ISF | B_För_IE | Kv_R_Att | Kv_R_För | Kv_B_Att | Kv_B_För</code>
+          </p>
+          <textarea id="bygCsvInput" rows="5" style="width:100%; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:6px; padding:10px; font-family:monospace; font-size:0.82rem;" placeholder="Klistra in rader direkt från kalkylbladet här..."></textarea>
+          <div style="margin-top:8px; display:flex; justify-content:space-between; align-items:center;">
+            <span id="bygImportStatus" style="font-size:0.84rem; color:#94a3b8;"></span>
+            <button type="button" onclick="importeraByggnaderBulk()">🚀 Importera byggnader till Supabase</button>
+          </div>
+        </div>
+
         <div id="byggnadListaAdmin" style="margin-top:18px; font-size:0.85rem; color:#cbd5e1;"></div>
       </div>
 
