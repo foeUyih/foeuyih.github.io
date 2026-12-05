@@ -48,7 +48,8 @@ function uppdateraDatumMenyer() {
   tillEl.innerHTML = dagar.map(d => `<option value="${d}">${d}</option>`).join("");
 
   if (dagar.length > 0) {
-    franEl.value = dagar.at(0);
+    const arKamp = typeof hamtaValdVarld === "function" && hamtaValdVarld() === "kamp";
+    franEl.value = (arKamp && dagar.includes("2026-12-03")) ? "2026-12-03" : dagar.at(0);
     tillEl.value = dagar.at(-1);
   }
 }
@@ -58,15 +59,22 @@ function byggImperieLista() {
   const egetLag = (document.getElementById("stjarnLag")?.value || "").trim().toLowerCase();
   const impSum = {};
 
-  Object.keys(db.imperier).forEach(id => {
-    impSum[id] = 0;
-  });
-
   hamtaSasongLogg(valdSasong).forEach(l => {
-    impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
+    if (l.impId) impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
   });
 
-  const sorterade = Object.keys(impSum).sort((a, b) => {
+  // Deduplicera på visningsnamn (behåll det ID som har flest strider)
+  const unikaPerNamn = new Map();
+  Object.keys(impSum).forEach(id => {
+    const namn = db.imperier[id]?.namn || id;
+    const nyckel = namn.toLowerCase();
+    const befId = unikaPerNamn.get(nyckel);
+    if (!befId || impSum[id] > impSum[befId]) {
+      unikaPerNamn.set(nyckel, id);
+    }
+  });
+
+  const sorterade = [...unikaPerNamn.values()].sort((a, b) => {
     const namnA = db.imperier[a]?.namn || a;
     const namnB = db.imperier[b]?.namn || b;
     const arEgetA = egetLag && namnA.toLowerCase().includes(egetLag);
