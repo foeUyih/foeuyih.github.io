@@ -1,14 +1,23 @@
 # ⚔️ FoE Stridsstatistik & Analysportal (SE1–SE5)
 
-En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** för att analysera dagliga stridsinsatser, imperieutveckling, serverpuls och byggnadseffektivitet i **Forge of Empires**.
+En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** med **Supabase (PostgreSQL)** som backend för att analysera dagliga stridsinsatser, imperieutveckling, serverpuls och byggnadseffektivitet i **Forge of Empires**.
 
 🌐 **Live-portal:** [https://github.io](https://github.io)
 
 ---
 
-## ✅ Nuvarande status (v1.5 – Databas migrerad till Supabase)
+## 📜 Utvecklingshistorik (Från kalkylblad till fullstack-portal)
 
-### 📊 8 Kopieringsklara Rapporter (anpassade för spelets chatt)
+* **v1.0 – Grundportalen & Google Sheets:** Startade som ett verktyg för SE5 (*East-Nagach*) kopplat mot Google Kalkylark och Google Apps Script, med kopieringsklara stridsrapporter för spelets meddelandecenter och ett 1-klicks bokmärke mot ForgeDB.
+* **v1.2 – Modularisering & Visuell Analys:** Koden delades upp i rena moduler med ett ansvar per fil (`js/reports/`, `pages/`). Utökades med 8 olika stridsrapporter, SVG-baserade linjediagram (*Stridskurvor* och *Serverpuls* med medelvärde och median), 2-timmars lokal cache samt en 7-delad *Spelhandbok*.
+* **v1.5 – Migrering till Supabase & Multi-World (Nuvarande drift):** Hela databasen flyttades från Google Sheets till **PostgreSQL i Supabase** med stöd för samtliga 5 svenska världar (**SE1–SE5**), sammanslagen **🌍 Världskampen**, säker **Adminpanel (`admin.html`)** med Supabase Auth, ny realtidschatt, automatisk namnstädning (`renaNamn`) samt **Global Byggnadsanalys & Byggnadsduell**.
+* **v2.0 – Serverbaserade SQL-vyer & Beräkningar *(Pågående slutspurt)*:** Nästa och sista steg innan v2.0 stängs – att flytta de tunga summeringarna, dagsaggregeringarna och serverpulsen från webbläsaren in i **PostgreSQL-vyer och RPC-funktioner** i Supabase för blixtsnabb laddning även när historiken växer över hundratusentals rader.
+
+---
+
+## ✅ Nuvarande funktioner i drift
+
+### 📊 8 Kopieringsklara Rapporter + Världskampen
 * **Imperier (`js/reports/imperier.js`):** Dagens strider och periodens totaler med aktiva spelare, stjärnmarkering (`⭐`) och valfria parenteser `( )`.
 * **Lag-snitt (`js/reports/lagsnitt.js`):** Snitt strider per aktiv krigare och dag samt imperiets procentuella andel av serverns totala strider.
 * **Spelare (`js/reports/spelare.js`):** Individuell topplista med dagsstrider, totalstrider och antal aktiva dagar.
@@ -17,29 +26,28 @@ En modulär webbportal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** 
 * **Laguppställning (`js/reports/medlemmar.js`):** Total rankingpoäng per imperium, antal medlemmar, aktiva krigare samt fullständig spelarlista vid val av 1–2 lag.
 * **Rivalduellen (`js/reports/duell.js`):** Direkt jämförelse mellan två imperier (dagsstrider, totaler, aktiva krigare, dagssnitt och vunna dagar).
 * **Formkurvan (`js/reports/formkurva.js`):** Identifierar spelare som överträffar sitt eget tidigare säsongssnitt mest under valt datum.
+* **🌍 Världskampen (`SE1`–`SE5`):** Välj *Världskampen* i världsrullistan för att slå samman samtliga fem svenska servrar och jämföra imperier, spelare och servrar sida vid sida.
 
-### 📈 Interaktiva SVG-grafer (`js/charts.js`)
-* **Stridskurvor:** Imperier per dag, ackumulerad total och toppspelare över tid med klickbara legend-brickor och automatisk utglesning av X-axeln.
-* **💓 Serverpuls:** Mäter hela serverns totala stridsaktivitet, antal aktiva krigare (`≥ 1` strid/dag) samt både **medelvärde och median** per krigare.
-
-### ⚔️ Spelhandbok, Hjälp, Admin & Databas
-* **Spelhandbok & Info (`pages/`):** Samtliga texter utbrutna till fristående HTML-mallar (*Imperium*, *ISF*, *IE*, *Kvantum*, *Bosättningar*, *PvP-arena*, *Event*, *Hjälp* och *Om*).
-* **Supabase PostgreSQL:** Multi-world-databas (`SE1`–`SE5`), global byggnadsdatabas (`vy_byggnader`), säkerhetsregler (RLS) och all historik från Google Sheets färdigmigrerad.
-* **Adminpanel (`admin.html` & `js/admin.js`):** Inloggning via Supabase Auth, säsongshantering, byggnadskalkylator, chattmoderering och 1-klicks migrering.
+### 📈 Grafer, Byggnadsanalys & Spelhandbok
+* **Stridskurvor & 💓 Serverpuls (`js/charts.js` & `js/reports/varldskamp.js`):** Interaktiva SVG-grafer över imperier per dag, ackumulerad total, serveraktivitet (medel & median) samt daglig serverjämförelse (`SE1`–`SE5`).
+* **🏰 Global Byggnadsanalys & ⚔️ Byggnadsduell (`js/buildings.js`):** Topplista och direktduell baserad på SQL-vyn `vy_byggnader` (*Eff/ruta*, *ISF E/R*, *FP* och *Skattis*).
+* **⚔️ Spelhandbok & Info (`pages/`):** 9 fristående HTML-mallar (*Imperium*, *ISF*, *IE*, *Kvantum*, *Bosättningar*, *PvP-arena*, *Event*, *Hjälp* och *Om*).
+* **🛡️ Adminpanel & 1-klicks bokmärke (`admin.html` & `js/admin.js`):** Inloggning via Supabase Auth, säsongshantering, byggnadskalkylator, chattmoderering samt 1-klicks synk från `foestats.com` rakt in i Supabase.
 
 ---
 
-## 📋 Att göra-lista (Inför v2.0 – Full Supabase-drift)
+## 📋 Att göra-lista
 
-- [x] Skapa Supabase-projekt och köra PostgreSQL-schemat (`varldar`, `imperier`, `spelare`, `sasonger`, `stridslogg`, `byggnader`, `handbok`, `chatt`).
-- [x] Konfigurera Row Level Security (RLS) och `GRANT`-behörigheter samt skapa adminkonto.
-- [x] Bygga `admin.html` och migrera all befintlig historik från Google Sheets till Supabase.
-- [x] Bryta ut samtliga texter (`hjalp.html`, `om.html` och Spelhandboken) till `pages/`.
-- [ ] Lägga till världsväljare (`SE1`–`SE5`) längst upp i kontrollpanelen i `index.html`.
-- [ ] Koppla om `js/data.js` och `js/chat.js` från Google Apps Script till Supabase REST API (med bibehållen 2h cachespärr).
-- [ ] Skapa publik byggnadsanalys (`js/buildings.js`) med sortering på *Eff/ruta*, *ISF E/R* och *FP*.
-- [ ] Uppdatera 1-klicks bokmärket på `foestats.com` till att posta direkt mot Supabase (eller koppla in ForgeDB API).
-- [ ] *(Framtid)* Lägga till serverbaserade SQL-summeringsfunktioner (RPC) när historiken växer över flera världar.
+### Pågående (Slutspurt inför v2.0)
+- [x] Migrera historik och chatt från Google Sheets till Supabase PostgreSQL (`SE1`–`SE5`).
+- [x] Koppla om `index.html`, `js/data.js`, `js/chat.js` och 1-klicks bokmärket till Supabase REST & Auth.
+- [x] Bygga publik Byggnadsanalys + Byggnadsduell (`js/buildings.js`) och Världskampen (`SE1`–`SE5`).
+- [ ] **Bygga serverbaserade SQL-vyer och RPC-funktioner i Supabase** (flytta tunga periodsummeringar, imperiesummeringar och serverpuls-beräkningar från klienten till PostgreSQL).
+- [ ] Massimportera befintliga byggnader från kalkylbladet till tabellen `byggnader`.
+
+### Framtida idéer (v3.0)
+- [ ] Koppla en egen domän (t.ex. `foestats.se`) till GitHub Pages.
+- [ ] Schemalägga automatisk nattlig inhämtning av dagsdata (via GitHub Actions eller Supabase Edge Function).
 
 ---
 
@@ -90,20 +98,21 @@ foeuyih.github.io/
 │
 ├── index.html              # Huvudportal (kontrollpanel, rapporter, kurvor, handbok & chatt)
 ├── admin.html              # Admingränssnitt (Supabase Auth, säsonger, byggnader & moderering)
-├── README.md               # Projektdokumentation, databasmodell & Att göra-lista
+├── README.md               # Projektdokumentation, utvecklingshistorik & databasmodell
 │
 ├── css/
 │   └── style.css           # Mörkt tema & responsiv layout
 │
 ├── js/
 │   ├── config.js           # Supabase URL & publik nyckel
-│   ├── data.js             # Datahämtning, normalisering & 2h cachespärr
+│   ├── data.js             # Datahämtning, namnstädning, multi-world & 2h cachespärr
 │   ├── app.js              # Applikationsmotor (säsonger, datum, filter & fliknavigering)
-│   ├── utils.js            # Gemensamma formaterings-, median- och fotnotsfunktioner
+│   ├── utils.js            # Gemensamma formaterings-, median-, namn- och fotnotsfunktioner
 │   ├── charts.js           # SVG-linjediagram (Stridskurvor & Serverpuls med median)
-│   ├── chat.js             # Lagchatt
+│   ├── buildings.js        # Global Byggnadsanalys & Byggnadsduell
+│   ├── chat.js             # Lagchatt (Supabase REST)
 │   ├── admin.js            # Logik för admin.html
-│   └── reports/            # 8 enskilda rapportmoduler (1 ansvar per fil)
+│   └── reports/            # 9 enskilda rapportmoduler (1 ansvar per fil)
 │       ├── imperier.js
 │       ├── lagsnitt.js
 │       ├── spelare.js
@@ -111,7 +120,8 @@ foeuyih.github.io/
 │       ├── hojdpunkter.js
 │       ├── medlemmar.js
 │       ├── duell.js
-│       └── formkurva.js
+│       ├── formkurva.js
+│       └── varldskamp.js
 │
 ├── pages/                  # Statiska HTML-mallar för Spelhandbok, Hjälp & Om
 │   ├── hjalp.html
