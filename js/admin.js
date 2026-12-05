@@ -137,15 +137,17 @@ function raknaByggnadPreview() {
     (n("rAttStad") + n("rAttIsf")) + (n("rForStad") + n("rForIsf")) +
     (n("bAttStad") + n("bAttIsf")) + (n("bForStad") + n("bForIsf"));
 
+  const totKv = n("kvRodAtt") + n("kvRodFor") + n("kvBlaAtt") + n("kvBlaFor");
+
   document.getElementById("bygPreview").textContent =
-    `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • Ren ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")}`;
+    `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
 }
 
 async function laddaAdminByggnader() {
   const box = document.getElementById("byggnadListaAdmin");
   try {
-    const data = await supabaseFetch("/rest/v1/vy_byggnader?select=*&order=eff_per_ruta.desc&limit=20");
-    box.innerHTML = data.map(b => `<div class="imp-rad"><span><b>${b.namn}</b> (${b.era || "-"})</span><span>Eff/ruta: <b>${b.eff_per_ruta}</b> • ISF E/R: ${b.er_isf_tot}</span></div>`).join("") || "Inga byggnader ännu.";
+    const data = await supabaseFetch("/rest/v1/vy_byggnader?select=*&order=eff_per_ruta.desc&limit=25");
+    box.innerHTML = data.map(b => `<div class="imp-rad"><span><b>${b.namn}</b> (${b.era})</span><span>Eff/r: <b>${b.eff_per_ruta}</b> • ISF: ${b.er_isf_tot} • Kv: ${b.er_kvantum_tot}</span></div>`).join("") || "Inga byggnader ännu.";
   } catch (err) {
     box.textContent = `Fel: ${err.message}`;
   }
@@ -157,18 +159,22 @@ async function sparaByggnad(e) {
   const n = id => Number(document.getElementById(id).value) || 0;
   const rad = {
     namn: document.getElementById("bygNamn").value.trim(),
-    era: document.getElementById("bygEra").value.trim(),
+    era: document.getElementById("bygEra").value,
     storlek: n("bygStorlek"),
     vag: n("bygVag"),
     fp: n("bygFp"),
+    skattis: n("bygSkattis"),
     rod_att_stad: n("rAttStad"), rod_att_isf: n("rAttIsf"), rod_att_ie: n("rAttIe"),
     rod_forsv_stad: n("rForStad"), rod_forsv_isf: n("rForIsf"), rod_forsv_ie: n("rForIe"),
     bla_att_stad: n("bAttStad"), bla_att_isf: n("bAttIsf"), bla_att_ie: n("bAttIe"),
-    bla_forsv_stad: n("bForStad"), bla_forsv_isf: n("bForIsf"), bla_forsv_ie: n("bForIe")
+    bla_forsv_stad: n("bForStad"), bla_forsv_isf: n("bForIsf"), bla_forsv_ie: n("bForIe"),
+    kvantum_rod_att: n("kvRodAtt"), kvantum_rod_forsv: n("kvRodFor"),
+    kvantum_bla_att: n("kvBlaAtt"), kvantum_bla_forsv: n("kvBlaFor")
   };
   try {
-    await supabaseFetch("/rest/v1/byggnader", {
+    await supabaseFetch("/rest/v1/byggnader?on_conflict=namn,era", {
       method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
       body: JSON.stringify(rad)
     }, session?.access_token);
     e.target.reset();
@@ -176,6 +182,51 @@ async function sparaByggnad(e) {
     laddaAdminByggnader();
   } catch (err) {
     alert("Fel vid sparande: " + err.message);
+  }
+}
+
+async function importeraByggnaderBulk() {
+  const session = hamtaSparadSession();
+  const statusEl = document.getElementById("bygImportStatus");
+  const rader = document.getElementById("bygCsvInput").value.trim().split("\n").filter(Boolean);
+  if (!rader.length) return;
+
+  const tal = v => Number(String(v || "0").replace("%", "").replace(",", ".").trim()) || 0;
+  const lista = rader.map(rad => {
+    const c = rad.includes("\t") ? rad.split("\t") : (rad.includes(";") ? rad.split(";") : rad.split(","));
+    const namn = String(c[0] || "").trim();
+    if (!namn) return null;
+    return {
+      namn,
+      era: String(c[1] || "Rymdhubben").trim() || "Rymdhubben",
+      storlek: tal(c[2]) || 1,
+      vag: c[3] !== undefined && String(c[3]).trim() !== "" ? (tal(c[3]) > 0 ? 1 : 0) : 1,
+      fp: tal(c[4]),
+      skattis: tal(c[5]),
+      rod_att_stad: tal(c[6]), rod_att_isf: tal(c[7]), rod_att_ie: tal(c[8]),
+      rod_forsv_stad: tal(c[9]), rod_forsv_isf: tal(c[10]), rod_forsv_ie: tal(c[11]),
+      bla_att_stad: tal(c[12]), bla_att_isf: tal(c[13]), bla_att_ie: tal(c[14]),
+      bla_forsv_stad: tal(c[15]), bla_forsv_isf: tal(c[16]), bla_forsv_ie: tal(c[17]),
+      kvantum_rod_att: tal(c[18]), kvantum_rod_forsv: tal(c[19]),
+      kvantum_bla_att: tal(c[20]), kvantum_bla_forsv: tal(c[21])
+    };
+  }).filter(Boolean);
+
+  statusEl.style.color = "#cbd5e1";
+  statusEl.textContent = `⏳ Importerar ${lista.length} byggnader...`;
+  try {
+    await supabaseFetch("/rest/v1/byggnader?on_conflict=namn,era", {
+      method: "POST",
+      headers: { Prefer: "resolution=merge-duplicates" },
+      body: JSON.stringify(lista)
+    }, session?.access_token);
+    statusEl.style.color = "#10b981";
+    statusEl.textContent = `✅ Klart! ${lista.length} byggnader importerade.`;
+    document.getElementById("bygCsvInput").value = "";
+    laddaAdminByggnader();
+  } catch (err) {
+    statusEl.style.color = "#ef4444";
+    statusEl.textContent = `❌ Fel: ${err.message}`;
   }
 }
 
