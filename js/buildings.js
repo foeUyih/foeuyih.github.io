@@ -2,7 +2,7 @@ let allaByggnader = [];
 let byggnadSortering = "eff_per_ruta";
 let valdaByggnadIds = [];
 
-async function laddaByggnaderVy(arDuellFlik = false) {
+async function laddaByggnaderVy() {
   const container = document.getElementById("byggnaderListaPublik");
   if (allaByggnader.length === 0) {
     if (container) container.innerHTML = "<p style='color:#94a3b8;'>⏳ Hämtar global byggnadsdatabas...</p>";
@@ -18,11 +18,16 @@ async function laddaByggnaderVy(arDuellFlik = false) {
       return;
     }
   }
-  if (arDuellFlik) {
-    fyllByggDuellMenyer();
-  } else {
-    ritaByggnadTabell();
-  }
+  ritaByggnadTabell();
+  fyllByggDuellMenyer();
+}
+
+function bytByggnadUnderflik(vy, btn) {
+  document.querySelectorAll(".byg-tab-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  document.getElementById("bygUnderLista").style.display = (vy === "lista") ? "block" : "none";
+  document.getElementById("bygUnderDuell").style.display = (vy === "duell") ? "block" : "none";
+  if (vy === "duell") fyllByggDuellMenyer();
 }
 
 function sorteraByggnader(kolumn, btn) {
@@ -47,7 +52,7 @@ function ritaByggnadDuellBox() {
   if (valdaByggnadIds.length === 1) {
     const b1 = allaByggnader.find(b => b.id === valdaByggnadIds[0]);
     return `<div style="background:rgba(45,212,191,0.08); border:1px solid var(--accent-primary); border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:0.84rem; display:flex; justify-content:space-between; align-items:center;">
-      <span>⚔️ <b>Byggnadsduell:</b> Vald: <b>${b1?.namn}</b> — kryssa i en byggnad till i tabellen för att jämföra!</span>
+      <span>⚔️ <b>Snabbduell:</b> Vald: <b>${b1?.namn}</b> — kryssa i en byggnad till för att jämföra!</span>
       <button type="button" class="btn-mini" onclick="valdaByggnadIds=[]; ritaByggnadTabell();">Rensa</button>
     </div>`;
   }
@@ -89,7 +94,7 @@ function ritaByggnadTabell() {
   const duellHtml = ritaByggnadDuellBox();
 
   if (filtrerade.length === 0) {
-    container.innerHTML = duellHtml + "<p style='color:#94a3b8;'>Inga byggnader matchar sökningen (lägg till byggnader via Adminpanelen).</p>";
+    container.innerHTML = duellHtml + "<p style='color:#94a3b8;'>Inga byggnader i databasen ännu (lägg till byggnader via Adminpanelen).</p>";
     return;
   }
 
@@ -97,21 +102,20 @@ function ritaByggnadTabell() {
     const isfRod = (Number(b.rod_att_stad) || 0) + (Number(b.rod_att_isf) || 0);
     const isfBla = (Number(b.bla_att_stad) || 0) + (Number(b.bla_att_isf) || 0);
     const arVald = valdaByggnadIds.includes(b.id);
-    return `
-      <tr style="border-bottom: 1px solid var(--border-subtle); background:${arVald ? "rgba(56,189,248,0.12)" : "transparent"};">
-        <td style="padding: 8px 6px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})" title="Välj för Byggnadsduell"></td>
-        <td style="padding: 8px 6px; color: #94a3b8;">${idx + 1}.</td>
-        <td style="padding: 8px 6px;"><b>${b.namn}</b><br><span style="font-size:0.75rem; color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis} varor` : ""}</span></td>
-        <td style="padding: 8px 6px; text-align:right; color:#2dd4bf; font-weight:700;">${Number(b.eff_per_ruta).toFixed(1).replace(".", ",")}</td>
-        <td style="padding: 8px 6px; text-align:right; color:#38bdf8; font-weight:600;">${Number(b.er_isf_tot).toFixed(1).replace(".", ",")}</td>
-        <td style="padding: 8px 6px; text-align:right; font-size:0.8rem;">🔴 ${isfRod}% / 🔵 ${isfBla}%</td>
-        <td style="padding: 8px 6px; text-align:right;">${b.fp || 0}</td>
-      </tr>`;
+    return `<tr style="border-bottom: 1px solid var(--border-subtle); background:${arVald ? "rgba(56,189,248,0.12)" : "transparent"};">
+      <td style="padding: 8px 6px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})" title="Välj för Byggnadsduell"></td>
+      <td style="padding: 8px 6px; color: #94a3b8;">${idx + 1}.</td>
+      <td style="padding: 8px 6px;"><b>${b.namn}</b><br><span style="font-size:0.75rem; color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis} varor` : ""}</span></td>
+      <td style="padding: 8px 6px; text-align:right; color:#2dd4bf; font-weight:700;">${Number(b.eff_per_ruta).toFixed(1).replace(".", ",")}</td>
+      <td style="padding: 8px 6px; text-align:right; color:#38bdf8; font-weight:600;">${Number(b.er_isf_tot).toFixed(1).replace(".", ",")}</td>
+      <td style="padding: 8px 6px; text-align:right; font-size:0.8rem;">🔴 ${isfRod}% / 🔵 ${isfBla}%</td>
+      <td style="padding: 8px 6px; text-align:right;">${b.fp || 0}</td>
+    </tr>`;
   }).join("");
 
   container.innerHTML = `
     <p style="font-size:0.78rem; color:#94a3b8; margin:0 0 10px 0;">
-      ℹ️ Värden avser högsta tidsålder för rättvis jämförelse. Kryssa i valfria <b>två byggnader</b> för att starta en <b>Byggnadsduell</b>.
+      ℹ️ Värden avser högsta tidsålder. Kryssa i två byggnader eller byt till fliken <b>⚔️ Byggnadsduell</b> ovan för att jämföra.
     </p>
     ${duellHtml}
     <div style="overflow-x:auto;">
@@ -139,16 +143,14 @@ function fyllByggDuellMenyer() {
   if (!sel1 || !sel2) return;
 
   if (allaByggnader.length === 0) {
-    resEl.innerHTML = "<p style='color:#94a3b8;'>Inga byggnader i databasen ännu (lägg till byggnader via Adminpanelen).</p>";
+    resEl.innerHTML = "<p style='color:#94a3b8;'>Inga byggnader inlagda i databasen ännu (lägg till byggnader via Adminpanelen).</p>";
     return;
   }
 
-  if (!sel1.options.length) {
-    const opts = allaByggnader.map(b => `<option value="${b.id}">${b.namn} (${b.eff_per_ruta} Eff/r)</option>`).join("");
-    sel1.innerHTML = opts;
-    sel2.innerHTML = opts;
-    if (allaByggnader.length > 1) sel2.selectedIndex = 1;
-  }
+  const opts = allaByggnader.map(b => `<option value="${b.id}">${b.namn} (${b.eff_per_ruta} Eff/r)</option>`).join("");
+  sel1.innerHTML = opts;
+  sel2.innerHTML = opts;
+  if (allaByggnader.length > 1) sel2.selectedIndex = 1;
   ritaFristaendeByggDuell();
 }
 
@@ -164,7 +166,6 @@ function ritaFristaendeByggDuell() {
   const isfRod2 = (Number(b2.rod_att_stad) || 0) + (Number(b2.rod_att_isf) || 0) + (Number(b2.rod_forsv_stad) || 0) + (Number(b2.rod_forsv_isf) || 0);
   const isfBla1 = (Number(b1.bla_att_stad) || 0) + (Number(b1.bla_att_isf) || 0) + (Number(b1.bla_forsv_stad) || 0) + (Number(b1.bla_forsv_isf) || 0);
   const isfBla2 = (Number(b2.bla_att_stad) || 0) + (Number(b2.bla_att_isf) || 0) + (Number(b2.bla_forsv_stad) || 0) + (Number(b2.bla_forsv_isf) || 0);
-
   const vinnare = Number(b1.eff_per_ruta) >= Number(b2.eff_per_ruta) ? b1.namn : b2.namn;
 
   const rader = [
@@ -175,15 +176,13 @@ function ritaFristaendeByggDuell() {
     ["🔵 Total Blå ISF (Att+Försv)", `${isfBla1}%`, `${isfBla2}%`],
     ["📚 FP / dygn", `<b>${b1.fp || 0}</b>`, `<b>${b2.fp || 0}</b>`],
     ["🏛️ Skattkammarvaror", `${b1.skattis || 0}`, `${b2.skattis || 0}`]
-  ].map(([etikett, v1, v2]) => `
-    <tr style="border-bottom:1px solid var(--border-subtle);">
-      <td style="padding:8px;">${etikett}</td>
-      <td style="padding:8px; text-align:right;">${v1}</td>
-      <td style="padding:8px; text-align:right;">${v2}</td>
-    </tr>`).join("");
-
-  resEl.innerHTML = `
-    <div style="overflow-x:auto;">
-🏆 Yteffektivast totalt: ${vinnare}
-`;
+].map(([etikett, v1, v2]) => <tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">${etikett}</td><td style="padding:8px; text-align:right;">${v1}</td><td style="padding:8px; text-align:right;">${v2}</td></tr>).join("");
+const html = [
+'',
+<thead><tr style="border-bottom:2px solid var(--border-subtle); color:#94a3b8;"><th style="padding:8px; text-align:left;">Egenskap</th><th style="padding:8px; text-align:right; color:#2dd4bf;">${b1.namn}</th><th style="padding:8px; text-align:right; color:#38bdf8;">${b2.namn}</th></tr></thead>,
+<tbody>${rader}</tbody></table></div>,
+<p style="margin:12px 0 0 0; color:#2dd4bf; font-weight:700; font-size:0.9rem;">🏆 Yteffektivast totalt: ${vinnare}</p>
+].join("");
+resEl.innerHTML = html;
 }
+// SLUT PÅ BUILDINGS.JS
