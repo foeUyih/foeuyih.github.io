@@ -188,31 +188,55 @@ async function sparaByggnad(e) {
 async function importeraByggnaderBulk() {
   const session = hamtaSparadSession();
   const statusEl = document.getElementById("bygImportStatus");
-  const rader = document.getElementById("bygCsvInput").value.trim().split(/\r?\n/).filter(r => r.trim());
-  if (!rader.length) return;
+  const rawText = document.getElementById("bygCsvInput").value.trim();
+  if (!rawText) return;
+
+  // Tolka tabb-separerad text inkl. radbrytningar inne i citattecken "..."
+  const rader = [];
+  let rad = [], cell = "", iCitat = false;
+  for (let i = 0; i < rawText.length; i++) {
+    const ch = rawText[i];
+    if (ch === '"') {
+      iCitat = !iCitat;
+    } else if (ch === "\t" && !iCitat) {
+      rad.push(cell.trim());
+      cell = "";
+    } else if ((ch === "\n" || ch === "\r") && !iCitat) {
+      if (ch === "\r" && rawText[i + 1] === "\n") i++;
+      rad.push(cell.trim());
+      if (rad.some(x => x !== "")) rader.push(rad);
+      rad = [];
+      cell = "";
+    } else {
+      cell += ch;
+    }
+  }
+  if (cell !== "" || rad.length > 0) {
+    rad.push(cell.trim());
+    if (rad.some(x => x !== "")) rader.push(rad);
+  }
 
   const tal = v => Number(String(v || "0").replace("%", "").replace(/\s/g, "").replace(",", ".").trim()) || 0;
   const unika = new Map();
 
-  rader.forEach(rad => {
-    const c = rad.includes("\t") ? rad.split("\t") : (rad.includes(";") ? rad.split(";") : rad.split(","));
+  rader.forEach(c => {
     const namn = String(c[0] || "").trim();
-    if (!namn || namn.toLowerCase() === "namn") return;
-    const era = String(c[1] || "Rymdhubben").trim() || "Rymdhubben";
+    if (!namn || namn.toLowerCase().startsWith("namn")) return;
+    const era = String(c[2] || "Rymdhubben").trim() || "Rymdhubben";
 
     unika.set(`${namn.toLowerCase()}_${era.toLowerCase()}`, {
       namn,
       era,
-      storlek: tal(c[2]) || 1,
-      vag: c[3] !== undefined && String(c[3]).trim() !== "" ? (tal(c[3]) > 0 ? 1 : 0) : 1,
-      fp: tal(c[4]),
-      skattis: tal(c[5]),
-      rod_att_stad: tal(c[6]), rod_att_isf: tal(c[7]), rod_att_ie: tal(c[8]),
-      rod_forsv_stad: tal(c[9]), rod_forsv_isf: tal(c[10]), rod_forsv_ie: tal(c[11]),
-      bla_att_stad: tal(c[12]), bla_att_isf: tal(c[13]), bla_att_ie: tal(c[14]),
-      bla_forsv_stad: tal(c[15]), bla_forsv_isf: tal(c[16]), bla_forsv_ie: tal(c[17]),
-      kvantum_rod_att: tal(c[18]), kvantum_rod_forsv: tal(c[19]),
-      kvantum_bla_att: tal(c[20]), kvantum_bla_forsv: tal(c[21])
+      storlek: tal(c[3]) || 1,
+      vag: c[4] !== undefined && String(c[4]).trim() !== "" ? (tal(c[4]) > 0 ? 1 : 0) : 1,
+      allierad: String(c[5] || "").trim() || null,
+      rod_att_stad: tal(c[7]), rod_att_isf: tal(c[8]), rod_att_ie: tal(c[10]),
+      rod_forsv_stad: tal(c[12]), rod_forsv_isf: tal(c[13]), rod_forsv_ie: tal(c[15]),
+      bla_att_stad: tal(c[17]), bla_att_isf: tal(c[18]), bla_att_ie: tal(c[20]),
+      bla_forsv_stad: tal(c[22]), bla_forsv_isf: tal(c[23]), bla_forsv_ie: tal(c[25]),
+      fp: tal(c[27]),
+      kvantum_rod_att: tal(c[28]),
+      skattis: tal(c[29])
     });
   });
 
@@ -226,7 +250,7 @@ async function importeraByggnaderBulk() {
       body: JSON.stringify(lista)
     }, session?.access_token);
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ Klart! ${lista.length} unika byggnader sparade (av ${rader.length} klistrade rader).`;
+    statusEl.textContent = `✅ Klart! ${lista.length} unika byggnader sparade!`;
     document.getElementById("bygCsvInput").value = "";
     laddaAdminByggnader();
   } catch (err) {
