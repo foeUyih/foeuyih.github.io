@@ -21,8 +21,11 @@ function startaApp() {
 
   document.getElementById("franDatum").onchange = uppdateraRapport;
   document.getElementById("tillDatum").onchange = uppdateraRapport;
-  document.getElementById("stjarnLag").oninput = uppdateraRapport;
   document.getElementById("antalTopp").oninput = uppdateraRapport;
+  document.getElementById("stjarnLag").oninput = () => {
+    byggImperieLista();
+    uppdateraRapport();
+  };
 
   uppdateraDatumMenyer();
   byggImperieLista();
@@ -52,12 +55,25 @@ function uppdateraDatumMenyer() {
 
 function byggImperieLista() {
   const valdSasong = document.getElementById("sasongVal").value;
-  const aktivaImpIds = new Set(Object.keys(db.imperier));
-  hamtaSasongLogg(valdSasong).forEach(l => aktivaImpIds.add(l.impId));
+  const egetLag = (document.getElementById("stjarnLag")?.value || "").trim().toLowerCase();
+  const impSum = {};
 
-  const sorterade = [...aktivaImpIds].sort((a, b) => {
+  Object.keys(db.imperier).forEach(id => {
+    impSum[id] = 0;
+  });
+
+  hamtaSasongLogg(valdSasong).forEach(l => {
+    impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
+  });
+
+  const sorterade = Object.keys(impSum).sort((a, b) => {
     const namnA = db.imperier[a]?.namn || a;
     const namnB = db.imperier[b]?.namn || b;
+    const arEgetA = egetLag && namnA.toLowerCase().includes(egetLag);
+    const arEgetB = egetLag && namnB.toLowerCase().includes(egetLag);
+
+    if (arEgetA !== arEgetB) return arEgetA ? -1 : 1;
+    if (impSum[b] !== impSum[a]) return impSum[b] - impSum[a];
     return namnA.localeCompare(namnB, "sv", { sensitivity: "base" });
   });
 
@@ -74,6 +90,13 @@ function byggImperieLista() {
   filtreraImperieLista();
 }
 
+function filtreraImperieLista() {
+  const sok = (document.getElementById("impSokInput")?.value || "").trim().toLowerCase();
+  document.querySelectorAll("#imperieLista .imp-rad").forEach(rad => {
+    const namn = rad.getAttribute("data-namn") || "";
+    rad.style.display = (!sok || namn.includes(sok)) ? "flex" : "none";
+  });
+}
 
 function rensaVal() {
   document.querySelectorAll(".imp-filter, .imp-paren").forEach(cb => cb.checked = false);
