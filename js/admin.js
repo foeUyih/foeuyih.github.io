@@ -188,17 +188,21 @@ async function sparaByggnad(e) {
 async function importeraByggnaderBulk() {
   const session = hamtaSparadSession();
   const statusEl = document.getElementById("bygImportStatus");
-  const rader = document.getElementById("bygCsvInput").value.trim().split("\n").filter(Boolean);
+  const rader = document.getElementById("bygCsvInput").value.trim().split(/\r?\n/).filter(r => r.trim());
   if (!rader.length) return;
 
-  const tal = v => Number(String(v || "0").replace("%", "").replace(",", ".").trim()) || 0;
-  const lista = rader.map(rad => {
+  const tal = v => Number(String(v || "0").replace("%", "").replace(/\s/g, "").replace(",", ".").trim()) || 0;
+  const unika = new Map();
+
+  rader.forEach(rad => {
     const c = rad.includes("\t") ? rad.split("\t") : (rad.includes(";") ? rad.split(";") : rad.split(","));
     const namn = String(c[0] || "").trim();
-    if (!namn) return null;
-    return {
+    if (!namn || namn.toLowerCase() === "namn") return;
+    const era = String(c[1] || "Rymdhubben").trim() || "Rymdhubben";
+
+    unika.set(`${namn.toLowerCase()}_${era.toLowerCase()}`, {
       namn,
-      era: String(c[1] || "Rymdhubben").trim() || "Rymdhubben",
+      era,
       storlek: tal(c[2]) || 1,
       vag: c[3] !== undefined && String(c[3]).trim() !== "" ? (tal(c[3]) > 0 ? 1 : 0) : 1,
       fp: tal(c[4]),
@@ -209,11 +213,12 @@ async function importeraByggnaderBulk() {
       bla_forsv_stad: tal(c[15]), bla_forsv_isf: tal(c[16]), bla_forsv_ie: tal(c[17]),
       kvantum_rod_att: tal(c[18]), kvantum_rod_forsv: tal(c[19]),
       kvantum_bla_att: tal(c[20]), kvantum_bla_forsv: tal(c[21])
-    };
-  }).filter(Boolean);
+    });
+  });
 
+  const lista = [...unika.values()];
   statusEl.style.color = "#cbd5e1";
-  statusEl.textContent = `⏳ Importerar ${lista.length} byggnader...`;
+  statusEl.textContent = `⏳ Läste ${rader.length} rader → importerar ${lista.length} unika byggnader...`;
   try {
     await supabaseFetch("/rest/v1/byggnader?on_conflict=namn,era", {
       method: "POST",
@@ -221,7 +226,7 @@ async function importeraByggnaderBulk() {
       body: JSON.stringify(lista)
     }, session?.access_token);
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ Klart! ${lista.length} byggnader importerade.`;
+    statusEl.textContent = `✅ Klart! ${lista.length} unika byggnader sparade (av ${rader.length} klistrade rader).`;
     document.getElementById("bygCsvInput").value = "";
     laddaAdminByggnader();
   } catch (err) {
