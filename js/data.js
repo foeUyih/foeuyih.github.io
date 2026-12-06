@@ -22,11 +22,13 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
   let alla = [];
   let start = 0;
   const steg = 1000;
+  const standardOrdning = tabell === "stridslogg"
+    ? "datum.asc,varld_id.asc,spelare_id.asc"
+    : (ordning || "varld_id.asc,id.asc");
 
   while (true) {
     const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
-    const orderParam = ordning ? `&order=${ordning}` : "";
-    const url = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=*${orderParam}`;
+    const url = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=*&order=${standardOrdning}`;
     const res = await fetch(url, {
       headers: {
         apikey: SUPABASE_ANON_KEY,
@@ -42,6 +44,7 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
   }
   return alla;
 }
+
 
 function appliceraSupabaseData(raw, arKamp = false) {
   db.imperier = {};
