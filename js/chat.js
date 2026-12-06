@@ -4,28 +4,77 @@ async function laddaMeddelanden() {
   const listaEl = document.getElementById("chatLista");
   if (!listaEl) return;
 
-  if (CHAT_API_URL.includes("KLISTRA_IN")) {
-    listaEl.innerHTML = "<p style='color:#94a3b8;'>Klistra in din Apps Script-länk i chat.js för att aktivera lagchatten.</p>";
-    return;
-  }
+  const varldId = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
+  const arKamp = varldId === "kamp";
+  const filter = arKamp ? "" : `varld_id=eq.${varldId}&`;
 
   try {
-    const svar = await fetch(CHAT_API_URL);
+    const url = `${SUPABASE_URL}/rest/v1/chatt?${filter}select=*&order=skapad_tid.desc&limit=30`;
+    const svar = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+      }
+    });
+    if (!svar.ok) throw new Error();
     const meddelanden = await svar.json();
 
     if (meddelanden.length === 0) {
-      listaEl.innerHTML = "<p style='color:#94a3b8;'>Inga meddelanden ännu. Bli först med att skriva!</p>";
+      listaEl.innerHTML = `<p style='color:#94a3b8;'>Inga meddelanden för ${arKamp ? "Sverige" : varldId.toUpperCase()} ännu. Bli först med att skriva!</p>`;
       return;
     }
 
-    listaEl.innerHTML = meddelanden.slice(0, 25).map(m => `
-      <div class="chat-msg">
-        <div class="chat-meta"><strong>${escapeHtml(m.namn)}</strong> • <span>${escapeHtml(m.tid)}</span></div>
-        <div class="chat-body">${escapeHtml(m.text)}</div>
-      </div>
-    `).join("");
-  } catch (e) {
+    listaEl.innerHTML = meddelanden.map(m => {
+      const tidStr = m.skapad_tid
+        ? new Date(m.skapad_tid).toLocaleString("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
+        : "";
+      const tagg = arKamp && m.varld_id ? ` [${escapeHtml(m.varld_id.toUpperCase())}]` : "";
+      return `
+        <div class="chat-msg">
+          <div class="chat-meta"><strong>${escapeHtml(m.namn)}${tagg}</strong> • <span>${escapeHtml(tidStr)}</span></div>
+          <div class="chat-body">${escapeHtml(m.meddelande)}</div>
+        </div>`;
+    }).join("");
+  } catch {
     listaEl.innerHTML = "<p style='color:#ef4444;'>Kunde inte ladda meddelanden just nu.</p>";
+  }
+}
+
+async function skickaMeddelande() {
+  const namnEl = document.getElementById("chatNamn");
+  const textEl = document.getElementById("chatText");
+  const btn = document.getElementById("chatBtn");
+
+  const namn = namnEl.value.trim() || "Anonym";
+  const meddelande = textEl.value.trim();
+  if (!meddelande) return;
+
+  const valt = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
+  const varldId = valt === "kamp" ? "se5" : valt;
+  localStorage.setItem("foe_chat_namn", namn);
+
+  btn.disabled = true;
+  btn.textContent = "Skickar...";
+
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/chatt`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ varld_id: varldId, namn, meddelande })
+    });
+
+    if (!res.ok) throw new Error();
+    textEl.value = "";
+    await laddaMeddelanden();
+  } catch {
+    alert("Kunde inte skicka meddelandet just nu.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "📨 Skicka";
   }
 }
 
