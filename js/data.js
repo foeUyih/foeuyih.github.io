@@ -89,6 +89,13 @@ function appliceraSupabaseData(raw, arKamp = false) {
 }
 
 async function laddaData(tvingaUppdatering = false) {
+  if (tvingaUppdatering) {
+    ["se1", "se2", "se3", "se4", "se5", "kamp"].forEach(v => {
+      localStorage.removeItem(`foe_sb_cache_${v}`);
+      localStorage.removeItem(`foe_sb_time_${v}`);
+    });
+  }
+
   const statusEl = document.getElementById("status");
   const varldId = hamtaValdVarld();
   const arKamp = varldId === "kamp";
