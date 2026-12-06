@@ -1,4 +1,10 @@
-const CHAT_API_URL = "https://script.google.com/macros/s/AKfycbw-OrX_eq_6_JDXZQt9JFETmpWNgeoEO2EwWakJ0hrfv7r9-RDV5BNHL0FatKjZCRfVrw/exec";
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
 
 async function laddaMeddelanden() {
   const listaEl = document.getElementById("chatLista");
@@ -16,7 +22,7 @@ async function laddaMeddelanden() {
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`
       }
     });
-    if (!svar.ok) throw new Error();
+    if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
     const meddelanden = await svar.json();
 
     if (meddelanden.length === 0) {
@@ -67,7 +73,7 @@ async function skickaMeddelande() {
       body: JSON.stringify({ varld_id: varldId, namn, meddelande })
     });
 
-    if (!res.ok) throw new Error();
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     textEl.value = "";
     await laddaMeddelanden();
   } catch {
@@ -78,52 +84,15 @@ async function skickaMeddelande() {
   }
 }
 
-async function skickaMeddelande() {
-  const namnEl = document.getElementById("chatNamn");
-  const textEl = document.getElementById("chatText");
-  const btn = document.getElementById("chatBtn");
-
-  const namn = namnEl.value.trim() || "Anonym";
-  const text = textEl.value.trim();
-  if (!text) return;
-
-  localStorage.setItem("foe_chat_namn", namn);
-
-  btn.disabled = true;
-  btn.textContent = "Skickar...";
-
-  try {
-    await fetch(CHAT_API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ namn, text })
-    });
-
-    textEl.value = "";
-    setTimeout(() => {
-      laddaMeddelanden();
-      btn.disabled = false;
-      btn.textContent = "📨 Skicka";
-    }, 1000);
-  } catch (e) {
-    btn.disabled = false;
-    btn.textContent = "📨 Skicka";
-  }
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 window.addEventListener("DOMContentLoaded", () => {
+  const sparadVarld = localStorage.getItem("foe_vald_varld");
+  const varldEl = document.getElementById("varldVal");
+  if (sparadVarld && varldEl) varldEl.value = sparadVarld;
+
   const sparatNamn = localStorage.getItem("foe_chat_namn");
-  if (sparatNamn && document.getElementById("chatNamn")) {
-    document.getElementById("chatNamn").value = sparatNamn;
-  }
+  const namnEl = document.getElementById("chatNamn");
+  if (sparatNamn && namnEl) namnEl.value = sparatNamn;
+
   laddaMeddelanden();
 });
+// SLUT PÅ CHAT.JS
