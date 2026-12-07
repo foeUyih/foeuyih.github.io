@@ -162,7 +162,6 @@ function bytFlik(flik, btn) {
   uppdateraRapport();
 }
 
-
 function vaxlaToppPanel(panelId) {
   const el = document.getElementById(panelId);
   const skaVisas = el.style.display === "none";
@@ -252,11 +251,9 @@ function uppdateraRapport() {
   else if (aktivFlik === "effektivitet" && typeof skapaEffektivitetsRapport === "function") resultat = skapaEffektivitetsRapport(info);
   else if (aktivFlik === "hojdpunkter" && typeof skapaHojdpunkterRapport === "function") resultat = skapaHojdpunkterRapport(info);
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
-  else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
-  else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-
-  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
+else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
+else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
+document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
 }
-
 window.addEventListener("DOMContentLoaded", laddaData);
 // SLUT PÅ APP.JS
