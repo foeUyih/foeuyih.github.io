@@ -242,7 +242,7 @@ function uppdateraRapport() {
   const info = {
     sasongLogg, periodData, dagData, franDatum, tillDatum,
     periodDagar, arEnskild, rubrikPeriod, valdaImpIds,
-    parentesImpIds, antalTopp, stjarnLag
+    parentesImpIds, antalTopp, stjarnLag, sortLage: rapportSortLage
   };
 
   let resultat = "";
