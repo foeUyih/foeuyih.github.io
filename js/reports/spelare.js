@@ -1,15 +1,6 @@
-let spelarSortLage = "total";
-
-function bytSpelarSort(lage, btn) {
-  spelarSortLage = lage;
-  document.querySelectorAll(".sp-sort-btn").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
-  if (typeof uppdateraRapport === "function") uppdateraRapport();
-}
-
 function skapaSpelarRapport(info) {
-  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
-  const sorteraPaDag = !arEnskild && spelarSortLage === "dag";
+  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
 
   const spPer = {};
   periodData.forEach(l => {
@@ -69,4 +60,3 @@ function skapaSpelarRapport(info) {
   linjer.push(RAPPORT_FOTNOT);
   return linjer.join("\n");
 }
-// SLUT PÅ SPELARE.JS
