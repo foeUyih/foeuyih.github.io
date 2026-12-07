@@ -1,6 +1,6 @@
 # ⚔️ FoE Stridsstatistik & Analysportal (SE1–SE5)
 
-En modulär fullstack-portal byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** med **Supabase (PostgreSQL)** som backend för att analysera dagliga stridsinsatser, imperieutveckling, serverpuls och byggnadseffektivitet i **Forge of Empires**.
+En modulär fullstack-plattform byggd i ren **HTML5, CSS3 och modern JavaScript (ES6+)** med **Supabase (PostgreSQL)** som backend för att analysera dagliga stridsinsatser, imperieutveckling, serverpuls och byggnadseffektivitet i **Forge of Empires** – konstruerad för att skala till flera spel och länder i en och samma kodbas.
 
 🌐 **Live-portal:** [https://github.io](https://github.io)
 
@@ -12,7 +12,7 @@ En modulär fullstack-portal byggd i ren **HTML5, CSS3 och modern JavaScript (ES
 * **v1.2 – Modularisering & Visuell Analys:** Koden delades upp i rena moduler med ett ansvar per fil (`js/reports/`, `pages/`). Utökades med 8 olika stridsrapporter, SVG-baserade linjediagram (*Stridskurvor* och *Serverpuls* med medelvärde och median), 2-timmars lokal cache samt en 7-delad *Spelhandbok*.
 * **v1.5 – Migrering till Supabase & Multi-World:** Hela databasen flyttades från Google Sheets till **PostgreSQL i Supabase** med stöd för samtliga 5 svenska världar (**SE1–SE5**), sammanslagen **🌍 Världskampen**, säker **Adminpanel (`admin.html`)** med Supabase Auth, realtidschatt, automatisk namnstädning (`renaNamn`) samt **Global Byggnadsanalys & Byggnadsduell**.
 * **v2.0 – Normaliserad Byggnadsdatabas, Servervyer & 1-klicks Sverige-synk *(Nuvarande version – Live)*:** Normaliserad byggnadstabell med tidsålder (`era`), uppdelad Kvantum-bonus i 4 kolumner, serverberäknade PostgreSQL-vyer (`vy_byggnader`, `vy_serverpuls_dag`, `vy_imperie_dag`, `vy_spelare_sasong`), spam-skyddad chatt-trigger, massimport av samtliga 103+ byggnader samt 1-klicks synk för hela Sverige (`SE1`–`SE5`) samtidigt från ForgeDB.
-* **v3.0 – Min Stadsprofil, Global Byggnadsmotor & Klonbar Arkitektur *(Nästa steg)*:** Personliga gratiskonton (Magic Link / Discord), interaktiv stadsoptimering med "Byt ut först"-coach, community-inmatning med moderatorroller, engelska + Beta-värden för global trafik samt en återanvändbar grundmotor för andra strategispel (t.ex. *Rise of Cultures* och *Elvenar*).
+* **v3.0 – Normaliserad Multi-Game-kärna, Min Stadsprofil & Community-databas *(Nästa steg)*:** 3NF-normalisering med `spel` → `lander` → `varldar` → `spelar_varldar` (flera världar per spelare, max 1 imperium per värld), personliga gratiskonton (Magic Link / Discord), interaktiv stadsoptimering med "Byt ut först"-coach, community-inmatning med moderatorroller samt engelska + Beta-värden.
 
 ---
 
@@ -39,45 +39,73 @@ En modulär fullstack-portal byggd i ren **HTML5, CSS3 och modern JavaScript (ES
 
 ## 🚀 Roadmap & Arkitektur för Version 3.0
 
-### Strategisk inriktning
-* **Sverige-fokus på stridsstatistik (`SE1`–`SE5`):** Råstridsloggen hålls fokuserad på den svenska marknaden för maximal snabbhet och låg databaskostnad.
-* **Global expansion på Byggnadsanalys & Min Stadsprofil:** Engelska (`i18n`) och **Beta-värden** gör byggnadsverktygen attraktiva internationellt utan tung daglig dataskrapning.
-* **Delegerad moderation & Frivilligt stöd:** Roller för betrodda community-moderatorer (`moderator`) samt reklamfri drift finansierad via frivilliga mikrodonationer (Ko-fi / Buy Me a Coffee) och kosmetiska Supporter-badges.
-* **Klonbar "City-Builder Analytics Engine":** ~80 % av arkitekturen (Auth, stadsinventering, duellmotor, moderatorer och cache) är speloberoende och kan på 6–10 timmar anpassas till systersajter för andra strategispel (t.ex. *Rise of Cultures* och *Elvenar*).
+### Arkitekturprinciper
+* **En enda skalbar kodbas (Inga kodkloner):** Fler spel (*Rise of Cultures*, *Elvenar*) och länder (*EN*, *DE*, *Beta*) läggs in som data i tabellerna `spel` och `lander` i stället för att klona kodbasen.
+* **Strikt 3NF-normalisering av spelare & världar:** Mellantabellen `spelar_varldar` med `PRIMARY KEY (spelare_id, varld_id)` gör att en spelare kan finnas i flera världar samtidigt, men tillhöra **max ett imperium per värld**.
+* **Spelspecifika byggnadstabeller:** Plattformens kärna är gemensam, medan varje spels unika strids-/kulturmatematik bor i spelspecifika tabeller (`foe_byggnader`, `roc_byggnader`).
+* **Sverige-fokus på råstrider, globalt fokus på Byggnadsanalys & Min Stadsprofil:** Stridsstatistiken hålls fokuserad på `SE1`–`SE5` för maximal snabbhet, medan byggnadsverktygen översätts till engelska och kompletteras med Beta-värden.
 
 ```text
-  [ Befintlig v2.0-databas: varldar, stridslogg, byggnader, vy_byggnader ]
-                                     │
-         ┌───────────────────────────┴───────────────────────────┐
-         ▼                                                       ▼
-┌─────────────────────────────────────┐         ┌─────────────────────────────────────┐
-│        👤 user_profiler             │         │          🏙️ user_stad               │
-│ 🔑 user_id (FK -> auth.users)       │         │ 🔑 id (serial)                      │
-│    visningsnamn, vald_varld         │◄───────►│ 🔗 user_id (FK -> user_profiler)    │
-│    vald_era (t.ex. 'Rymdhubben')    │         │ 🔗 byggnad_id (FK -> byggnader)     │
-│    roll ('user'|'moderator'|'admin')│         │    antal, egen_anteckning           │
-│    ar_supporter (boolean)           │         └──────────────────┬──────────────────┘
-│    favorit_imp_ids (text)           │                            │
-└─────────────────────────────────────┘                            ▼
-                                                ┌─────────────────────────────────────┐
-                                                │      📊 vy_user_stad_analys         │
-                                                │ ⚡ Total yta, snitt-Eff/ruta,        │
-                                                │    ISF/Kvantum-summor & svagaste    │
-                                                │    byggnader att byta ut först      │
-                                                └─────────────────────────────────────┘
+  ┌─────────────────────────┐       ┌─────────────────────────┐
+  │        🎮 spel          │       │       🌍 lander         │
+  │ 🔑 id ('foe','roc',...) │       │ 🔑 id ('se','en','beta')│
+  │    namn, aktiv          │       │    namn, sprak_kod      │
+  └────────────┬────────────┘       └────────────┬────────────┘
+               └────────────────┬────────────────┘
+                                ▼
+               ┌─────────────────────────────────┐
+               │           🗺️ varldar            │
+               │ 🔑 id ('se1'..'se5','en1','zz1')│
+               │ 🔗 spel_id, 🔗 land_id          │
+               │    namn, aktiv                  │
+               └────────────────┬────────────────┘
+                                │
+        ┌───────────────────────┼───────────────────────┐
+        ▼                       ▼                       ▼
+┌───────────────┐   ┌───────────────────────┐   ┌───────────────┐
+│ 🛡️ imperier   │   │  🔗 spelar_varldar    │   │ 🏆 sasonger   │
+│ 🔑 varld_id   │◄──┤ 🔑 spelare_id (FK)    │   │ 🔑 varld_id   │
+│ 🔑 id         │   │ 🔑 varld_id (FK)      │   │ 🔑 id         │
+│    namn       │   │ 🔗 imp_id (Max 1/vld!)│   │    namn, start│
+└───────────────┘   │    tidsalder, poang   │   └───────┬───────┘
+                    └───────────▲───────────┘           │
+                                │                       ▼
+                    ┌───────────┴───────────┐   ┌───────────────┐
+                    │      👤 spelare       │   │ ⚔️ stridslogg │
+                    │ 🔑 id (Global per     │◄──┤ 🔑 varld_id   │
+                    │       spel & land)    │   │ 🔑 datum      │
+                    │ 🔗 spel_id, land_id   │   │ 🔑 spelare_id │
+                    │    namn               │   │ 🔗 sasong_id  │
+                    └───────────────────────┘   │ 🔗 imp_id     │
+                                                │    strider    │
+                                                └───────────────┘
+
+  ═══════════════════ ANVÄNDARE, ROLLER & MIN STADSPROFIL ═══════════════════
+
+  ┌─────────────────────────────────┐       ┌─────────────────────────────────┐
+  │       🪪 user_profiler          │       │         🏙️ user_stad            │
+  │ 🔑 user_id (FK -> auth.users)   │◄──────┤ 🔑 id (serial)                  │
+  │    visningsnamn                 │       │ 🔗 user_id (FK -> user_profiler)│
+  │ 🔗 spel_id, land_id, varld_id   │       │ 🔗 byggnad_id (FK -> foe_byggn.)│
+  │    vald_era ('Rymdhubben')      │       │    antal (t.ex. 6 st)           │
+  │    roll ('user'|'mod'|'admin')  │       │    egen_anteckning              │
+  │    ar_supporter (boolean)       │       └────────────────┬────────────────┘
+  └─────────────────────────────────┘                        │
+                                                             ▼
+  ┌─────────────────────────────────┐       ┌─────────────────────────────────┐
+  │      🏰 foe_byggnader           │──────►│     📊 vy_user_stad_analys      │
+  │ 🔑 id, UNIQUE (namn, era)       │       │ ⚡ Total yta, snitt-Eff/ruta,   │
+  │    verifierad (bool), skapad_av │       │    ISF/Kvantum & svagaste       │
+  │    12x strids-%, 4x kvantum, fp │       │    byggnader att byta ut först  │
+  └─────────────────────────────────┘       └─────────────────────────────────┘
 ```
 
-### Etappindelning inför v3.0
-- [ ] **Etapp 1 – Databas & Inloggning (`js/auth.js`):** Tabellerna `user_profiler` och `user_stad`, RLS-policyer, `moderator`- och `supporter`-flaggor, Magic Link / Discord-inloggning samt 5-klicksspärr för gäster i Byggnadsanalysen.
-- [ ] **Etapp 2 – 🏙️ Min Stadsprofil (`js/city.js`):** Interaktiv stadsinventering per tidsålder och SQL-vyn `vy_user_stad_analys` med "Byt ut först"-coach.
-- [ ] **Etapp 3 – Community-byggnader & Språkstöd (`js/lang.js`):** Användarinmatning av byggnader per era (`verifierad = false` tills moderator godkänner) samt Svenska/Engelska.
-- [ ] **Etapp 4 – Drift, Egen Domän & Automatisering:** Koppla `.se`-domän till GitHub Pages, lägga in Ko-fi/Supporter-stöd och testa schemalagd Playwright-synk.
+### Etapp- och Tidsplan inför v3.0 (Uppskattad byggtid: ~16–22 timmar)
+- [ ] **Pass 1 – Databasnormalisering & Migrering (~3–4 tim):** Skapa `spel`, `lander`, `spelar_varldar`, `user_profiler` och `user_stad`. Migrera nuvarande `spelare` utan driftstopp, uppdatera `vy_spelare_sasong`, `js/data.js` och 1-klicks bokmärket.
+- [ ] **Pass 2 – Användarkonton & Inloggning (`js/auth.js`, ~3–4 tim):** Supabase Auth (Magic Link / Discord), profilmeny (spel, land, värld, tidsålder, favoritimperier) samt gästspärr (5 fria sökningar/dueller).
+- [ ] **Pass 3 – 🏙️ Min Stadsprofil & Optimerings-coach (`js/city.js`, ~4–5 tim):** Interaktiv stadsinventering per tidsålder och SQL-vyn `vy_user_stad_analys` som beräknar stadens snitt-*Eff/ruta* och listar de 3 svagaste byggnaderna att byta ut först.
+- [ ] **Pass 4 – Community-byggnader & Moderator-flöde (~2,5–3 tim):** Användarinmatning av nya byggnader per era (`verifierad = false`) + godkännande-kö i `admin.html` för admins och moderatorer (`mod`).
 
----
-
-## 📁 Filstruktur (v2.0)
-
-```text
 foeuyih.github.io/
 │
 ├── index.html                 # Huvudportal (kontrollpanel, rapporter, kurvor, byggnader, handbok & chatt)
@@ -121,4 +149,43 @@ foeuyih.github.io/
 │
 └── assets/                    # Bilder & grafik
     └── uyih.jpg
-```
+
+foeuyih.github.io/
+│
+├── index.html                 # Huvudportal (utökad med Spel/Land-väljare, Profilmeny & Min Stadsprofil)
+├── admin.html                 # Admin- & Moderatorpanel (godkänna community-byggnader & supporter-status)
+├── README.md                  # Projektdokumentation & databasritning
+│
+├── css/
+│   └── style.css              # Mörkt tema, stadsprofil-kort & supporter-badges
+│
+├── js/
+│   ├── config.js              # Supabase URL & publik nyckel
+│   ├── lang.js                # [NY v3.0] Språkstöd & översättningar (Svenska / Engelska)
+│   ├── auth.js                # [NY v3.0] Magic Link / Discord-inloggning, användarprofil & gästspärr
+│   ├── data.js                # Uppdaterad för 3NF (spel -> lander -> varldar -> spelar_varldar)
+│   ├── app.js                 # Applikationsmotor & navigering
+│   ├── utils.js               # Gemensamma formaterings-, median-, namn- och fotnotsfunktioner
+│   ├── charts.js              # SVG-linjediagram (Stridskurvor & Serverpuls)
+│   ├── buildings.js           # Byggnadsanalys, era-filter, duell & community-inmatning
+│   ├── city.js                # [NY v3.0] Min Stadsprofil & "Byt ut först"-optimerings-coach
+│   ├── chat.js                # Lagchatt med Supporter-badge & spam-skydd
+│   ├── admin.js               # Rollhantering (admin/mod), säsonger & chattmoderering
+│   ├── admin-buildings.js     # Byggnadskalkylator, massimport & verifieringskö
+│   └── reports/               # 9 enskilda rapportmoduler (med i18n-stöd)
+│       ├── imperier.js
+│       ├── lagsnitt.js
+│       ├── spelare.js
+│       ├── stridsindex.js
+│       ├── hojdpunkter.js
+│       ├── medlemmar.js
+│       ├── duell.js
+│       ├── formkurva.js
+│       └── varldskamp.js
+│
+├── pages/
+│   ├── sv/                    # Svenska handbokssidor (imperium, isf, ie, kvantum, hjalp, om...)
+│   └── en/                    # [NY v3.0] Engelska handboks- & infosidor för internationell publik
+│
+└── assets/
+    └── uyih.jpg
