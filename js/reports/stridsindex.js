@@ -1,7 +1,8 @@
 function skapaEffektivitetsRapport(info) {
-  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const { periodData, dagData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
   const sorteraPaDag = !arEnskild && sortLage === "sekundar";
   const aktivData = sorteraPaDag ? dagData : periodData;
+  const antalDagar = sorteraPaDag ? 1 : periodDagar;
 
   const spMap = {};
   aktivData.forEach(l => {
@@ -14,17 +15,22 @@ function skapaEffektivitetsRapport(info) {
     spMap[l.spelareId].impId = l.impId;
   });
 
-  const giltiga = Object.entries(spMap)
-    .map(([id, s]) => ({ id, ...s, kvot: s.poang > 0 ? s.strider / s.poang : 0 }))
-    .filter(s => s.poang > 0 && (valdaImpIds.length === 0 || valdaImpIds.includes(s.impId)));
+  // Beräkna alltid mediankvoten över hela servern (per dag) för rättvis jämförelse
+  const allaServer = Object.entries(spMap)
+    .map(([id, s]) => {
+      const dagSnitt = s.strider / antalDagar;
+      return { id, ...s, dagSnitt, kvot: s.poang > 0 ? dagSnitt / s.poang : 0 };
+    })
+    .filter(s => s.poang > 0);
 
-  const medianKvot = beraknaMedian(giltiga.map(s => s.kvot)) || 1;
-  giltiga.forEach(s => {
-    s.index = Math.round((s.kvot / medianKvot) * Math.sqrt(s.strider) * 10);
+  const medianKvot = beraknaMedian(allaServer.map(s => s.kvot)) || 1;
+  allaServer.forEach(s => {
+    s.index = Math.round((s.kvot / medianKvot) * Math.sqrt(s.dagSnitt) * 10);
   });
 
-  giltiga.sort((a, b) => b.index - a.index);
-  const visade = valdaImpIds.length > 0 ? giltiga : giltiga.slice(0, antalTopp);
+  const filtrerade = allaServer.filter(s => valdaImpIds.length === 0 || valdaImpIds.includes(s.impId));
+  filtrerade.sort((a, b) => b.index - a.index);
+  const visade = valdaImpIds.length > 0 ? filtrerade : filtrerade.slice(0, antalTopp);
 
   const rubrikTag = sorteraPaDag ? ` • Dagsindex ${tillDatum}` : "";
   const linjer = [
@@ -48,3 +54,4 @@ function skapaEffektivitetsRapport(info) {
   linjer.push(RAPPORT_FOTNOT);
   return linjer.join("\n");
 }
+
