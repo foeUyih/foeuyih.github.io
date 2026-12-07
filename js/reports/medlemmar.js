@@ -1,80 +1,67 @@
-function formateraPoangKort(poang) {
-  if (!poang || poang <= 0) return "0 p";
-  if (poang >= 1_000_000_000) return `${(poang / 1_000_000_000).toFixed(2).replace(".", ",")} Md`;
-  if (poang >= 1_000_000) return `${(poang / 1_000_000).toFixed(1).replace(".", ",")} M`;
-  return `${formateraTal(poang)} p`;
-}
-
 function skapaMedlemsRapport(info) {
-  const { periodData, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
+  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const sorteraPaAktiva = sortLage === "sekundar";
 
-  const spStrider = {};
-  periodData.forEach(rad => {
-    spStrider[rad.spelareId] = (spStrider[rad.spelareId] || 0) + rad.strider;
-  });
-
-  const impKarta = {};
+  const impSpelare = {};
   Object.values(db.spelare).forEach(sp => {
-    if (!sp.impId || sp.status === "Inaktiv") return;
-    if (!impKarta[sp.impId]) {
-      impKarta[sp.impId] = {
-        impId: sp.impId,
-        namn: db.imperier[sp.impId]?.namn || sp.impId,
-        medlemmar: [],
-        aktivaKrigare: 0,
-        totPoang: 0
-      };
-    }
-    const strider = spStrider[sp.id] || 0;
-    const poang = Number(sp.poang) || 0;
-    if (strider > 0) impKarta[sp.impId].aktivaKrigare++;
-    impKarta[sp.impId].totPoang += poang;
-    impKarta[sp.impId].medlemmar.push({
-      namn: sp.namn,
-      tidsalder: sp.tidsalder || "-",
-      poang,
-      strider
-    });
+    if (!sp.impId) return;
+    if (!impSpelare[sp.impId]) impSpelare[sp.impId] = [];
+    impSpelare[sp.impId].push(sp);
   });
 
-  const sorteradeImp = Object.values(impKarta)
-    .map(imp => ({
-      ...imp,
-      medlemmar: imp.medlemmar.sort((a, b) => b.strider - a.strider || b.poang - a.poang)
-    }))
-    .sort((a, b) => b.totPoang - a.totPoang || b.medlemmar.length - a.medlemmar.length)
-    .map((imp, idx) => ({ ...imp, plac: idx + 1 }));
-
-  const visade = valdaImpIds.length > 0
-    ? sorteradeImp.filter(i => valdaImpIds.includes(i.impId))
-    : sorteradeImp.slice(0, antalTopp);
-
-  if (visade.length === 0) return "Ingen medlemsdata tillgänglig för urvalet.";
-
-  const arDetaljVy = valdaImpIds.length >= 1 && valdaImpIds.length <= 2;
-  let text = `══ 🛡️ LAGUPPSTÄLLNING & POÄNG (${rubrikPeriod}) ══\n`;
-  text += arDetaljVy
-    ? `(Fullständig medlemslista • Sorterad på strider i perioden)\n\n`
-    : `(Sorterat på totalpoäng • Kryssa i 1 lag ovan för full medlemslista)\n\n`;
-
-  text += visade.map(imp => {
-    const namn = parentesImpIds.includes(imp.impId) ? `(${imp.namn})` : imp.namn;
-    const prefix = arStjarnLag(imp.namn, stjarnLag) ? "⭐ " : "";
-    const rubrik = `${prefix}${imp.plac}. ${namn} – ${formateraPoangKort(imp.totPoang)} • ${imp.medlemmar.length} medl. (${imp.aktivaKrigare} aktiva i strid)`;
-
-    if (arDetaljVy) {
-      const rader = imp.medlemmar.map((m, i) => {
-        const ikon = m.strider > 0 ? `⚔️ ${formateraTal(m.strider)}` : "💤 0";
-        const eraTag = m.tidsalder !== "-" ? ` [${m.tidsalder}]` : "";
-        return `   ${i + 1}. ${m.namn}${eraTag} • 🏆 ${formateraPoangKort(m.poang)} • ${ikon}`;
-      }).join("\n");
-      return `${rubrik}\n${rader}`;
-    } else {
-      const urval = imp.medlemmar.slice(0, 5).map(m => m.namn).join(", ");
-      const mer = imp.medlemmar.length > 5 ? ` (+${imp.medlemmar.length - 5} till)` : "";
-      return `${rubrik}\n   ↳ Bl.a: ${urval}${mer}`;
+  const aktivaPerImp = {};
+  const striderPerSp = {};
+  periodData.forEach(l => {
+    striderPerSp[l.spelareId] = (striderPerSp[l.spelareId] || 0) + l.strider;
+    if (l.strider > 0) {
+      if (!aktivaPerImp[l.impId]) aktivaPerImp[l.impId] = new Set();
+      aktivaPerImp[l.impId].add(l.spelareId);
     }
-  }).join("\n\n");
+  });
 
-  return text + RAPPORT_FOTNOT;
+  let impIds = valdaImpIds.length > 0 ? valdaImpIds : Object.keys(impSpelare);
+  const impStats = impIds.map(id => {
+    const lista = impSpelare[id] || [];
+    const totPoang = lista.reduce((s, sp) => s + (sp.poang || 0), 0);
+    const aktiva = aktivaPerImp[id] ? aktivaPerImp[id].size : 0;
+    return { id, lista, totPoang, aktiva };
+  });
+
+  impStats.sort((a, b) => sorteraPaAktiva
+    ? (b.aktiva - a.aktiva) || (b.totPoang - a.totPoang)
+    : (b.totPoang - a.totPoang)
+  );
+  const visade = valdaImpIds.length > 0 ? impStats : impStats.slice(0, antalTopp);
+
+  const linjer = [
+    arEnskild
+      ? `👥 LAGUPPSTÄLLNING & POÄNG (${tillDatum})`
+      : `👥 LAGUPPSTÄLLNING & POÄNG (${rubrikPeriod}: ${franDatum} – ${tillDatum})`,
+    ""
+  ];
+
+  visade.forEach((imp, idx) => {
+    const namn = db.imperier[imp.id]?.namn || imp.id;
+    const arEget = stjarnLag && namn.toLowerCase().includes(stjarnLag);
+    const visNamn = parentesImpIds.includes(imp.id) ? `(${namn})` : namn;
+    const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
+
+    linjer.push(`${prefix} ${visNamn}: ${formateraTal(imp.totPoang)} p (${imp.lista.length} reg • ${imp.aktiva} aktiva)`);
+
+    if (valdaImpIds.length > 0 && valdaImpIds.length <= 2) {
+      const sortSp = [...imp.lista].sort((a, b) => sorteraPaAktiva
+        ? ((striderPerSp[b.id] || 0) - (striderPerSp[a.id] || 0)) || ((b.poang || 0) - (a.poang || 0))
+        : ((b.poang || 0) - (a.poang || 0))
+      );
+      sortSp.forEach((sp, sIdx) => {
+        const str = striderPerSp[sp.id] || 0;
+        linjer.push(`   ${sIdx + 1}. ${sp.namn} (${sp.tidsalder}): ${formateraTal(sp.poang)} p • ${formateraTal(str)} strider`);
+      });
+      linjer.push("");
+    }
+  });
+
+  if (visade.length === 0) linjer.push("Ingen medlemsdata för valt urval.");
+  linjer.push(RAPPORT_FOTNOT);
+  return linjer.join("\n");
 }
