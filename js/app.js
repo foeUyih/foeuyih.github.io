@@ -133,6 +133,7 @@ function bytFlik(flik, btn) {
     imperier: ["🏆 Total", "🔥 Senaste dagen"],
     lageff: ["🎯 Period-snitt", "🔥 Dagssnitt"],
     spelare: ["🏆 Total", "🔥 Senaste dagen"],
+    effektivitet: ["⚡ Periodens index", "🔥 Dagens index"],
     medlemmar: ["🏛️ Poäng", "👥 Aktiva krigare"]
   };
   if (sortEl) {
