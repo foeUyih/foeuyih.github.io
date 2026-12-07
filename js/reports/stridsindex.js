@@ -1,48 +1,55 @@
 function skapaEffektivitetsRapport(info) {
-  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
+  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
+  const aktivData = sorteraPaDag ? dagData : periodData;
 
-  const spMap = {};
-  periodData.forEach(l => {
-    if (l.strider <= 0) return;
-    if (!spMap[l.spelareId]) {
-      const spObj = db.spelare[l.spelareId] || {};
-      spMap[l.spelareId] = { strider: 0, poang: spObj.poang || 0, impId: l.impId };
+  const karta = {};
+  aktivData.forEach(rad => {
+    if (!karta[rad.spelareId]) {
+      const spObj = db.spelare[rad.spelareId];
+      karta[rad.spelareId] = {
+        spelareId: rad.spelareId,
+        namn: spObj?.namn || rad.spelareId,
+        impId: rad.impId,
+        totStrider: 0,
+        kvoter: [],
+        antalDgr: 0
+      };
     }
-    spMap[l.spelareId].strider += l.strider;
-    spMap[l.spelareId].impId = l.impId;
+    karta[rad.spelareId].impId = rad.impId;
+    karta[rad.spelareId].totStrider += rad.strider;
+    karta[rad.spelareId].antalDgr += 1;
+    karta[rad.spelareId].kvoter.push(rad.points <= 0 ? 0 : (rad.strider / rad.points) * 100000);
   });
 
-  const allaServer = Object.entries(spMap)
-    .map(([id, s]) => ({ id, ...s, kvot: s.poang > 0 ? s.strider / s.poang : 0 }))
-    .filter(s => s.poang > 0);
+  const lista = Object.values(karta)
+    .filter(sp => sp.totStrider > 0 && (valdaImpIds.length === 0 || valdaImpIds.includes(sp.impId)))
+    .map(sp => ({
+      ...sp,
+      index: beraknaMedian(sp.kvoter)
+    }));
 
-  const medianKvot = beraknaMedian(allaServer.map(s => s.kvot)) || 1;
-  allaServer.forEach(s => {
-    s.index = Math.round((s.kvot / medianKvot) * 100);
-  });
+  lista.sort((a, b) => (b.index - a.index) || (b.totStrider - a.totStrider));
+  const topp = valdaImpIds.length > 0 ? lista : lista.slice(0, antalTopp);
 
-  const filtrerade = allaServer.filter(s => valdaImpIds.length === 0 || valdaImpIds.includes(s.impId));
-  filtrerade.sort((a, b) => b.index - a.index);
-  const visade = valdaImpIds.length > 0 ? filtrerade : filtrerade.slice(0, antalTopp);
+  const rubrikTag = sorteraPaDag ? ` • Dagsindex ${tillDatum}` : "";
+  const underRubrik = arEnskild
+    ? `Datum: ${tillDatum}`
+    : `${franDatum} – ${tillDatum}${rubrikTag}`;
 
-  const linjer = [
-    arEnskild
-      ? `⚡ STRIDSINDEX – EFFEKTIVITET (${tillDatum})`
-      : `⚡ STRIDSINDEX – EFFEKTIVITET (${rubrikPeriod}: ${franDatum} – ${tillDatum})`,
-    ""
-  ];
+  let text = `══ ⚔️ STRIDSINDEX TOPP ${topp.length} – ${rubrikPeriod} ══\n${underRubrik}\n\n`;
 
-  visade.forEach((s, idx) => {
-    const sp = db.spelare[s.id] || { namn: s.id };
-    const impNamn = db.imperier[s.impId]?.namn || s.impId;
-    const arEget = stjarnLag && impNamn.toLowerCase().includes(stjarnLag);
-    const visImp = parentesImpIds.includes(s.impId) ? `(${impNamn})` : impNamn;
-    const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
+  if (topp.length === 0) {
+    text += "Ingen stridsdata för valt urval.";
+  } else {
+    text += topp.map((sp, idx) => {
+      const impNamn = db.imperier[sp.impId]?.namn || sp.impId;
+      const arEget = stjarnLag && impNamn.toLowerCase().includes(stjarnLag);
+      const visImp = parentesImpIds.includes(sp.impId) ? `(${impNamn})` : impNamn;
+      const prefix = arEget ? "⭐ " : "";
+      return `${prefix}${idx + 1}. ${sp.namn} [${visImp}] • ⚔️ ${formateraDecimal(sp.index)} (${sp.antalDgr} dgr)`;
+    }).join("\n\n");
+  }
 
-    linjer.push(`${prefix} ${sp.namn} [${visImp}]: Index ${formateraTal(s.index)} (${formateraTal(s.strider)} strider)`);
-  });
-
-  if (visade.length === 0) linjer.push("Ingen stridsdata för valt urval.");
-  linjer.push(RAPPORT_FOTNOT);
-  return linjer.join("\n");
+  return text + RAPPORT_FOTNOT;
 }
