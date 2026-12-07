@@ -1,10 +1,8 @@
 function skapaEffektivitetsRapport(info) {
-  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
-  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
-  const aktivData = sorteraPaDag ? dagData : periodData;
-
+  const { periodData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, antalTopp, stjarnLag } = info;
   const karta = {};
-  aktivData.forEach(rad => {
+
+  periodData.forEach(rad => {
     if (!karta[rad.spelareId]) {
       const spObj = db.spelare[rad.spelareId];
       karta[rad.spelareId] = {
@@ -22,32 +20,34 @@ function skapaEffektivitetsRapport(info) {
     karta[rad.spelareId].kvoter.push(rad.points <= 0 ? 0 : (rad.strider / rad.points) * 100000);
   });
 
-  const lista = Object.values(karta)
-    .filter(sp => sp.totStrider > 0 && (valdaImpIds.length === 0 || valdaImpIds.includes(sp.impId)))
+  const minDagar = periodDagar >= 4 ? 3 : (periodDagar >= 2 ? 2 : 1);
+  const alla = Object.values(karta)
+    .filter(sp => sp.totStrider > 0 && sp.antalDgr >= minDagar)
     .map(sp => ({
       ...sp,
+      impNamn: db.imperier[sp.impId]?.namn || sp.impId,
       index: beraknaMedian(sp.kvoter)
-    }));
+    }))
+    .sort((a, b) => (b.index - a.index) || (b.totStrider - a.totStrider));
 
-  lista.sort((a, b) => (b.index - a.index) || (b.totStrider - a.totStrider));
-  const topp = valdaImpIds.length > 0 ? lista : lista.slice(0, antalTopp);
+  alla.forEach((sp, i) => { sp.plac = i + 1; });
 
-  const rubrikTag = sorteraPaDag ? ` • Dagsindex ${tillDatum}` : "";
+  const filtrerade = valdaImpIds.length > 0
+    ? alla.filter(sp => valdaImpIds.includes(sp.impId))
+    : alla;
+  const topp = valdaImpIds.length > 0 ? filtrerade : filtrerade.slice(0, antalTopp);
+
   const underRubrik = arEnskild
     ? `Datum: ${tillDatum}`
-    : `${franDatum} – ${tillDatum}${rubrikTag}`;
+    : `${franDatum} – ${tillDatum} (minst ${minDagar} aktiva dgr)`;
 
   let text = `══ ⚔️ STRIDSINDEX TOPP ${topp.length} – ${rubrikPeriod} ══\n${underRubrik}\n\n`;
-
   if (topp.length === 0) {
-    text += "Ingen stridsdata för valt urval.";
+    text += "Ingen stridsdata uppfyller kraven för valt urval.";
   } else {
-    text += topp.map((sp, idx) => {
-      const impNamn = db.imperier[sp.impId]?.namn || sp.impId;
-      const arEget = stjarnLag && impNamn.toLowerCase().includes(stjarnLag);
-      const visImp = parentesImpIds.includes(sp.impId) ? `(${impNamn})` : impNamn;
-      const prefix = arEget ? "⭐ " : "";
-      return `${prefix}${idx + 1}. ${sp.namn} [${visImp}] • ⚔️ ${formateraDecimal(sp.index)} (${sp.antalDgr} dgr)`;
+    text += topp.map(sp => {
+      const prefix = arStjarnLag(sp.impNamn, stjarnLag) ? "⭐ " : "";
+      return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚔️ ${formateraDecimal(sp.index)} (${sp.antalDgr} dgr)`;
     }).join("\n\n");
   }
 
