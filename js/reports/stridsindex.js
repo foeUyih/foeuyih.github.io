@@ -1,33 +1,50 @@
 function skapaEffektivitetsRapport(info) {
-  const { periodData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, antalTopp, stjarnLag } = info;
-  const karta = {};
+  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
+  const aktivData = sorteraPaDag ? dagData : periodData;
 
-  periodData.forEach(rad => {
-    if (!karta[rad.spelareId]) {
-      const spObj = db.spelare[rad.spelareId];
-      karta[rad.spelareId] = { spelareId: rad.spelareId, namn: spObj?.namn || rad.spelareId, impId: rad.impId, totStrider: 0, kvoter: [], antalDgr: 0 };
+  const spMap = {};
+  aktivData.forEach(l => {
+    if (l.strider <= 0) return;
+    if (!spMap[l.spelareId]) {
+      const spObj = db.spelare[l.spelareId] || {};
+      spMap[l.spelareId] = { strider: 0, poang: spObj.poang || 0, impId: l.impId };
     }
-    karta[rad.spelareId].impId = rad.impId;
-    karta[rad.spelareId].totStrider += rad.strider;
-    karta[rad.spelareId].antalDgr += 1;
-    karta[rad.spelareId].kvoter.push(rad.points <= 0 ? 0 : (rad.strider / rad.points) * 100000);
+    spMap[l.spelareId].strider += l.strider;
+    spMap[l.spelareId].impId = l.impId;
   });
 
-  const sorterade = Object.values(karta).map(sp => {
-    const med = beraknaMedian(sp.kvoter);
-    const index = ((sp.totStrider / periodDagar) / 100) * med;
-    return { ...sp, index, impNamn: db.imperier[sp.impId]?.namn || sp.impId };
-  }).sort((a, b) => b.index - a.index).map((sp, idx) => ({ ...sp, plac: idx + 1 }));
+  const giltiga = Object.entries(spMap)
+    .map(([id, s]) => ({ id, ...s, kvot: s.poang > 0 ? s.strider / s.poang : 0 }))
+    .filter(s => s.poang > 0 && (valdaImpIds.length === 0 || valdaImpIds.includes(s.impId)));
 
-  const filtrerade = valdaImpIds.length > 0 ? sorterade.filter(s => valdaImpIds.includes(s.impId)) : sorterade;
-  const topp = filtrerade.slice(0, antalTopp);
-  const underRubrik = arEnskild ? `(Viktat stridsindex • Enskild dag)` : `(Viktat stridsindex • ${franDatum} – ${tillDatum})`;
+  const medianKvot = beraknaMedian(giltiga.map(s => s.kvot)) || 1;
+  giltiga.forEach(s => {
+    s.index = Math.round((s.kvot / medianKvot) * Math.sqrt(s.strider) * 10);
+  });
 
-  let text = `══ ⚔️ STRIDSINDEX TOPP ${topp.length} – ${rubrikPeriod} ══\n${underRubrik}\n\n`;
-  text += topp.map(sp => {
-    const prefix = arStjarnLag(sp.impNamn, stjarnLag) ? "⭐ " : "";
-    return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚔️ ${formateraDecimal(sp.index)} (${sp.antalDgr} dgr)`;
-  }).join("\n\n");
+  giltiga.sort((a, b) => b.index - a.index);
+  const visade = valdaImpIds.length > 0 ? giltiga : giltiga.slice(0, antalTopp);
 
-  return text + RAPPORT_FOTNOT;
+  const rubrikTag = sorteraPaDag ? ` • Dagsindex ${tillDatum}` : "";
+  const linjer = [
+    arEnskild
+      ? `⚡ STRIDSINDEX – EFFEKTIVITET (${tillDatum})`
+      : `⚡ STRIDSINDEX – EFFEKTIVITET (${rubrikPeriod}: ${franDatum} – ${tillDatum}${rubrikTag})`,
+    ""
+  ];
+
+  visade.forEach((s, idx) => {
+    const sp = db.spelare[s.id] || { namn: s.id };
+    const impNamn = db.imperier[s.impId]?.namn || s.impId;
+    const arEget = stjarnLag && impNamn.toLowerCase().includes(stjarnLag);
+    const visImp = parentesImpIds.includes(s.impId) ? `(${impNamn})` : impNamn;
+    const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
+
+    linjer.push(`${prefix} ${sp.namn} [${visImp}]: Index ${formateraTal(s.index)} (${formateraTal(s.strider)} strider)`);
+  });
+
+  if (visade.length === 0) linjer.push("Ingen stridsdata för valt urval.");
+  linjer.push(RAPPORT_FOTNOT);
+  return linjer.join("\n");
 }
