@@ -111,8 +111,14 @@
 
     <!-- UTSKRIFTSRUTA -->
     <div id="utskriftPanel" class="panel flik-innehall" style="position: relative;">
-      <button id="kopieraBtn" class="btn-copy" onclick="kopieraText()" style="position: absolute; top: 16px; right: 16px; width: auto;">📋 Kopiera text</button>
-      <div id="utskrift"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <button type="button" id="kopieraBtn" onclick="kopieraText()" style="margin:0;">📋 Kopiera text</button>
+        <div id="spelarSortGrupp" style="display:none; gap:6px; align-items:center;">
+          <span style="font-size:0.8rem; color:#94a3b8;">Sortera:</span>
+          <button type="button" class="btn-mini sp-sort-btn active" onclick="bytSpelarSort('total', this)">🏆 Total</button>
+          <button type="button" class="btn-mini sp-sort-btn" onclick="bytSpelarSort('dag', this)">🔥 Senaste dagen</button>
+        </div>
+      </div>      <div id="utskrift"></div>
     </div>
 
     <!-- KURVOR VY -->
