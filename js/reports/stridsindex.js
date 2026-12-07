@@ -18,7 +18,7 @@ function skapaEffektivitetsRapport(info) {
 
   const medianKvot = beraknaMedian(allaServer.map(s => s.kvot)) || 1;
   allaServer.forEach(s => {
-    s.index = Math.round((s.kvot / medianKvot) * Math.sqrt(s.strider));
+    s.index = Math.round((s.kvot / medianKvot) * 100);
   });
 
   const filtrerade = allaServer.filter(s => valdaImpIds.length === 0 || valdaImpIds.includes(s.impId));
