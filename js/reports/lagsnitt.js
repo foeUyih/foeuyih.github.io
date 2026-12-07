@@ -1,35 +1,65 @@
 function skapaLagEffektivitetRapport(info) {
-  const { periodData, periodDagar, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
-  const karta = {};
-  let serverTotStrider = 0;
+  const { periodData, dagData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
 
-  periodData.forEach(rad => {
-    serverTotStrider += rad.strider;
-    if (!karta[rad.impId]) {
-      karta[rad.impId] = { impId: rad.impId, namn: db.imperier[rad.impId]?.namn || rad.impId, totStrider: 0, aktivaSpelare: new Set() };
+  const serverTot = periodData.reduce((s, l) => s + l.strider, 0);
+  const serverDag = dagData.reduce((s, l) => s + l.strider, 0);
+
+  const perTot = {}, perSp = {};
+  periodData.forEach(l => {
+    perTot[l.impId] = (perTot[l.impId] || 0) + l.strider;
+    if (l.strider > 0) {
+      if (!perSp[l.impId]) perSp[l.impId] = new Set();
+      perSp[l.impId].add(l.spelareId);
     }
-    karta[rad.impId].totStrider += rad.strider;
-    karta[rad.impId].aktivaSpelare.add(rad.spelareId);
   });
 
-  const lista = Object.values(karta)
-    .filter(imp => imp.aktivaSpelare.size >= 3 || valdaImpIds.includes(imp.impId))
-    .map(imp => ({
-      ...imp,
-      snittPerSpelareDag: (imp.totStrider / imp.aktivaSpelare.size) / periodDagar,
-      serverAndelPct: serverTotStrider > 0 ? (imp.totStrider / serverTotStrider) * 100 : 0
-    }))
-    .sort((a, b) => b.snittPerSpelareDag - a.snittPerSpelareDag)
-    .map((imp, idx) => ({ ...imp, plac: idx + 1 }));
+  const dagTot = {}, dagSp = {};
+  dagData.forEach(l => {
+    dagTot[l.impId] = (dagTot[l.impId] || 0) + l.strider;
+    if (l.strider > 0) {
+      if (!dagSp[l.impId]) dagSp[l.impId] = new Set();
+      dagSp[l.impId].add(l.spelareId);
+    }
+  });
 
-  const visade = valdaImpIds.length > 0 ? lista.filter(i => valdaImpIds.includes(i.impId)) : lista.slice(0, antalTopp);
+  let impIds = valdaImpIds.length > 0 ? valdaImpIds : Object.keys(perTot);
+  const stats = impIds.map(id => {
+    const tot = perTot[id] || 0;
+    const aktiva = perSp[id] ? perSp[id].size : 0;
+    const snitt = aktiva > 0 ? (tot / aktiva / periodDagar) : 0;
+    const dTot = dagTot[id] || 0;
+    const dAkt = dagSp[id] ? dagSp[id].size : 0;
+    const dSnitt = dAkt > 0 ? (dTot / dAkt) : 0;
+    const andel = sorteraPaDag
+      ? (serverDag > 0 ? (dTot / serverDag) * 100 : 0)
+      : (serverTot > 0 ? (tot / serverTot) * 100 : 0);
+    return { id, tot, aktiva, snitt, dTot, dAkt, dSnitt, andel };
+  });
 
-  let text = `══ ⚖️ LAG-EFFEKTIVITET – ${rubrikPeriod} ══\n(Snitt strider/dag per aktiv spelare • Serverandel i % • Minst 3 aktiva)\n\n`;
-  text += visade.map(imp => {
-    const namn = parentesImpIds.includes(imp.impId) ? `(${imp.namn})` : imp.namn;
-    const prefix = arStjarnLag(imp.namn, stjarnLag) ? "⭐ " : "";
-    return `${prefix}${imp.plac}. ${namn}\n   ↳ 🎯 ${formateraTal(imp.snittPerSpelareDag)} /spelare/dag (${imp.aktivaSpelare.size} st)  •  📊 ${formateraDecimal(imp.serverAndelPct)}% av servern`;
-  }).join("\n\n");
+  stats.sort((a, b) => sorteraPaDag ? b.dSnitt - a.dSnitt : b.snitt - a.snitt);
+  const visade = valdaImpIds.length > 0 ? stats : stats.slice(0, antalTopp);
 
-  return text + RAPPORT_FOTNOT;
+  const linjer = [
+    arEnskild
+      ? `📊 LAG-SNITT & SERVERANDEL (${tillDatum})`
+      : `📊 LAG-SNITT & SERVERANDEL (${rubrikPeriod}: ${franDatum} – ${tillDatum}${sorteraPaDag ? ` • Dagssnitt ${tillDatum}` : ""})`,
+    ""
+  ];
+
+  visade.forEach((s, idx) => {
+    const namn = db.imperier[s.id]?.namn || s.id;
+    const arEget = stjarnLag && namn.toLowerCase().includes(stjarnLag);
+    const visNamn = parentesImpIds.includes(s.id) ? `(${namn})` : namn;
+    const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
+    const snittStr = sorteraPaDag ? Math.round(s.dSnitt) : Math.round(s.snitt);
+    const aktStr = sorteraPaDag ? s.dAkt : s.aktiva;
+    const andelStr = s.andel.toFixed(1).replace(".", ",");
+
+    linjer.push(`${prefix} ${visNamn}: ${formateraTal(snittStr)}/krigare/dag (${aktStr} aktiva • ${andelStr}% av servern)`);
+  });
+
+  if (visade.length === 0) linjer.push("Ingen stridsdata för valt urval.");
+  linjer.push(RAPPORT_FOTNOT);
+  return linjer.join("\n");
 }
