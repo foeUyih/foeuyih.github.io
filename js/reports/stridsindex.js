@@ -9,14 +9,12 @@ function skapaEffektivitetsRapport(info) {
 
   const karta = {};
   aktivData.forEach(rad => {
-    const spObj = db.spelare[rad.spelareId];
-    const poang = spObj?.poang || 0;
     if (!karta[rad.spelareId]) {
+      const spObj = db.spelare[rad.spelareId];
       karta[rad.spelareId] = {
         spelareId: rad.spelareId,
         namn: spObj?.namn || rad.spelareId,
         impId: rad.impId,
-        poang,
         totStrider: 0,
         kvoter: [],
         antalDgr: 0
@@ -25,19 +23,19 @@ function skapaEffektivitetsRapport(info) {
     karta[rad.spelareId].impId = rad.impId;
     karta[rad.spelareId].totStrider += rad.strider;
     karta[rad.spelareId].antalDgr += 1;
-    karta[rad.spelareId].kvoter.push(poang <= 0 ? 0 : (rad.strider / poang) * 100000);
+    karta[rad.spelareId].kvoter.push(rad.points <= 0 ? 0 : (rad.strider / rad.points) * 100000);
   });
 
   const minDagar = aktivaPeriodDagar >= 4 ? 3 : (aktivaPeriodDagar >= 2 ? 2 : 1);
   const alla = Object.values(karta)
-    .filter(sp => sp.totStrider > 0 && sp.poang > 0 && sp.antalDgr >= minDagar)
+    .filter(sp => sp.totStrider > 0 && sp.antalDgr >= minDagar)
     .map(sp => {
       const snittStrider = sp.totStrider / sp.antalDgr;
       const medKvot = beraknaMedian(sp.kvoter);
       return {
         ...sp,
         impNamn: db.imperier[sp.impId]?.namn || sp.impId,
-        index: medKvot * Math.sqrt(snittStrider) * 0.1
+        index: medKvot * Math.sqrt(snittStrider) * 0.21
       };
     })
     .sort((a, b) => (b.index - a.index) || (b.totStrider - a.totStrider));
