@@ -1,4 +1,12 @@
 let aktivFlik = "imperier";
+let rapportSortLage = "primar";
+
+function bytRapportSort(lage, btn) {
+  rapportSortLage = lage;
+  document.querySelectorAll(".rep-sort-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  uppdateraRapport();
+}
 
 function startaApp() {
   const sasongEl = document.getElementById("sasongVal");
@@ -112,14 +120,33 @@ function rensaVal() {
 
 function bytFlik(flik, btn) {
   aktivFlik = flik;
+  rapportSortLage = "primar";
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
 
+  document.querySelectorAll(".rep-sort-btn").forEach((b, idx) => {
+    b.classList.toggle("active", idx === 0);
+  });
+
+  const sortEl = document.getElementById("rapportSortGrupp");
+  const sortFlikar = {
+    imperier: ["🏆 Total", "🔥 Senaste dagen"],
+    lageff: ["🎯 Period-snitt", "🔥 Dagssnitt"],
+    spelare: ["🏆 Total", "🔥 Senaste dagen"],
+    medlemmar: ["🏛️ Poäng", "👥 Aktiva krigare"]
+  };
+  if (sortEl) {
+    if (sortFlikar[flik]) {
+      sortEl.style.display = "flex";
+      document.getElementById("sortBtn1").innerText = sortFlikar[flik][0];
+      document.getElementById("sortBtn2").innerText = sortFlikar[flik][1];
+    } else {
+      sortEl.style.display = "none";
+    }
+  }
+
   document.getElementById("utskriftPanel").style.display =
     (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader") ? "none" : "block";
-  const spSortEl = document.getElementById("spelarSortGrupp");
-  if (spSortEl) spSortEl.style.display = (flik === "spelare") ? "flex" : "none";
-
   document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
   document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
   document.getElementById("reglerVy").style.display = (flik === "regler") ? "block" : "none";
@@ -134,6 +161,7 @@ function bytFlik(flik, btn) {
   }
   uppdateraRapport();
 }
+
 
 function vaxlaToppPanel(panelId) {
   const el = document.getElementById(panelId);
