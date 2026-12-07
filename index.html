@@ -111,14 +111,15 @@
 
     <!-- UTSKRIFTSRUTA -->
     <div id="utskriftPanel" class="panel flik-innehall" style="position: relative;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <button type="button" id="kopieraBtn" onclick="kopieraText()" style="margin:0;">📋 Kopiera text</button>
-        <div id="spelarSortGrupp" style="display:none; gap:6px; align-items:center;">
+        <div id="rapportSortGrupp" style="display:flex; gap:6px; align-items:center;">
           <span style="font-size:0.8rem; color:#94a3b8;">Sortera:</span>
-          <button type="button" class="btn-mini sp-sort-btn active" onclick="bytSpelarSort('total', this)">🏆 Total</button>
-          <button type="button" class="btn-mini sp-sort-btn" onclick="bytSpelarSort('dag', this)">🔥 Senaste dagen</button>
+          <button type="button" id="sortBtn1" class="btn-mini rep-sort-btn active" onclick="bytRapportSort('primar', this)">🏆 Total</button>
+          <button type="button" id="sortBtn2" class="btn-mini rep-sort-btn" onclick="bytRapportSort('sekundar', this)">🔥 Senaste dagen</button>
         </div>
-      </div>      <div id="utskrift"></div>
+      </div>      
+      <div id="utskrift"></div>
     </div>
 
     <!-- KURVOR VY -->
