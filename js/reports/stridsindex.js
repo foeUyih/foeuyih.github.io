@@ -28,14 +28,14 @@ function skapaEffektivitetsRapport(info) {
 
   const minDagar = aktivaPeriodDagar >= 4 ? 3 : (aktivaPeriodDagar >= 2 ? 2 : 1);
   const alla = Object.values(karta)
-    .filter(sp => sp.totStrider > 0 && sp.antalDgr >= minDagar)
+    .filter(sp => sp.antalDgr >= minDagar && (sp.totStrider / sp.antalDgr) >= 150)
     .map(sp => {
       const snittStrider = sp.totStrider / sp.antalDgr;
       const medKvot = beraknaMedian(sp.kvoter);
       return {
         ...sp,
         impNamn: db.imperier[sp.impId]?.namn || sp.impId,
-        index: medKvot * Math.sqrt(snittStrider) * 0.21
+        index: medKvot * Math.log10(snittStrider)
       };
     })
     .sort((a, b) => (b.index - a.index) || (b.totStrider - a.totStrider));
