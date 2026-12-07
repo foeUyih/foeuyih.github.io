@@ -11,7 +11,7 @@ function startaApp() {
     `<option value="ALLA">🌐 Alla säsonger (Totalhistorik)</option>`,
     ...sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`)
   ].join("");
-  sasongEl.value = "ALLA";
+  sasongEl.value = sorteradeSasonger[0]?.id || "ALLA";
 
   sasongEl.onchange = () => {
     uppdateraDatumMenyer();
@@ -63,7 +63,6 @@ function byggImperieLista() {
     if (l.impId) impSum[l.impId] = (impSum[l.impId] || 0) + l.strider;
   });
 
-  // Deduplicera på visningsnamn (behåll det ID som har flest strider)
   const unikaPerNamn = new Map();
   Object.keys(impSum).forEach(id => {
     const namn = db.imperier[id]?.namn || id;
@@ -118,6 +117,9 @@ function bytFlik(flik, btn) {
 
   document.getElementById("utskriftPanel").style.display =
     (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader") ? "none" : "block";
+  const spSortEl = document.getElementById("spelarSortGrupp");
+  if (spSortEl) spSortEl.style.display = (flik === "spelare") ? "flex" : "none";
+
   document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
   document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
   document.getElementById("reglerVy").style.display = (flik === "regler") ? "block" : "none";
