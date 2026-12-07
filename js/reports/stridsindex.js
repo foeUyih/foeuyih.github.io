@@ -1,11 +1,8 @@
 function skapaEffektivitetsRapport(info) {
-  const { periodData, dagData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
-  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
-  const aktivData = sorteraPaDag ? dagData : periodData;
-  const antalDagar = sorteraPaDag ? 1 : periodDagar;
+  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
 
   const spMap = {};
-  aktivData.forEach(l => {
+  periodData.forEach(l => {
     if (l.strider <= 0) return;
     if (!spMap[l.spelareId]) {
       const spObj = db.spelare[l.spelareId] || {};
@@ -15,28 +12,23 @@ function skapaEffektivitetsRapport(info) {
     spMap[l.spelareId].impId = l.impId;
   });
 
-  // Beräkna alltid mediankvoten över hela servern (per dag) för rättvis jämförelse
   const allaServer = Object.entries(spMap)
-    .map(([id, s]) => {
-      const dagSnitt = s.strider / antalDagar;
-      return { id, ...s, dagSnitt, kvot: s.poang > 0 ? dagSnitt / s.poang : 0 };
-    })
+    .map(([id, s]) => ({ id, ...s, kvot: s.poang > 0 ? s.strider / s.poang : 0 }))
     .filter(s => s.poang > 0);
 
   const medianKvot = beraknaMedian(allaServer.map(s => s.kvot)) || 1;
   allaServer.forEach(s => {
-    s.index = Math.round((s.kvot / medianKvot) * Math.sqrt(s.dagSnitt) * 10);
+    s.index = Math.round((s.kvot / medianKvot) * Math.sqrt(s.strider));
   });
 
   const filtrerade = allaServer.filter(s => valdaImpIds.length === 0 || valdaImpIds.includes(s.impId));
   filtrerade.sort((a, b) => b.index - a.index);
   const visade = valdaImpIds.length > 0 ? filtrerade : filtrerade.slice(0, antalTopp);
 
-  const rubrikTag = sorteraPaDag ? ` • Dagsindex ${tillDatum}` : "";
   const linjer = [
     arEnskild
       ? `⚡ STRIDSINDEX – EFFEKTIVITET (${tillDatum})`
-      : `⚡ STRIDSINDEX – EFFEKTIVITET (${rubrikPeriod}: ${franDatum} – ${tillDatum}${rubrikTag})`,
+      : `⚡ STRIDSINDEX – EFFEKTIVITET (${rubrikPeriod}: ${franDatum} – ${tillDatum})`,
     ""
   ];
 
@@ -54,4 +46,3 @@ function skapaEffektivitetsRapport(info) {
   linjer.push(RAPPORT_FOTNOT);
   return linjer.join("\n");
 }
-
