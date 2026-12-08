@@ -5,241 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Stridsstatistik</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=10">
+  <link rel="stylesheet" href="css/style.css?v=54">
 </head>
 <body>
   <div class="container">
-
-    <!-- SIDHUVUD -->
-    <header class="top-header" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
-      <div class="header-left" style="display: flex; align-items: center; gap: 14px; flex: 1; min-width: 260px;">
+    <header class="top-header" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+      <div class="header-left" style="display:flex; align-items:center; gap:14px; flex:1; min-width:260px;">
         <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
         <div>
           <h1>⚔️ FoE Stridsstatistik</h1>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <p id="status" style="margin:0;">Laddar statistik...</p>
-            <button type="button" class="btn-mini" onclick="laddaData(true)" title="Hämta färsk statistik från databasen">🔄 Synka</button>
+            <button type="button" class="btn-mini" onclick="laddaData(true)" title="Hämta färsk statistik">🔄 Synka</button>
           </div>
         </div>
       </div>
-      <div class="header-actions" style="display: flex; gap: 8px; margin-left: auto; flex-shrink: 0;">
+      <div class="header-actions" style="display:flex; gap:8px; margin-left:auto; flex-shrink:0;">
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">❓ Så funkar det</button>
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">ℹ️ Om</button>
       </div>
     </header>
 
-    <!-- HJÄLPRUTA -->
-    <div id="panelHjalp" class="panel sektion-avstand" style="display: none; border-color: var(--accent-primary);">
-      <div class="imp-header">
-        <h2 class="info-rubrik" style="margin: 0; color: var(--accent-primary);">📖 Snabbguide – Så använder du sidan</h2>
-        <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">✖ Stäng</button>
-      </div>
-      <div id="panelHjalpInnehall" style="margin-top: 10px;">Laddar...</div>
+    <div id="panelHjalp" class="panel sektion-avstand" style="display:none; border-color:var(--accent-primary);">
+      <div class="imp-header"><h2 class="info-rubrik" style="margin:0; color:var(--accent-primary);">📖 Snabbguide</h2><button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">✖ Stäng</button></div>
+      <div id="panelHjalpInnehall" style="margin-top:10px;">Laddar...</div>
     </div>
 
-    
-    <!-- OM-PANEL -->
-    <div id="panelOm" class="panel sektion-avstand" style="display: none; border-color: var(--accent-secondary);">
-      <div class="imp-header">
-        <h2 class="info-rubrik" style="margin: 0; color: var(--accent-secondary);">ℹ️ Om FoE Stridsstatistik</h2>
-        <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">✖ Stäng</button>
-      </div>
-      <div id="panelOmInnehall" style="margin-top: 10px;">Laddar...</div>
+    <div id="panelOm" class="panel sektion-avstand" style="display:none; border-color:var(--accent-secondary);">
+      <div class="imp-header"><h2 class="info-rubrik" style="margin:0; color:var(--accent-secondary);">ℹ️ Om FoE Stridsstatistik</h2><button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">✖ Stäng</button></div>
+      <div id="panelOmInnehall" style="margin-top:10px;">Laddar...</div>
     </div>
 
-    <!-- KONTROLLPANEL -->
     <div class="panel">
-      <div class="row" style="display: flex; flex-wrap: wrap; gap: 10px;">
-        <div style="flex: 1.2; min-width: 145px;">
-          <label for="varldVal">Värld:</label>
-          <select id="varldVal" onchange="bytVarld()" style="width: 100%;">
-            <option value="se5" selected>SE5 – East-Nagach</option>
-            <option value="se1">SE1 – Arvahall</option>
-            <option value="se2">SE2 – Brisgard</option>
-            <option value="se3">SE3 – Cirgard</option>
-            <option value="se4">SE4 – Dinegu</option>
-            <option value="kamp">🌍 Världskampen (SE1–SE5)</option>
-          </select>
-        </div>
-        <div style="flex: 1.4; min-width: 165px;">
-          <label for="sasongVal">Säsong:</label>
-          <select id="sasongVal" style="width: 100%;"></select>
-        </div>
-        <div style="flex: 1; min-width: 120px;">
-          <label for="franDatum">Från datum:</label>
-          <select id="franDatum" style="width: 100%;"></select>
-        </div>
-        <div style="flex: 1; min-width: 120px;">
-          <label for="tillDatum">Till datum:</label>
-          <select id="tillDatum" style="width: 100%;"></select>
-        </div>
-        <div style="flex: 1; min-width: 120px;">
-          <label for="stjarnLag">Eget lag (⭐):</label>
-          <input type="text" id="stjarnLag" value="Excalibur" placeholder="Excalibur" style="width: 100%;">
-        </div>
-        <div style="flex: 0.6; min-width: 75px;">
-          <label for="antalTopp">Antal:</label>
-          <input type="number" id="antalTopp" min="1" max="200" value="10" style="width: 100%;">
-        </div>
+      <div class="row" style="display:flex; flex-wrap:wrap; gap:10px;">
+        <div style="flex:1.2; min-width:145px;"><label for="varldVal">Värld:</label><select id="varldVal" onchange="bytVarld()" style="width:100%;"><option value="se5" selected>SE5 – East-Nagach</option><option value="se1">SE1 – Arvahall</option><option value="se2">SE2 – Brisgard</option><option value="se3">SE3 – Cirgard</option><option value="se4">SE4 – Dinegu</option><option value="kamp">🌍 Världskampen (SE1–SE5)</option></select></div>
+        <div style="flex:1.4; min-width:165px;"><label for="sasongVal">Säsong:</label><select id="sasongVal" style="width:100%;"></select></div>
+        <div style="flex:1; min-width:120px;"><label for="franDatum">Från datum:</label><select id="franDatum" style="width:100%;"></select></div>
+        <div style="flex:1; min-width:120px;"><label for="tillDatum">Till datum:</label><select id="tillDatum" style="width:100%;"></select></div>
+        <div style="flex:1; min-width:120px;"><label for="stjarnLag">Eget lag (⭐):</label><input type="text" id="stjarnLag" value="Excalibur" style="width:100%;"></div>
+        <div style="flex:0.6; min-width:75px;"><label for="antalTopp">Antal:</label><input type="number" id="antalTopp" min="1" max="200" value="10" style="width:100%;"></div>
       </div>
-
-      <div style="margin-top: 12px;">
-        <div class="imp-header">
+      <div style="margin-top:12px;">
+        <div class="imp-header" style="gap:8px; flex-wrap:wrap;">
           <label style="margin:0;">Välj imperier (lämna tomt för topp-lista):</label>
-          <button type="button" class="btn-mini" onclick="rensaVal()">Rensa val</button>
+          <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
+            <input type="text" id="impSokInput" placeholder="🔍 Filtrera imperium..." oninput="filtreraImperieLista()" style="padding:3px 8px; font-size:0.8rem; width:165px;">
+            <button type="button" class="btn-mini" onclick="rensaVal()">Rensa val</button>
+          </div>
         </div>
         <div id="imperieLista" class="imp-box"></div>
       </div>
     </div>
 
-    <!-- FLIKMENY (2 RADER) -->
-    <div class="tabs sektion-avstand" style="flex-wrap: wrap;">
-      <button class="tab-btn active" onclick="bytFlik('imperier', this)">Imperier</button>
-      <button class="tab-btn" onclick="bytFlik('lageff', this)">Lag-snitt</button>
-      <button class="tab-btn" onclick="bytFlik('spelare', this)">Spelare</button>
-      <button class="tab-btn" onclick="bytFlik('effektivitet', this)">Stridsindex</button>
-      <button class="tab-btn" onclick="bytFlik('hojdpunkter', this)">Höjdpunkter</button>
-      <button class="tab-btn" onclick="bytFlik('medlemmar', this)">Laguppställning</button>
-      <div style="flex-basis: 100%; height: 0;"></div>
-      <button class="tab-btn" onclick="bytFlik('duell', this)">Duellen</button>
-      <button class="tab-btn" onclick="bytFlik('form', this)">Formkurvan</button>
-      <button class="tab-btn" onclick="bytFlik('kurvor', this)">Stridskurvor</button>
-      <button class="tab-btn" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
-      <button class="tab-btn" id="tabReglerBtn" onclick="bytFlik('regler', this)">⚔️ Spelhandbok</button>
-      <button class="tab-btn" id="tabByggnaderBtn" onclick="bytFlik('byggnader', this)">🏰 Byggnader</button>
+    <div class="tabs sektion-avstand" style="flex-wrap:wrap;">
+      <button type="button" class="tab-btn active" onclick="bytFlik('imperier', this)">Imperier</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('lageff', this)">Lag-snitt</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('spelare', this)">Spelare</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('effektivitet', this)">Stridsindex</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('hojdpunkter', this)">Höjdpunkter</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('medlemmar', this)">Laguppställning</button>
+      <div style="flex-basis:100%; height:0;"></div>
+      <button type="button" class="tab-btn" onclick="bytFlik('duell', this)">Duellen</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('form', this)">Formkurvan</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('kurvor', this)">Stridskurvor</button>
+      <button type="button" class="tab-btn" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
+      <button type="button" class="tab-btn" id="tabReglerBtn" onclick="bytFlik('regler', this)">⚔️ Spelhandbok</button>
+      <button type="button" class="tab-btn" id="tabByggnaderBtn" onclick="bytFlik('byggnader', this)">🏰 Byggnader</button>
     </div>
-
-    <!-- UTSKRIFTSRUTA -->
-    <div id="utskriftPanel" class="panel flik-innehall" style="position: relative;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+    <div id="utskriftPanel" class="panel flik-innehall">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; width:100%;">
         <button type="button" id="kopieraBtn" onclick="kopieraText()" style="margin:0;">📋 Kopiera text</button>
-        <div id="rapportSortGrupp" style="display:flex; gap:6px; align-items:center;">
+        <div id="rapportSortGrupp" style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <span style="font-size:0.8rem; color:#94a3b8;">Sortera:</span>
           <button type="button" id="sortBtn1" class="btn-mini rep-sort-btn active" onclick="bytRapportSort('primar', this)">🏆 Total</button>
           <button type="button" id="sortBtn2" class="btn-mini rep-sort-btn" onclick="bytRapportSort('sekundar', this)">🔥 Senaste dagen</button>
-          <button type="button" id="sortBtn3" class="btn-mini rep-sort-btn" onclick="bytRapportSort('kvantum', this)" style="display:none;">🌀 Kvantum</button
-        </div>
-      </div>      
-      <div id="utskrift"></div>
-    </div>
-
-    <!-- KURVOR VY -->
-    <div id="kurvorVy" class="panel flik-innehall" style="display: none;">
-      <div class="imp-header" style="margin-bottom: 12px;">
-        <h2 class="info-rubrik" style="margin: 0;">📈 Stridskurvor</h2>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" class="btn-mini chart-mode active" onclick="bytKurva('impDag', this)">Imperier / dag</button>
-          <button type="button" class="btn-mini chart-mode" onclick="bytKurva('impAck', this)">Imperier ackumulerat</button>
-          <button type="button" class="btn-mini chart-mode" onclick="bytKurva('spelareDag', this)">Toppspelare / dag</button>
+          <button type="button" id="sortBtn3" class="btn-mini rep-sort-btn" onclick="bytRapportSort('kvantum', this)">🌀 Kvantum</button>
         </div>
       </div>
-      <div class="chart-container"></div>
+      <div id="utskrift" class="output" style="width:100%; clear:both;"></div>
     </div>
 
-    <!-- SERVERPULS VY -->
-    <div id="serverpulsVy" class="panel flik-innehall" style="display: none;">
-      <div class="imp-header" style="margin-bottom: 12px;">
-        <h2 class="info-rubrik" style="margin: 0;">💓 Serverpuls – Total aktivitet över tid</h2>
-        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-          <button type="button" class="btn-mini puls-mode active" onclick="bytPulsKurva('serverTotal', this)">⚔️ Totalstrider / dag</button>
-          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSpelare', this)">👥 Aktiva krigare / dag</button>
-          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('serverSnitt', this)">🎯 Snitt & Median</button>
-         <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('varldskamp', this)">🌍 Jämför servrar</button>
+    <div id="kurvorVy" class="panel flik-innehall" style="display:none;">
+      <div class="imp-header" style="margin-bottom:12px;">
+        <h2 class="info-rubrik" style="margin:0;">📈 Stridskurvor</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini chart-mode active" onclick="bytKurvaLage('imp_dag', this)">Imperier / dag</button>
+          <button type="button" class="btn-mini chart-mode" onclick="bytKurvaLage('imp_ack', this)">Imperier ackumulerat</button>
+          <button type="button" class="btn-mini chart-mode" onclick="bytKurvaLage('spelare_dag', this)">Toppspelare / dag</button>
+        </div>
+      </div>
+      <div id="chartLegend"></div>
+      <div id="chartContainer" class="chart-container"></div>
+    </div>
+
+    <div id="serverpulsVy" class="panel flik-innehall" style="display:none;">
+      <div class="imp-header" style="margin-bottom:12px;">
+        <h2 class="info-rubrik" style="margin:0;">💓 Serverpuls – Total aktivitet över tid</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini puls-mode active" onclick="bytPulsKurva('total_strider', this)">⚔️ Totalstrider / dag</button>
+          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('aktiva_spelare', this)">👥 Aktiva krigare / dag</button>
+          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('snitt_krigare', this)">🎯 Snitt & Median</button>
+          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('varldskamp', this)">🌍 Jämför servrar</button>
         </div>
       </div>
       <div id="pulsLegend"></div>
-      <div class="chart-container" id="pulsContainer"></div>
+      <div id="pulsContainer"></div>
     </div>
 
-    <!-- SPELHANDBOK -->
-    <div id="reglerVy" style="display: none;">
-      <div class="panel flik-innehall" style="padding: 12px 16px;">
-        <div class="imp-header">
-          <span style="font-size: 0.84rem; color: #94a3b8; font-weight: 600;">Välj avsnitt:</span>
-          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-            <button type="button" class="btn-mini guide-filter active" data-sida="imperium" onclick="visaGuideSida('imperium', this)">🏰 Imperium</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="isf" onclick="visaGuideSida('isf', this)">🛡️ ISF</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="ie" onclick="visaGuideSida('ie', this)">🗿 IE</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="kvantum" onclick="visaGuideSida('kvantum', this)">🌀 Kvantum</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="bosattningar" onclick="visaGuideSida('bosattningar', this)">⛵ Bosättningar</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="pvp" onclick="visaGuideSida('pvp', this)">🏟️ PvP-arena</button>
-            <button type="button" class="btn-mini guide-filter" data-sida="event" onclick="visaGuideSida('event', this)">🎉 Event</button>
-          </div>
+    <div id="reglerVy" style="display:none;">
+      <div class="panel" style="padding:12px 16px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span style="font-size:0.82rem; color:#94a3b8; font-weight:600; margin-right:4px;">Välj avsnitt:</span>
+          <button type="button" class="btn-mini guide-filter active" onclick="visaGuideSida('imperium', this)">🏰 Imperium</button>
+          <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('isf', this)">🛡️ ISF</button>
+          <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('ie', this)">🗿 IE</button>
+          <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('kvantum', this)">🌀 Kvantum</button>
+          <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('bosattningar', this)">⛵ Bosättningar</button>
+          <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('pvp', this)">🏟️ PvP-arena</button>
+          <button type="button" class="btn-mini guide-filter" onclick="visaGuideSida('event', this)">🎉 Event</button>
         </div>
       </div>
       <div id="reglerInnehall"></div>
     </div>
-    
-        <!-- BYGGNADSANALYS VY -->
-    <div id="byggnaderVy" class="panel flik-innehall" style="display: none;">
-      <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;">
-        <input type="text" id="bygSokInput" placeholder="🔍 Sök byggnad..." oninput="ritaByggnadTabell()" style="padding: 4px 10px; font-size: 0.82rem; width: 180px;">
-        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto;">
-          <button type="button" class="btn-mini byg-tab-btn active" onclick="bytByggnadUnderflik('lista', this)">📋 Topplista</button>
-          <button type="button" class="btn-mini byg-tab-btn" onclick="bytByggnadUnderflik('duell', this)">⚔️ Byggnadsduell</button>
-          <span id="bygSortGrupp" style="display: inline-flex; gap: 6px; flex-wrap: wrap; margin-left: 6px;">
-            <button type="button" class="btn-mini byg-sort-btn active" onclick="sorteraByggnader('eff_per_ruta', this)">⚡ Eff/ruta</button>
-            <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_isf_tot', this)">🛡️ ISF E/R</button>
-            <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_kvantum_tot', this)">🌀 Kvantum E/R</button>
-            <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
-          </span>
+
+    <div id="byggnaderVy" style="display:none;">
+      <div class="panel" style="padding:12px 16px;">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-mini byg-tab-btn active" onclick="bytByggnadUnderflik('lista', this)">📋 Topplista</button>
+            <button type="button" class="btn-mini byg-tab-btn" onclick="bytByggnadUnderflik('duell', this)">⚔️ Byggnadsduell</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span id="bygSortGrupp" style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+              <button type="button" class="btn-mini byg-sort-btn active" onclick="sorteraByggnader('eff_per_ruta', this)">⚡ Eff/ruta</button>
+              <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_isf_tot', this)">🛡️ ISF E/R</button>
+              <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_kvantum_tot', this)">🌀 Kvantum E/R</button>
+              <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
+            </span>
+            <input type="text" id="bygSokInput" placeholder="🔍 Sök byggnad..." oninput="ritaByggnadTabell()" style="padding:4px 8px; font-size:0.82rem; width:160px;">
+          </div>
         </div>
       </div>
-
-
-      <!-- UNDERFLIK 1: TOPPLISTA -->
-      <div id="bygUnderLista">
-        <div id="byggnaderListaPublik"></div>
-      </div>
-
-      <!-- UNDERFLIK 2: BYGGNADSDUELL -->
-      <div id="bygUnderDuell" style="display: none;">
-        <div class="row" style="margin-bottom: 14px;">
-          <div style="flex: 1; min-width: 220px;">
-            <label for="byggDuellVal1">Byggnad 1:</label>
-            <select id="byggDuellVal1" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
-          </div>
-          <div style="flex: 1; min-width: 220px;">
-            <label for="byggDuellVal2">Byggnad 2:</label>
-            <select id="byggDuellVal2" onchange="ritaFristaendeByggDuell()" style="width: 100%;"></select>
-          </div>
+      <div id="bygUnderLista" class="panel"><div id="byggnaderListaPublik">Laddar byggnader...</div></div>
+      <div id="bygUnderDuell" class="panel" style="display:none;">
+        <div class="row" style="margin-bottom:14px;">
+          <div><label for="byggDuellVal1">Byggnad 1:</label><select id="byggDuellVal1" onchange="ritaFristaendeByggDuell()"></select></div>
+          <div><label for="byggDuellVal2">Byggnad 2:</label><select id="byggDuellVal2" onchange="ritaFristaendeByggDuell()"></select></div>
         </div>
         <div id="byggDuellResultat"></div>
       </div>
     </div>
 
-
-    
-    <!-- LAGCHATT -->
-    <div class="panel sektion-avstand">
-      <div class="imp-header">
-        <h2 class="info-rubrik" style="margin: 0;">💬 Lagchatt</h2>
+    <div class="panel">
+      <div class="imp-header" style="margin-bottom:10px;">
+        <h2 class="info-rubrik" style="margin:0;">💬 Lagchatt</h2>
         <button type="button" class="btn-mini" onclick="laddaMeddelanden()">🔄 Uppdatera</button>
       </div>
-      <div id="chatLista" class="chat-lista">Laddar meddelanden...</div>
+      <div id="chatLista" class="chat-box">Laddar meddelanden...</div>
       <div class="chat-form">
-        <input type="text" id="chatNamn" placeholder="Ditt namn" maxlength="30">
-        <input type="text" id="chatText" placeholder="Skriv ett meddelande..." maxlength="300" onkeydown="if(event.key==='Enter') skickaMeddelande()">
+        <input type="text" id="chatNamn" placeholder="Ditt namn..." maxlength="30">
+        <input type="text" id="chatText" placeholder="Skriv ett meddelande till laget..." maxlength="300" onkeydown="if(event.key==='Enter') skickaMeddelande()">
         <button type="button" id="chatBtn" onclick="skickaMeddelande()">📨 Skicka</button>
       </div>
     </div>
+  </div>
 
-  <!-- SKRIPT -->
-  <script src="js/config.js?v=18"></script>
-  <script src="js/chat.js?v=18"></script>
-  <script src="js/data.js?v=18"></script>
-  <script src="js/utils.js"></script>
-  <script src="js/reports/imperier.js"></script>
-  <script src="js/reports/lagsnitt.js"></script>
-  <script src="js/reports/spelare.js"></script>
-  <script src="js/reports/stridsindex.js"></script>
-  <script src="js/reports/hojdpunkter.js"></script>
-  <script src="js/reports/medlemmar.js"></script>
-  <script src="js/reports/duell.js"></script>
-  <script src="js/reports/formkurva.js"></script>
-  <script src="js/reports/varldskamp.js?v=1"></script>
-  <script src="js/charts.js"></script>
-  <script src="js/buildings.js?v=18"></script>
-  <script src="js/app.js?v=18"></script>
+  <script src="js/config.js?v=54"></script>
+  <script src="js/utils.js?v=54"></script>
+  <script src="js/chat.js?v=54"></script>
+  <script src="js/data.js?v=54"></script>
+  <script src="js/reports/imperier.js?v=54"></script>
+  <script src="js/reports/lagsnitt.js?v=54"></script>
+  <script src="js/reports/spelare.js?v=54"></script>
+  <script src="js/reports/stridsindex.js?v=54"></script>
+  <script src="js/reports/hojdpunkter.js?v=54"></script>
+  <script src="js/reports/medlemmar.js?v=54"></script>
+  <script src="js/reports/duell.js?v=54"></script>
+  <script src="js/reports/formkurva.js?v=54"></script>
+  <script src="js/reports/varldskamp.js?v=54"></script>
+  <script src="js/charts.js?v=54"></script>
+  <script src="js/buildings.js?v=54"></script>
+  <script src="js/app.js?v=54"></script>
 </body>
 </html>
