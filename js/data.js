@@ -82,15 +82,16 @@ async function laddaData(tvingaUppdatering = false) {
   }
 
   try {
-    const [imperier, spelare, sasonger, logg, kvantum] = await Promise.all([
+    const [imperier, spelare, spelarVarldar, sasonger, logg, kvantum] = await Promise.all([
       hamtaAllaRaderSupabase("imperier", varldId),
       hamtaAllaRaderSupabase("spelare", varldId),
+      hamtaAllaRaderSupabase("spelar_varldar", varldId, "varld_id.asc,spelare_id.asc"),
       hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
       hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
       hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc")
     ]);
 
-    const raw = { imperier, spelare, sasonger, logg, kvantum };
+    const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum };
     localStorage.setItem(cacheKey, JSON.stringify(raw));
     localStorage.setItem(timeKey, String(Date.now()));
     appliceraSupabaseData(raw, arKamp);
@@ -136,6 +137,21 @@ function appliceraSupabaseData(raw, arKamp) {
     };
   });
 
+  (raw.spelarVarldar || []).forEach(sv => {
+    const prefix = `${sv.varld_id}_`;
+    const basId = sv.spelare_id.startsWith(prefix) ? sv.spelare_id.slice(prefix.length) : sv.spelare_id;
+    const id = arKamp ? `${sv.varld_id}_${basId}` : basId;
+    const impId = sv.imp_id ? (arKamp ? `${sv.varld_id}_${sv.imp_id}` : sv.imp_id) : "";
+    const bef = db.spelare[id] || { id, varldId: sv.varld_id, namn: basId };
+    db.spelare[id] = {
+      ...bef,
+      impId,
+      tidsalder: sv.tidsalder || bef.tidsalder || "-",
+      poang: Number(sv.poang ?? bef.poang) || 0,
+      status: sv.status || bef.status || "Aktiv"
+    };
+  });
+
   const sasMap = new Map();
   (raw.sasonger || []).forEach(s => {
     if (!sasMap.has(s.id)) {
@@ -168,3 +184,4 @@ function appliceraSupabaseData(raw, arKamp) {
     rewardTier: k.reward_tier || "-"
   }));
 }
+
