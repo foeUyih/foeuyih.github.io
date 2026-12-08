@@ -1,5 +1,42 @@
+function hamtaKvantumDag(tillDatum) {
+  const list = (db.kvantum || []).filter(k => k.datum <= tillDatum);
+  if (list.length === 0) return { datum: null, rader: [] };
+  const senaste = list.reduce((max, k) => (k.datum > max ? k.datum : max), "");
+  return { datum: senaste, rader: list.filter(k => k.datum === senaste) };
+}
+
 function skapaImperieRapport(info) {
   const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+
+  if (sortLage === "kvantum") {
+    const { datum, rader } = hamtaKvantumDag(tillDatum);
+    let lista = valdaImpIds.length > 0
+      ? rader.filter(r => valdaImpIds.includes(r.impId))
+      : [...rader];
+    lista.sort((a, b) => (b.qiPoints - a.qiPoints) || (a.ranking - b.ranking));
+    if (valdaImpIds.length === 0) lista = lista.slice(0, antalTopp);
+
+    const linjer = [
+      `🌀 IMPERIER – KVANTUM (${datum || tillDatum})`,
+      "(10 QI = 1 strid • omgångens ställning)",
+      ""
+    ];
+
+    lista.forEach((r, idx) => {
+      const namn = db.imperier[r.impId]?.namn || r.impNamn || r.impId;
+      const arEget = stjarnLag && namn.toLowerCase().includes(stjarnLag);
+      const visNamn = parentesImpIds.includes(r.impId) ? `(${namn})` : namn;
+      const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
+      const delta = r.deltaStrider >= 0 ? `+${formateraTal(r.deltaStrider)}` : formateraTal(r.deltaStrider);
+
+      linjer.push(`${prefix} ${visNamn}: ${formateraTal(r.qiStrider)} str (${delta} • ${r.rewardTier} • 🏆 ${r.championships})`);
+    });
+
+    if (lista.length === 0) linjer.push("Ingen Kvantumdata sparad t.o.m. valt datum.");
+    linjer.push(RAPPORT_FOTNOT);
+    return linjer.join("\n");
+  }
+
   const sorteraPaDag = !arEnskild && sortLage === "sekundar";
 
   const perTot = {}, perSp = {};
