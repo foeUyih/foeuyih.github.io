@@ -18,18 +18,21 @@ function bytKurva(typ, btn) {
 }
 
 function bytPulsKurva(lage, btn) {
-    if (lage === "varldskamp" && typeof ritaVarldskampPuls === "function") {
+  document.querySelectorAll(".puls-mode").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+
+  if (lage === "varldskamp" && typeof ritaVarldskampPuls === "function") {
     const fran = document.getElementById("franDatum").value;
     const till = document.getElementById("tillDatum").value;
     ritaVarldskampPuls(fran <= till ? fran : till, fran <= till ? till : fran);
     return;
   }
+
   aktivPulsKurva = lage;
   doldPulsSerie.clear();
-  document.querySelectorAll(".puls-mode").forEach(b => b.classList.remove("active"));
-  if (btn) btn.classList.add("active");
   ritaServerpuls();
 }
+
 
 function beraknaMedianTal(lista) {
   if (!lista || lista.length === 0) return 0;
@@ -125,59 +128,84 @@ function ritaKurvor() {
 function ritaServerpuls() {
   const container = document.getElementById("pulsContainer");
   const legendEl = document.getElementById("pulsLegend");
-  if (!container || !db.logg || db.logg.length === 0) return;
+  if (!container) return;
 
-  const allaDagar = [...new Set(db.logg.map(l => l.datum))].sort();
-  const komplettaDagar = allaDagar.filter(d => d >= "2026-11-28");
-  const datumLista = komplettaDagar.length >= 2 ? komplettaDagar : allaDagar;
-
-  if (datumLista.length === 0) {
-    container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata tillgänglig ännu.</p>";
-    return;
-  }
-
-  const dagStat = {};
-  datumLista.forEach(d => {
-    dagStat[d] = { strider: 0, spelare: new Set(), lista: [] };
-  });
-
-  db.logg.forEach(r => {
-    if (dagStat[r.datum] && r.strider > 0) {
-      dagStat[r.datum].strider += r.strider;
-      dagStat[r.datum].spelare.add(r.spelareId);
-      dagStat[r.datum].lista.push(r.strider);
-    }
-  });
-
+  let datumLista = [];
   let serier = [];
   let sammanfattning = "";
 
-  if (aktivPulsKurva === "serverTotal") {
-    const varden = datumLista.map(d => dagStat[d].strider);
-    const med = beraknaMedianTal(varden);
-    const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
-    serier = [{ id: "serverTotal", namn: "⚔️ Totalstrider / dag", farg: "#ef4444", varden }];
-    sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> strider/dag`;
-  } else if (aktivPulsKurva === "serverSpelare") {
-    const varden = datumLista.map(d => dagStat[d].spelare.size);
-    const med = beraknaMedianTal(varden);
-    const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
-    serier = [{ id: "serverSpelare", namn: "👥 Aktiva krigare / dag", farg: "#38bdf8", varden }];
-    sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> krigare/dag`;
-  } else if (aktivPulsKurva === "serverSnitt") {
-    const snittVarden = datumLista.map(d => {
-      const ant = dagStat[d].spelare.size;
-      return ant > 0 ? Math.round(dagStat[d].strider / ant) : 0;
-    });
-    const medianVarden = datumLista.map(d => beraknaMedianTal(dagStat[d].lista));
-    const periodSnitt = beraknaMedianTal(snittVarden);
-    const periodMedian = beraknaMedianTal(medianVarden);
+  if (aktivPulsKurva === "kvantum_dag") {
+    const kvLista = (db.kvantum || []).filter(k => k.datum);
+    datumLista = [...new Set(kvLista.map(k => k.datum))].sort();
+    if (datumLista.length === 0) {
+      if (legendEl) legendEl.innerHTML = "";
+      container.innerHTML = "<p style='color:#94a3b8;'>Ingen Kvantumdata tillgänglig ännu.</p>";
+      return;
+    }
 
-    serier = [
-      { id: "pulsSnitt", namn: "📊 Medelvärde (Snitt / krigare)", farg: "#f59e0b", varden: snittVarden },
-      { id: "pulsMedian", namn: "🎯 Median (Typisk krigare)", farg: "#10b981", varden: medianVarden }
-    ];
-    sammanfattning = `Typiskt dagssnitt: <b>${periodSnitt}</b> strider • Typisk median: <b>${periodMedian}</b> strider`;
+    const perDag = {};
+    datumLista.forEach(d => { perDag[d] = 0; });
+    kvLista.forEach(k => {
+      perDag[k.datum] += Math.max(0, Number(k.deltaStrider) || 0);
+    });
+
+    const varden = datumLista.map(d => perDag[d]);
+    const med = beraknaMedianTal(varden);
+    const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
+    serier = [{ id: "kvantumDag", namn: "🌀 Kvantum-strider / dag (Δ QI / 10)", farg: "#a855f7", varden }];
+    sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> Kvantum-strider/dag`;
+  } else {
+    if (!db.logg || db.logg.length === 0) return;
+
+    const allaDagar = [...new Set(db.logg.map(l => l.datum))].sort();
+    const komplettaDagar = allaDagar.filter(d => d >= "2026-11-28");
+    datumLista = komplettaDagar.length >= 2 ? komplettaDagar : allaDagar;
+
+    if (datumLista.length === 0) {
+      container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata tillgänglig ännu.</p>";
+      return;
+    }
+
+    const dagStat = {};
+    datumLista.forEach(d => {
+      dagStat[d] = { strider: 0, spelare: new Set(), lista: [] };
+    });
+
+    db.logg.forEach(r => {
+      if (dagStat[r.datum] && r.strider > 0) {
+        dagStat[r.datum].strider += r.strider;
+        dagStat[r.datum].spelare.add(r.spelareId);
+        dagStat[r.datum].lista.push(r.strider);
+      }
+    });
+
+    if (aktivPulsKurva === "serverTotal" || aktivPulsKurva === "total_strider") {
+      const varden = datumLista.map(d => dagStat[d].strider);
+      const med = beraknaMedianTal(varden);
+      const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
+      serier = [{ id: "serverTotal", namn: "⚔️ Totalstrider / dag", farg: "#ef4444", varden }];
+      sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> strider/dag`;
+    } else if (aktivPulsKurva === "serverSpelare" || aktivPulsKurva === "aktiva_spelare") {
+      const varden = datumLista.map(d => dagStat[d].spelare.size);
+      const med = beraknaMedianTal(varden);
+      const snitt = Math.round(varden.reduce((a, b) => a + b, 0) / varden.length);
+      serier = [{ id: "serverSpelare", namn: "👥 Aktiva krigare / dag", farg: "#38bdf8", varden }];
+      sammanfattning = `Dagssnitt: <b>${snitt.toLocaleString("sv-SE")}</b> • Median: <b>${med.toLocaleString("sv-SE")}</b> krigare/dag`;
+    } else if (aktivPulsKurva === "serverSnitt" || aktivPulsKurva === "snitt_krigare") {
+      const snittVarden = datumLista.map(d => {
+        const ant = dagStat[d].spelare.size;
+        return ant > 0 ? Math.round(dagStat[d].strider / ant) : 0;
+      });
+      const medianVarden = datumLista.map(d => beraknaMedianTal(dagStat[d].lista));
+      const periodSnitt = beraknaMedianTal(snittVarden);
+      const periodMedian = beraknaMedianTal(medianVarden);
+
+      serier = [
+        { id: "pulsSnitt", namn: "📊 Medelvärde (Snitt / krigare)", farg: "#f59e0b", varden: snittVarden },
+        { id: "pulsMedian", namn: "🎯 Median (Typisk krigare)", farg: "#10b981", varden: medianVarden }
+      ];
+      sammanfattning = `Typiskt dagssnitt: <b>${periodSnitt}</b> strider • Typisk median: <b>${periodMedian}</b> strider`;
+    }
   }
 
   if (legendEl) {
