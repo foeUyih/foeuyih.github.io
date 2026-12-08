@@ -144,6 +144,8 @@ function bytFlik(flik, btn) {
     } else {
       sortEl.style.display = "none";
     }
+     const btn3 = document.getElementById("sortBtn3");
+      if (btn3) btn3.style.display = (flik === "imperier") ? "inline-block" : "none";
   }
 
   document.getElementById("utskriftPanel").style.display =
