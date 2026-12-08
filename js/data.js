@@ -2,7 +2,8 @@ let db = {
   imperier: {},
   spelare: {},
   sasonger: [],
-  logg: []
+  logg: [], 
+  kvantum: []
 };
 
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
@@ -70,8 +71,19 @@ function appliceraSupabaseData(raw, arKamp = false) {
       poang: Number(r.poang) || 0,
       status: r.status || "Aktiv"
     };
-  });
-
+  db.kvantum = (raw.kvantum || []).map(k => ({
+    varldId: k.varld_id,
+    datum: k.datum,
+    impId: arKamp ? `${k.varld_id}_${k.imp_id}` : k.imp_id,
+    impNamn: k.imp_namn,
+    ranking: Number(k.ranking) || 0,
+    qiPoints: Number(k.qi_points) || 0,
+    pointsChange: Number(k.points_change) || 0,
+    qiStrider: Math.round((Number(k.qi_points) || 0) / 10),
+    deltaStrider: Math.round((Number(k.points_change) || 0) / 10),
+    championships: Number(k.championships) || 0,
+    rewardTier: k.reward_tier || "-"
+  }));
   const unikaSasonger = new Map();
   (raw.sasonger || []).forEach(r => {
     if (!unikaSasonger.has(r.id)) {
@@ -133,14 +145,15 @@ async function laddaData(tvingaUppdatering = false) {
   }
 
   try {
-    const [imperier, spelare, sasonger, logg] = await Promise.all([
+    const [imperier, spelare, sasonger, logg, kvantum] = await Promise.all([
       hamtaAllaRaderSupabase("imperier", varldId),
       hamtaAllaRaderSupabase("spelare", varldId),
       hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
-      hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc")
+      hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
+      hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc")
     ]);
 
-    const raw = { imperier, spelare, sasonger, logg };
+    const raw = { imperier, spelare, sasonger, logg, kvantum };
     localStorage.setItem(cacheKey, JSON.stringify(raw));
     localStorage.setItem(timeKey, String(Date.now()));
     appliceraSupabaseData(raw, arKamp);
