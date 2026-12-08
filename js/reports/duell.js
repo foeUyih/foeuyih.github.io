@@ -1,170 +1,66 @@
-const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+function skapaDuellRapport(info) {
+  const { periodData, tillDatum, periodDagar, rubrikPeriod, valdaImpIds, stjarnLag } = info;
 
-let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [] };
+  const impSumma = {};
+  periodData.forEach(r => { impSumma[r.impId] = (impSumma[r.impId] || 0) + r.strider; });
+  const sorteradeImpIds = Object.keys(impSumma).sort((a, b) => impSumma[b] - impSumma[a]);
 
-function hamtaValdVarld() {
-  return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
-}
+  const stjarnImpObj = Object.values(db.imperier).find(i => arStjarnLag(i.namn, stjarnLag));
+  const id1 = valdaImpIds.at(0) || stjarnImpObj?.id || sorteradeImpIds.at(0);
+  const id2 = valdaImpIds.at(1) || sorteradeImpIds.find(id => id !== id1);
 
-function bytVarld() {
-  const varldId = hamtaValdVarld();
-  localStorage.setItem("foe_vald_varld", varldId);
-  if (typeof laddaMeddelanden === "function") laddaMeddelanden();
-  laddaData(false);
-}
+  const lagEtt = db.imperier[id1]?.namn || "Välj lag 1";
+  const lagTva = db.imperier[id2]?.namn || "Välj lag 2";
 
-async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
-  let alla = [];
-  let start = 0;
-  const steg = 1000;
-  const standardOrdning = tabell === "stridslogg"
-    ? "datum.asc,varld_id.asc,spelare_id.asc"
-    : (ordning || "varld_id.asc,id.asc");
+  const d1 = periodData.filter(r => r.impId === id1);
+  const d2 = periodData.filter(r => r.impId === id2);
 
-  while (true) {
-    const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
-    const url = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=*&order=${standardOrdning}`;
-    const res = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        Range: `${start}-${start + steg - 1}`
-      }
-    });
-    if (!res.ok) throw new Error(`Kunde inte hämta ${tabell} (HTTP ${res.status})`);
-    const del = await res.json();
-    alla = alla.concat(del);
-    if (del.length < steg) break;
-    start += steg;
-  }
-  return alla;
-}
+  const dagRows1 = d1.filter(r => r.datum === tillDatum);
+  const dagRows2 = d2.filter(r => r.datum === tillDatum);
+  const dagTot1 = dagRows1.reduce((sum, r) => sum + r.strider, 0);
+  const dagTot2 = dagRows2.reduce((sum, r) => sum + r.strider, 0);
+  const dagDiff = dagTot1 - dagTot2;
+  const dagDiffText = dagDiff >= 0 ? `+${formateraTal(dagDiff)}` : formateraTal(dagDiff);
+  const dagSp1 = new Set(dagRows1.map(r => r.spelareId)).size;
+  const dagSp2 = new Set(dagRows2.map(r => r.spelareId)).size;
 
-async function laddaData(tvingaUppdatering = false) {
-  if (tvingaUppdatering) {
-    ["se1", "se2", "se3", "se4", "se5", "kamp"].forEach(v => {
-      localStorage.removeItem(`foe_sb_cache_${v}`);
-      localStorage.removeItem(`foe_sb_time_${v}`);
-    });
-  }
+  const tot1 = d1.reduce((sum, r) => sum + r.strider, 0);
+  const tot2 = d2.reduce((sum, r) => sum + r.strider, 0);
+  const diff = tot1 - tot2;
+  const diffText = diff >= 0 ? `+${formateraTal(diff)}` : formateraTal(diff);
 
-  const statusEl = document.getElementById("status");
-  const varldId = hamtaValdVarld();
-  const arKamp = varldId === "kamp";
-  const etikett = arKamp ? "SE1–SE5" : varldId.toUpperCase();
-  const cacheKey = `foe_sb_cache_${varldId}`;
-  const timeKey = `foe_sb_time_${varldId}`;
+  const sp1 = new Set(d1.map(r => r.spelareId)).size;
+  const sp2 = new Set(d2.map(r => r.spelareId)).size;
+  const snitt1 = sp1 === 0 ? 0 : (tot1 / sp1) / periodDagar;
+  const snitt2 = sp2 === 0 ? 0 : (tot2 / sp2) / periodDagar;
 
-  const sparadCache = localStorage.getItem(cacheKey);
-  const sparadTid = Number(localStorage.getItem(timeKey) || 0);
-  const arFarskCache = sparadCache && (Date.now() - sparadTid < CACHE_TTL_MS);
-
-  if (sparadCache) {
-    try {
-      appliceraSupabaseData(JSON.parse(sparadCache), arKamp);
-      if (typeof startaApp === "function") startaApp();
-
-      if (arFarskCache && !tvingaUppdatering) {
-        const klockslag = new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
-        statusEl.style.color = "#10b981";
-        statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (synkad ${klockslag})`;
-        return;
-      }
-      statusEl.style.color = "#2dd4bf";
-      statusEl.textContent = `⚡ [${etikett}] Visar sparad data (${db.logg.length} rader) • Hämtar färskt...`;
-    } catch {
-      localStorage.removeItem(cacheKey);
-      localStorage.removeItem(timeKey);
-    }
-  } else {
-    statusEl.style.color = "#f59e0b";
-    statusEl.textContent = `⏳ [${etikett}] Laddar stridsstatistik från Supabase...`;
-  }
-
-  try {
-    const [imperier, spelare, sasonger, logg, kvantum] = await Promise.all([
-      hamtaAllaRaderSupabase("imperier", varldId),
-      hamtaAllaRaderSupabase("spelare", varldId),
-      hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
-      hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
-      hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc")
-    ]);
-
-    const raw = { imperier, spelare, sasonger, logg, kvantum };
-    localStorage.setItem(cacheKey, JSON.stringify(raw));
-    localStorage.setItem(timeKey, String(Date.now()));
-    appliceraSupabaseData(raw, arKamp);
-
-    const nuTid = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
-    statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${nuTid})`;
-
-    if (typeof startaApp === "function") startaApp();
-  } catch (fel) {
-    if (db.logg.length > 0) {
-      statusEl.style.color = "#f59e0b";
-      statusEl.textContent = `⚠️ [${etikett}] Offline-läge (sparad data: ${db.logg.length} rader)`;
-    } else {
-      statusEl.style.color = "#ef4444";
-      statusEl.textContent = `❌ Fel [${etikett}]: ${fel.message}`;
-    }
-  }
-}
-
-function appliceraSupabaseData(raw, arKamp) {
-  db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [] };
-
-  (raw.imperier || []).forEach(i => {
-    const id = arKamp ? `${i.varld_id}_${i.id}` : i.id;
-    const basNamn = typeof renaNamn === "function" ? renaNamn(i.namn) : i.namn;
-    const namn = arKamp ? `${basNamn} [${i.varld_id.toUpperCase()}]` : basNamn;
-    db.imperier[id] = { id, varldId: i.varld_id, namn };
+  const unikaDatum = [...new Set(periodData.map(r => r.datum))].sort();
+  let vinster1 = 0;
+  let vinster2 = 0;
+  unikaDatum.forEach(dat => {
+    const s1 = d1.filter(r => r.datum === dat).reduce((sum, r) => sum + r.strider, 0);
+    const s2 = d2.filter(r => r.datum === dat).reduce((sum, r) => sum + r.strider, 0);
+    if (s1 > s2) vinster1++;
+    else if (s2 > s1) vinster2++;
   });
 
-  (raw.spelare || []).forEach(s => {
-    const id = arKamp ? `${s.varld_id}_${s.id}` : s.id;
-    const impId = s.imp_id ? (arKamp ? `${s.varld_id}_${s.imp_id}` : s.imp_id) : "";
-    const namn = typeof renaNamn === "function" ? renaNamn(s.namn) : s.namn;
-    db.spelare[id] = {
-      id,
-      varldId: s.varld_id,
-      namn,
-      impId,
-      tidsalder: s.tidsalder || "-",
-      poang: Number(s.poang) || 0,
-      status: s.status || "Aktiv"
-    };
-  });
+  const kv = hamtaKvantumDag(tillDatum);
+  const k1 = kv.rader.find(r => r.impId === id1);
+  const k2 = kv.rader.find(r => r.impId === id2);
+  let kvBlock = "";
+  if (kv.datum && (k1 || k2)) {
+    const fmt = r => r
+      ? `${formateraTal(r.qiStrider)} str (${r.deltaStrider >= 0 ? "+" : ""}${formateraTal(r.deltaStrider)} • ${r.rewardTier})`
+      : "–";
+    kvBlock = `\n\n🌀 Kvantum (${kv.datum}):\n   ↳ ${fmt(k1)}  vs  ${fmt(k2)}`;
+  }
 
-  const sasMap = new Map();
-  (raw.sasonger || []).forEach(s => {
-    if (!sasMap.has(s.id)) {
-      sasMap.set(s.id, { id: s.id, namn: s.namn || s.id, startDatum: s.start_datum });
-    }
-  });
-  db.sasonger = [...sasMap.values()].sort((a, b) => String(a.startDatum || "").localeCompare(String(b.startDatum || "")));
-
-  db.logg = (raw.logg || []).map(l => ({
-    varldId: l.varld_id,
-    sasongId: l.sasong_id,
-    datum: l.datum,
-    spelareId: arKamp ? `${l.varld_id}_${l.spelare_id}` : l.spelare_id,
-    impId: arKamp ? `${l.varld_id}_${l.imp_id}` : l.imp_id,
-    points: Number(l.points) || 0,
-    strider: Number(l.strider) || 0
-  }));
-
-  db.kvantum = (raw.kvantum || []).map(k => ({
-    varldId: k.varld_id,
-    datum: k.datum,
-    impId: arKamp ? `${k.varld_id}_${k.imp_id}` : k.imp_id,
-    impNamn: k.imp_namn,
-    ranking: Number(k.ranking) || 0,
-    qiPoints: Number(k.qi_points) || 0,
-    pointsChange: Number(k.points_change) || 0,
-    qiStrider: Math.round((Number(k.qi_points) || 0) / 10),
-    deltaStrider: Math.round((Number(k.points_change) || 0) / 10),
-    championships: Number(k.championships) || 0,
-    rewardTier: k.reward_tier || "-"
-  }));
+  return `══ 🥊 RIVALDUELLEN (${rubrikPeriod}) ══\n${lagEtt}  VS  ${lagTva}\n\n` +
+    `🔥 Strider ${tillDatum}:\n   ↳ ${formateraTal(dagTot1)} (${dagSp1} st)  vs  ${formateraTal(dagTot2)} (${dagSp2} st)  (${dagDiffText})\n\n` +
+    `⚔️ Totala strider (${rubrikPeriod}):\n   ↳ ${formateraTal(tot1)}  vs  ${formateraTal(tot2)}  (${diffText})\n\n` +
+    `👥 Unika aktiva krigare:\n   ↳ ${sp1} st  vs  ${sp2} st\n\n` +
+    `🎯 Snitt/dag per aktiv spelare:\n   ↳ ${formateraTal(snitt1)}  vs  ${formateraTal(snitt2)} strider/dag\n\n` +
+    `🏆 Vunna dagar i inbördes möten:\n   ↳ ${vinster1} – ${vinster2}` +
+    kvBlock +
+    RAPPORT_FOTNOT;
 }
