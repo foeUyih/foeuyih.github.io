@@ -44,11 +44,23 @@ function skapaDuellRapport(info) {
     else if (s2 > s1) vinster2++;
   });
 
+  const kv = hamtaKvantumDag(tillDatum);
+  const k1 = kv.rader.find(r => r.impId === id1);
+  const k2 = kv.rader.find(r => r.impId === id2);
+  let kvBlock = "";
+  if (kv.datum && (k1 || k2)) {
+    const fmt = r => r
+      ? `${formateraTal(r.qiStrider)} str (${r.deltaStrider >= 0 ? "+" : ""}${formateraTal(r.deltaStrider)} • ${r.rewardTier})`
+      : "–";
+    kvBlock = `\n\n🌀 Kvantum (${kv.datum}):\n   ↳ ${fmt(k1)}  vs  ${fmt(k2)}`;
+  }
+
   return `══ 🥊 RIVALDUELLEN (${rubrikPeriod}) ══\n${lagEtt}  VS  ${lagTva}\n\n` +
     `🔥 Strider ${tillDatum}:\n   ↳ ${formateraTal(dagTot1)} (${dagSp1} st)  vs  ${formateraTal(dagTot2)} (${dagSp2} st)  (${dagDiffText})\n\n` +
     `⚔️ Totala strider (${rubrikPeriod}):\n   ↳ ${formateraTal(tot1)}  vs  ${formateraTal(tot2)}  (${diffText})\n\n` +
     `👥 Unika aktiva krigare:\n   ↳ ${sp1} st  vs  ${sp2} st\n\n` +
     `🎯 Snitt/dag per aktiv spelare:\n   ↳ ${formateraTal(snitt1)}  vs  ${formateraTal(snitt2)} strider/dag\n\n` +
     `🏆 Vunna dagar i inbördes möten:\n   ↳ ${vinster1} – ${vinster2}` +
+    kvBlock +
     RAPPORT_FOTNOT;
 }
