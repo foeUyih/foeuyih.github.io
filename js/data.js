@@ -1,22 +1,16 @@
-let db = {
-  imperier: {},
-  spelare: {},
-  sasonger: [],
-  logg: [], 
-  kvantum: []
-};
-
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+
+let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [] };
 
 function hamtaValdVarld() {
   return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
 }
 
 function bytVarld() {
-  const varld = hamtaValdVarld();
-  localStorage.setItem("foe_vald_varld", varld);
-  laddaData(false);
+  const varldId = hamtaValdVarld();
+  localStorage.setItem("foe_vald_varld", varldId);
   if (typeof laddaMeddelanden === "function") laddaMeddelanden();
+  laddaData(false);
 }
 
 async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
@@ -44,63 +38,6 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
     start += steg;
   }
   return alla;
-}
-
-
-function appliceraSupabaseData(raw, arKamp = false) {
-  db.imperier = {};
-  (raw.imperier || []).forEach(r => {
-    const id = arKamp ? `${r.varld_id}_${r.id}` : r.id;
-    const rent = typeof renaNamn === "function" ? renaNamn(r.namn) : r.namn;
-    const namn = arKamp ? `${rent} [${r.varld_id.toUpperCase()}]` : rent;
-    db.imperier[id] = { id, namn, varldId: r.varld_id, aktiv: true };
-  });
-
-  db.spelare = {};
-  (raw.spelare || []).forEach(r => {
-    const id = arKamp ? `${r.varld_id}_${r.id}` : r.id;
-    const impId = r.imp_id ? (arKamp ? `${r.varld_id}_${r.imp_id}` : r.imp_id) : "";
-    const rent = typeof renaNamn === "function" ? renaNamn(r.namn) : r.namn;
-    const namn = arKamp ? `${rent} [${r.varld_id.toUpperCase()}]` : rent;
-    db.spelare[id] = {
-      id,
-      namn,
-      impId,
-      varldId: r.varld_id,
-      tidsalder: r.tidsalder || "-",
-      poang: Number(r.poang) || 0,
-      status: r.status || "Aktiv"
-    };
-  db.kvantum = (raw.kvantum || []).map(k => ({
-    varldId: k.varld_id,
-    datum: k.datum,
-    impId: arKamp ? `${k.varld_id}_${k.imp_id}` : k.imp_id,
-    impNamn: k.imp_namn,
-    ranking: Number(k.ranking) || 0,
-    qiPoints: Number(k.qi_points) || 0,
-    pointsChange: Number(k.points_change) || 0,
-    qiStrider: Math.round((Number(k.qi_points) || 0) / 10),
-    deltaStrider: Math.round((Number(k.points_change) || 0) / 10),
-    championships: Number(k.championships) || 0,
-    rewardTier: k.reward_tier || "-"
-  }));
-  const unikaSasonger = new Map();
-  (raw.sasonger || []).forEach(r => {
-    if (!unikaSasonger.has(r.id)) {
-      unikaSasonger.set(r.id, { id: r.id, namn: r.namn, start: r.start_datum });
-    }
-  });
-  db.sasonger = [...unikaSasonger.values()];
-
-  db.logg = (raw.logg || []).map(r => ({
-    varldId: r.varld_id,
-    sasongId: r.sasong_id,
-    datum: r.datum,
-    spelareId: arKamp ? `${r.varld_id}_${r.spelare_id}` : r.spelare_id,
-    impId: arKamp ? `${r.varld_id}_${r.imp_id}` : r.imp_id,
-    points: Number(r.points) || 0,
-    strider: Number(r.strider) || 0
-  })));
 }
 
 async function laddaData(tvingaUppdatering = false) {
@@ -173,4 +110,61 @@ async function laddaData(tvingaUppdatering = false) {
     }
   }
 }
-// SLUT PÅ DATA.JS
+
+function appliceraSupabaseData(raw, arKamp) {
+  db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [] };
+
+  (raw.imperier || []).forEach(i => {
+    const id = arKamp ? `${i.varld_id}_${i.id}` : i.id;
+    const basNamn = typeof renaNamn === "function" ? renaNamn(i.namn) : i.namn;
+    const namn = arKamp ? `${basNamn} [${i.varld_id.toUpperCase()}]` : basNamn;
+    db.imperier[id] = { id, varldId: i.varld_id, namn };
+  });
+
+  (raw.spelare || []).forEach(s => {
+    const id = arKamp ? `${s.varld_id}_${s.id}` : s.id;
+    const impId = s.imp_id ? (arKamp ? `${s.varld_id}_${s.imp_id}` : s.imp_id) : "";
+    const namn = typeof renaNamn === "function" ? renaNamn(s.namn) : s.namn;
+    db.spelare[id] = {
+      id,
+      varldId: s.varld_id,
+      namn,
+      impId,
+      tidsalder: s.tidsalder || "-",
+      poang: Number(s.poang) || 0,
+      status: s.status || "Aktiv"
+    };
+  });
+
+  const sasMap = new Map();
+  (raw.sasonger || []).forEach(s => {
+    if (!sasMap.has(s.id)) {
+      sasMap.set(s.id, { id: s.id, namn: s.namn || s.id, startDatum: s.start_datum });
+    }
+  });
+  db.sasonger = [...sasMap.values()].sort((a, b) => String(a.startDatum || "").localeCompare(String(b.startDatum || "")));
+
+  db.logg = (raw.logg || []).map(l => ({
+    varldId: l.varld_id,
+    sasongId: l.sasong_id,
+    datum: l.datum,
+    spelareId: arKamp ? `${l.varld_id}_${l.spelare_id}` : l.spelare_id,
+    impId: arKamp ? `${l.varld_id}_${l.imp_id}` : l.imp_id,
+    points: Number(l.points) || 0,
+    strider: Number(l.strider) || 0
+  }));
+
+  db.kvantum = (raw.kvantum || []).map(k => ({
+    varldId: k.varld_id,
+    datum: k.datum,
+    impId: arKamp ? `${k.varld_id}_${k.imp_id}` : k.imp_id,
+    impNamn: k.imp_namn,
+    ranking: Number(k.ranking) || 0,
+    qiPoints: Number(k.qi_points) || 0,
+    pointsChange: Number(k.points_change) || 0,
+    qiStrider: Math.round((Number(k.qi_points) || 0) / 10),
+    deltaStrider: Math.round((Number(k.points_change) || 0) / 10),
+    championships: Number(k.championships) || 0,
+    rewardTier: k.reward_tier || "-"
+  }));
+}
