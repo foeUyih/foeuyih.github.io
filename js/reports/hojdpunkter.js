@@ -69,6 +69,18 @@ function skapaHojdpunkterRapport(info) {
     }
   }
 
+  const kv = typeof hamtaKvantumDag === "function" ? hamtaKvantumDag(tillDatum) : { datum: null, rader: [] };
+  let kvBlock = "";
+  if (kv.datum && kv.rader.length > 0) {
+    const kvDom = [...kv.rader].sort((a, b) => b.qiPoints - a.qiPoints)[0];
+    const kvRaket = [...kv.rader].sort((a, b) => b.deltaStrider - a.deltaStrider)[0];
+    const namnAv = r => db.imperier[r.impId]?.namn || r.impNamn || r.impId;
+    const delta = kvRaket.deltaStrider >= 0 ? `+${formateraTal(kvRaket.deltaStrider)}` : formateraTal(kvRaket.deltaStrider);
+    kvBlock =
+      `\n\n🌀 Kvantum-dominant (${kv.datum}):\n   ↳ ${tagga(`${namnAv(kvDom)} – ${formateraTal(kvDom.qiStrider)} str (${kvDom.rewardTier})`)}` +
+      `\n\n🌀 Dagens Kvantum-raket (${kv.datum}):\n   ↳ ${tagga(`${namnAv(kvRaket)} – ${delta} str`)}`;
+  }
+
   return `══ ✨ HÖJDPUNKTER (${rubrikPeriod}) ══\n\n` +
     `🏆 Periodens dominant:\n   ↳ ${tagga(`${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (+${formateraTal(ettaImp.tot - tvaaImp.tot)} före ${tvaaImp.namn})`)}\n\n` +
     `👥 Bredaste laguppställningen:\n   ↳ ${tagga(`${bredastImp.namn} – ${bredastImp.sp.size} aktiva krigare`)}\n\n` +
@@ -78,5 +90,6 @@ function skapaHojdpunkterRapport(info) {
     `💥 Vassaste dagstopp (${tillDatum}):\n   ↳ ${tagga(`${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider`)}\n\n` +
     `🚀 Dagens raket (${tillDatum} vs ${forraDatum || "-"}):\n   ↳ ${klattrareText}\n\n` +
     `🌐 Serverns totala strider (${tillDatum}):\n   ↳ ${formateraTal(serverTot)} strider (${dagData.length} aktiva krigare)` +
+    kvBlock +
     RAPPORT_FOTNOT;
 }
