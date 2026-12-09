@@ -72,6 +72,16 @@
         </div>
       </div>
       <div id="authStatusMsg" style="margin-top:8px; font-size:0.85rem; color:#94a3b8;"></div>
+      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #1e293b;">
+       <h3 style="margin:0 0 8px; font-size:0.95rem;">🏙️ Min stad</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+         <select id="stadByggnadVal" style="flex:2; min-width:180px;"></select>
+          <input type="number" id="stadAntalInput" value="1" min="1" max="200" style="width:72px;">
+          <button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>
+        </div>
+      <div id="stadLista" style="margin-top:8px;"></div>
+        </div>
+
     </div>
     <div class="panel">
       <div class="row" style="display:flex; flex-wrap:wrap; gap:10px;">
@@ -225,6 +235,7 @@
   <script src="js/buildings.js?v=54"></script>
   <script src="js/api.js?v=59"></script>
   <script src="js/auth.js?v=59"></script>
+  <script src="js/city.js?v=61"></script>
   <script src="js/app.js?v=54"></script>
 </body>
 </html>
