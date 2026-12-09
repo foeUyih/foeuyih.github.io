@@ -126,7 +126,7 @@ function ritaAuthStatus() {
     inl.style.display = "none";
     return;
   }
-
+ 
   const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Konto";
   btn.textContent = `👤 ${namn}`;
   ut.style.display = "none";
@@ -134,6 +134,7 @@ function ritaAuthStatus() {
   document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
   document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
   document.getElementById("profilEraInput").value = aktivProfil?.vald_era || "";
+  if (typeof laddaMinStad === "function") laddaMinStad();
 }
 
 async function hanteraSkickaMagicLink() {
