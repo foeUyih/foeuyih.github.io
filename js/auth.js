@@ -102,3 +102,70 @@ async function initAuth() {
   }
   if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
+function vaxlaAuthPanel() {
+  const el = document.getElementById("panelAuth");
+  if (!el) return;
+  const skaVisas = el.style.display === "none";
+  ["panelHjalp", "panelOm"].forEach(id => {
+    const p = document.getElementById(id);
+    if (p) p.style.display = "none";
+  });
+  el.style.display = skaVisas ? "block" : "none";
+  if (skaVisas) ritaAuthStatus();
+}
+
+function ritaAuthStatus() {
+  const btn = document.getElementById("authHeaderBtn");
+  const ut = document.getElementById("authUtloggad");
+  const inl = document.getElementById("authInloggad");
+  if (!btn || !ut || !inl) return;
+
+  if (!aktivAnvandare) {
+    btn.textContent = "👤 Logga in";
+    ut.style.display = "flex";
+    inl.style.display = "none";
+    return;
+  }
+
+  const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Konto";
+  btn.textContent = `👤 ${namn}`;
+  ut.style.display = "none";
+  inl.style.display = "block";
+  document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
+  document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
+  document.getElementById("profilEraInput").value = aktivProfil?.vald_era || "";
+}
+
+async function hanteraSkickaMagicLink() {
+  const msg = document.getElementById("authStatusMsg");
+  const epost = document.getElementById("authEpostInput")?.value || "";
+  msg.textContent = "Skickar länk...";
+  try {
+    await skickaMagicLink(epost);
+    msg.textContent = "Kolla inkorgen (och skräppost) och klicka på länken.";
+  } catch (fel) {
+    msg.textContent = `Fel: ${fel.message}`;
+  }
+}
+
+async function sparaAnvandarProfil() {
+  if (!aktivAnvandare) return;
+  const msg = document.getElementById("authStatusMsg");
+  msg.textContent = "Sparar...";
+  try {
+    const rad = {
+      user_id: aktivAnvandare.id,
+      visningsnamn: document.getElementById("profilNamnInput").value.trim().slice(0, 30) || "Spelare",
+      vald_varld: document.getElementById("profilVarldVal").value || "se5",
+      vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben"
+    };
+    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
+    aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
+    ritaAuthStatus();
+    msg.textContent = "Profil sparad.";
+  } catch (fel) {
+    msg.textContent = `Fel: ${fel.message}`;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", initAuth);
