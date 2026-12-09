@@ -22,7 +22,7 @@ async function laddaMinStad() {
   try {
     const [byggnader, stad] = await Promise.all([
       hamtaByggnaderForStad(),
-      supabaseGet(`user_stad?user_id=eq.${aktivAnvandare.id}&select=id,byggnad_id,antal,egen_anteckning&order=id.asc`)
+      supabaseGet(`vy_user_stad_analys?user_id=eq.${aktivAnvandare.id}&select=*&order=eff_per_ruta.asc.nullslast,namn.asc`)
     ]);
 
     valEl.innerHTML = byggnader.map(b => {
@@ -46,15 +46,36 @@ function ritaMinStad() {
     return;
   }
 
-  const namnKarta = new Map(stadByggnadLista.map(b => [b.id, b.era ? `${b.namn} (${b.era})` : b.namn]));
-  listaEl.innerHTML = stadRader.map(r => {
-    const namn = namnKarta.get(r.byggnad_id) || `#${r.byggnad_id}`;
+  const totYta = stadRader.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
+  const totFp = stadRader.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
+  const viktadEff = stadRader.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
+  const snittEff = totYta > 0 ? (viktadEff / totYta) : 0;
+  const totIsf = stadRader.reduce((s, r) => s + (Number(r.isf_bidrag) || 0), 0);
+  const totKv = stadRader.reduce((s, r) => s + (Number(r.kvantum_bidrag) || 0), 0);
+
+  const svagaste = stadRader.slice(0, 3)
+    .map(r => `${escapeHtml(r.namn)} (${Number(r.eff_per_ruta || 0).toFixed(1)}/r)`)
+    .join(", ");
+
+  const summering = `
+    <div style="font-size:0.82rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:8px 10px; border-radius:6px; border:1px solid #1e293b; margin-bottom:8px;">
+      Yta: <b>${totYta.toFixed(1)}</b> • Snitt Eff/r: <b>${snittEff.toFixed(1)}</b> • FP: <b>${Math.round(totFp)}</b><br>
+      ISF-summa: <b>${Math.round(totIsf)}</b> • Kvantum-summa: <b>${Math.round(totKv)}</b><br>
+      Byt ut först (lägst Eff/r): ${svagaste}
+    </div>`;
+
+  const raderHtml = stadRader.map(r => {
+    const eraTag = r.era ? ` (${r.era})` : "";
+    const eff = Number(r.eff_per_ruta || 0).toFixed(1);
+    const yta = Number(r.total_yta || 0).toFixed(1);
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid #1e293b;">
-        <span><b>${r.antal}×</b> ${escapeHtml(namn)}</span>
+        <span><b>${r.antal}×</b> ${escapeHtml(r.namn + eraTag)} <span style="color:#94a3b8; font-size:0.82rem;">• ${eff}/r • ${yta} rutor</span></span>
         <button type="button" class="btn-mini" onclick="taBortStadByggnad(${r.id})">✖</button>
       </div>`;
   }).join("");
+
+  listaEl.innerHTML = summering + raderHtml;
 }
 
 async function laggTillStadByggnad() {
