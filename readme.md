@@ -46,6 +46,26 @@ En modulär fullstack-plattform byggd i ren **HTML5, CSS3 och modern JavaScript 
 * **Sverige-fokus på råstrider, globalt fokus på Byggnadsanalys & Min Stadsprofil:** Stridsstatistiken hålls fokuserad på `SE1`–`SE5` för maximal snabbhet, medan byggnadsverktygen översätts till engelska och kompletteras med Beta-värden.
 
 ```text
+
+## Nuläge (december 2026)
+
+### På plats
+- Stridsstatistik för SE1–SE5 samt Världskampen.
+- Stridsindex låst till `((totStrider / aktivaDagar) / 100) * median((strider / points) * 100000)` + rullande 3-dagarsläge.
+- Kvantum (`kvantum_logg`, 10 QI = 1 strid) inbakat i Imperier, Duellen, Höjdpunkter och Serverpuls.
+- 3NF-grund (`spel`, `lander`, `spelar_varldar`, `user_profiler`, `user_stad`) och `vy_spelare_sasong` kopplad mot `spelar_varldar`.
+- Magic Link-inloggning (`js/api.js`, `js/auth.js`) och enkel stadslista (`js/city.js`, `vy_user_stad_analys`).
+
+### Medvetet parkerat
+- `refresh_token`, startvärld från `vald_varld` och att `vaxlaToppPanel()` stänger `#panelAuth`.
+- Ombyggnad av `byggnader` (era-tabell, MB-nivåer, mallar) tills målbilden är tydligare.
+- Community-inmatning, moderering, gästspärr, engelska och fler spel.
+
+### Beslut att inte riva upp i onödan
+- Rör inte formeln i `js/reports/stridsindex.js`.
+- `qi_points` är ackumulerad omgångsställning (läs senaste datum `<= tillDatum`); `points_change` är dagsökning.
+- `byggnader.namn` hålls rent från parenteser; `era` bor i egen kolumn.
+
   ┌─────────────────────────┐       ┌─────────────────────────┐
   │        🎮 spel          │       │       🌍 lander         │
   │ 🔑 id ('foe','roc',...) │       │ 🔑 id ('se','en','beta')│
