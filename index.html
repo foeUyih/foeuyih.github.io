@@ -21,6 +21,7 @@
         </div>
       </div>
       <div class="header-actions" style="display:flex; gap:8px; margin-left:auto; flex-shrink:0;">
+        <button type="button" id="authHeaderBtn" class="btn-mini" onclick="vaxlaAuthPanel()">👤 Logga in</button>
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelHjalp')">❓ Så funkar det</button>
         <button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">ℹ️ Om</button>
       </div>
@@ -35,7 +36,43 @@
       <div class="imp-header"><h2 class="info-rubrik" style="margin:0; color:var(--accent-secondary);">ℹ️ Om FoE Stridsstatistik</h2><button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">✖ Stäng</button></div>
       <div id="panelOmInnehall" style="margin-top:10px;">Laddar...</div>
     </div>
-
+    <div id="panelAuth" class="panel sektion-avstand" style="display:none; border-color:var(--accent-primary);">
+      <div class="imp-header">
+        <h2 class="info-rubrik" style="margin:0; color:var(--accent-primary);">👤 Konto &amp; Profil</h2>
+        <button type="button" class="btn-mini" onclick="vaxlaAuthPanel()">✖ Stäng</button>
+      </div>
+      <div id="authUtloggad" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="email" id="authEpostInput" placeholder="din@epost.se" style="flex:1; min-width:200px;">
+        <button type="button" class="btn-mini" onclick="hanteraSkickaMagicLink()">✉️ Skicka inloggningslänk</button>
+      </div>
+      <div id="authInloggad" style="margin-top:10px; display:none;">
+        <div class="row" style="display:flex; gap:10px; flex-wrap:wrap;">
+          <div style="flex:1.2; min-width:160px;">
+            <label for="profilNamnInput">Visningsnamn:</label>
+            <input type="text" id="profilNamnInput" maxlength="30" style="width:100%;">
+          </div>
+          <div style="flex:1; min-width:130px;">
+            <label for="profilVarldVal">Standardvärld:</label>
+            <select id="profilVarldVal" style="width:100%;">
+              <option value="se1">SE1</option>
+              <option value="se2">SE2</option>
+              <option value="se3">SE3</option>
+              <option value="se4">SE4</option>
+              <option value="se5">SE5</option>
+            </select>
+          </div>
+          <div style="flex:1.2; min-width:160px;">
+            <label for="profilEraInput">Tidsålder (era):</label>
+            <input type="text" id="profilEraInput" placeholder="T.ex. Rymdhubben" style="width:100%;">
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-mini" onclick="sparaAnvandarProfil()">💾 Spara profil</button>
+          <button type="button" class="btn-mini" onclick="loggaUtAnvandare()">🚪 Logga ut</button>
+        </div>
+      </div>
+      <div id="authStatusMsg" style="margin-top:8px; font-size:0.85rem; color:#94a3b8;"></div>
+    </div>
     <div class="panel">
       <div class="row" style="display:flex; flex-wrap:wrap; gap:10px;">
         <div style="flex:1.2; min-width:145px;"><label for="varldVal">Värld:</label><select id="varldVal" onchange="bytVarld()" style="width:100%;"><option value="se5" selected>SE5 – East-Nagach</option><option value="se1">SE1 – Arvahall</option><option value="se2">SE2 – Brisgard</option><option value="se3">SE3 – Cirgard</option><option value="se4">SE4 – Dinegu</option><option value="kamp">🌍 Världskampen (SE1–SE5)</option></select></div>
