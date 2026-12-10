@@ -86,7 +86,9 @@ function bytAdminFlik(flik, btn) {
   ["sasonger", "byggnader", "chatt", "import"].forEach(id => {
     document.getElementById("adm-" + id).style.display = (id === flik) ? "block" : "none";
   });
+  if (flik === "byggnader") laddaAdminByggnader();
 }
+
 
 // --- SÄSONGER ---
 async function laddaAdminSasonger() {
