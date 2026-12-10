@@ -143,15 +143,56 @@ function raknaByggnadPreview() {
     `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
 }
 
+let adminByggnader = [];
+
 async function laddaAdminByggnader() {
   const box = document.getElementById("byggnadListaAdmin");
+  const dl = document.getElementById("bygNamnLista");
   try {
-    const data = await supabaseFetch("/rest/v1/vy_byggnader?select=*&order=eff_per_ruta.desc&limit=25");
-    box.innerHTML = data.map(b => `<div class="imp-rad"><span><b>${b.namn}</b> (${b.era})</span><span>Eff/r: <b>${b.eff_per_ruta}</b> • ISF: ${b.er_isf_tot} • Kv: ${b.er_kvantum_tot}</span></div>`).join("") || "Inga byggnader ännu.";
+    const data = await supabaseFetch("/rest/v1/byggnader?select=*&order=namn.asc");
+    adminByggnader = Array.isArray(data) ? data : [];
+
+    if (dl) {
+      const unikaNamn = [...new Set(adminByggnader.map(b => b.namn))];
+      dl.innerHTML = unikaNamn.map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
+    }
+
+    box.innerHTML = adminByggnader.map(b => `
+      <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span><b>${b.namn}</b> (${b.era})</span>
+        <button type="button" class="btn-mini" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
+      </div>
+    `).join("") || "Inga byggnader ännu.";
   } catch (err) {
     box.textContent = `Fel: ${err.message}`;
   }
 }
+
+function redigeraAdminByggnad(id) {
+  const b = adminByggnader.find(x => x.id === id);
+  if (!b) return;
+  const set = (elId, val) => {
+    const el = document.getElementById(elId);
+    if (el) el.value = val ?? 0;
+  };
+
+  set("bygNamn", b.namn || "");
+  set("bygEra", b.era || "Rymdhubben");
+  set("bygStorlek", b.storlek);
+  set("bygVag", b.vag);
+  set("bygFp", b.fp);
+  set("bygSkattis", b.skattis);
+  set("rAttStad", b.rod_att_stad);   set("rAttIsf", b.rod_att_isf);   set("rAttIe", b.rod_att_ie);
+  set("rForStad", b.rod_forsv_stad); set("rForIsf", b.rod_forsv_isf); set("rForIe", b.rod_forsv_ie);
+  set("bAttStad", b.bla_att_stad);   set("bAttIsf", b.bla_att_isf);   set("bAttIe", b.bla_att_ie);
+  set("bForStad", b.bla_forsv_stad); set("bForIsf", b.bla_forsv_isf); set("bForIe", b.bla_forsv_ie);
+  set("kvRodAtt", b.kvantum_rod_att); set("kvRodFor", b.kvantum_rod_forsv);
+  set("kvBlaAtt", b.kvantum_bla_att); set("kvBlaFor", b.kvantum_bla_forsv);
+
+  raknaByggnadPreview();
+  document.getElementById("bygNamn")?.focus();
+}
+
 
 async function sparaByggnad(e) {
   e.preventDefault();
