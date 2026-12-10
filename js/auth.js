@@ -1,5 +1,6 @@
 const AUTH_TOKEN_KEY = "foe_auth_token";
 const AUTH_USER_KEY = "foe_auth_user";
+const AUTH_REFRESH_KEY = "foe_auth_refresh";
 
 let aktivAnvandare = null;
 let aktivProfil = null;
@@ -8,9 +9,14 @@ function hamtaAuthRedirectUrl() {
   return `${location.origin}${location.pathname}`;
 }
 
-function sparaSession(token, user) {
+function sparaSession(token, user, refreshToken) {
   if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
   else localStorage.removeItem(AUTH_TOKEN_KEY);
+
+  if (refreshToken !== undefined) {
+    if (refreshToken) localStorage.setItem(AUTH_REFRESH_KEY, refreshToken);
+    else localStorage.removeItem(AUTH_REFRESH_KEY);
+  }
 
   if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
   else localStorage.removeItem(AUTH_USER_KEY);
@@ -43,24 +49,55 @@ async function lasSessionFranUrl() {
 
   const params = new URLSearchParams(hash);
   const token = params.get("access_token");
+  const refresh = params.get("refresh_token");
   if (!token) return false;
 
   localStorage.setItem(AUTH_TOKEN_KEY, token);
+  if (refresh) localStorage.setItem(AUTH_REFRESH_KEY, refresh);
   history.replaceState(null, "", `${location.pathname}${location.search}`);
   return true;
 }
 
+async function fornyaSession() {
+  const refresh = localStorage.getItem(AUTH_REFRESH_KEY);
+  if (!refresh) return null;
+
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refresh })
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  if (!data.access_token) return null;
+
+  sparaSession(data.access_token, data.user || aktivAnvandare, data.refresh_token || refresh);
+  return data.access_token;
+}
+
 async function hamtaInloggadAnvandare() {
-  const token = localStorage.getItem(AUTH_TOKEN_KEY);
+  let token = localStorage.getItem(AUTH_TOKEN_KEY);
   if (!token) return null;
 
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+  let res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
     headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
   });
   if (!res.ok) {
-    sparaSession(null, null);
-    aktivProfil = null;
-    return null;
+    token = await fornyaSession();
+    if (!token) {
+      sparaSession(null, null, null);
+      aktivProfil = null;
+      return null;
+    }
+    res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      sparaSession(null, null, null);
+      aktivProfil = null;
+      return null;
+    }
   }
   const user = await res.json();
   sparaSession(token, user);
@@ -75,21 +112,24 @@ async function synkaAnvandarProfil() {
   const rader = await supabaseGet(`user_profiler?user_id=eq.${aktivAnvandare.id}&select=*`);
   if (rader && rader.length > 0) {
     aktivProfil = rader[0];
-    return aktivProfil;
+  } else {
+    const standardNamn = (aktivAnvandare.email || "Spelare").split("@")[0].slice(0, 30);
+    const skapad = await supabaseUpsert("user_profiler", "user_id", [{
+      user_id: aktivAnvandare.id,
+      visningsnamn: standardNamn,
+      vald_varld: typeof hamtaValdVarld === "function" && hamtaValdVarld() !== "kamp" ? hamtaValdVarld() : "se5"
+    }]);
+    aktivProfil = Array.isArray(skapad) ? skapad[0] : skapad;
   }
 
-  const standardNamn = (aktivAnvandare.email || "Spelare").split("@")[0].slice(0, 30);
-  const skapad = await supabaseUpsert("user_profiler", "user_id", [{
-    user_id: aktivAnvandare.id,
-    visningsnamn: standardNamn,
-    vald_varld: typeof hamtaValdVarld === "function" && hamtaValdVarld() !== "kamp" ? hamtaValdVarld() : "se5"
-  }]);
-  aktivProfil = Array.isArray(skapad) ? skapad[0] : skapad;
+  if (aktivProfil?.vald_varld && localStorage.getItem("foe_vald_varld") !== "kamp") {
+    localStorage.setItem("foe_vald_varld", aktivProfil.vald_varld);
+  }
   return aktivProfil;
 }
 
 function loggaUtAnvandare() {
-  sparaSession(null, null);
+  sparaSession(null, null, null);
   aktivProfil = null;
   if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
@@ -102,6 +142,7 @@ async function initAuth() {
   }
   if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
+
 function vaxlaAuthPanel() {
   const el = document.getElementById("panelAuth");
   if (!el) return;
@@ -126,7 +167,7 @@ function ritaAuthStatus() {
     inl.style.display = "none";
     return;
   }
- 
+
   const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Konto";
   btn.textContent = `👤 ${namn}`;
   ut.style.display = "none";
@@ -162,6 +203,7 @@ async function sparaAnvandarProfil() {
     };
     const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
     aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
+    localStorage.setItem("foe_vald_varld", rad.vald_varld);
     ritaAuthStatus();
     msg.textContent = "Profil sparad.";
   } catch (fel) {
@@ -170,3 +212,4 @@ async function sparaAnvandarProfil() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
