@@ -160,11 +160,12 @@ async function laddaAdminByggnader() {
     }
 
     box.innerHTML = adminByggnader.map(b => `
-      <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <span><b>${b.namn}</b> (${b.era})</span>
-        <button type="button" class="btn-mini" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
+      <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
+        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${b.namn}</b> (${b.era})</span>
+        <button type="button" class="btn-mini" style="width:auto; flex-shrink:0;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
       </div>
     `).join("") || "Inga byggnader ännu.";
+
   } catch (err) {
     box.textContent = `Fel: ${err.message}`;
   }
