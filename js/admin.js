@@ -220,7 +220,7 @@ async function sparaByggnad(e) {
     }, session?.access_token);
     e.target.reset();
     raknaByggnadPreview();
-    laddaAdminByggnader();
+    //laddaAdminByggnader();
   } catch (err) {
     alert("Fel vid sparande: " + err.message);
   }
