@@ -261,5 +261,13 @@ else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resul
 else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
 document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
 }
-window.addEventListener("DOMContentLoaded", laddaData);
+window.addEventListener("DOMContentLoaded", () => {
+  const varldEl = document.getElementById("varldVal");
+  const sparad = localStorage.getItem("foe_vald_varld");
+  if (varldEl && sparad && [...varldEl.options].some(o => o.value === sparad)) {
+    varldEl.value = sparad;
+  }
+  laddaData();
+});
+
 // SLUT PÅ APP.JS
