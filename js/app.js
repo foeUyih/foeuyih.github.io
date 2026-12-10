@@ -170,6 +170,8 @@ function vaxlaToppPanel(panelId) {
   const skaVisas = el.style.display === "none";
   document.getElementById("panelHjalp").style.display = "none";
   document.getElementById("panelOm").style.display = "none";
+  const authPanel = document.getElementById("panelAuth");
+  if (authPanel) authPanel.style.display = "none";
   if (skaVisas) {
     el.style.display = "block";
     if (panelId === "panelHjalp") {
@@ -179,6 +181,7 @@ function vaxlaToppPanel(panelId) {
     }
   }
 }
+
 
 async function visaGuideSida(sida, btn, malEl) {
   if (btn) {
