@@ -2,6 +2,9 @@ let allaByggnader = [];
 let byggnadSortering = "eff_per_ruta";
 let valdaByggnadIds = [];
 
+const BYGG_REF_ETIKETT =
+  `<p style="margin:0 0 10px;font-size:0.82rem;color:#94a3b8;">Referensvärden: <b>Rymdhubben</b> (uppdaterad 2026-12-10). I andra eror stämmer rangordningen oftast bättre än exakta tal.</p>`;
+
 async function laddaByggnaderVy() {
   const container = document.getElementById("byggnaderListaPublik");
   if (allaByggnader.length === 0) {
@@ -56,7 +59,8 @@ function ritaByggnadDuellBox() {
   }
   const b2 = allaByggnader.find(b => b.id === valdaByggnadIds[1]);
   if (!b1 || !b2) return "";
-  const vinnare = Number(b1.eff_per_ruta) >= Number(b2.eff_per_ruta) ? b1.namn : b2.namn;
+  const kol = byggnadSortering || "eff_per_ruta";
+  const vinnare = (Number(b1[kol]) || 0) >= (Number(b2[kol]) || 0) ? b1.namn : b2.namn;
   return `<div style="background:rgba(56,189,248,0.08);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.84rem;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:var(--accent-secondary);">⚔️ ${b1.namn} vs ${b2.namn}</strong><button type="button" class="btn-mini" onclick="valdaByggnadIds=[];ritaByggnadTabell();">✖ Stäng</button></div><div>📐 Yta: <b>${b1.effektiv_yta}</b> vs <b>${b2.effektiv_yta}</b> • ⚡ Eff/r: <b>${b1.eff_per_ruta}</b> vs <b>${b2.eff_per_ruta}</b> • 🛡️ ISF E/R: <b>${b1.er_isf_tot}</b> vs <b>${b2.er_isf_tot}</b> • 🌀 Kv E/R: <b>${b1.er_kvantum_tot||0}</b> vs <b>${b2.er_kvantum_tot||0}</b> • 📚 FP: <b>${b1.fp||0}</b> vs <b>${b2.fp||0}</b> → 🏆 <b>${vinnare}</b></div></div>`;
 }
 
@@ -70,7 +74,7 @@ function ritaByggnadTabell() {
 
   const duellHtml = ritaByggnadDuellBox();
   if (filtrerade.length === 0) {
-    container.innerHTML = duellHtml + "<p style='color:#94a3b8;'>Inga byggnader i databasen ännu (lägg till via Adminpanelen).</p>";
+    container.innerHTML = BYGG_REF_ETIKETT + duellHtml + "<p style='color:#94a3b8;'>Inga byggnader i databasen ännu (lägg till via Adminpanelen).</p>";
     return;
   }
 
@@ -81,7 +85,7 @@ function ritaByggnadTabell() {
     return `<tr style="border-bottom:1px solid var(--border-subtle);background:${arVald ? "rgba(56,189,248,0.12)" : "transparent"};"><td style="padding:7px 6px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})"></td><td style="padding:7px 6px;color:#94a3b8;">${idx + 1}.</td><td style="padding:7px 6px;"><b>${b.namn}</b><br><span style="font-size:0.75rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span></td><td style="padding:7px 6px;text-align:right;color:#2dd4bf;font-weight:700;">${Number(b.eff_per_ruta).toFixed(1).replace(".", ",")}</td><td style="padding:7px 6px;text-align:right;color:#38bdf8;font-weight:600;">${Number(b.er_isf_tot).toFixed(1).replace(".", ",")}</td><td style="padding:7px 6px;text-align:right;color:#c084fc;font-weight:600;">${Number(b.er_kvantum_tot || 0).toFixed(1).replace(".", ",")}</td><td style="padding:7px 6px;text-align:right;font-size:0.8rem;">🔴 ${isfRod}% / 🔵 ${isfBla}%</td><td style="padding:7px 6px;text-align:right;">${b.fp || 0}</td></tr>`;
   }).join("");
 
-  container.innerHTML = `${duellHtml}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;text-align:left;"><th style="padding:7px 6px;width:28px;">⚔️</th><th style="padding:7px 6px;">#</th><th style="padding:7px 6px;">Byggnad</th><th style="padding:7px 6px;text-align:right;">Eff/ruta</th><th style="padding:7px 6px;text-align:right;">ISF E/R</th><th style="padding:7px 6px;text-align:right;">Kv E/R</th><th style="padding:7px 6px;text-align:right;">ISF Attack</th><th style="padding:7px 6px;text-align:right;">FP</th></tr></thead><tbody>${rader}</tbody></table></div>`;
+  container.innerHTML = `${BYGG_REF_ETIKETT}${duellHtml}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.85rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;text-align:left;"><th style="padding:7px 6px;width:28px;">⚔️</th><th style="padding:7px 6px;">#</th><th style="padding:7px 6px;">Byggnad</th><th style="padding:7px 6px;text-align:right;">Eff/ruta</th><th style="padding:7px 6px;text-align:right;">ISF E/R</th><th style="padding:7px 6px;text-align:right;">Kv E/R</th><th style="padding:7px 6px;text-align:right;">ISF Attack</th><th style="padding:7px 6px;text-align:right;">FP</th></tr></thead><tbody>${rader}</tbody></table></div>`;
 }
 
 function fyllByggDuellMenyer() {
@@ -99,6 +103,31 @@ function fyllByggDuellMenyer() {
   if (allaByggnader.length > 1) sel2.selectedIndex = 1;
   ritaFristaendeByggDuell();
 }
+function ritaFristaendeByggDuell() {
+  const resEl = document.getElementById("byggDuellResultat");
+  const b1 = allaByggnader.find(b => b.id === Number(document.getElementById("byggDuellVal1")?.value));
+  const b2 = allaByggnader.find(b => b.id === Number(document.getElementById("byggDuellVal2")?.value));
+  if (!b1 || !b2 || !resEl) return;
+
+  const sumIsf = (b, f) => (Number(b[f+"_att_stad"])||0)+(Number(b[f+"_att_isf"])||0)+(Number(b[f+"_forsv_stad"])||0)+(Number(b[f+"_forsv_isf"])||0);
+  const sumKv = (b, f) => (Number(b["kvantum_"+f+"_att"])||0)+(Number(b["kvantum_"+f+"_forsv"])||0);
+  const vinnare = Number(b1.eff_per_ruta) >= Number(b2.eff_per_ruta) ? b1.namn : b2.namn;
+
+  const rader = [
+    ["📐 Effektiv yta", `<b>${b1.effektiv_yta}</b> rutor (${b1.vag?"Väg":"Väglös"})`, `<b>${b2.effektiv_yta}</b> rutor (${b2.vag?"Väg":"Väglös"})`],
+    ["⚡ Total Eff/ruta", `<span style="color:#2dd4bf;font-weight:700;">${b1.eff_per_ruta}</span>`, `<span style="color:#38bdf8;font-weight:700;">${b2.eff_per_ruta}</span>`],
+    ["🛡️ ISF Eff/ruta", `<b>${b1.er_isf_tot}</b>`, `<b>${b2.er_isf_tot}</b>`],
+    ["🌀 Kvantum Eff/ruta", `<span style="color:#c084fc;font-weight:700;">${b1.er_kvantum_tot||0}</span>`, `<span style="color:#c084fc;font-weight:700;">${b2.er_kvantum_tot||0}</span>`],
+    ["🔴 Röd ISF (Att+Försv)", `${sumIsf(b1,"rod")}%`, `${sumIsf(b2,"rod")}%`],
+    ["🔵 Blå ISF (Att+Försv)", `${sumIsf(b1,"bla")}%`, `${sumIsf(b2,"bla")}%`],
+    ["🌀 Kvantum 🔴 / 🔵", `🔴 ${sumKv(b1,"rod")}% / 🔵 ${sumKv(b1,"bla")}%`, `🔴 ${sumKv(b2,"rod")}% / 🔵 ${sumKv(b2,"bla")}%`],
+    ["📚 FP / dygn", `<b>${b1.fp||0}</b>`, `<b>${b2.fp||0}</b>`],
+    ["🏛️ Skattisvaror", `${b1.skattis||0}`, `${b2.skattis||0}`]
+  ].map(([e, v1, v2]) => `<tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">${e}</td><td style="padding:8px;text-align:right;">${v1}</td><td style="padding:8px;text-align:right;">${v2}</td></tr>`).join("");
+
+  resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
+}
+
 
 function ritaFristaendeByggDuell() {
   const resEl = document.getElementById("byggDuellResultat");
