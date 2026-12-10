@@ -160,7 +160,6 @@ async function sparaByggnad(e) {
   const rad = {
     namn: document.getElementById("bygNamn").value.trim(),
     era: document.getElementById("bygEra").value
-document.getElementById("bygEra").value,
     storlek: n("bygStorlek"),
     vag: n("bygVag"),
     fp: n("bygFp"),
