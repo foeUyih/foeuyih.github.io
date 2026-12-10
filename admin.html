@@ -83,7 +83,8 @@
             <button type="submit">➕ Spara säsong</button>
           </div>
         </form>
-        <div id="sasongListaAdmin" style="margin-top:18px; font-size:0.86rem; color:#cbd5e1;">Laddar säsonger...</div>
+        <div id="sasongListaAdmin" style="margin-top:18px; font-size:0.86rem; color:#cbd5e1;">Laddar säsonger...
+        </div>
       </div>
 
       <!-- FLIK 2: BYGGNADER -->
@@ -93,7 +94,8 @@
           <div class="row">
             <div style="flex:1.5; min-width:180px;">
               <label for="bygNamn">Byggnadsnamn & Nivå:</label>
-              <input type="text" id="bygNamn" required placeholder="T.ex. Torn av utmärkelse nv 2" style="width:100%;">
+              <input type="text" id="bygNamn" list="bygNamnLista" required style="width:100%;">
+              <datalist id="bygNamnLista"></datalist>
             </div>
             <div style="flex:1.2; min-width:150px;">
               <label for="bygEra">Tidsålder (Era):</label>
@@ -185,8 +187,8 @@
             <button type="button" onclick="importeraByggnaderBulk()">🚀 Importera byggnader till Supabase</button>
           </div>
         </div>
+          <div id="byggnadListaAdmin" style="max-height:320px; overflow-y:auto;"></div>
 
-        <div id="byggnadListaAdmin" style="margin-top:18px; font-size:0.85rem; color:#cbd5e1;"></div>
       </div>
 
       <!-- FLIK 3: CHATTMODERERING -->
