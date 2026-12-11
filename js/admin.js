@@ -151,7 +151,7 @@ async function laddaAdminByggnader() {
   const box = document.getElementById("byggnadListaAdmin");
   const dl = document.getElementById("bygNamnLista");
   try {
-    const data = await supabaseFetch("/rest/v1/byggnader?select=*&order=namn.asc");
+    const data = await supabaseFetch("/rest/v1/byggnader?select=*&order=verifierad.asc,namn.asc");
     adminByggnader = Array.isArray(data) ? data : [];
 
     if (dl) {
@@ -159,17 +159,36 @@ async function laddaAdminByggnader() {
       dl.innerHTML = unikaNamn.map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
     }
 
-    box.innerHTML = adminByggnader.map(b => `
-      <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${b.namn}</b> (${b.era})</span>
-        <div style="display:flex; gap:6px; flex-shrink:0;">
-          <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
-          <button type="button" class="btn-mini" style="width:auto; border-color:#ef4444; color:#fca5a5;" onclick="taBortAdminByggnad(${b.id})">🗑️</button>
-        </div>
-      </div>
-    `).join("") || "Inga byggnader ännu.";
+    box.innerHTML = adminByggnader.map(b => {
+      const varning = b.verifierad === false ? "⚠️ " : "";
+      const godkannBtn = b.verifierad === false
+        ? `<button type="button" class="btn-mini" style="width:auto; border-color:#10b981; color:#6ee7b7;" onclick="godkannAdminByggnad(${b.id})">✅ Godkänn</button>`
+        : "";
+      return `
+        <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
+          <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${varning}<b>${b.namn}</b> (${b.era})</span>
+          <div style="display:flex; gap:6px; flex-shrink:0;">
+            ${godkannBtn}
+            <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
+            <button type="button" class="btn-mini" style="width:auto; border-color:#ef4444; color:#fca5a5;" onclick="taBortAdminByggnad(${b.id})">🗑️</button>
+          </div>
+        </div>`;
+    }).join("") || "Inga byggnader ännu.";
   } catch (err) {
     box.textContent = `Fel: ${err.message}`;
+  }
+}
+
+async function godkannAdminByggnad(id) {
+  const session = hamtaSparadSession();
+  try {
+    await supabaseFetch(`/rest/v1/byggnader?id=eq.${id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ verifierad: true })
+    }, session?.access_token);
+    await laddaAdminByggnader();
+  } catch (err) {
+    alert("Kunde inte godkänna: " + err.message);
   }
 }
 
