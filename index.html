@@ -41,13 +41,12 @@
         <h2 class="info-rubrik" style="margin:0; color:var(--accent-primary);">👤 Konto &amp; Profil</h2>
         <button type="button" class="btn-mini" onclick="vaxlaAuthPanel()">✖ Stäng</button>
       </div>
-      <div id="authUtloggad" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-        <input type="email" id="authEpostInput" placeholder="din@epost.se" style="flex:1; min-width:200px;">
-        <button type="button" class="btn-mini" onclick="hanteraSkickaMagicLink()">✉️ Skicka inloggningslänk</button>
-        <input type="password" id="authLosenInput" placeholder="Lösenord (valfritt)" style="min-width:140px;">
-<button type="button" class="btn-mini" onclick="hanteraLosenordsInloggning()">🔑 Logga in</button>
-
-      </div>
+<form id="authUtloggad" onsubmit="event.preventDefault(); hanteraLosenordsInloggning();" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+  <input type="email" id="authEpostInput" autocomplete="username" placeholder="Din e-postadress" style="flex:1; min-width:180px;">
+  <input type="password" id="authLosenInput" autocomplete="current-password" placeholder="Lösenord (valfritt)" style="min-width:140px;">
+  <button type="submit" class="btn-mini">🔑 Logga in</button>
+  <button type="button" class="btn-mini" onclick="hanteraSkickaMagicLink()">✉️ Skicka inloggningslänk</button>
+</form>
       <div id="authInloggad" style="margin-top:10px; display:none;">
         <div class="row" style="display:flex; gap:10px; flex-wrap:wrap;">
           <div style="flex:1.2; min-width:160px;">
