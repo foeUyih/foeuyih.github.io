@@ -210,6 +210,40 @@ async function sparaAnvandarProfil() {
     msg.textContent = `Fel: ${fel.message}`;
   }
 }
+async function loggaInMedLosenord(epost, losenord) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: String(epost || "").trim().toLowerCase(),
+      password: String(losenord || "")
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
+  }
+  sparaSession(data.access_token, data.user, data.refresh_token);
+  await synkaAnvandarProfil();
+  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+}
+
+async function hanteraLosenordsInloggning() {
+  const msg = document.getElementById("authStatusMsg");
+  const epost = document.getElementById("authEpostInput")?.value || "";
+  const losen = document.getElementById("authLosenInput")?.value || "";
+  if (!epost || !losen) {
+    msg.textContent = "Fyll i både e-post och lösenord.";
+    return;
+  }
+  msg.textContent = "Loggar in...";
+  try {
+    await loggaInMedLosenord(epost, losen);
+    msg.textContent = "Inloggad.";
+  } catch (fel) {
+    msg.textContent = `Fel: ${fel.message}`;
+  }
+}
 
 window.addEventListener("DOMContentLoaded", initAuth);
 
