@@ -152,14 +152,14 @@ async function taBortStadByggnad(radId) {
   await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
   await laddaMinStad();
 }
-function oppnaStadByggnadForm(byggnadId = null) {
+function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   const box = document.getElementById("stadNyByggnadBox");
   if (!box) return;
-  stadRedigerarByggnadId = byggnadId;
   const b = byggnadId ? stadByggnadLista.find(x => x.id === byggnadId) : null;
+  stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
 
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  set("sbNamn", b?.namn || "");
+  set("sbNamn", b ? (somMall ? `${b.namn} (ny nivå)` : b.namn) : "");
   set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
   set("sbStorlek", b?.storlek ?? 16);
   set("sbVag", b?.vag ?? 1);
@@ -173,7 +173,11 @@ function oppnaStadByggnadForm(byggnadId = null) {
   set("sbKvBAtt", b?.kvantum_bla_att ?? 0);  set("sbKvBFor", b?.kvantum_bla_forsv ?? 0);
 
   const rub = document.getElementById("sbFormRubrik");
-  if (rub) rub.textContent = b ? `✏️ Redigera "${b.namn}" (⚠️ overifierad)` : "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
+  if (rub) {
+    if (b && !somMall) rub.textContent = `✏️ Redigera "${b.namn}" (⚠️ overifierad)`;
+    else if (b && somMall) rub.textContent = `📋 Ny variant utifrån "${b.namn}" (ändra namn/nivå & spara)`;
+    else rub.textContent = "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
+  }
   box.style.display = "block";
   document.getElementById("sbNamn")?.focus();
 }
@@ -184,9 +188,20 @@ async function sparaStadEgenByggnad() {
   const namn = (document.getElementById("sbNamn")?.value || "").trim();
   if (!namn) return alert("Ange byggnadsnamn.");
 
+  const era = (document.getElementById("sbEra")?.value || "Rymdhubben").trim();
+  if (!stadRedigerarByggnadId) {
+    const finnsRedan = stadByggnadLista.some(
+      b => (b.namn || "").trim().toLowerCase() === namn.toLowerCase() &&
+           (b.era || "").trim().toLowerCase() === era.toLowerCase()
+    );
+    if (finnsRedan) {
+      return alert(`"${namn}" (${era}) finns redan i katalogen. Ändra namnet (t.ex. lägg till nivå) innan du sparar.`);
+    }
+  }
+
   const payload = {
     namn,
-    era: (document.getElementById("sbEra")?.value || "Rymdhubben").trim(),
+    era,
     storlek: n("sbStorlek") || 1,
     vag: n("sbVag"),
     fp: n("sbFp"),
@@ -208,7 +223,6 @@ async function sparaStadEgenByggnad() {
     } else {
       sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
     }
-
     const rad = Array.isArray(sparad) ? sparad[0] : sparad;
     if (rad?.id && !stadRedigerarByggnadId) {
       await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
@@ -217,6 +231,14 @@ async function sparaStadEgenByggnad() {
         antal: 1
       }]);
     }
+    stadRedigerarByggnadId = null;
+    document.getElementById("stadNyByggnadBox").style.display = "none";
+    await laddaMinStad(true);
+  } catch (fel) {
+    alert("Kunde inte spara byggnad: " + fel.message);
+  }
+}
+
     stadRedigerarByggnadId = null;
     document.getElementById("stadNyByggnadBox").style.display = "none";
     await laddaMinStad(true);
@@ -310,7 +332,6 @@ async function sparaSnabbByggare() {
     alert("Fel vid massparande: " + fel.message);
   }
 }
-
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
@@ -473,7 +494,9 @@ function ritaMinStad() {
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${r.total_fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
       <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${kat?.skattis || 0}</td>
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;">
-        ${kanRedigera ? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(${r.byggnad_id})">✏️</button> ` : ""}
+        ${kanRedigera
+          ? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(${r.byggnad_id}, false)">✏️</button> `
+          : `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(${r.byggnad_id}, true)">📋</button> `}
         <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>
       </td>
     </tr>`;
