@@ -318,8 +318,20 @@ function ritaMinStad() {
   const verktygHtml = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
       <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
+      <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>
       <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
       <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
+    </div>
+    <div id="stadSnabbByggBox" style="display:none;background:rgba(15,23,42,0.85);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <strong style="color:var(--accent-secondary);">⚡ Snabbbyggare (sätt antal för flera byggnader samtidigt)</strong>
+        <button type="button" class="btn-mini" onclick="document.getElementById('stadSnabbByggBox').style.display='none'">✖</button>
+      </div>
+      <input type="text" placeholder="🔍 Filtrera listan..." oninput="ritaSnabbByggLista(this.value)" style="width:100%;margin-bottom:8px;">
+      <div id="stadSnabbByggLista" style="max-height:260px;overflow-y:auto;padding-right:4px;"></div>
+      <div style="margin-top:8px;text-align:right;">
+        <button type="button" class="btn-mini" onclick="sparaSnabbByggare()">💾 Spara ändringar i staden</button>
+      </div>
     </div>
     <div id="stadHjalpBox" style="display:none;margin-bottom:10px;"></div>
     <div id="stadNyByggnadBox" style="display:none;background:rgba(15,23,42,0.85);border:1px solid var(--accent-primary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
@@ -372,7 +384,7 @@ function ritaMinStad() {
     if (typeof va === "string") return faktor * va.localeCompare(vb, "sv");
     return faktor * (va - vb) || a.namn.localeCompare(b.namn, "sv");
   });
-    const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
+  const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
   const totFp = sorterade.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
   const viktadEff = sorterade.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
   const snittEff = totYta > 0 ? (viktadEff / totYta) : 0;
@@ -386,11 +398,8 @@ function ritaMinStad() {
     fp_per_ruta: "FP/r", skattis: "Skattis"
   };
 
-  // Exkludera MB och Bosättning från "Byt ut först"
-  const bytbaraRader = sorterade.filter(r => {
-    const era = (r.era || "").trim().toLowerCase();
-    return era !== "mb" && era !== "bosättning";
-  });
+  // Exkludera endast MB från "Byt ut först" (Bosättningar inkluderas)
+  const bytbaraRader = sorterade.filter(r => (r.era || "").trim().toLowerCase() !== "mb");
 
   let coachHtml = "";
   if (bytbaraRader.length > 0) {
