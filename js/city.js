@@ -194,10 +194,11 @@ async function sparaStadEgenByggnad() {
   try {
     let sparad;
     if (stadRedigerarByggnadId) {
-      sparad = await supabasePatch(`byggnader?id=eq.${stadRedigerarByggnadId}`, payload);
+      sparad = await supabaseUpsert("byggnader", "id", [{ id: stadRedigerarByggnadId, ...payload }]);
     } else {
       sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
     }
+
     const rad = Array.isArray(sparad) ? sparad[0] : sparad;
     if (rad?.id && !stadRedigerarByggnadId) {
       await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
