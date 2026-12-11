@@ -135,6 +135,16 @@ async function laggTillStadByggnad() {
     antal
   }]);
   await laddaMinStad();
+
+  const antalEl = document.getElementById("stadAntalInput");
+  if (antalEl) antalEl.value = 1;
+
+  const sokInput = document.getElementById("stadSokByggnadInput");
+  if (sokInput) {
+    sokInput.value = "";
+    fyllStadByggnadDropdown("");
+    sokInput.focus();
+  }
 }
 
 async function taBortStadByggnad(radId) {
