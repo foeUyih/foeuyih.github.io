@@ -144,8 +144,8 @@ function raknaByggnadPreview() {
   document.getElementById("bygPreview").textContent =
     `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
 }
-
 let adminByggnader = [];
+let redigerarByggnadId = null;
 
 async function laddaAdminByggnader() {
   const box = document.getElementById("byggnadListaAdmin");
@@ -162,10 +162,12 @@ async function laddaAdminByggnader() {
     box.innerHTML = adminByggnader.map(b => `
       <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
         <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"><b>${b.namn}</b> (${b.era})</span>
-        <button type="button" class="btn-mini" style="width:auto; flex-shrink:0;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
+          <button type="button" class="btn-mini" style="width:auto; border-color:#ef4444; color:#fca5a5;" onclick="taBortAdminByggnad(${b.id})">🗑️</button>
+        </div>
       </div>
     `).join("") || "Inga byggnader ännu.";
-
   } catch (err) {
     box.textContent = `Fel: ${err.message}`;
   }
@@ -174,6 +176,7 @@ async function laddaAdminByggnader() {
 function redigeraAdminByggnad(id) {
   const b = adminByggnader.find(x => x.id === id);
   if (!b) return;
+  redigerarByggnadId = id;
   const set = (elId, val) => {
     const el = document.getElementById(elId);
     if (el) el.value = val ?? 0;
@@ -196,6 +199,18 @@ function redigeraAdminByggnad(id) {
   document.getElementById("bygNamn")?.focus();
 }
 
+async function taBortAdminByggnad(id) {
+  const b = adminByggnader.find(x => x.id === id);
+  if (!b || !confirm(`Ta bort "${b.namn}" (${b.era}) permanent?`)) return;
+  const session = hamtaSparadSession();
+  try {
+    await supabaseFetch(`/rest/v1/byggnader?id=eq.${id}`, { method: "DELETE" }, session?.access_token);
+    if (redigerarByggnadId === id) redigerarByggnadId = null;
+    await laddaAdminByggnader();
+  } catch (err) {
+    alert("Kunde inte ta bort: " + err.message);
+  }
+}
 
 async function sparaByggnad(e) {
   e.preventDefault();
@@ -216,18 +231,27 @@ async function sparaByggnad(e) {
     kvantum_bla_att: n("kvBlaAtt"), kvantum_bla_forsv: n("kvBlaFor")
   };
   try {
-    await supabaseFetch("/rest/v1/byggnader?on_conflict=namn,era", {
-      method: "POST",
-      headers: { Prefer: "resolution=merge-duplicates" },
-      body: JSON.stringify(rad)
-    }, session?.access_token);
+    if (redigerarByggnadId) {
+      await supabaseFetch(`/rest/v1/byggnader?id=eq.${redigerarByggnadId}`, {
+        method: "PATCH",
+        body: JSON.stringify(rad)
+      }, session?.access_token);
+    } else {
+      await supabaseFetch("/rest/v1/byggnader?on_conflict=namn,era", {
+        method: "POST",
+        headers: { Prefer: "resolution=merge-duplicates" },
+        body: JSON.stringify(rad)
+      }, session?.access_token);
+    }
+    redigerarByggnadId = null;
     e.target.reset();
     raknaByggnadPreview();
-    laddaAdminByggnader();
+    await laddaAdminByggnader();
   } catch (err) {
     alert("Fel vid sparande: " + err.message);
   }
 }
+
 
 async function importeraByggnaderBulk() {
   const session = hamtaSparadSession();
