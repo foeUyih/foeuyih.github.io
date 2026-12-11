@@ -92,9 +92,16 @@ async function laddaData(tvingaUppdatering = false) {
     ]);
 
     const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum };
-    localStorage.setItem(cacheKey, JSON.stringify(raw));
-    localStorage.setItem(timeKey, String(Date.now()));
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(raw));
+      localStorage.setItem(timeKey, String(Date.now()));
+    } catch {
+      Object.keys(localStorage)
+        .filter(k => k.startsWith("foe_sb_cache_") || k.startsWith("foe_sb_time_"))
+        .forEach(k => localStorage.removeItem(k));
+    }
     appliceraSupabaseData(raw, arKamp);
+
 
     const nuTid = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
     statusEl.style.color = "#10b981";
