@@ -214,6 +214,24 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+async function vaxlaStadHjalp() {
+  const box = document.getElementById("stadHjalpBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  box.style.display = skaVisas ? "block" : "none";
+  if (skaVisas && !box.dataset.laddad) {
+    box.innerHTML = "<p style='color:#94a3b8;margin:0;'>Laddar guide...</p>";
+    try {
+      const res = await fetch(`pages/byggnader-info.html?v=${Date.now()}`);
+      if (!res.ok) throw new Error();
+      box.innerHTML = await res.text();
+      box.dataset.laddad = "1";
+    } catch {
+      box.innerHTML = "<p style='color:#ef4444;margin:0;'>Kunde inte ladda pages/byggnader-info.html.</p>";
+    }
+  }
+}
+
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
@@ -222,7 +240,9 @@ function ritaMinStad() {
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
       <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
       <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
+      <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
     </div>
+    <div id="stadHjalpBox" style="display:none;margin-bottom:10px;"></div>
     <div id="stadNyByggnadBox" style="display:none;background:rgba(15,23,42,0.85);border:1px solid var(--accent-primary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong id="sbFormRubrik" style="color:var(--accent-primary);">➕ Föreslå ny byggnad</strong>
