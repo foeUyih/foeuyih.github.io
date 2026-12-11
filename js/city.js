@@ -293,7 +293,7 @@ function ritaMinStad() {
     if (typeof va === "string") return faktor * va.localeCompare(vb, "sv");
     return faktor * (va - vb) || a.namn.localeCompare(b.namn, "sv");
   });
-  const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
+    const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
   const totFp = sorterade.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
   const viktadEff = sorterade.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
   const snittEff = totYta > 0 ? (viktadEff / totYta) : 0;
@@ -306,24 +306,44 @@ function ritaMinStad() {
     isf_bla: "ISF Blå", kv_rod: "QI Röd", kv_bla: "QI Blå",
     fp_per_ruta: "FP/r", skattis: "Skattis"
   };
-  const coachSorterade = [...sorterade].sort((a, b) =>
-    hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) -
-    hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol)
-  );
-  const svagaste = coachSorterade.slice(0, 3).map(r => {
-    const v = hamtaStadSortVarde(r, katKarta.get(r.byggnad_id), coachKol);
-    return `${escapeHtml(r.namn)} (${Number(v).toFixed(1).replace(".", ",")})`;
-  }).join(", ");
 
-  const minVarde = hamtaStadSortVarde(coachSorterade[0], katKarta.get(coachSorterade[0].byggnad_id), coachKol);
-  const agdaIds = new Set(sorterade.map(r => r.byggnad_id));
-  const forslag = stadByggnadLista
-    .filter(b => b.era === "Rymdhubben" && !agdaIds.has(b.id) && hamtaStadSortVarde(b, b, coachKol) > minVarde)
-    .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, b, coachKol))
-    .slice(0, 3);
-  const forslagText = forslag.length > 0
-    ? forslag.map(b => `${escapeHtml(b.namn)} (${Number(hamtaStadSortVarde(b, b, coachKol)).toFixed(1).replace(".", ",")})`).join(", ")
-    : "Inga starkare i Rymdhubben";
+  // Exkludera MB och Bosättning från "Byt ut först"
+  const bytbaraRader = sorterade.filter(r => {
+    const era = (r.era || "").trim().toLowerCase();
+    return era !== "mb" && era !== "bosättning";
+  });
+
+  let coachHtml = "";
+  if (bytbaraRader.length > 0) {
+    const coachSorterade = [...bytbaraRader].sort((a, b) =>
+      hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) -
+      hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol)
+    );
+    const svagaste = coachSorterade.slice(0, 3).map(r => {
+      const v = hamtaStadSortVarde(r, katKarta.get(r.byggnad_id), coachKol);
+      return `${escapeHtml(r.namn)} (${Number(v).toFixed(1).replace(".", ",")})`;
+    }).join(", ");
+
+    const minVarde = hamtaStadSortVarde(coachSorterade[0], katKarta.get(coachSorterade[0].byggnad_id), coachKol);
+    const agdaIds = new Set(sorterade.map(r => r.byggnad_id));
+    const agdaNamn = new Set(sorterade.map(r => (r.namn || "").trim().toLowerCase()));
+
+    const forslag = stadByggnadLista
+      .filter(b =>
+        b.era === "Rymdhubben" &&
+        !agdaIds.has(b.id) &&
+        !agdaNamn.has((b.namn || "").trim().toLowerCase()) &&
+        hamtaStadSortVarde(b, b, coachKol) > minVarde
+      )
+      .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, b, coachKol))
+      .slice(0, 3);
+
+    const forslagText = forslag.length > 0
+      ? forslag.map(b => `${escapeHtml(b.namn)} (${Number(hamtaStadSortVarde(b, b, coachKol)).toFixed(1).replace(".", ",")})`).join(", ")
+      : "Inga starkare saknade i Rymdhubben";
+
+    coachHtml = `<br>Byt ut först (${coachEtiketter[coachKol] || "Eff/r"}): ${svagaste}<br>Bästa saknade i Rymdhubben: ${forslagText}`;
+  }
 
   const th = (kol, etikett, align = "right") => {
     const aktiv = stadSortering === kol;
@@ -334,9 +354,7 @@ function ritaMinStad() {
 
   const summering = `
     <div style="font-size:0.81rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:8px 10px; border-radius:6px; border:1px solid #1e293b; margin-bottom:8px;">
-      Yta: <b>${totYta.toFixed(1).replace(".", ",")}</b> • Snitt Eff/r: <b>${snittEff.toFixed(1).replace(".", ",")}</b> • FP: <b>${Math.round(totFp)}</b> • ISF-summa: <b>${Math.round(totIsf)}</b> • QI-summa: <b>${Math.round(totKv)}</b><br>
-      Byt ut först (${coachEtiketter[coachKol] || "Eff/r"}): ${svagaste}<br>
-      Slår svagaste (Rymdhubben): ${forslagText}
+      Yta: <b>${totYta.toFixed(1).replace(".", ",")}</b> • Snitt Eff/r: <b>${snittEff.toFixed(1).replace(".", ",")}</b> • FP: <b>${Math.round(totFp)}</b> • ISF-summa: <b>${Math.round(totIsf)}</b> • QI-summa: <b>${Math.round(totKv)}</b>${coachHtml}
     </div>`;
 
   const raderHtml = sorterade.map(r => {
@@ -391,4 +409,3 @@ function ritaMinStad() {
     <tbody>${raderHtml}</tbody>
   </table></div>`;
 }
-
