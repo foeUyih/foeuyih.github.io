@@ -3,8 +3,30 @@ let byggnadSortering = "eff_per_ruta";
 let byggnadSortRiktning = "desc";
 let valdaByggnadIds = [];
 
-const BYGG_REF_ETIKETT =
-  `<p style="margin:0 0 10px;font-size:0.82rem;color:#94a3b8;">Referensvärden: <b>Rymdhubben</b> (uppdaterad 2026-12-10). Klicka på en kolumnrubrik för att sortera (Att / Försv). I andra eror stämmer rangordningen oftast bättre än exakta tal.</p>`;
+const BYGG_REF_ETIKETT = `
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(45,212,191,0.07); border:1px solid rgba(45,212,191,0.25); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:0.82rem; color:#cbd5e1;">
+    <span>🚀 <b>Byggnadsanalys &amp; Min stad:</b> Jämför effektivitet per ruta (referens: <b>Rymdhubben</b>, uppdaterad 2026-12-10). Logga in för att bygga <b>Min stad</b> och se vad som bör bytas ut först!</span>
+    <button type="button" class="btn-mini" style="white-space:nowrap;" onclick="vaxlaByggnadHjalp()">❓ Hjälp &amp; Mål</button>
+  </div>
+  <div id="byggnadHjalpBox" style="display:none; margin-bottom:12px;"></div>`;
+
+async function vaxlaByggnadHjalp() {
+  const box = document.getElementById("byggnadHjalpBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  box.style.display = skaVisas ? "block" : "none";
+  if (skaVisas && !box.dataset.laddad) {
+    box.innerHTML = "<p style='color:#94a3b8;margin:0;'>Laddar guide...</p>";
+    try {
+      const res = await fetch(`pages/byggnader-info.html?v=${Date.now()}`);
+      if (!res.ok) throw new Error();
+      box.innerHTML = await res.text();
+      box.dataset.laddad = "1";
+    } catch {
+      box.innerHTML = "<p style='color:#ef4444;margin:0;'>Kunde inte ladda pages/byggnader-info.html.</p>";
+    }
+  }
+}
 
 function beraknaByggnadNyckeltal(b) {
   const isfAttRod = (Number(b.rod_att_stad) || 0) + (Number(b.rod_att_isf) || 0);
