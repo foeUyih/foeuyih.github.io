@@ -2,13 +2,13 @@ let stadRader = [];
 let stadByggnadLista = [];
 let stadSortering = "eff_per_ruta";
 let stadSortRiktning = "asc";
+let stadRedigerarByggnadId = null;
 
 function beraknaStadNyckeltal(b) {
   const isfAttRod = (Number(b.rod_att_stad) || 0) + (Number(b.rod_att_isf) || 0);
   const isfForsvRod = (Number(b.rod_forsv_stad) || 0) + (Number(b.rod_forsv_isf) || 0);
   const isfAttBla = (Number(b.bla_att_stad) || 0) + (Number(b.bla_att_isf) || 0);
   const isfForsvBla = (Number(b.bla_forsv_stad) || 0) + (Number(b.bla_forsv_isf) || 0);
-
   const kvAttRod = Number(b.kvantum_rod_att) || 0;
   const kvForsvRod = Number(b.kvantum_rod_forsv) || 0;
   const kvAttBla = Number(b.kvantum_bla_att) || 0;
@@ -26,11 +26,25 @@ function formateraStadFargPar(prick, att, forsv) {
   return `<span style="display:inline-flex;align-items:center;justify-content:flex-start;min-width:72px;font-variant-numeric:tabular-nums;"><span style="display:inline-block;width:1.35em;text-align:center;">${prick}</span><span>${att}% / ${forsv}%</span></span>`;
 }
 
-async function hamtaByggnaderForStad() {
-  if (stadByggnadLista.length > 0) return stadByggnadLista;
+async function hamtaByggnaderForStad(tvinga = false) {
+  if (!tvinga && stadByggnadLista.length > 0) return stadByggnadLista;
   const rader = await supabaseGet("vy_byggnader?select=*&order=namn.asc");
   stadByggnadLista = Array.isArray(rader) ? rader : [];
   return stadByggnadLista;
+}
+
+function fyllStadByggnadDropdown(sokText = "") {
+  const valEl = document.getElementById("stadByggnadVal");
+  if (!valEl) return;
+  const q = sokText.trim().toLowerCase();
+  const filtrerade = stadByggnadLista.filter(b =>
+    !q || (b.namn || "").toLowerCase().includes(q) || (b.era || "").toLowerCase().includes(q)
+  );
+  valEl.innerHTML = filtrerade.map(b => {
+    const varning = b.verifierad === false ? "⚠️ " : "";
+    const eraTag = b.era ? ` (${b.era})` : "";
+    return `<option value="${b.id}">${escapeHtml(varning + b.namn + eraTag)}</option>`;
+  }).join("") || `<option value="">Inga träffar</option>`;
 }
 
 function sorteraMinStad(kolumn) {
@@ -65,7 +79,7 @@ function hamtaStadSortVarde(rad, kat, kol) {
   return 0;
 }
 
-async function laddaMinStad() {
+async function laddaMinStad(tvingaKatalog = false) {
   const listaEl = document.getElementById("stadLista");
   const valEl = document.getElementById("stadByggnadVal");
   if (!listaEl || !valEl) return;
@@ -78,14 +92,12 @@ async function laddaMinStad() {
   listaEl.textContent = "Laddar...";
   try {
     const [byggnader, stad] = await Promise.all([
-      hamtaByggnaderForStad(),
+      hamtaByggnaderForStad(tvingaKatalog),
       supabaseGet(`vy_user_stad_analys?user_id=eq.${aktivAnvandare.id}&select=*`)
     ]);
 
-    valEl.innerHTML = byggnader.map(b => {
-      const eraTag = b.era ? ` (${b.era})` : "";
-      return `<option value="${b.id}">${escapeHtml(b.namn + eraTag)}</option>`;
-    }).join("");
+    const sokVal = document.getElementById("stadSokByggnadInput")?.value || "";
+    fyllStadByggnadDropdown(sokVal);
 
     stadRader = Array.isArray(stad) ? stad : [];
     ritaMinStad();
@@ -98,13 +110,11 @@ async function andraStadAntal(radId, delta) {
   if (!aktivAnvandare) return;
   const rad = stadRader.find(r => r.id === radId);
   if (!rad) return;
-
   const nyttAntal = (Number(rad.antal) || 1) + delta;
   if (nyttAntal <= 0) {
     await taBortStadByggnad(radId);
     return;
   }
-
   await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
     user_id: aktivAnvandare.id,
     byggnad_id: rad.byggnad_id,
@@ -132,12 +142,122 @@ async function taBortStadByggnad(radId) {
   await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
   await laddaMinStad();
 }
+function oppnaStadByggnadForm(byggnadId = null) {
+  const box = document.getElementById("stadNyByggnadBox");
+  if (!box) return;
+  stadRedigerarByggnadId = byggnadId;
+  const b = byggnadId ? stadByggnadLista.find(x => x.id === byggnadId) : null;
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("sbNamn", b?.namn || "");
+  set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
+  set("sbStorlek", b?.storlek ?? 16);
+  set("sbVag", b?.vag ?? 1);
+  set("sbFp", b?.fp ?? 0);
+  set("sbSkattis", b?.skattis ?? 0);
+  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? 0);   set("sbRAttIe", b?.rod_att_ie ?? 0);
+  set("sbRForStad", b?.rod_forsv_stad ?? 0); set("sbRForIsf", b?.rod_forsv_isf ?? 0); set("sbRForIe", b?.rod_forsv_ie ?? 0);
+  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? 0);   set("sbBAttIe", b?.bla_att_ie ?? 0);
+  set("sbBForStad", b?.bla_forsv_stad ?? 0); set("sbBForIsf", b?.bla_forsv_isf ?? 0); set("sbBForIe", b?.bla_forsv_ie ?? 0);
+  set("sbKvRAtt", b?.kvantum_rod_att ?? 0);  set("sbKvRFor", b?.kvantum_rod_forsv ?? 0);
+  set("sbKvBAtt", b?.kvantum_bla_att ?? 0);  set("sbKvBFor", b?.kvantum_bla_forsv ?? 0);
+
+  const rub = document.getElementById("sbFormRubrik");
+  if (rub) rub.textContent = b ? `✏️ Redigera "${b.namn}" (⚠️ overifierad)` : "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
+  box.style.display = "block";
+  document.getElementById("sbNamn")?.focus();
+}
+
+async function sparaStadEgenByggnad() {
+  if (!aktivAnvandare) return;
+  const n = id => Number(document.getElementById(id)?.value) || 0;
+  const namn = (document.getElementById("sbNamn")?.value || "").trim();
+  if (!namn) return alert("Ange byggnadsnamn.");
+
+  const payload = {
+    namn,
+    era: (document.getElementById("sbEra")?.value || "Rymdhubben").trim(),
+    storlek: n("sbStorlek") || 1,
+    vag: n("sbVag"),
+    fp: n("sbFp"),
+    skattis: n("sbSkattis"),
+    rod_att_stad: n("sbRAttStad"), rod_att_isf: n("sbRAttIsf"), rod_att_ie: n("sbRAttIe"),
+    rod_forsv_stad: n("sbRForStad"), rod_forsv_isf: n("sbRForIsf"), rod_forsv_ie: n("sbRForIe"),
+    bla_att_stad: n("sbBAttStad"), bla_att_isf: n("sbBAttIsf"), bla_att_ie: n("sbBAttIe"),
+    bla_forsv_stad: n("sbBForStad"), bla_forsv_isf: n("sbBForIsf"), bla_forsv_ie: n("sbBForIe"),
+    kvantum_rod_att: n("sbKvRAtt"), kvantum_rod_forsv: n("sbKvRFor"),
+    kvantum_bla_att: n("sbKvBAtt"), kvantum_bla_forsv: n("sbKvBFor"),
+    verifierad: false,
+    skapad_av: aktivAnvandare.id
+  };
+
+  try {
+    let sparad;
+    if (stadRedigerarByggnadId) {
+      sparad = await supabasePatch(`byggnader?id=eq.${stadRedigerarByggnadId}`, payload);
+    } else {
+      sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
+    }
+    const rad = Array.isArray(sparad) ? sparad[0] : sparad;
+    if (rad?.id && !stadRedigerarByggnadId) {
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+        user_id: aktivAnvandare.id,
+        byggnad_id: rad.id,
+        antal: 1
+      }]);
+    }
+    stadRedigerarByggnadId = null;
+    document.getElementById("stadNyByggnadBox").style.display = "none";
+    await laddaMinStad(true);
+  } catch (fel) {
+    alert("Kunde inte spara byggnad: " + fel.message);
+  }
+}
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
 
+  const verktygHtml = `
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
+      <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
+    </div>
+    <div id="stadNyByggnadBox" style="display:none;background:rgba(15,23,42,0.85);border:1px solid var(--accent-primary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong id="sbFormRubrik" style="color:var(--accent-primary);">➕ Föreslå ny byggnad</strong>
+        <button type="button" class="btn-mini" onclick="document.getElementById('stadNyByggnadBox').style.display='none'">✖</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;">
+        <div><label>Namn</label><input type="text" id="sbNamn" style="width:100%;"></div>
+        <div><label>Era</label><input type="text" id="sbEra" value="Rymdhubben" style="width:100%;"></div>
+        <div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" style="width:100%;"></div>
+        <div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" style="width:100%;"></div>
+        <div><label>FP</label><input type="number" id="sbFp" value="0" style="width:100%;"></div>
+        <div><label>Skattis</label><input type="number" id="sbSkattis" value="0" style="width:100%;"></div>
+        <div><label>🔴 Att Stad</label><input type="number" id="sbRAttStad" value="0" style="width:100%;"></div>
+        <div><label>🔴 Att ISF</label><input type="number" id="sbRAttIsf" value="0" style="width:100%;"></div>
+        <div><label>🔴 Att IE</label><input type="number" id="sbRAttIe" value="0" style="width:100%;"></div>
+        <div><label>🔴 Försv Stad</label><input type="number" id="sbRForStad" value="0" style="width:100%;"></div>
+        <div><label>🔴 Försv ISF</label><input type="number" id="sbRForIsf" value="0" style="width:100%;"></div>
+        <div><label>🔴 Försv IE</label><input type="number" id="sbRForIe" value="0" style="width:100%;"></div>
+        <div><label>🔵 Att Stad</label><input type="number" id="sbBAttStad" value="0" style="width:100%;"></div>
+        <div><label>🔵 Att ISF</label><input type="number" id="sbBAttIsf" value="0" style="width:100%;"></div>
+        <div><label>🔵 Att IE</label><input type="number" id="sbBAttIe" value="0" style="width:100%;"></div>
+        <div><label>🔵 Försv Stad</label><input type="number" id="sbBForStad" value="0" style="width:100%;"></div>
+        <div><label>🔵 Försv ISF</label><input type="number" id="sbBForIsf" value="0" style="width:100%;"></div>
+        <div><label>🔵 Försv IE</label><input type="number" id="sbBForIe" value="0" style="width:100%;"></div>
+        <div><label>🔴 QI Att</label><input type="number" id="sbKvRAtt" value="0" style="width:100%;"></div>
+        <div><label>🔴 QI Försv</label><input type="number" id="sbKvRFor" value="0" style="width:100%;"></div>
+        <div><label>🔵 QI Att</label><input type="number" id="sbKvBAtt" value="0" style="width:100%;"></div>
+        <div><label>🔵 QI Försv</label><input type="number" id="sbKvBFor" value="0" style="width:100%;"></div>
+      </div>
+      <div style="margin-top:8px;text-align:right;">
+        <button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>
+      </div>
+    </div>`;
+
   if (stadRader.length === 0) {
-    listaEl.innerHTML = "<p style='color:#94a3b8; margin:0;'>Inga byggnader tillagda ännu.</p>";
+    listaEl.innerHTML = verktygHtml + "<p style='color:#94a3b8; margin:0;'>Inga byggnader tillagda ännu.</p>";
     return;
   }
 
@@ -152,7 +272,6 @@ function ritaMinStad() {
     if (typeof va === "string") return faktor * va.localeCompare(vb, "sv");
     return faktor * (va - vb) || a.namn.localeCompare(b.namn, "sv");
   });
-
   const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
   const totFp = sorterade.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
   const viktadEff = sorterade.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
@@ -160,20 +279,16 @@ function ritaMinStad() {
   const totIsf = sorterade.reduce((s, r) => s + (Number(r.isf_bidrag) || 0), 0);
   const totKv = sorterade.reduce((s, r) => s + (Number(r.kvantum_bidrag) || 0), 0);
 
-  // Coach-kolumn för "Byt ut först" & bytförslag
   const coachKol = ["namn", "antal", "total_yta"].includes(stadSortering) ? "eff_per_ruta" : stadSortering;
   const coachEtiketter = {
     eff_per_ruta: "Eff/r", er_isf_tot: "ISF E/R", isf_rod: "ISF Röd",
     isf_bla: "ISF Blå", kv_rod: "QI Röd", kv_bla: "QI Blå",
     fp_per_ruta: "FP/r", skattis: "Skattis"
   };
-  const coachEtikett = coachEtiketter[coachKol] || "Eff/r";
-
   const coachSorterade = [...sorterade].sort((a, b) =>
     hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) -
     hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol)
   );
-
   const svagaste = coachSorterade.slice(0, 3).map(r => {
     const v = hamtaStadSortVarde(r, katKarta.get(r.byggnad_id), coachKol);
     return `${escapeHtml(r.namn)} (${Number(v).toFixed(1).replace(".", ",")})`;
@@ -185,7 +300,6 @@ function ritaMinStad() {
     .filter(b => b.era === "Rymdhubben" && !agdaIds.has(b.id) && hamtaStadSortVarde(b, b, coachKol) > minVarde)
     .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, b, coachKol))
     .slice(0, 3);
-
   const forslagText = forslag.length > 0
     ? forslag.map(b => `${escapeHtml(b.namn)} (${Number(hamtaStadSortVarde(b, b, coachKol)).toFixed(1).replace(".", ",")})`).join(", ")
     : "Inga starkare i Rymdhubben";
@@ -200,16 +314,18 @@ function ritaMinStad() {
   const summering = `
     <div style="font-size:0.81rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:8px 10px; border-radius:6px; border:1px solid #1e293b; margin-bottom:8px;">
       Yta: <b>${totYta.toFixed(1).replace(".", ",")}</b> • Snitt Eff/r: <b>${snittEff.toFixed(1).replace(".", ",")}</b> • FP: <b>${Math.round(totFp)}</b> • ISF-summa: <b>${Math.round(totIsf)}</b> • QI-summa: <b>${Math.round(totKv)}</b><br>
-      Byt ut först (${coachEtikett}): ${svagaste}<br>
+      Byt ut först (${coachEtiketter[coachKol] || "Eff/r"}): ${svagaste}<br>
       Slår svagaste (Rymdhubben): ${forslagText}
     </div>`;
 
   const raderHtml = sorterade.map(r => {
     const kat = katKarta.get(r.byggnad_id);
     const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
+    const overifierad = kat?.verifierad === false;
+    const kanRedigera = overifierad && kat?.skapad_av === aktivAnvandare?.id;
+    const varningTag = overifierad ? `<span title="Ej granskad av admin ännu">⚠️ </span>` : "";
     const eraTag = r.era && r.era !== "Rymdhubben" ? ` (${escapeHtml(r.era)})` : "";
     const fpPerRuta = Number(kat?.fp_per_ruta || 0).toFixed(2).replace(".", ",");
-    const skattis = kat?.skattis || 0;
 
     return `<tr style="border-bottom:1px solid var(--border-subtle);">
       <td style="padding:6px 4px;white-space:nowrap;">
@@ -219,7 +335,7 @@ function ritaMinStad() {
           <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(${r.id}, 1)">+</button>
         </div>
       </td>
-      <td style="padding:6px 4px;"><b>${escapeHtml(r.namn)}</b><span style="font-size:0.74rem;color:#94a3b8;">${eraTag}</span></td>
+      <td style="padding:6px 4px;">${varningTag}<b>${escapeHtml(r.namn)}</b><span style="font-size:0.74rem;color:#94a3b8;">${eraTag}</span></td>
       <td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">${Number(r.total_yta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(r.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">${Number(r.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
@@ -228,12 +344,15 @@ function ritaMinStad() {
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔴", m.kvAttRod, m.kvForsvRod)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔵", m.kvAttBla, m.kvForsvBla)}</td>
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${r.total_fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
-      <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${skattis}</td>
-      <td style="padding:6px 4px;text-align:right;"><button type="button" class="btn-mini" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button></td>
+      <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${kat?.skattis || 0}</td>
+      <td style="padding:6px 4px;text-align:right;white-space:nowrap;">
+        ${kanRedigera ? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(${r.byggnad_id})">✏️</button> ` : ""}
+        <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>
+      </td>
     </tr>`;
   }).join("");
 
-  listaEl.innerHTML = `${summering}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.8rem;color:var(--text-main);">
+  listaEl.innerHTML = `${verktygHtml}${summering}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.8rem;color:var(--text-main);">
     <thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
       ${th("antal", "Antal", "left")}
       ${th("namn", "Byggnad", "left")}
