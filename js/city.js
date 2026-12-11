@@ -239,13 +239,6 @@ async function sparaStadEgenByggnad() {
   }
 }
 
-    stadRedigerarByggnadId = null;
-    document.getElementById("stadNyByggnadBox").style.display = "none";
-    await laddaMinStad(true);
-  } catch (fel) {
-    alert("Kunde inte spara byggnad: " + fel.message);
-  }
-}
 async function vaxlaStadHjalp() {
   const box = document.getElementById("stadHjalpBox");
   if (!box) return;
