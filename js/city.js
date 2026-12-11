@@ -241,6 +241,75 @@ async function vaxlaStadHjalp() {
     }
   }
 }
+function vaxlaSnabbByggare() {
+  const box = document.getElementById("stadSnabbByggBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  box.style.display = skaVisas ? "block" : "none";
+  if (skaVisas) ritaSnabbByggLista("");
+}
+
+function ritaSnabbByggLista(sokText = "") {
+  const listDiv = document.getElementById("stadSnabbByggLista");
+  if (!listDiv) return;
+  const q = sokText.trim().toLowerCase();
+  const agdaKarta = new Map(stadRader.map(r => [r.byggnad_id, Number(r.antal) || 0]));
+
+  const filtrerade = stadByggnadLista.filter(b =>
+    !q || (b.namn || "").toLowerCase().includes(q) || (b.era || "").toLowerCase().includes(q)
+  );
+
+  listDiv.innerHTML = filtrerade.map(b => {
+    const nuAntal = agdaKarta.get(b.id) || 0;
+    const varning = b.verifierad === false ? "⚠️ " : "";
+    const eraTag = b.era && b.era !== "Rymdhubben" ? ` (${escapeHtml(b.era)})` : "";
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid #1e293b;">
+        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          ${varning}<b>${escapeHtml(b.namn)}</b><span style="color:#94a3b8; font-size:0.74rem;">${eraTag} • ${Number(b.eff_per_ruta || 0).toFixed(1)} Eff/r</span>
+        </span>
+        <input type="number" class="sb-bulk-antal" data-id="${b.id}" data-orig="${nuAntal}" min="0" value="${nuAntal}"
+               style="width:56px; text-align:center; padding:2px 4px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px;">
+      </div>`;
+  }).join("") || "<p style='color:#94a3b8;margin:4px 0;'>Inga byggnader matchar sökningen.</p>";
+}
+
+async function sparaSnabbByggare() {
+  if (!aktivAnvandare) return;
+  const inputs = [...document.querySelectorAll(".sb-bulk-antal")];
+  const attUpserta = [];
+  const attTaBortIds = [];
+
+  inputs.forEach(inp => {
+    const id = Number(inp.dataset.id);
+    const orig = Number(inp.dataset.orig) || 0;
+    const nytt = Math.max(0, parseInt(inp.value, 10) || 0);
+    if (nytt === orig) return;
+    if (nytt > 0) {
+      attUpserta.push({ user_id: aktivAnvandare.id, byggnad_id: id, antal: nytt });
+    } else if (orig > 0 && nytt === 0) {
+      attTaBortIds.push(id);
+    }
+  });
+
+  if (attUpserta.length === 0 && attTaBortIds.length === 0) {
+    document.getElementById("stadSnabbByggBox").style.display = "none";
+    return;
+  }
+
+  try {
+    if (attUpserta.length > 0) {
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", attUpserta);
+    }
+    for (const bId of attTaBortIds) {
+      await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}&byggnad_id=eq.${bId}`);
+    }
+    document.getElementById("stadSnabbByggBox").style.display = "none";
+    await laddaMinStad();
+  } catch (fel) {
+    alert("Fel vid massparande: " + fel.message);
+  }
+}
 
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
