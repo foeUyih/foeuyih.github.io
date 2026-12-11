@@ -4,41 +4,42 @@ let byggnadSortRiktning = "desc";
 let valdaByggnadIds = [];
 
 const BYGG_REF_ETIKETT =
-  `<p style="margin:0 0 10px;font-size:0.82rem;color:#94a3b8;">Referensvärden: <b>Rymdhubben</b> (uppdaterad 2026-12-10). Klicka på en kolumnrubrik för att sortera. I andra eror stämmer rangordningen oftast bättre än exakta tal.</p>`;
+  `<p style="margin:0 0 10px;font-size:0.82rem;color:#94a3b8;">Referensvärden: <b>Rymdhubben</b> (uppdaterad 2026-12-10). Klicka på en kolumnrubrik för att sortera (Att / Försv). I andra eror stämmer rangordningen oftast bättre än exakta tal.</p>`;
 
 function beraknaByggnadNyckeltal(b) {
   const isfAttRod = (Number(b.rod_att_stad) || 0) + (Number(b.rod_att_isf) || 0);
-  const isfAttBla = (Number(b.bla_att_stad) || 0) + (Number(b.bla_att_isf) || 0);
   const isfForsvRod = (Number(b.rod_forsv_stad) || 0) + (Number(b.rod_forsv_isf) || 0);
+  const isfAttBla = (Number(b.bla_att_stad) || 0) + (Number(b.bla_att_isf) || 0);
   const isfForsvBla = (Number(b.bla_forsv_stad) || 0) + (Number(b.bla_forsv_isf) || 0);
+
   const kvAttRod = Number(b.kvantum_rod_att) || 0;
-  const kvAttBla = Number(b.kvantum_bla_att) || 0;
   const kvForsvRod = Number(b.kvantum_rod_forsv) || 0;
+  const kvAttBla = Number(b.kvantum_bla_att) || 0;
   const kvForsvBla = Number(b.kvantum_bla_forsv) || 0;
 
   return {
     isfAttRod,
-    isfAttBla,
     isfForsvRod,
+    isfRodSum: isfAttRod + isfForsvRod,
+    isfAttBla,
     isfForsvBla,
+    isfBlaSum: isfAttBla + isfForsvBla,
     kvAttRod,
-    kvAttBla,
-    kvAttSum: kvAttRod + kvAttBla,
     kvForsvRod,
+    kvRodSum: kvAttRod + kvForsvRod,
+    kvAttBla,
     kvForsvBla,
-    kvForsvSum: kvForsvRod + kvForsvBla
+    kvBlaSum: kvAttBla + kvForsvBla
   };
 }
 
 function hamtaByggnadSortVarde(b, kol) {
   if (kol === "namn") return b.namn || "";
   const m = beraknaByggnadNyckeltal(b);
-  if (kol === "isf_att_rod") return m.isfAttRod;
-  if (kol === "isf_att_bla") return m.isfAttBla;
-  if (kol === "isf_forsv_rod") return m.isfForsvRod;
-  if (kol === "isf_forsv_bla") return m.isfForsvBla;
-  if (kol === "kv_att") return m.kvAttSum;
-  if (kol === "kv_forsv") return m.kvForsvSum;
+  if (kol === "isf_rod") return m.isfRodSum;
+  if (kol === "isf_bla") return m.isfBlaSum;
+  if (kol === "kv_rod") return m.kvRodSum;
+  if (kol === "kv_bla") return m.kvBlaSum;
   return Number(b[kol]) || 0;
 }
 
@@ -145,12 +146,10 @@ function ritaByggnadTabell() {
       <td style="padding:7px 6px;"><b>${b.namn}</b><br><span style="font-size:0.75rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span></td>
       <td style="padding:7px 6px;text-align:right;color:#2dd4bf;font-weight:700;">${Number(b.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:7px 6px;text-align:right;color:#38bdf8;font-weight:600;">${Number(b.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
-      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔴 ${m.isfAttRod}%</td>
-      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔵 ${m.isfAttBla}%</td>
-      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔴 ${m.isfForsvRod}%</td>
-      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔵 ${m.isfForsvBla}%</td>
-      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔴 ${m.kvAttRod}% / 🔵 ${m.kvAttBla}%</td>
-      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔴 ${m.kvForsvRod}% / 🔵 ${m.kvForsvBla}%</td>
+      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔴 ${m.isfAttRod}% / ${m.isfForsvRod}%</td>
+      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔵 ${m.isfAttBla}% / ${m.isfForsvBla}%</td>
+      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔴 ${m.kvAttRod}% / ${m.kvForsvRod}%</td>
+      <td style="padding:7px 6px;text-align:right;font-size:0.8rem;white-space:nowrap;">🔵 ${m.kvAttBla}% / ${m.kvForsvBla}%</td>
       <td style="padding:7px 6px;text-align:right;white-space:nowrap;">${b.fp || 0} <span style="font-size:0.75rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
       <td style="padding:7px 6px;text-align:right;">${b.skattis || 0}</td>
     </tr>`;
@@ -163,12 +162,10 @@ function ritaByggnadTabell() {
       ${th("namn", "Byggnad", "left")}
       ${th("eff_per_ruta", "Eff/ruta")}
       ${th("er_isf_tot", "ISF E/R")}
-      ${th("isf_att_rod", "🔴 ISF Att")}
-      ${th("isf_att_bla", "🔵 ISF Att")}
-      ${th("isf_forsv_rod", "🔴 ISF Försv")}
-      ${th("isf_forsv_bla", "🔵 ISF Försv")}
-      ${th("kv_att", "Kv Att")}
-      ${th("kv_forsv", "Kv Försv")}
+      ${th("isf_rod", "🔴 ISF Röd")}
+      ${th("isf_bla", "🔵 ISF Blå")}
+      ${th("kv_rod", "🔴 Kvantum Röd")}
+      ${th("kv_bla", "🔵 Kvantum Blå")}
       ${th("fp_per_ruta", "FP (FP/r)")}
       ${th("skattis", "Skattis")}
     </tr></thead>
@@ -207,18 +204,14 @@ function ritaFristaendeByggDuell() {
     ["📐 Effektiv yta", `<b>${b1.effektiv_yta}</b> rutor (${b1.vag ? "Väg" : "Väglös"})`, `<b>${b2.effektiv_yta}</b> rutor (${b2.vag ? "Väg" : "Väglös"})`],
     ["⚡ Total Eff/ruta", `<span style="color:#2dd4bf;font-weight:700;">${b1.eff_per_ruta}</span>`, `<span style="color:#38bdf8;font-weight:700;">${b2.eff_per_ruta}</span>`],
     ["🛡️ ISF Eff/ruta", `<b>${b1.er_isf_tot}</b>`, `<b>${b2.er_isf_tot}</b>`],
-    ["🔴 ISF Attack", `🔴 ${m1.isfAttRod}%`, `🔴 ${m2.isfAttRod}%`],
-    ["🔵 ISF Attack", `🔵 ${m1.isfAttBla}%`, `🔵 ${m2.isfAttBla}%`],
-    ["🔴 ISF Försvar", `🔴 ${m1.isfForsvRod}%`, `🔴 ${m2.isfForsvRod}%`],
-    ["🔵 ISF Försvar", `🔵 ${m1.isfForsvBla}%`, `🔵 ${m2.isfForsvBla}%`],
-    ["🌀 Kvantum Attack", `🔴 ${m1.kvAttRod}% / 🔵 ${m1.kvAttBla}%`, `🔴 ${m2.kvAttRod}% / 🔵 ${m2.kvAttBla}%`],
-    ["🌀 Kvantum Försvar", `🔴 ${m1.kvForsvRod}% / 🔵 ${m1.kvForsvBla}%`, `🔴 ${m2.kvForsvRod}% / 🔵 ${m2.kvForsvBla}%`],
+    ["🔴 ISF Röd (Att/Försv)", `🔴 ${m1.isfAttRod}% / ${m1.isfForsvRod}%`, `🔴 ${m2.isfAttRod}% / ${m2.isfForsvRod}%`],
+    ["🔵 ISF Blå (Att/Försv)", `🔵 ${m1.isfAttBla}% / ${m1.isfForsvBla}%`, `🔵 ${m2.isfAttBla}% / ${m2.isfForsvBla}%`],
+    ["🔴 Kvantum Röd (Att/Försv)", `🔴 ${m1.kvAttRod}% / ${m1.kvForsvRod}%`, `🔴 ${m2.kvAttRod}% / ${m2.kvForsvRod}%`],
+    ["🔵 Kvantum Blå (Att/Försv)", `🔵 ${m1.kvAttBla}% / ${m1.kvForsvBla}%`, `🔵 ${m2.kvAttBla}% / ${m2.kvForsvBla}%`],
     ["📚 FP / dygn", `<b>${b1.fp || 0}</b> (${b1.fp_per_ruta || 0}/r)`, `<b>${b2.fp || 0}</b> (${b2.fp_per_ruta || 0}/r)`],
     ["🏛️ Skattisvaror", `${b1.skattis || 0}`, `${b2.skattis || 0}`]
   ].map(([e, v1, v2]) => `<tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">${e}</td><td style="padding:8px;text-align:right;">${v1}</td><td style="padding:8px;text-align:right;">${v2}</td></tr>`).join("");
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
-
-
 
