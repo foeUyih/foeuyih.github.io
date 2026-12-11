@@ -120,31 +120,40 @@ En modulär fullstack-plattform byggd i ren **HTML5, CSS3 och modern JavaScript 
   └─────────────────────────────────┘       └─────────────────────────────────┘
 ```
 
-### Etapp- och Tidsplan inför v3.0 (Uppskattad byggtid: ~16–22 timmar)
-- [ ] **Pass 1 – Databasnormalisering & Migrering (~3–4 tim):** Skapa `spel`, `lander`, `spelar_varldar`, `user_profiler` och `user_stad`. Migrera nuvarande `spelare` utan driftstopp, uppdatera `vy_spelare_sasong`, `js/data.js` och 1-klicks bokmärket.
-- [ ] **Pass 2 – Användarkonton & Inloggning (`js/auth.js`, ~3–4 tim):** Supabase Auth (Magic Link / Discord), profilmeny (spel, land, värld, tidsålder, favoritimperier) samt gästspärr (5 fria sökningar/dueller).
-- [ ] **Pass 3 – 🏙️ Min Stadsprofil & Optimerings-coach (`js/city.js`, ~4–5 tim):** Interaktiv stadsinventering per tidsålder och SQL-vyn `vy_user_stad_analys` som beräknar stadens snitt-*Eff/ruta* och listar de 3 svagaste byggnaderna att byta ut först.
-- [ ] **Pass 4 – Community-byggnader & Moderator-flöde (~2,5–3 tim):** Användarinmatning av nya byggnader per era (`verifierad = false`) + godkännande-kö i `admin.html` för admins och moderatorer (`mod`).
+### Etapp- och Tidsplan inför v3.0
 
+- [x] **Pass 1 – Databasnormalisering & Migrering:** Skapat `spel`, `lander`, `spelar_varldar`, `user_profiler` och `user_stad`. Migrerat `spelare` utan driftstopp och uppdaterat `vy_spelare_sasong`, `js/data.js` och 1-klicks bokmärket.
+- [x] **Pass 2 – Användarkonton & Inloggning (`js/api.js`, `js/auth.js`):** Supabase Auth (Magic Link + e-post/lösenord), tyst `refresh_token`-förnyelse, profilmeny och automatisk startvärld (`foe_vald_varld`). *(Gästspärr medvetet parkerad).*
+- [x] **Pass 3 – 🏙️ Min Stadsprofil & Optimerings-coach (`js/city.js`):** Stadsinventering mot `vy_user_stad_analys` med klickbar kolumnsortering, `+1/−1`-knappar, **⚡ Snabbbyggare** samt smart coach för svagaste byggnader och bästa saknade i `Rymdhubben`.
+- [x] **Pass 4 – Community-byggnader & Granskningsflöde (`js/buildings.js`, `js/city.js`, `admin.js`):** Användarinmatning (`➕ Ny byggnad`), mall-kopiering (`📋`), redigering av egna förslag (`⚠️`) samt godkännande- och raderingsflöde i `admin.html`.
+- [ ] **Pass 5 – Färdigställande av Byggnadsanalys & Kvantum-kvitton (~10–15 tim, jan–feb 2027):** Se detaljerad färdplan nedan.
+
+---
+
+## 📁 Nuvarande Filstruktur (`foeuyih.github.io`)
+
+```text
 foeuyih.github.io/
 │
-├── index.html                 # Huvudportal (kontrollpanel, rapporter, kurvor, byggnader, handbok & chatt)
-├── admin.html                 # Admingränssnitt (Supabase Auth, säsonger, byggnader & moderering)
-├── README.md                  # Projektdokumentation, utvecklingshistorik & v3.0-arkitektur
+├── index.html                 # Huvudportal (kontrollpanel, konto, rapporter, kurvor, byggnader, handbok & chatt)
+├── admin.html                 # Admingränssnitt (Supabase Auth, säsonger, byggnadsgranskning & moderering)
+├── README.md                  # Projektdokumentation, arkitekturritning, färdplan & datadagbok
 │
 ├── css/
 │   └── style.css              # Mörkt tema & responsiv layout
 │
 ├── js/
 │   ├── config.js              # Supabase URL & publik nyckel
-│   ├── data.js                # Datahämtning, namnstädning, multi-world & 2h cachespärr
+│   ├── api.js                 # Supabase REST-klient (GET, UPSERT, DELETE med auth-token)
+│   ├── auth.js                # Magic Link + lösenordsinloggning, refresh_token & profilsynk
+│   ├── data.js                # Datahämtning, multi-world & 2h cachespärr med 5 MB-kvotskydd
 │   ├── app.js                 # Applikationsmotor (säsonger, datum, filter & fliknavigering)
 │   ├── utils.js               # Gemensamma formaterings-, median-, namn- och fotnotsfunktioner
-│   ├── charts.js              # SVG-linjediagram (Stridskurvor & Serverpuls med median)
-│   ├── buildings.js           # Global Byggnadsanalys & Byggnadsduell
+│   ├── charts.js              # SVG-linjediagram (Stridskurvor, Serverpuls & Kvantum/dag)
+│   ├── buildings.js           # Publik Byggnadsanalys (klickbar sortering, duell & utfällbar guide)
+│   ├── city.js                # Min stad (+1/−1, Snabbbyggare, coach, egna förslag & mallar)
 │   ├── chat.js                # Lagchatt (Supabase REST + PostgreSQL spam-skydd)
-│   ├── admin.js               # Inloggning, säsonger & chattmoderering för admin.html
-│   ├── admin-buildings.js     # Byggnadskalkylator & kalkylblads-massimport för admin.html
+│   ├── admin.js               # Inloggning, säsonger, byggnadshantering (⚠️ -> ✅) & chattmoderering
 │   └── reports/               # 9 enskilda rapportmoduler (1 ansvar per fil)
 │       ├── imperier.js
 │       ├── lagsnitt.js
@@ -156,9 +165,10 @@ foeuyih.github.io/
 │       ├── formkurva.js
 │       └── varldskamp.js
 │
-├── pages/                     # Statiska HTML-mallar för Spelhandbok, Hjälp & Om
+├── pages/                     # Statiska HTML-mallar för Spelhandbok, Hjälp, Om & Byggnadsguide
 │   ├── hjalp.html
 │   ├── om.html
+│   ├── byggnader-info.html
 │   ├── imperium.html
 │   ├── isf.html
 │   ├── ie.html
@@ -169,43 +179,63 @@ foeuyih.github.io/
 │
 └── assets/                    # Bilder & grafik
     └── uyih.jpg
+```
 
-foeuyih.github.io/
-│
-├── index.html                 # Huvudportal (utökad med Spel/Land-väljare, Profilmeny & Min Stadsprofil)
-├── admin.html                 # Admin- & Moderatorpanel (godkänna community-byggnader & supporter-status)
-├── README.md                  # Projektdokumentation & databasritning
-│
-├── css/
-│   └── style.css              # Mörkt tema, stadsprofil-kort & supporter-badges
-│
-├── js/
-│   ├── config.js              # Supabase URL & publik nyckel
-│   ├── lang.js                # [NY v3.0] Språkstöd & översättningar (Svenska / Engelska)
-│   ├── auth.js                # [NY v3.0] Magic Link / Discord-inloggning, användarprofil & gästspärr
-│   ├── data.js                # Uppdaterad för 3NF (spel -> lander -> varldar -> spelar_varldar)
-│   ├── app.js                 # Applikationsmotor & navigering
-│   ├── utils.js               # Gemensamma formaterings-, median-, namn- och fotnotsfunktioner
-│   ├── charts.js              # SVG-linjediagram (Stridskurvor & Serverpuls)
-│   ├── buildings.js           # Byggnadsanalys, era-filter, duell & community-inmatning
-│   ├── city.js                # [NY v3.0] Min Stadsprofil & "Byt ut först"-optimerings-coach
-│   ├── chat.js                # Lagchatt med Supporter-badge & spam-skydd
-│   ├── admin.js               # Rollhantering (admin/mod), säsonger & chattmoderering
-│   ├── admin-buildings.js     # Byggnadskalkylator, massimport & verifieringskö
-│   └── reports/               # 9 enskilda rapportmoduler (med i18n-stöd)
-│       ├── imperier.js
-│       ├── lagsnitt.js
-│       ├── spelare.js
-│       ├── stridsindex.js
-│       ├── hojdpunkter.js
-│       ├── medlemmar.js
-│       ├── duell.js
-│       ├── formkurva.js
-│       └── varldskamp.js
-│
-├── pages/
-│   ├── sv/                    # Svenska handbokssidor (imperium, isf, ie, kvantum, hjalp, om...)
-│   └── en/                    # [NY v3.0] Engelska handboks- & infosidor för internationell publik
-│
-└── assets/
-    └── uyih.jpg
+---
+
+## ✅ Nuläge (11 december 2026 — ~75 % av slutmålet)
+
+### På plats och verifierat i drift
+* **Strider & Rapporter (100 %):** SE1–SE5 samt Världskampen (med `localStorage`-kvotskydd), låst Stridsindex (`((totStrider / aktivaDagar) / 100) * median((strider / points) * 100000)` + rullande 3-dagarsläge), dueller, kurvor och Serverpuls.
+* **Kvantum / QI (95 %):** `kvantum_logg` (10 QI = 1 strid) inbakat i Imperier, Duellen, Höjdpunkter och Serverpuls (`🌀 Kvantum / dag` verifierad mot Omgång 2 med `points_change`).
+* **Databas & Konto (100 %):** 3NF-struktur (`spelar_varldar`, `user_profiler`, `user_stad`), Magic Link + lösenordsinloggning, tyst `refresh_token`-förnyelse, startvärld (`foe_vald_varld`), toppaneler som stänger varandra och RLS.
+* **Admin- & Granskningsflöde (100 %):** Lägga till, redigera utan dubbletter, godkänna användarförslag (`⚠️` → `✅`) och radera byggnader.
+* **Byggnadsanalys & Min stad (v1 — i skarp testning):**
+  * Referensera `Rymdhubben` (`SAS` sammanslaget), klickbar kolumnsortering i både *Byggnader* och *Min stad* (`Eff/r`, `ISF E/R`, `🔴 ISF Röd`, `🔵 ISF Blå`, `🔴 QI Röd`, `🔵 QI Blå`, `FP (FP/r)`, `Skattis`) med färgpunkter i rak linje (`Att / Försv`).
+  * **⚡ Snabbbyggare** för att lägga in/uppdatera många byggnader i ett enda anrop, plus snabba **`+` / `−`**-knappar på varje rad.
+  * **Smart coach:** Visar de 3 svagaste byggnaderna i staden för vald kolumn (exkluderar *Mäktiga Byggnader*, inkluderar *Bosättningar*) samt de 3 starkaste saknade byggnaderna i `Rymdhubben`.
+  * **Community-förslag & Mallar:** Inloggade kan föreslå saknade byggnader (`➕ Ny byggnad`) eller klona en godkänd byggnad som mall (`📋`) för ny nivå/uppgradering. Förslag märks med `⚠️` och kan redigeras av skaparen tills admin godkänner dem.
+  * **Hjälp & Dokumentation:** Uppdaterade `pages/hjalp.html`, `pages/om.html` och ny detaljerad guide i `pages/byggnader-info.html` (utfällbar direkt i både *Byggnader* och *Min stad*).
+
+### Medvetet parkerat (till januari–februari 2027)
+* Tidsbegränsade byggnader, Byt-simulator och utbrytning av *Min stad* till egen huvudflik.
+* Mäktiga Byggnader (MB) per nivå samt spärr för `antal > 1` på MB.
+* Gästspärr, engelska (`pages/en/`, `js/lang.js`) och fler spel.
+
+---
+
+## 🗺️ Färdplan till slutmål (~10–15 timmar kvar, jan–feb 2027)
+
+| Steg | Fokus | Estimat | Planerad tid |
+| :--- | :--- | :--- | :--- |
+| **0. Skarp testperiod** | Daglig strids- och Kvantum-import; samla observationer i datadagboken nedan | 0 tim | **11 dec – 5 jan** |
+| **1. Kvantum-omgångar & Kvitton** | 5-raders sammanfattningskort (ISF & QI) för meddelandecentret + ev. omgångsfilter för QI | ~2–3 tim | **Vecka 2 (jan)** |
+| **2. Byt-simulator & Specialbyggnader** | *"Jag vann byggnad X – vad ska ut för att ge plats?"*, flagga tidsbegränsade byggnader + sortera Snabbbyggaren efter vanligaste byggnader | ~3–4 tim | **Vecka 3 (jan)** |
+| **3. Flytta ut *Min stad* & Kodstädning** | Egen huvudflik med full bredd utanför kontopanelen + dela upp `js/city.js` i mindre moduler | ~2–3 tim | **Vecka 4 (jan)** |
+| **4. Mäktiga Byggnader (MB)** | Separat jämförelsevy per nivå (nyckelnivåer/kurva — aldrig 25 eror × 200 nivåer) + spärra `antal > 1` på MB | ~3–4 tim | **Vecka 5 (feb)** |
+| **5. Slutputs & Handbok** | Fältanteckningar i Spelhandboken + sista UI-puts från datadagboken | ~1–2 tim | **Vecka 6 (feb)** |
+
+---
+
+## 🔒 Beslut & Principer att hålla fast vid
+* **Rör inte stridsindexformeln** i `js/reports/stridsindex.js`.
+* **Rymdhubben som referensera:** Håll katalogen samlad runt `Rymdhubben` i stället för att underhålla 25 separata eror. Skriv nivå/variant utan parenteser i `byggnader.namn`.
+* **MB skalar med nivå, aldrig med era:** Lagra aldrig `eror × nivåer` för Mäktiga Byggnader.
+* **Väg-regeln:** `vag` är `0` eller `1` (`storlek + vag::numeric` i `vy_byggnader`).
+* **Kvantum-klockan:** `qi_points` ackumuleras över omgångar; `points_change` är den exakta dagsökningen (`10 QI = 1 strid`).
+
+---
+
+## 📓 Datadagbok (Historik & Testperiod)
+
+| Datum | Område | Vad hände / skavde | Åtgärd / Status |
+| :--- | :--- | :--- | :--- |
+| 2026-12-10 | Drift & Katalog | `SAS` sammanslaget med `Rymdhubben` (82 rader), referensetikett tillagd i `js/buildings.js`, testperiod för Kvantum Omgång 2 startad | Klart |
+| 2026-12-11 | Kvantum | Omgång 2 dag 1 importerad; `qi_points` ackumuleras över omgångar medan `points_change` visar exakt dagstakt | Behåll som nu; utvärdera omgångsfilter i jan |
+| 2026-12-11 | Cache | `foe_sb_cache_kamp` slog i 5 MB `localStorage`-tak; åtgärdat med `try/catch`-rensning i `js/data.js` | Klart |
+| 2026-12-11 | Byggnader & Stad | Hela kedjan (`⚠️` förslag, `📋` mall, `✏️` redigering, `✅` godkännande, `⚡` Snabbbyggare, `pages/byggnader-info.html`) verifierad i drift | Klart |
+| 2026-12-11 | Min stad | Upptäckt att man kan sätta `antal > 1` på Mäktiga Byggnader (MB) i staden | Spärra till max 1 i **jan (Steg 4)** |
+| | | | |
+| | | | |
+
+
