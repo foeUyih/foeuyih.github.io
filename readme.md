@@ -223,6 +223,32 @@ foeuyih.github.io/
 * **MB skalar med nivå, aldrig med era:** Lagra aldrig `eror × nivåer` för Mäktiga Byggnader.
 * **Väg-regeln:** `vag` är `0` eller `1` (`storlek + vag::numeric` i `vy_byggnader`).
 * **Kvantum-klockan:** `qi_points` ackumuleras över omgångar; `points_change` är den exakta dagsökningen (`10 QI = 1 strid`).
+## 📅 Säsongsschema & Automatiseringsregel (ISF + QI)
+
+### Namngivningsregel
+* **ISF-mästerskap:** Varje mästerskap består av **6 säsonger** (`S01_1`–`S01_6`, därefter `S02_1`–`S02_6`, `S03_1`–`S03_6`...).
+* **Aktiv ISF-säsong:** Torsdag–måndag (**12 kalenderdagar**, 11 aktiva dagar i spelet).
+* **Mellansäsong:** Tisdag–onsdag (**2 kalenderdagar**) mellan två ISF-omgångar. Döps efter *kommande* ISF-säsong (`M02_1` / *Mellansäsong 2-1* före `S02_1`, `M03_1` före `S03_1` osv.).
+* **Kvantum (QI):** Styra *inte* säsongsmenyn – räkna ut QI-omgång i bakgrunden från `tillDatum` med `basStart = 2026-12-10` (`QI_01`) och **+14 dagar** per omgång (to–må aktiv, ti–on vila).
+
+### Spikat schema (Dec 2026 – Mar 2027)
+
+| Typ | ID | Visningsnamn | Start | Slut | Kvantum i bakgrunden |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ISF** | `S01_6` | Säsong 1-6 | 2026-12-03 | 2026-12-14 | `QI_01` startar 2026-12-10 |
+| **Mellan** | `M02_1` | Mellansäsong 2-1 | 2026-12-15 | 2026-12-16 | `QI_01` pågår |
+| **ISF** | `S02_1` | Säsong 2-1 | 2026-12-17 | 2026-12-28 | `QI_01` slut 21 dec • `QI_02` start 24 dec |
+| **Mellan** | `M02_2` | Mellansäsong 2-2 | 2026-12-29 | 2026-12-30 | `QI_02` pågår |
+| **ISF** | `S02_2` | Säsong 2-2 | 2026-12-31 | 2027-01-11 | `QI_02` slut 4 jan • `QI_03` start 7 jan |
+| **Mellan** | `M02_3` | Mellansäsong 2-3 | 2027-01-12 | 2027-01-13 | `QI_03` pågår |
+| **ISF** | `S02_3` | Säsong 2-3 | 2027-01-14 | 2027-01-25 | `QI_03` slut 18 jan • `QI_04` start 21 jan |
+| **Mellan** | `M02_4` | Mellansäsong 2-4 | 2027-01-26 | 2027-01-27 | `QI_04` pågår |
+| **ISF** | `S02_4` | Säsong 2-4 | 2027-01-28 | 2027-02-08 | `QI_04` slut 1 feb • `QI_05` start 4 feb |
+| **Mellan** | `M02_5` | Mellansäsong 2-5 | 2027-02-09 | 2027-02-10 | `QI_05` pågår |
+| **ISF** | `S02_5` | Säsong 2-5 | 2027-02-11 | 2027-02-22 | `QI_05` slut 15 feb • `QI_06` start 18 feb |
+| **Mellan** | `M02_6` | Mellansäsong 2-6 | 2027-02-23 | 2027-02-24 | `QI_06` pågår |
+| **ISF** | `S02_6` | Säsong 2-6 | 2027-02-25 | 2027-03-08 | `QI_06` slut 1 mar • `QI_07` start 4 mar |
+| **Mellan** | `M03_1` | Mellansäsong 3-1 | 2027-03-09 | 2027-03-10 | `QI_07` pågår |
 
 ---
 
@@ -237,5 +263,17 @@ foeuyih.github.io/
 | 2026-12-11 | Min stad | Upptäckt att man kan sätta `antal > 1` på Mäktiga Byggnader (MB) i staden | Spärra till max 1 i **jan (Steg 4)** |
 | | | | |
 | | | | |
+
+## 🤖 Att göra: Automatisering & Minskat Admin (Januari 2027)
+
+* **Behåll 1-klicks bokmärket för import:** ForgeDB kräver webbläsarverifiering (bot-skydd), så schemalagd serverhämtning (Cron/GitHub Actions) är medvetet bortvald.
+- [ ] **Auto-skapa säsonger & mellansäsonger (Steg 1):** Låt importen automatiskt räkna ut och skapa saknade säsonger (`S02_1`–`S02_6`) och mellansäsonger (`M02_1`–`M02_6`) direkt från 14-dagarscykeln (`basStart = 2026-12-03` för ISF, `2026-12-10` för QI).
+- [ ] **Synk-kvitto direkt i bokmärket (Steg 1):** Visa en tydlig sammanfattning efter körning (`SE1–SE5: X spelare • QI: Y imperier • 0 fel`) så man slipper dubbelkolla i Supabase SQL Editor.
+- [ ] **Auto-rensning av övergivna byggnadsförslag (`⚠️`) (Steg 2):** SQL-funktion eller trigger som automatiskt rensar bort `verifierad = false`-byggnader äldre än 14 dagar som inte används i någon stad (`user_stad`).
+- [ ] **Moderatorroll (`mod`) för betrodda spelare (Vid behov i vår):** Aktivera behörighet för `roll = 'mod'` i `user_profiler` så utvalda spelare kan klicka **✅ Godkänn** på nya eventbyggnader.
+
+| **5. Slutputs, Handbok & Kaffeknapp** | Fältanteckningar i Spelhandboken, diskret `☕ Bjud på en kaffe` (`PayPal.me`-länk under kopierings-/analysvyerna) + ev. ☕-badge via `ar_supporter` | ~1–2 tim | **Vecka 6 (feb)** |
+- [ ] **Stödlänk (`☕ Bjud på en kaffe` via PayPal.me) (Steg 5):** Lägg in en diskret frivillig kaffelänk utan motprestation (hobbynivå) under färdiga rapporter och i *Min stad*.
+
 
 
