@@ -290,15 +290,14 @@ function ritaSnabbByggLista(sokText = "") {
     const nuAntal = agdaKarta.get(b.id) || 0;
     const varning = b.verifierad === false ? "⚠️ " : "";
     const eraTag = b.era && b.era !== "Rymdhubben" ? ` (${escapeHtml(b.era)})` : "";
+    const maxAttr = arMaktigByggnad(b.era) ? `max="1"` : "";
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid #1e293b;">
         <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
           ${varning}<b>${escapeHtml(b.namn)}</b><span style="color:#94a3b8; font-size:0.74rem;">${eraTag} • ${Number(b.eff_per_ruta || 0).toFixed(1)} Eff/r</span>
         </span>
-        <input type="number" class="sb-bulk-antal" data-id="${b.id}" data-orig="${nuAntal}" min="0" value="${nuAntal}"
+        <input type="number" class="sb-bulk-antal" data-id="${b.id}" data-orig="${nuAntal}" min="0" ${maxAttr} value="${nuAntal}"
                style="width:56px; text-align:center; padding:2px 4px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px;">
-      const arMb = arMaktigByggnad(b.era);
-      const maxAttr = arMb ? `max="1"` : "";
       </div>`;
   }).join("") || "<p style='color:#94a3b8;margin:4px 0;'>Inga byggnader matchar sökningen.</p>";
 }
