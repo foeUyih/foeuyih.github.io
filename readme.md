@@ -275,6 +275,8 @@ foeuyih.github.io/
 | **5. Slutputs, Handbok & Kaffeknapp** | Fältanteckningar i Spelhandboken, diskret `☕ Bjud på en kaffe` (`PayPal.me`-länk under kopierings-/analysvyerna) + ev. ☕-badge via `ar_supporter` | ~1–2 tim | **Vecka 6 (feb)** |
 - [ ] **Stödlänk (`☕ Bjud på en kaffe` via PayPal.me) (Steg 5):** Lägg in en diskret frivillig kaffelänk utan motprestation (hobbynivå) under färdiga rapporter och i *Min stad*.
 - [ ] **Kakfri besöksräknare + 1 rad i `pages/om.html` (Steg 5):** Lägg in Cloudflare Web Analytics eller GoatCounter (0 kr, inga cookies, ingen cookie-banner krävs) och nämn den kort under *Integritet* i `pages/om.html`.
+- [ ] - [ ] **Bekräftelse & Toast-kvitto i Min stad (Pass 3):** Lägg till bekräftelsedialog vid borttagning (`✖` eller `−` ner till `0`) samt en kort grön statusrad ("✅ Sparat: 2× ...") när man lägger till eller uppdaterar antal.
+
 
 
 
