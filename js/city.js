@@ -4,6 +4,11 @@ let stadSortering = "eff_per_ruta";
 let stadSortRiktning = "asc";
 let stadRedigerarByggnadId = null;
 
+function arMaktigByggnad(era) {
+  return String(era || "").trim().toLowerCase() === "mb";
+}
+
+
 function beraknaStadNyckeltal(b) {
   const isfAttRod = (Number(b.rod_att_stad) || 0) + (Number(b.rod_att_isf) || 0);
   const isfForsvRod = (Number(b.rod_forsv_stad) || 0) + (Number(b.rod_forsv_isf) || 0);
@@ -110,6 +115,9 @@ async function andraStadAntal(radId, delta) {
   if (!aktivAnvandare) return;
   const rad = stadRader.find(r => r.id === radId);
   if (!rad) return;
+
+  if (delta > 0 && arMaktigByggnad(rad.era)) return;
+
   const nyttAntal = (Number(rad.antal) || 1) + delta;
   if (nyttAntal <= 0) {
     await taBortStadByggnad(radId);
@@ -126,8 +134,12 @@ async function andraStadAntal(radId, delta) {
 async function laggTillStadByggnad() {
   if (!aktivAnvandare) return;
   const byggnadId = Number(document.getElementById("stadByggnadVal")?.value);
-  const antal = Math.max(1, parseInt(document.getElementById("stadAntalInput")?.value, 10) || 1);
   if (!byggnadId) return;
+
+  const kat = stadByggnadLista.find(b => b.id === byggnadId);
+  const arMb = arMaktigByggnad(kat?.era);
+  let antal = Math.max(1, parseInt(document.getElementById("stadAntalInput")?.value, 10) || 1);
+  if (arMb) antal = 1;
 
   await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
     user_id: aktivAnvandare.id,
@@ -285,6 +297,8 @@ function ritaSnabbByggLista(sokText = "") {
         </span>
         <input type="number" class="sb-bulk-antal" data-id="${b.id}" data-orig="${nuAntal}" min="0" value="${nuAntal}"
                style="width:56px; text-align:center; padding:2px 4px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px;">
+      const arMb = arMaktigByggnad(b.era);
+      const maxAttr = arMb ? `max="1"` : "";
       </div>`;
   }).join("") || "<p style='color:#94a3b8;margin:4px 0;'>Inga byggnader matchar sökningen.</p>";
 }
@@ -298,7 +312,10 @@ async function sparaSnabbByggare() {
   inputs.forEach(inp => {
     const id = Number(inp.dataset.id);
     const orig = Number(inp.dataset.orig) || 0;
-    const nytt = Math.max(0, parseInt(inp.value, 10) || 0);
+    const kat = stadByggnadLista.find(b => b.id === id);
+    let nytt = Math.max(0, parseInt(inp.value, 10) || 0);
+    if (arMaktigByggnad(kat?.era) && nytt > 1) nytt = 1;
+
     if (nytt === orig) return;
     if (nytt > 0) {
       attUpserta.push({ user_id: aktivAnvandare.id, byggnad_id: id, antal: nytt });
@@ -325,79 +342,7 @@ async function sparaSnabbByggare() {
     alert("Fel vid massparande: " + fel.message);
   }
 }
-function ritaMinStad() {
-  const listaEl = document.getElementById("stadLista");
-  if (!listaEl) return;
 
-  const verktygHtml = `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
-      <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
-      <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>
-      <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
-      <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
-    </div>
-    <div id="stadSnabbByggBox" style="display:none;background:rgba(15,23,42,0.85);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-        <strong style="color:var(--accent-secondary);">⚡ Snabbbyggare (sätt antal för flera byggnader samtidigt)</strong>
-        <button type="button" class="btn-mini" onclick="document.getElementById('stadSnabbByggBox').style.display='none'">✖</button>
-      </div>
-      <input type="text" placeholder="🔍 Filtrera listan..." oninput="ritaSnabbByggLista(this.value)" style="width:100%;margin-bottom:8px;">
-      <div id="stadSnabbByggLista" style="max-height:260px;overflow-y:auto;padding-right:4px;"></div>
-      <div style="margin-top:8px;text-align:right;">
-        <button type="button" class="btn-mini" onclick="sparaSnabbByggare()">💾 Spara ändringar i staden</button>
-      </div>
-    </div>
-    <div id="stadHjalpBox" style="display:none;margin-bottom:10px;"></div>
-    <div id="stadNyByggnadBox" style="display:none;background:rgba(15,23,42,0.85);border:1px solid var(--accent-primary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong id="sbFormRubrik" style="color:var(--accent-primary);">➕ Föreslå ny byggnad</strong>
-        <button type="button" class="btn-mini" onclick="document.getElementById('stadNyByggnadBox').style.display='none'">✖</button>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;">
-        <div><label>Namn</label><input type="text" id="sbNamn" style="width:100%;"></div>
-        <div><label>Era</label><input type="text" id="sbEra" value="Rymdhubben" style="width:100%;"></div>
-        <div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" style="width:100%;"></div>
-        <div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" style="width:100%;"></div>
-        <div><label>FP</label><input type="number" id="sbFp" value="0" style="width:100%;"></div>
-        <div><label>Skattis</label><input type="number" id="sbSkattis" value="0" style="width:100%;"></div>
-        <div><label>🔴 Att Stad</label><input type="number" id="sbRAttStad" value="0" style="width:100%;"></div>
-        <div><label>🔴 Att ISF</label><input type="number" id="sbRAttIsf" value="0" style="width:100%;"></div>
-        <div><label>🔴 Att IE</label><input type="number" id="sbRAttIe" value="0" style="width:100%;"></div>
-        <div><label>🔴 Försv Stad</label><input type="number" id="sbRForStad" value="0" style="width:100%;"></div>
-        <div><label>🔴 Försv ISF</label><input type="number" id="sbRForIsf" value="0" style="width:100%;"></div>
-        <div><label>🔴 Försv IE</label><input type="number" id="sbRForIe" value="0" style="width:100%;"></div>
-        <div><label>🔵 Att Stad</label><input type="number" id="sbBAttStad" value="0" style="width:100%;"></div>
-        <div><label>🔵 Att ISF</label><input type="number" id="sbBAttIsf" value="0" style="width:100%;"></div>
-        <div><label>🔵 Att IE</label><input type="number" id="sbBAttIe" value="0" style="width:100%;"></div>
-        <div><label>🔵 Försv Stad</label><input type="number" id="sbBForStad" value="0" style="width:100%;"></div>
-        <div><label>🔵 Försv ISF</label><input type="number" id="sbBForIsf" value="0" style="width:100%;"></div>
-        <div><label>🔵 Försv IE</label><input type="number" id="sbBForIe" value="0" style="width:100%;"></div>
-        <div><label>🔴 QI Att</label><input type="number" id="sbKvRAtt" value="0" style="width:100%;"></div>
-        <div><label>🔴 QI Försv</label><input type="number" id="sbKvRFor" value="0" style="width:100%;"></div>
-        <div><label>🔵 QI Att</label><input type="number" id="sbKvBAtt" value="0" style="width:100%;"></div>
-        <div><label>🔵 QI Försv</label><input type="number" id="sbKvBFor" value="0" style="width:100%;"></div>
-      </div>
-      <div style="margin-top:8px;text-align:right;">
-        <button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>
-      </div>
-    </div>`;
-
-  if (stadRader.length === 0) {
-    listaEl.innerHTML = verktygHtml + "<p style='color:#94a3b8; margin:0;'>Inga byggnader tillagda ännu.</p>";
-    return;
-  }
-
-  const katKarta = new Map(stadByggnadLista.map(b => [b.id, b]));
-  const faktor = stadSortRiktning === "asc" ? 1 : -1;
-
-  const sorterade = [...stadRader].sort((a, b) => {
-    const ka = katKarta.get(a.byggnad_id);
-    const kb = katKarta.get(b.byggnad_id);
-    const va = hamtaStadSortVarde(a, ka, stadSortering);
-    const vb = hamtaStadSortVarde(b, kb, stadSortering);
-    if (typeof va === "string") return faktor * va.localeCompare(vb, "sv");
-    return faktor * (va - vb) || a.namn.localeCompare(b.namn, "sv");
-  });
   const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
   const totFp = sorterade.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
   const viktadEff = sorterade.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
@@ -413,7 +358,7 @@ function ritaMinStad() {
   };
 
   // Exkludera endast MB från "Byt ut först" (Bosättningar inkluderas)
-  const bytbaraRader = sorterade.filter(r => (r.era || "").trim().toLowerCase() !== "mb");
+  const bytbaraRader = sorterade.filter(r => !arMaktigByggnad(r.era));
 
   let coachHtml = "";
   if (bytbaraRader.length > 0) {
@@ -467,13 +412,16 @@ function ritaMinStad() {
     const varningTag = overifierad ? `<span title="Ej granskad av admin ännu">⚠️ </span>` : "";
     const eraTag = r.era && r.era !== "Rymdhubben" ? ` (${escapeHtml(r.era)})` : "";
     const fpPerRuta = Number(kat?.fp_per_ruta || 0).toFixed(2).replace(".", ",");
+    const arMb = arMaktigByggnad(r.era);
 
     return `<tr style="border-bottom:1px solid var(--border-subtle);">
       <td style="padding:6px 4px;white-space:nowrap;">
         <div style="display:inline-flex;align-items:center;gap:4px;">
           <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(${r.id}, -1)">−</button>
           <b style="min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;">${r.antal}×</b>
-          <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(${r.id}, 1)">+</button>
+          ${arMb
+            ? `<span style="display:inline-block;width:22px;"></span>`
+            : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(${r.id}, 1)">+</button>`}
         </div>
       </td>
       <td style="padding:6px 4px;">${varningTag}<b>${escapeHtml(r.namn)}</b><span style="font-size:0.74rem;color:#94a3b8;">${eraTag}</span></td>
