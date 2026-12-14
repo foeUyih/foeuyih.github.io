@@ -5,6 +5,8 @@ let stadSortRiktning = "asc";
 let stadRedigerarByggnadId = null;
 let stadKvittoText = "";
 let stadKvittoTimer = null;
+let bekraftaTaBortStadId = null;
+let bekraftaTaBortTimer = null;
 
 function visaStadKvitto(text) {
   stadKvittoText = text;
@@ -182,9 +184,22 @@ async function laggTillStadByggnad() {
 
 async function taBortStadByggnad(radId) {
   if (!aktivAnvandare || !radId) return;
+
+  if (bekraftaTaBortStadId !== radId) {
+    bekraftaTaBortStadId = radId;
+    clearTimeout(bekraftaTaBortTimer);
+    ritaMinStad();
+    bekraftaTaBortTimer = setTimeout(() => {
+      bekraftaTaBortStadId = null;
+      ritaMinStad();
+    }, 3000);
+    return;
+  }
+
+  bekraftaTaBortStadId = null;
+  clearTimeout(bekraftaTaBortTimer);
   const rad = stadRader.find(r => r.id === radId);
   const namn = rad?.namn || "byggnaden";
-  if (!confirm(`Ta bort "${namn}" från Min stad?`)) return;
 
   await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
   visaStadKvitto(`🗑️ Borttagen: ${namn}`);
@@ -513,7 +528,10 @@ function ritaMinStad() {
         ${kanRedigera
           ? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(${r.byggnad_id}, false)">✏️</button> `
           : `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(${r.byggnad_id}, true)">📋</button> `}
-        <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>
+                ${bekraftaTaBortStadId === r.id
+          ? `<button type="button" class="btn-mini" style="padding:1px 6px;border-color:#ef4444;background:rgba(239,68,68,0.2);color:#fca5a5;font-weight:700;" onclick="taBortStadByggnad(${r.id})">Ta bort?</button>`
+          : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>`}
+
       </td>
     </tr>`;
   }).join("");
