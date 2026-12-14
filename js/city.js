@@ -4,26 +4,57 @@ let stadSortering = "eff_per_ruta";
 let stadSortRiktning = "asc";
 let stadRedigerarByggnadId = null;
 let stadKvittoText = "";
+let stadKvittoTyp = "ok"; // "ok" (grön) eller "varning" (röd)
 let stadKvittoTimer = null;
 let bekraftaTaBortStadId = null;
 let bekraftaTaBortTimer = null;
 
-function visaStadKvitto(text) {
+function visaStadKvitto(text, typ = "ok", ms = 5000) {
   stadKvittoText = text;
+  stadKvittoTyp = typ;
   clearTimeout(stadKvittoTimer);
   const el = document.getElementById("stadToastMsg");
   if (el) {
     el.textContent = text;
     el.style.display = text ? "block" : "none";
+    el.style.background = typ === "varning" ? "rgba(239,68,68,0.16)" : "rgba(16,185,129,0.14)";
+    el.style.borderColor = typ === "varning" ? "#ef4444" : "#10b981";
+    el.style.color = typ === "varning" ? "#fca5a5" : "#6ee7b7";
   }
   if (text) {
     stadKvittoTimer = setTimeout(() => {
       stadKvittoText = "";
       const box = document.getElementById("stadToastMsg");
       if (box) box.style.display = "none";
-    }, 3500);
+    }, ms);
   }
 }
+
+async function taBortStadByggnad(radId) {
+  if (!aktivAnvandare || !radId) return;
+  const rad = stadRader.find(r => r.id === radId);
+  const namn = rad?.namn || "byggnaden";
+
+  if (bekraftaTaBortStadId !== radId) {
+    bekraftaTaBortStadId = radId;
+    clearTimeout(bekraftaTaBortTimer);
+    visaStadKvitto(`⚠️ Klicka på "Ta bort?" igen inom 6 sek för att radera "${namn}"`, "varning", 6000);
+    ritaMinStad();
+    bekraftaTaBortTimer = setTimeout(() => {
+      bekraftaTaBortStadId = null;
+      ritaMinStad();
+    }, 6000);
+    return;
+  }
+
+  bekraftaTaBortStadId = null;
+  clearTimeout(bekraftaTaBortTimer);
+
+  await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
+  visaStadKvitto(`🗑️ Borttagen: ${namn}`, "ok", 5000);
+  await laddaMinStad();
+}
+
 
 function arMaktigByggnad(era) {
   return String(era || "").trim().toLowerCase() === "mb";
@@ -181,20 +212,6 @@ async function laggTillStadByggnad() {
     sokInput.focus();
   }
 }
-
-async function taBortStadByggnad(radId) {
-  if (!aktivAnvandare || !radId) return;
-
-  if (bekraftaTaBortStadId !== radId) {
-    bekraftaTaBortStadId = radId;
-    clearTimeout(bekraftaTaBortTimer);
-    ritaMinStad();
-    bekraftaTaBortTimer = setTimeout(() => {
-      bekraftaTaBortStadId = null;
-      ritaMinStad();
-    }, 3000);
-    return;
-  }
 
   bekraftaTaBortStadId = null;
   clearTimeout(bekraftaTaBortTimer);
