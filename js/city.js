@@ -13,21 +13,30 @@ function visaStadKvitto(text, typ = "ok", ms = 5000) {
   stadKvittoText = text;
   stadKvittoTyp = typ;
   clearTimeout(stadKvittoTimer);
-  const el = document.getElementById("stadToastMsg");
-  if (el) {
-    el.textContent = text;
-    el.style.display = text ? "block" : "none";
-    el.style.background = typ === "varning" ? "rgba(239,68,68,0.16)" : "rgba(16,185,129,0.14)";
-    el.style.borderColor = typ === "varning" ? "#ef4444" : "#10b981";
-    el.style.color = typ === "varning" ? "#fca5a5" : "#6ee7b7";
+
+  let el = document.getElementById("stadToastFloating");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "stadToastFloating";
+    el.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:9999;max-width:340px;padding:10px 14px;border-radius:8px;font-size:0.84rem;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.45);transition:opacity 0.2s;";
+    document.body.appendChild(el);
   }
-  if (text) {
-    stadKvittoTimer = setTimeout(() => {
-      stadKvittoText = "";
-      const box = document.getElementById("stadToastMsg");
-      if (box) box.style.display = "none";
-    }, ms);
+
+  if (!text) {
+    el.style.display = "none";
+    return;
   }
+
+  el.textContent = text;
+  el.style.background = typ === "varning" ? "#450a0a" : "#064e3b";
+  el.style.border = `1px solid ${typ === "varning" ? "#ef4444" : "#10b981"}`;
+  el.style.color = typ === "varning" ? "#fca5a5" : "#6ee7b7";
+  el.style.display = "block";
+
+  stadKvittoTimer = setTimeout(() => {
+    stadKvittoText = "";
+    el.style.display = "none";
+  }, ms);
 }
 
 async function taBortStadByggnad(radId) {
@@ -36,13 +45,25 @@ async function taBortStadByggnad(radId) {
   const namn = rad?.namn || "byggnaden";
 
   if (bekraftaTaBortStadId !== radId) {
+    // Återställ eventuell tidigare knapp
+    if (bekraftaTaBortStadId) {
+      const gammal = document.querySelector(`[data-del-id="${bekraftaTaBortStadId}"]`);
+      if (gammal) { gammal.textContent = "✖"; gammal.style.cssText = "padding:1px 6px;"; }
+    }
     bekraftaTaBortStadId = radId;
     clearTimeout(bekraftaTaBortTimer);
+
+    const btn = document.querySelector(`[data-del-id="${radId}"]`);
+    if (btn) {
+      btn.textContent = "Ta bort?";
+      btn.style.cssText = "padding:1px 6px;border-color:#ef4444;background:rgba(239,68,68,0.25);color:#fca5a5;font-weight:700;";
+    }
     visaStadKvitto(`⚠️ Klicka på "Ta bort?" igen inom 6 sek för att radera "${namn}"`, "varning", 6000);
-    ritaMinStad();
+
     bekraftaTaBortTimer = setTimeout(() => {
+      const b = document.querySelector(`[data-del-id="${radId}"]`);
+      if (b) { b.textContent = "✖"; b.style.cssText = "padding:1px 6px;"; }
       bekraftaTaBortStadId = null;
-      ritaMinStad();
     }, 6000);
     return;
   }
@@ -537,7 +558,7 @@ function ritaMinStad() {
           : `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(${r.byggnad_id}, true)">📋</button> `}
                 ${bekraftaTaBortStadId === r.id
           ? `<button type="button" class="btn-mini" style="padding:1px 6px;border-color:#ef4444;background:rgba(239,68,68,0.2);color:#fca5a5;font-weight:700;" onclick="taBortStadByggnad(${r.id})">Ta bort?</button>`
-          : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>`}
+          : `<button type="button" class="btn-mini" data-del-id="${r.id}" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>`}
 
       </td>
     </tr>`;
