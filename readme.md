@@ -183,55 +183,41 @@ foeuyih.github.io/
 
 ---
 
-## ✅ Nuläge (11 december 2026 — ~75 % av slutmålet)
+## ✅ Nuläge (14 december 2026 — ~80 % av slutmålet)
 
 ### På plats och verifierat i drift
 * **Strider & Rapporter (100 %):** SE1–SE5 samt Världskampen (med `localStorage`-kvotskydd), låst Stridsindex (`((totStrider / aktivaDagar) / 100) * median((strider / points) * 100000)` + rullande 3-dagarsläge), dueller, kurvor och Serverpuls.
-* **Kvantum / QI (95 %):** `kvantum_logg` (10 QI = 1 strid) inbakat i Imperier, Duellen, Höjdpunkter och Serverpuls (`🌀 Kvantum / dag` verifierad mot Omgång 2 med `points_change`).
+* **Säsongsschema & Automatik (95 %):** Jul- och nyårsschemat (`M02_1`, `S02_1`, `M02_2`, `S02_2`) förinlagt för `se1`–`se5`. Framtida säsonger döljs automatiskt i menyn tills startdatumet inträffar, och en automatisk admin-påminnelse tänds 3 dagar före sista säsongens slut.
+* **Kvantum / QI (95 %):** `kvantum_logg` (10 QI = 1 strid) inbakat i Imperier, Duellen, Höjdpunkter och Serverpuls (`🌀 Kvantum / dag` verifierad mot `QI_01` med `points_change`).
 * **Databas & Konto (100 %):** 3NF-struktur (`spelar_varldar`, `user_profiler`, `user_stad`), Magic Link + lösenordsinloggning, tyst `refresh_token`-förnyelse, startvärld (`foe_vald_varld`), toppaneler som stänger varandra och RLS.
 * **Admin- & Granskningsflöde (100 %):** Lägga till, redigera utan dubbletter, godkänna användarförslag (`⚠️` → `✅`) och radera byggnader.
 * **Byggnadsanalys & Min stad (v1 — i skarp testning):**
-  * Referensera `Rymdhubben` (`SAS` sammanslaget), klickbar kolumnsortering i både *Byggnader* och *Min stad* (`Eff/r`, `ISF E/R`, `🔴 ISF Röd`, `🔵 ISF Blå`, `🔴 QI Röd`, `🔵 QI Blå`, `FP (FP/r)`, `Skattis`) med färgpunkter i rak linje (`Att / Försv`).
-  * **⚡ Snabbbyggare** för att lägga in/uppdatera många byggnader i ett enda anrop, plus snabba **`+` / `−`**-knappar på varje rad.
-  * **Smart coach:** Visar de 3 svagaste byggnaderna i staden för vald kolumn (exkluderar *Mäktiga Byggnader*, inkluderar *Bosättningar*) samt de 3 starkaste saknade byggnaderna i `Rymdhubben`.
-  * **Community-förslag & Mallar:** Inloggade kan föreslå saknade byggnader (`➕ Ny byggnad`) eller klona en godkänd byggnad som mall (`📋`) för ny nivå/uppgradering. Förslag märks med `⚠️` och kan redigeras av skaparen tills admin godkänner dem.
-  * **Hjälp & Dokumentation:** Uppdaterade `pages/hjalp.html`, `pages/om.html` och ny detaljerad guide i `pages/byggnader-info.html` (utfällbar direkt i både *Byggnader* och *Min stad*).
-
-### Medvetet parkerat (till januari–februari 2027)
-* Tidsbegränsade byggnader, Byt-simulator och utbrytning av *Min stad* till egen huvudflik.
-* Mäktiga Byggnader (MB) per nivå samt spärr för `antal > 1` på MB.
-* Gästspärr, engelska (`pages/en/`, `js/lang.js`) och fler spel.
+  * Referensera `Rymdhubben`, klickbar kolumnsortering i både *Byggnader* och *Min stad* (`Eff/r`, `ISF E/R`, `🔴 ISF Röd`, `🔵 ISF Blå`, `🔴 QI Röd`, `🔵 QI Blå`, `FP (FP/r)`, `Skattis`) med färgpunkter i rak linje (`Att / Försv`).
+  * **⚡ Snabbbyggare**, `+` / `−`-knappar, **spärr för `antal > 1` på Mäktiga Byggnader (`MB`)**, samt **svävande toast-kvitto & tvåstegs-radering (`✖` → `Ta bort?`)** nere i hörnet.
+  * **Smart coach:** Visar de 3 svagaste byggnaderna i staden för vald kolumn (exkluderar *MB*, inkluderar *Bosättningar*) samt de 3 starkaste saknade byggnaderna i `Rymdhubben`.
+  * **Community-förslag & Mallar:** Inloggade kan föreslå saknade byggnader (`➕ Ny byggnad`) eller klona en godkänd byggnad som mall (`📋`). Förslag märks med `⚠️` och kan redigeras av skaparen tills admin godkänner dem.
+  * **Hjälp & Dokumentation:** Uppdaterade `pages/hjalp.html`, `pages/om.html` och utfällbar guide (`pages/byggnader-info.html`) i både *Byggnader* och *Min stad*.
 
 ---
 
-## 🗺️ Färdplan till slutmål (~10–15 timmar kvar, jan–feb 2027)
+## 🗺️ Färdplan till slutmål (~8–12 timmar kvar, jan–feb 2027)
 
-| Steg | Fokus | Estimat | Planerad tid |
+| Pass | Fokus | Estimat | Planerad tid |
 | :--- | :--- | :--- | :--- |
-| **0. Skarp testperiod** | Daglig strids- och Kvantum-import; samla observationer i datadagboken nedan | 0 tim | **11 dec – 5 jan** |
-| **1. Kvantum-omgångar & Kvitton** | 5-raders sammanfattningskort (ISF & QI) för meddelandecentret + ev. omgångsfilter för QI | ~2–3 tim | **Vecka 2 (jan)** |
-| **2. Byt-simulator & Specialbyggnader** | *"Jag vann byggnad X – vad ska ut för att ge plats?"*, flagga tidsbegränsade byggnader + sortera Snabbbyggaren efter vanligaste byggnader | ~3–4 tim | **Vecka 3 (jan)** |
-| **3. Flytta ut *Min stad* & Kodstädning** | Egen huvudflik med full bredd utanför kontopanelen + dela upp `js/city.js` i mindre moduler | ~2–3 tim | **Vecka 4 (jan)** |
-| **4. Mäktiga Byggnader (MB)** | Separat jämförelsevy per nivå (nyckelnivåer/kurva — aldrig 25 eror × 200 nivåer) + spärra `antal > 1` på MB | ~3–4 tim | **Vecka 5 (feb)** |
-| **5. Slutputs & Handbok** | Fältanteckningar i Spelhandboken + sista UI-puts från datadagboken | ~1–2 tim | **Vecka 6 (feb)** |
+| **Pass 0: Skarp testperiod** | Daglig strids- och QI-import; fyll bara på byggnader som faktiskt används i städerna | 0 tim | **14 dec – 5 jan** |
+| **Pass 1: Auto-säsonger & Kvitton** | Auto-skapa säsonger vid import, synk-kvitto i bokmärket + 5-raders ISF/QI-kvitton för lagchatten | ~2–3 tim | **Vecka 2 (jan)** |
+| **Pass 2: Byt-simulator & Specialbyggnader** | *"Jag vann byggnad X – vad ska ut för att ge plats?"*, sortera Snabbbyggaren efter vanligaste + flagga tidsbegränsade byggnader + SQL-auto-rensning av gamla `⚠️`-förslag (>14 dgr) | ~3–4 tim | **Vecka 3 (jan)** |
+| **Pass 3: Egen flik för *Min stad* & Kodstädning** | Lyft ut *Min stad* till egen huvudflik med full bredd + dela upp `js/city.js` i mindre moduler | ~2–3 tim | **Vecka 4 (jan)** |
+| **Pass 4: Mäktiga Byggnader (MB)** | Separat jämförelsevy per nivå (nyckelnivåer/kurva — aldrig 25 eror × 200 nivåer) | ~2–3 tim | **Vecka 5 (feb)** |
+| **Pass 5: Slutputs, Räknare & Kaffeknapp** | Kakfri besöksräknare + 1 rad i `om.html`, diskret `☕ Bjud på en kaffe` (`PayPal.me` Business / Ko-fi) + sista puts i Spelhandboken | ~1–1,5 tim | **Vecka 6 (feb)** |
 
 ---
 
-## 🔒 Beslut & Principer att hålla fast vid
-* **Rör inte stridsindexformeln** i `js/reports/stridsindex.js`.
-* **Rymdhubben som referensera:** Håll katalogen samlad runt `Rymdhubben` i stället för att underhålla 25 separata eror. Skriv nivå/variant utan parenteser i `byggnader.namn`.
-* **MB skalar med nivå, aldrig med era:** Lagra aldrig `eror × nivåer` för Mäktiga Byggnader.
-* **Väg-regeln:** `vag` är `0` eller `1` (`storlek + vag::numeric` i `vy_byggnader`).
-* **Kvantum-klockan:** `qi_points` ackumuleras över omgångar; `points_change` är den exakta dagsökningen (`10 QI = 1 strid`).
 ## 📅 Säsongsschema & Automatiseringsregel (ISF + QI)
 
-### Namngivningsregel
-* **ISF-mästerskap:** Varje mästerskap består av **6 säsonger** (`S01_1`–`S01_6`, därefter `S02_1`–`S02_6`, `S03_1`–`S03_6`...).
-* **Aktiv ISF-säsong:** Torsdag–måndag (**12 kalenderdagar**, 11 aktiva dagar i spelet).
-* **Mellansäsong:** Tisdag–onsdag (**2 kalenderdagar**) mellan två ISF-omgångar. Döps efter *kommande* ISF-säsong (`M02_1` / *Mellansäsong 2-1* före `S02_1`, `M03_1` före `S03_1` osv.).
-* **Kvantum (QI):** Styra *inte* säsongsmenyn – räkna ut QI-omgång i bakgrunden från `tillDatum` med `basStart = 2026-12-10` (`QI_01`) och **+14 dagar** per omgång (to–må aktiv, ti–on vila).
-
-### Spikat schema (Dec 2026 – Mar 2027)
+* **ISF-mästerskap:** 6 säsonger per mästerskap (`S01_1`–`S01_6`, därefter `S02_1`–`S02_6`). Aktiv säsong: torsdag–måndag (12 kalenderdagar).
+* **Mellansäsong:** Tisdag–onsdag (2 dagar), döps efter *kommande* ISF-säsong (`M02_1` före `S02_1`).
+* **Kvantum (QI):** Styra *inte* säsongsmenyn – räknas ut från `tillDatum` med `basStart = 2026-12-10` (`QI_01`) och **+14 dagar** per omgång (to–må aktiv, ti–on vila).
 
 | Typ | ID | Visningsnamn | Start | Slut | Kvantum i bakgrunden |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -242,13 +228,15 @@ foeuyih.github.io/
 | **ISF** | `S02_2` | Säsong 2-2 | 2026-12-31 | 2027-01-11 | `QI_02` slut 4 jan • `QI_03` start 7 jan |
 | **Mellan** | `M02_3` | Mellansäsong 2-3 | 2027-01-12 | 2027-01-13 | `QI_03` pågår |
 | **ISF** | `S02_3` | Säsong 2-3 | 2027-01-14 | 2027-01-25 | `QI_03` slut 18 jan • `QI_04` start 21 jan |
-| **Mellan** | `M02_4` | Mellansäsong 2-4 | 2027-01-26 | 2027-01-27 | `QI_04` pågår |
-| **ISF** | `S02_4` | Säsong 2-4 | 2027-01-28 | 2027-02-08 | `QI_04` slut 1 feb • `QI_05` start 4 feb |
-| **Mellan** | `M02_5` | Mellansäsong 2-5 | 2027-02-09 | 2027-02-10 | `QI_05` pågår |
-| **ISF** | `S02_5` | Säsong 2-5 | 2027-02-11 | 2027-02-22 | `QI_05` slut 15 feb • `QI_06` start 18 feb |
-| **Mellan** | `M02_6` | Mellansäsong 2-6 | 2027-02-23 | 2027-02-24 | `QI_06` pågår |
-| **ISF** | `S02_6` | Säsong 2-6 | 2027-02-25 | 2027-03-08 | `QI_06` slut 1 mar • `QI_07` start 4 mar |
-| **Mellan** | `M03_1` | Mellansäsong 3-1 | 2027-03-09 | 2027-03-10 | `QI_07` pågår |
+
+---
+
+## 🔒 Beslut & Principer att hålla fast vid
+* **Rör inte stridsindexformeln** i `js/reports/stridsindex.js`.
+* **Rymdhubben som referensera:** Fyll bara på byggnader som faktiskt används — jaga inte 25 eror eller utdaterade arkivbyggnader.
+* **Behåll 1-klicks bokmärket:** ForgeDB har bot-skydd, så schemalagd serverhämtning är bortvald.
+* **MB skalar med nivå, aldrig med era:** Lagra aldrig `eror × nivåer` för Mäktiga Byggnader.
+* **Kvantum-klockan:** `qi_points` ackumuleras över omgångar; `points_change` är den exakta dagsökningen (`10 QI = 1 strid`).
 
 ---
 
@@ -256,26 +244,13 @@ foeuyih.github.io/
 
 | Datum | Område | Vad hände / skavde | Åtgärd / Status |
 | :--- | :--- | :--- | :--- |
-| 2026-12-10 | Drift & Katalog | `SAS` sammanslaget med `Rymdhubben` (82 rader), referensetikett tillagd i `js/buildings.js`, testperiod för Kvantum Omgång 2 startad | Klart |
-| 2026-12-11 | Kvantum | Omgång 2 dag 1 importerad; `qi_points` ackumuleras över omgångar medan `points_change` visar exakt dagstakt | Behåll som nu; utvärdera omgångsfilter i jan |
+| 2026-12-10 | Drift & Katalog | `SAS` sammanslaget med `Rymdhubben` (82 rader), referensetikett tillagd i `js/buildings.js`, testperiod för `QI_01` startad | Klart |
+| 2026-12-11 | Kvantum | `QI_01` dag 1 importerad; `qi_points` ackumuleras över omgångar medan `points_change` visar exakt dagstakt | Behåll som nu |
 | 2026-12-11 | Cache | `foe_sb_cache_kamp` slog i 5 MB `localStorage`-tak; åtgärdat med `try/catch`-rensning i `js/data.js` | Klart |
-| 2026-12-11 | Byggnader & Stad | Hela kedjan (`⚠️` förslag, `📋` mall, `✏️` redigering, `✅` godkännande, `⚡` Snabbbyggare, `pages/byggnader-info.html`) verifierad i drift | Klart |
-| 2026-12-11 | Min stad | Upptäckt att man kan sätta `antal > 1` på Mäktiga Byggnader (MB) i staden | Spärra till max 1 i **jan (Steg 4)** |
+| 2026-12-11 | Byggnader & Stad | Hela kedjan (`⚠️` förslag, `📋` mall, `✏️` redigering, `✅` godkännande, `⚡` Snabbbyggare, `pages/byggnader-info.html`) verifierad | Klart |
+| 2026-12-14 | Säsonger & Stad | Förinlagt `M02_1`–`S02_2`, dolt framtida säsonger i menyn + admin-påminnelse, spärrat MB till max `1×` samt lagt in svävande toast & tvåstegs-radering i *Min stad* | Klart |
 | | | | |
-| | | | |
 
-## 🤖 Att göra: Automatisering & Minskat Admin (Januari 2027)
-
-* **Behåll 1-klicks bokmärket för import:** ForgeDB kräver webbläsarverifiering (bot-skydd), så schemalagd serverhämtning (Cron/GitHub Actions) är medvetet bortvald.
-- [ ] **Auto-skapa säsonger & mellansäsonger (Steg 1):** Låt importen automatiskt räkna ut och skapa saknade säsonger (`S02_1`–`S02_6`) och mellansäsonger (`M02_1`–`M02_6`) direkt från 14-dagarscykeln (`basStart = 2026-12-03` för ISF, `2026-12-10` för QI).
-- [ ] **Synk-kvitto direkt i bokmärket (Steg 1):** Visa en tydlig sammanfattning efter körning (`SE1–SE5: X spelare • QI: Y imperier • 0 fel`) så man slipper dubbelkolla i Supabase SQL Editor.
-- [ ] **Auto-rensning av övergivna byggnadsförslag (`⚠️`) (Steg 2):** SQL-funktion eller trigger som automatiskt rensar bort `verifierad = false`-byggnader äldre än 14 dagar som inte används i någon stad (`user_stad`).
-- [ ] **Moderatorroll (`mod`) för betrodda spelare (Vid behov i vår):** Aktivera behörighet för `roll = 'mod'` i `user_profiler` så utvalda spelare kan klicka **✅ Godkänn** på nya eventbyggnader.
-
-| **5. Slutputs, Handbok & Kaffeknapp** | Fältanteckningar i Spelhandboken, diskret `☕ Bjud på en kaffe` (`PayPal.me`-länk under kopierings-/analysvyerna) + ev. ☕-badge via `ar_supporter` | ~1–2 tim | **Vecka 6 (feb)** |
-- [ ] **Stödlänk (`☕ Bjud på en kaffe` via PayPal.me) (Steg 5):** Lägg in en diskret frivillig kaffelänk utan motprestation (hobbynivå) under färdiga rapporter och i *Min stad*.
-- [ ] **Kakfri besöksräknare + 1 rad i `pages/om.html` (Steg 5):** Lägg in Cloudflare Web Analytics eller GoatCounter (0 kr, inga cookies, ingen cookie-banner krävs) och nämn den kort under *Integritet* i `pages/om.html`.
-- [ ] - [ ] **Bekräftelse & Toast-kvitto i Min stad (Pass 3):** Lägg till bekräftelsedialog vid borttagning (`✖` eller `−` ner till `0`) samt en kort grön statusrad ("✅ Sparat: 2× ...") när man lägger till eller uppdaterar antal.
 
 
 
