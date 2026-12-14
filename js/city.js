@@ -376,9 +376,9 @@ async function sparaSnabbByggare() {
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
-
-    const verktygHtml = `
-    <div id="stadToastMsg" style="display:${stadKvittoText ? "block" : "none"};background:rgba(16,185,129,0.14);border:1px solid #10b981;color:#6ee7b7;padding:7px 10px;border-radius:6px;margin-bottom:8px;font-size:0.82rem;font-weight:600;">${escapeHtml(stadKvittoText)}</div>
+  const arVarning = stadKvittoTyp === "varning";
+  const verktygHtml = `
+    <div id="stadToastMsg" style="display:${stadKvittoText ? "block" : "none"};background:${arVarning ? "rgba(239,68,68,0.16)" : "rgba(16,185,129,0.14)"};border:1px solid ${arVarning ? "#ef4444" : "#10b981"};color:${arVarning ? "#fca5a5" : "#6ee7b7"};padding:7px 10px;border-radius:6px;margin-bottom:8px;font-size:0.82rem;font-weight:600;">${escapeHtml(stadKvittoText)}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
       <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
