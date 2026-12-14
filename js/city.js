@@ -242,6 +242,7 @@ async function sparaStadEgenByggnad() {
     }
     stadRedigerarByggnadId = null;
     document.getElementById("stadNyByggnadBox").style.display = "none";
+    visaStadKvitto(`✅ Sparat förslag: ${namn} (⚠️ väntar på granskning)`);
     await laddaMinStad(true);
   } catch (fel) {
     alert("Kunde inte spara byggnad: " + fel.message);
@@ -333,6 +334,8 @@ async function sparaSnabbByggare() {
       await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}&byggnad_id=eq.${bId}`);
     }
     document.getElementById("stadSnabbByggBox").style.display = "none";
+    const totalAndrade = attUpserta.length + attTaBortIds.length;
+    visaStadKvitto(`✅ Snabbbyggare sparad (${totalAndrade} byggnad${totalAndrade === 1 ? "" : "er"} uppdaterade)`);
     await laddaMinStad();
   } catch (fel) {
     alert("Fel vid massparande: " + fel.message);
@@ -342,7 +345,10 @@ function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
 
-  const verktygHtml = `
+    const verktygHtml = `
+    <div id="stadToastMsg" style="display:${stadKvittoText ? "block" : "none"};background:rgba(16,185,129,0.14);border:1px solid #10b981;color:#6ee7b7;padding:7px 10px;border-radius:6px;margin-bottom:8px;font-size:0.82rem;font-weight:600;">${escapeHtml(stadKvittoText)}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+      <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
       <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
       <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>
