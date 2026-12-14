@@ -9,17 +9,24 @@ function bytRapportSort(lage, btn) {
 }
 
 function startaApp() {
-  const sasongEl = document.getElementById("sasongVal");
+    const sasongEl = document.getElementById("sasongVal");
+  const idagStr = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD
   const unikaSasonger = db.sasonger.length > 0
     ? db.sasonger
     : [...new Set(db.logg.map(l => l.sasongId))].map(id => ({ id, namn: id }));
 
-  const sorteradeSasonger = [...unikaSasonger].reverse();
+  const aktivaSasonger = unikaSasonger.filter(s => {
+    const start = s.startDatum || s.start_datum || "";
+    return !start || start <= idagStr;
+  });
+
+  const sorteradeSasonger = [...(aktivaSasonger.length > 0 ? aktivaSasonger : unikaSasonger)].reverse();
   sasongEl.innerHTML = [
     `<option value="ALLA">🌐 Alla säsonger (Totalhistorik)</option>`,
     ...sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`)
   ].join("");
   sasongEl.value = sorteradeSasonger[0]?.id || "ALLA";
+
 
   sasongEl.onchange = () => {
     uppdateraDatumMenyer();
