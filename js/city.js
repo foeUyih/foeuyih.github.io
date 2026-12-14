@@ -147,6 +147,7 @@ async function andraStadAntal(radId, delta) {
     byggnad_id: rad.byggnad_id,
     antal: nyttAntal
   }]);
+  visaStadKvitto(`✅ Uppdaterat: ${nyttAntal}× ${rad.namn}`);
   await laddaMinStad();
 }
 
@@ -165,6 +166,7 @@ async function laggTillStadByggnad() {
     byggnad_id: byggnadId,
     antal
   }]);
+  visaStadKvitto(`✅ Sparat: ${antal}× ${kat?.namn || "byggnad"}`);
   await laddaMinStad();
 
   const antalEl = document.getElementById("stadAntalInput");
@@ -180,37 +182,13 @@ async function laggTillStadByggnad() {
 
 async function taBortStadByggnad(radId) {
   if (!aktivAnvandare || !radId) return;
+  const rad = stadRader.find(r => r.id === radId);
+  const namn = rad?.namn || "byggnaden";
+  if (!confirm(`Ta bort "${namn}" från Min stad?`)) return;
+
   await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
+  visaStadKvitto(`🗑️ Borttagen: ${namn}`);
   await laddaMinStad();
-}
-function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
-  const box = document.getElementById("stadNyByggnadBox");
-  if (!box) return;
-  const b = byggnadId ? stadByggnadLista.find(x => x.id === byggnadId) : null;
-  stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
-
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  set("sbNamn", b ? (somMall ? `${b.namn} (ny nivå)` : b.namn) : "");
-  set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
-  set("sbStorlek", b?.storlek ?? 16);
-  set("sbVag", b?.vag ?? 1);
-  set("sbFp", b?.fp ?? 0);
-  set("sbSkattis", b?.skattis ?? 0);
-  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? 0);   set("sbRAttIe", b?.rod_att_ie ?? 0);
-  set("sbRForStad", b?.rod_forsv_stad ?? 0); set("sbRForIsf", b?.rod_forsv_isf ?? 0); set("sbRForIe", b?.rod_forsv_ie ?? 0);
-  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? 0);   set("sbBAttIe", b?.bla_att_ie ?? 0);
-  set("sbBForStad", b?.bla_forsv_stad ?? 0); set("sbBForIsf", b?.bla_forsv_isf ?? 0); set("sbBForIe", b?.bla_forsv_ie ?? 0);
-  set("sbKvRAtt", b?.kvantum_rod_att ?? 0);  set("sbKvRFor", b?.kvantum_rod_forsv ?? 0);
-  set("sbKvBAtt", b?.kvantum_bla_att ?? 0);  set("sbKvBFor", b?.kvantum_bla_forsv ?? 0);
-
-  const rub = document.getElementById("sbFormRubrik");
-  if (rub) {
-    if (b && !somMall) rub.textContent = `✏️ Redigera "${b.namn}" (⚠️ overifierad)`;
-    else if (b && somMall) rub.textContent = `📋 Ny variant utifrån "${b.namn}" (ändra namn/nivå & spara)`;
-    else rub.textContent = "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
-  }
-  box.style.display = "block";
-  document.getElementById("sbNamn")?.focus();
 }
 
 async function sparaStadEgenByggnad() {
