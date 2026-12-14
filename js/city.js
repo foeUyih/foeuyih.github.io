@@ -3,6 +3,25 @@ let stadByggnadLista = [];
 let stadSortering = "eff_per_ruta";
 let stadSortRiktning = "asc";
 let stadRedigerarByggnadId = null;
+let stadKvittoText = "";
+let stadKvittoTimer = null;
+
+function visaStadKvitto(text) {
+  stadKvittoText = text;
+  clearTimeout(stadKvittoTimer);
+  const el = document.getElementById("stadToastMsg");
+  if (el) {
+    el.textContent = text;
+    el.style.display = text ? "block" : "none";
+  }
+  if (text) {
+    stadKvittoTimer = setTimeout(() => {
+      stadKvittoText = "";
+      const box = document.getElementById("stadToastMsg");
+      if (box) box.style.display = "none";
+    }, 3500);
+  }
+}
 
 function arMaktigByggnad(era) {
   return String(era || "").trim().toLowerCase() === "mb";
