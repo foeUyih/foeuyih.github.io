@@ -27,6 +27,30 @@ function startaApp() {
   ].join("");
   sasongEl.value = sorteradeSasonger[0]?.id || "ALLA";
 
+  // Påminnelse om att lägga in nya säsonger när sista inlagda säsong närmar sig slut
+  const sistaSasong = [...unikaSasonger].sort((a, b) =>
+    String(a.startDatum || a.start_datum || "").localeCompare(String(b.startDatum || b.start_datum || ""))
+  ).at(-1);
+
+  const sistaStart = sistaSasong?.startDatum || sistaSasong?.start_datum;
+  if (sistaStart) {
+    const startMs = new Date(`${sistaStart}T00:00:00Z`).getTime();
+    const arMellan = String(sistaSasong.id || "").startsWith("M");
+    const slutMs = startMs + (arMellan ? 2 : 12) * 86400000;
+    const dagarKvar = Math.ceil((slutMs - Date.now()) / 86400000);
+
+    if (dagarKvar <= 3) {
+      const varningId = "sasongPaminnelse";
+      let box = document.getElementById(varningId);
+      if (!box) {
+        box = document.createElement("div");
+        box.id = varningId;
+        box.style.cssText = "background:rgba(245,158,11,0.14);border:1px solid #f59e0b;color:#fde68a;padding:8px 12px;border-radius:8px;margin-bottom:10px;font-size:0.83rem;";
+        sasongEl.closest(".panel, .controls, div")?.parentElement?.insertBefore(box, sasongEl.closest(".panel, .controls, div"));
+      }
+      box.innerHTML = `⏰ <b>Admin-påminnelse:</b> Sista inlagda säsong (<b>${sistaSasong.namn || sistaSasong.id}</b>) tar slut om <b>${Math.max(0, dagarKvar)} dagar</b>. Dags att fylla på med nya säsonger!`;
+    }
+  }
 
   sasongEl.onchange = () => {
     uppdateraDatumMenyer();
