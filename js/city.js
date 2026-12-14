@@ -213,16 +213,6 @@ async function laggTillStadByggnad() {
   }
 }
 
-  bekraftaTaBortStadId = null;
-  clearTimeout(bekraftaTaBortTimer);
-  const rad = stadRader.find(r => r.id === radId);
-  const namn = rad?.namn || "byggnaden";
-
-  await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
-  visaStadKvitto(`🗑️ Borttagen: ${namn}`);
-  await laddaMinStad();
-}
-
 async function sparaStadEgenByggnad() {
   if (!aktivAnvandare) return;
   const n = id => Number(document.getElementById(id)?.value) || 0;
