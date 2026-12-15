@@ -174,19 +174,18 @@ function klonaByggnadFranKatalog(byggnadId) {
   }
 }
 
-  const rader = filtrerade.map((b, idx) => {
+const rader = filtrerade.map((b, idx) => {
     const m = beraknaByggnadNyckeltal(b);
     const arVald = valdaByggnadIds.includes(b.id);
     const fpPerRuta = Number(b.fp_per_ruta || 0).toFixed(2).replace(".", ",");
     return `<tr style="border-bottom:1px solid var(--border-subtle);background:${arVald ? "rgba(56,189,248,0.12)" : "transparent"};">
       <td style="padding:6px 4px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})"></td>
       <td style="padding:6px 4px;color:#94a3b8;">${idx + 1}.</td>
-      <td style="padding:6px 4px;">      <td style="padding:6px 4px;">
+      <td style="padding:6px 4px;">
         <b>${b.namn}</b>
         <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Använd som mall för ny variant i Min stad" onclick="klonaByggnadFranKatalog(${b.id})">📋</button>
         <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
       </td>
-      <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span></td>
       <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(b.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">${Number(b.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔴", m.isfAttRod, m.isfForsvRod)}</td>
@@ -197,6 +196,7 @@ function klonaByggnadFranKatalog(byggnadId) {
       <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${b.skattis || 0}</td>
     </tr>`;
   }).join("");
+
 
   container.innerHTML = `${BYGG_REF_ETIKETT}${duellHtml}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.81rem;color:var(--text-main);">
     <thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
