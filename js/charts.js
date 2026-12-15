@@ -130,16 +130,24 @@ function ritaServerpuls() {
   const legendEl = document.getElementById("pulsLegend");
   if (!container) return;
 
+  const valdSasong = document.getElementById("sasongVal")?.value || "ALLA";
+  const franDatum = document.getElementById("franDatum")?.value || "";
+  const tillDatum = document.getElementById("tillDatum")?.value || "";
+
   let datumLista = [];
   let serier = [];
   let sammanfattning = "";
 
   if (aktivPulsKurva === "kvantum_dag") {
-    const kvLista = (db.kvantum || []).filter(k => k.datum);
+    const kvLista = (db.kvantum || []).filter(k =>
+      k.datum &&
+      (!franDatum || k.datum >= franDatum) &&
+      (!tillDatum || k.datum <= tillDatum)
+    );
     datumLista = [...new Set(kvLista.map(k => k.datum))].sort();
     if (datumLista.length === 0) {
       if (legendEl) legendEl.innerHTML = "";
-      container.innerHTML = "<p style='color:#94a3b8;'>Ingen Kvantumdata tillgänglig ännu.</p>";
+      container.innerHTML = "<p style='color:#94a3b8;'>Ingen Kvantumdata i valt datumintervall.</p>";
       return;
     }
 
@@ -157,10 +165,17 @@ function ritaServerpuls() {
   } else {
     if (!db.logg || db.logg.length === 0) return;
 
-    datumLista = [...new Set(db.logg.map(l => l.datum))].sort();
+    const filtreradLogg = db.logg.filter(r =>
+      (valdSasong === "ALLA" || r.sasongId === valdSasong) &&
+      (!franDatum || r.datum >= franDatum) &&
+      (!tillDatum || r.datum <= tillDatum)
+    );
+
+    datumLista = [...new Set(filtreradLogg.map(l => l.datum))].sort();
 
     if (datumLista.length === 0) {
-      container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata tillgänglig ännu.</p>";
+      if (legendEl) legendEl.innerHTML = "";
+      container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata i valt intervall.</p>";
       return;
     }
 
@@ -169,7 +184,7 @@ function ritaServerpuls() {
       dagStat[d] = { strider: 0, spelare: new Set(), lista: [] };
     });
 
-    db.logg.forEach(r => {
+    filtreradLogg.forEach(r => {
       if (dagStat[r.datum] && r.strider > 0) {
         dagStat[r.datum].strider += r.strider;
         dagStat[r.datum].spelare.add(r.spelareId);
@@ -212,6 +227,7 @@ function ritaServerpuls() {
         ${sammanfattning}
       </div>`;
   }
+
 
   ritaSvgDiagram(container, datumLista, serier, doldPulsSerie, "vaxlaPulsSerie");
 }
