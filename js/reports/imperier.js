@@ -29,7 +29,7 @@ function skapaImperieRapport(info) {
       const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
       const delta = r.deltaStrider >= 0 ? `+${formateraTal(r.deltaStrider)}` : formateraTal(r.deltaStrider);
 
-      linjer.push(`${prefix} ${visNamn}: ${formateraTal(r.qiStrider)} str (${delta} • ${r.rewardTier} • 🏆 ${r.championships})`);
+      linjer.push(`${prefix} ${visNamn}: ${formateraTal(r.qiStrider)} str (${delta} • 🏆 ${r.championships})`);
     });
 
     if (lista.length === 0) linjer.push("Ingen Kvantumdata sparad t.o.m. valt datum.");
