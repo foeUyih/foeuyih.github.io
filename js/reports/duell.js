@@ -50,8 +50,9 @@ function skapaDuellRapport(info) {
   let kvBlock = "";
   if (kv.datum && (k1 || k2)) {
     const fmt = r => r
-      ? `${formateraTal(r.qiStrider)} str (${r.deltaStrider >= 0 ? "+" : ""}${formateraTal(r.deltaStrider)} • ${r.rewardTier})`
+      ? `${formateraTal(r.qiStrider)} str (${r.deltaStrider >= 0 ? "+" : ""}${formateraTal(r.deltaStrider)})`
       : "–";
+
     kvBlock = `\n\n🌀 Kvantum (${kv.datum}):\n   ↳ ${fmt(k1)}  vs  ${fmt(k2)}`;
   }
 
