@@ -232,6 +232,7 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
     else if (b && somMall) rub.textContent = `📋 Ny variant utifrån "${b.namn}" (ändra namn/nivå & spara)`;
     else rub.textContent = "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
   }
+  stangOvrigaStadPaneler("stadNyByggnadBox");
   box.style.display = "block";
   document.getElementById("sbNamn")?.focus();
 }
@@ -293,11 +294,19 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
-
+function stangOvrigaStadPaneler(behallId) {
+  ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox"].forEach(id => {
+    if (id !== behallId) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    }
+  });
+}
 function vaxlaSnabbByggare() {
   const box = document.getElementById("stadSnabbByggBox");
   if (!box) return;
   const skaVisas = box.style.display === "none";
+  if (skaVisas) stangOvrigaStadPaneler("stadSnabbByggBox");
   box.style.display = skaVisas ? "block" : "none";
   if (skaVisas) ritaSnabbByggLista("");
 }
@@ -374,6 +383,7 @@ async function vaxlaStadHjalp() {
   const box = document.getElementById("stadHjalpBox");
   if (!box) return;
   const skaVisas = box.style.display === "none";
+  if (skaVisas) stangOvrigaStadPaneler("stadHjalpBox");
   box.style.display = skaVisas ? "block" : "none";
   if (skaVisas && !box.dataset.laddad) {
     box.innerHTML = "<p style='color:#94a3b8;margin:0;'>Laddar guide...</p>";
