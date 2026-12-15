@@ -36,7 +36,7 @@ function startaApp() {
   if (sistaStart) {
     const startMs = new Date(`${sistaStart}T00:00:00Z`).getTime();
     const arMellan = String(sistaSasong.id || "").startsWith("M");
-    const slutMs = startMs + (arMellan ? 2 : 12) * 86400000;
+    const slutMs = startMs + (arMellan ? 3 : 11) * 86400000;
     const dagarKvar = Math.ceil((slutMs - Date.now()) / 86400000);
 
     if (dagarKvar <= 3) {
