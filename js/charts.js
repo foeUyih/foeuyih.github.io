@@ -157,9 +157,7 @@ function ritaServerpuls() {
   } else {
     if (!db.logg || db.logg.length === 0) return;
 
-    const allaDagar = [...new Set(db.logg.map(l => l.datum))].sort();
-    const komplettaDagar = allaDagar.filter(d => d >= "2026-11-28");
-    datumLista = komplettaDagar.length >= 2 ? komplettaDagar : allaDagar;
+    datumLista = [...new Set(db.logg.map(l => l.datum))].sort();
 
     if (datumLista.length === 0) {
       container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata tillgänglig ännu.</p>";
