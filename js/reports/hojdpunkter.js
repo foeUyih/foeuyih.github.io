@@ -77,7 +77,7 @@ function skapaHojdpunkterRapport(info) {
     const namnAv = r => db.imperier[r.impId]?.namn || r.impNamn || r.impId;
     const delta = kvRaket.deltaStrider >= 0 ? `+${formateraTal(kvRaket.deltaStrider)}` : formateraTal(kvRaket.deltaStrider);
     kvBlock =
-      `\n\n🌀 Kvantum-dominant (${kv.datum}):\n   ↳ ${tagga(`${namnAv(kvDom)} – ${formateraTal(kvDom.qiStrider)} str (${kvDom.rewardTier})`)}` +
+      `\n\n🌀 Kvantum-dominant (${kv.datum}):\n   ↳ ${tagga(`${namnAv(kvDom)} – ${formateraTal(kvDom.qiStrider)} str`)}` +
       `\n\n🌀 Dagens Kvantum-raket (${kv.datum}):\n   ↳ ${tagga(`${namnAv(kvRaket)} – ${delta} str`)}`;
   }
 
