@@ -173,6 +173,7 @@ function klonaByggnadFranKatalog(byggnadId) {
     document.getElementById("stadNyByggnadBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 }
+
   const rader = filtrerade.map((b, idx) => {
     const m = beraknaByggnadNyckeltal(b);
     const arVald = valdaByggnadIds.includes(b.id);
