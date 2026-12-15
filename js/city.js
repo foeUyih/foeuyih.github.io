@@ -526,30 +526,45 @@ function ritaMinStad() {
 
   const raderHtml = sorterade.map(r => {
     const kat = katKarta.get(r.byggnad_id);
-const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
-const overifierad = kat?.verifierad === false;
-const kanRedigera = overifierad && kat?.skapad_av === aktivAnvandare?.id;
-const varningTag = overifierad ? <span title="Ej granskad av admin ännu">⚠️ </span> : "";
-const eraTag = r.era && r.era !== "Rymdhubben" ?  (${escapeHtml(r.era)}) : "";
-const fpPerRuta = Number(kat?.fp_per_ruta || 0).toFixed(2).replace(".", ",");
-const arMb = arMaktigByggnad(r.era);
-return `
-\({varningTag}<b>\){escapeHtml(r.namn)}${eraTag}
-${Number(r.total_yta || 0).toFixed(1).replace(".", ",")}
-${Number(r.eff_per_ruta || 0).toFixed(1).replace(".", ",")}
-${Number(r.er_isf_tot || 0).toFixed(1).replace(".", ",")}
-${formateraStadFargPar("🔴", m.isfAttRod, m.isfForsvRod)}
-${formateraStadFargPar("🔵", m.isfAttBla, m.isfForsvBla)}
-${formateraStadFargPar("🔴", m.kvAttRod, m.kvForsvRod)}
-${formateraStadFargPar("🔵", m.kvAttBla, m.kvForsvBla)}
-\({r.total_fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(\){fpPerRuta}/r)
-${kat?.skattis || 0}
-{kanRedigera
-? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm({r.byggnad_id}, false)">✏️ :📋 `}
-`;
-}).join("");
-listaEl.innerHTML = `${verktygHtml}${summering}
-<tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
+    const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
+    const overifierad = kat?.verifierad === false;
+    const kanRedigera = overifierad && kat?.skapad_av === aktivAnvandare?.id;
+    const varningTag = overifierad ? `<span title="Ej granskad av admin ännu">⚠️ </span>` : "";
+    const eraTag = r.era && r.era !== "Rymdhubben" ? ` (${escapeHtml(r.era)})` : "";
+    const fpPerRuta = Number(kat?.fp_per_ruta || 0).toFixed(2).replace(".", ",");
+    const arMb = arMaktigByggnad(r.era);
+
+    return `<tr style="border-bottom:1px solid var(--border-subtle);">
+      <td style="padding:6px 4px;white-space:nowrap;">
+        <div style="display:inline-flex;align-items:center;gap:4px;">
+          <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(${r.id}, -1)">−</button>
+          <b style="min-width:1.6em;text-align:center;font-variant-numeric:tabular-nums;">${r.antal}×</b>
+          ${arMb
+            ? `<span style="display:inline-block;width:22px;"></span>`
+            : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(${r.id}, 1)">+</button>`}
+        </div>
+      </td>
+      <td style="padding:6px 4px;">${varningTag}<b>${escapeHtml(r.namn)}</b><span style="font-size:0.74rem;color:#94a3b8;">${eraTag}</span></td>
+      <td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">${Number(r.total_yta || 0).toFixed(1).replace(".", ",")}</td>
+      <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(r.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
+      <td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">${Number(r.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
+      <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔴", m.isfAttRod, m.isfForsvRod)}</td>
+      <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔵", m.isfAttBla, m.isfForsvBla)}</td>
+      <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔴", m.kvAttRod, m.kvForsvRod)}</td>
+      <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔵", m.kvAttBla, m.kvForsvBla)}</td>
+      <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${r.total_fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
+      <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${kat?.skattis || 0}</td>
+      <td style="padding:6px 4px;text-align:right;white-space:nowrap;">
+        ${kanRedigera
+          ? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(${r.byggnad_id}, false)">✏️</button> `
+          : `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(${r.byggnad_id}, true)">📋</button> `}
+        <button type="button" class="btn-mini" data-del-id="${r.id}" style="padding:1px 6px;" onclick="taBortStadByggnad(${r.id})">✖</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  listaEl.innerHTML = `${verktygHtml}${summering}<div style="width:100%;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.8rem;color:var(--text-main);">
+    <thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
       ${th("antal", "Antal", "left")}
       ${th("namn", "Byggnad", "left")}
       ${th("total_yta", "Yta")}
@@ -560,6 +575,9 @@ listaEl.innerHTML = `${verktygHtml}${summering}
       ${th("kv_rod", "🔴 QI Röd", "left")}
       ${th("kv_bla", "🔵 QI Blå", "left")}
       ${th("fp_per_ruta", "FP (FP/r)")}
-      ${th("skattis", "Skattis")}${raderHtml}
-`;
+      ${th("skattis", "Skattis")}
+      <th style="padding:6px 4px;"></th>
+    </tr></thead>
+    <tbody>${raderHtml}</tbody>
+  </table></div>`;
 }
