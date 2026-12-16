@@ -207,9 +207,11 @@ async function taBortStadByggnad(radId) {
   await laddaMinStad();
 }
 function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
+  if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) return;
   const box = document.getElementById("stadNyByggnadBox");
   if (!box) return;
-    const b = byggnadId
+
+  const b = byggnadId
     ? (stadByggnadLista.find(x => x.id === byggnadId) || (typeof allaByggnader !== "undefined" ? allaByggnader.find(x => x.id === byggnadId) : null))
     : null;
   stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
@@ -234,7 +236,7 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
     else if (b && somMall) rub.textContent = `📋 Ny variant utifrån "${b.namn}" (ändra namn/nivå & spara)`;
     else rub.textContent = "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
   }
-  stangOvrigaStadPaneler("stadNyByggnadBox");
+  if (typeof stangOvrigaStadPaneler === "function") stangOvrigaStadPaneler("stadNyByggnadBox");
   box.style.display = "block";
   document.getElementById("sbNamn")?.focus();
 }
