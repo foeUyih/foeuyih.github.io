@@ -209,7 +209,9 @@ async function taBortStadByggnad(radId) {
 function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   const box = document.getElementById("stadNyByggnadBox");
   if (!box) return;
-  const b = byggnadId ? stadByggnadLista.find(x => x.id === byggnadId) : null;
+    const b = byggnadId
+    ? (stadByggnadLista.find(x => x.id === byggnadId) || (typeof allaByggnader !== "undefined" ? allaByggnader.find(x => x.id === byggnadId) : null))
+    : null;
   stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
 
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
