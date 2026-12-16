@@ -425,6 +425,48 @@ function oppnaJsonSaknadForm(idx) {
   if (rub) rub.textContent = `➕ Ny byggnad från FoE Helper: "${item.namn}" (fyll i bonusar & spara)`;
 }
 
+function extraheraMbPersonligData(ent) {
+  if (!ent || ent.type !== "greatbuilding") return { egen_niva: null, egen_bonus: null };
+  const niva = Number(ent.level) || null;
+  const bonus = {};
+
+  for (const b of (ent.bonuses || [])) {
+    if (b.isBonusMultiplier) continue;
+    const val = Number(b.value) || 0;
+    const target = b.targetedFeature || "all";
+    if (target !== "all") continue;
+
+    if (b.type === "military_boost") {
+      bonus.rod_att_stad = (bonus.rod_att_stad || 0) + val;
+      bonus.rod_forsv_stad = (bonus.rod_forsv_stad || 0) + val;
+    } else if (b.type === "fierce_resistance") {
+      bonus.bla_att_stad = (bonus.bla_att_stad || 0) + val;
+      bonus.bla_forsv_stad = (bonus.bla_forsv_stad || 0) + val;
+    } else if (b.type === "advanced_tactics") {
+      bonus.rod_att_stad = (bonus.rod_att_stad || 0) + val;
+      bonus.rod_forsv_stad = (bonus.rod_forsv_stad || 0) + val;
+      bonus.bla_att_stad = (bonus.bla_att_stad || 0) + val;
+      bonus.bla_forsv_stad = (bonus.bla_forsv_stad || 0) + val;
+    } else if (b.type === "clan_goods" || b.type === "clan_goods_extended") {
+      bonus.skattis = (bonus.skattis || 0) + val;
+    }
+  }
+
+  const prods = ent.state?.current_product?.products || [];
+  let fpSum = 0;
+  for (const p of prods) {
+    if (p.name === "strategy_points" && p.product?.resources?.strategy_points) {
+      fpSum += Number(p.product.resources.strategy_points) || 0;
+    }
+  }
+  if (fpSum > 0) bonus.fp = fpSum;
+
+  return {
+    egen_niva: niva,
+    egen_bonus: Object.keys(bonus).length > 0 ? bonus : null
+  };
+}
+
 async function hanteraFoeHelperJson(inputEl) {
   const fil = inputEl?.files?.[0];
   if (!fil || !aktivAnvandare) return;
@@ -463,7 +505,7 @@ async function hanteraFoeHelperJson(inputEl) {
       if (!byNamn.has(nKey) || b.era === "Rymdhubben") byNamn.set(nKey, b);
     });
 
-    const antalPerByggnad = new Map();
+    const stadObjKarta = new Map();
     const saknadeMap = new Map();
     const ignoreraTyper = new Set(["street", "main_building", "off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost"]);
 
@@ -493,9 +535,26 @@ async function hanteraFoeHelperJson(inputEl) {
       }
 
       if (match) {
-        const prev = antalPerByggnad.get(match.id) || 0;
-        const nytt = arMaktigByggnad(match.era) ? 1 : prev + 1;
-        antalPerByggnad.set(match.id, nytt);
+        const bef = stadObjKarta.get(match.id);
+        const arMb = arMaktigByggnad(match.era);
+        if (arMb) {
+          const mbData = extraheraMbPersonligData(ent);
+          stadObjKarta.set(match.id, {
+            user_id: aktivAnvandare.id,
+            byggnad_id: match.id,
+            antal: 1,
+            egen_niva: mbData.egen_niva,
+            egen_bonus: mbData.egen_bonus
+          });
+        } else {
+          stadObjKarta.set(match.id, {
+            user_id: aktivAnvandare.id,
+            byggnad_id: match.id,
+            antal: (bef?.antal || 0) + 1,
+            egen_niva: null,
+            egen_bonus: null
+          });
+        }
       } else {
         const visNamn = svNamn || eid;
         const bef = saknadeMap.get(visNamn) || {
@@ -510,16 +569,12 @@ async function hanteraFoeHelperJson(inputEl) {
       }
     }
 
-    if (antalPerByggnad.size === 0) {
+    if (stadObjKarta.size === 0) {
       throw new Error("Kunde inte matcha någon byggnad mot katalogen. Kontrollera att du laddade upp rätt JSON-fil.");
     }
 
     await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
-    const nyaRader = [...antalPerByggnad.entries()].map(([byggnadId, antal]) => ({
-      user_id: aktivAnvandare.id,
-      byggnad_id: byggnadId,
-      antal
-    }));
+    const nyaRader = [...stadObjKarta.values()];
     await supabaseUpsert("user_stad", "user_id,byggnad_id", nyaRader);
 
     stadJsonSaknade = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal);
@@ -701,14 +756,17 @@ function ritaMinStad() {
       Yta: <b>${totYta.toFixed(1).replace(".", ",")}</b> • Snitt Eff/r: <b>${snittEff.toFixed(1).replace(".", ",")}</b> • FP: <b>${Math.round(totFp)}</b> • ISF-summa: <b>${Math.round(totIsf)}</b> • QI-summa: <b>${Math.round(totKv)}</b>${coachHtml}
     </div>`;
 
-  const raderHtml = sorterade.map(r => {
-    const kat = katKarta.get(r.byggnad_id);
+    const raderHtml = sorterade.map(r => {
+    const basKat = katKarta.get(r.byggnad_id);
+    const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
     const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
     const overifierad = kat?.verifierad === false;
     const kanRedigera = overifierad && kat?.skapad_av === aktivAnvandare?.id;
     const varningTag = overifierad ? `<span title="Ej granskad av admin ännu">⚠️ </span>` : "";
     const eraTag = r.era && r.era !== "Rymdhubben" ? ` (${escapeHtml(r.era)})` : "";
-    const fpPerRuta = Number(kat?.fp_per_ruta || 0).toFixed(2).replace(".", ",");
+    const fpPerRuta = Number(r.effektiv_yta) > 0
+      ? (Number(r.fp || 0) / Number(r.effektiv_yta)).toFixed(2).replace(".", ",")
+      : "0,00";
     const arMb = arMaktigByggnad(r.era);
 
     return `<tr style="border-bottom:1px solid var(--border-subtle);">
@@ -730,7 +788,7 @@ function ritaMinStad() {
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔴", m.kvAttRod, m.kvForsvRod)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔵", m.kvAttBla, m.kvForsvBla)}</td>
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${r.total_fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
-      <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${kat?.skattis || 0}</td>
+      <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${r.skattis ?? kat?.skattis ?? 0}</td>
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;">
         ${kanRedigera
           ? `<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(${r.byggnad_id}, false)">✏️</button> `
