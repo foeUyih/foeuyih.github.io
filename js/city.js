@@ -299,13 +299,14 @@ async function sparaStadEgenByggnad() {
   }
 }
 function stangOvrigaStadPaneler(behallId) {
-  ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox"].forEach(id => {
+  ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox", "stadJsonImportBox"].forEach(id => {
     if (id !== behallId) {
       const el = document.getElementById(id);
       if (el) el.style.display = "none";
     }
   });
 }
+
 function vaxlaSnabbByggare() {
   const box = document.getElementById("stadSnabbByggBox");
   if (!box) return;
@@ -401,6 +402,142 @@ async function vaxlaStadHjalp() {
     }
   }
 }
+
+let stadJsonSaknade = [];
+
+function vaxlaJsonImport() {
+  const box = document.getElementById("stadJsonImportBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (skaVisas) stangOvrigaStadPaneler("stadJsonImportBox");
+  box.style.display = skaVisas ? "block" : "none";
+}
+
+function oppnaJsonSaknadForm(idx) {
+  const item = stadJsonSaknade[idx];
+  if (!item) return;
+  oppnaStadByggnadForm(null, false);
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("sbNamn", item.namn);
+  set("sbStorlek", item.storlek || 16);
+  set("sbVag", item.vag ?? 1);
+  const rub = document.getElementById("sbFormRubrik");
+  if (rub) rub.textContent = `➕ Ny byggnad från FoE Helper: "${item.namn}" (fyll i bonusar & spara)`;
+}
+
+async function hanteraFoeHelperJson(inputEl) {
+  const fil = inputEl?.files?.[0];
+  if (!fil || !aktivAnvandare) return;
+  const resEl = document.getElementById("stadJsonResultat");
+  if (resEl) resEl.innerHTML = "<p style='color:#2dd4bf;margin:6px 0;'>⏳ Läser och matchar din stad...</p>";
+
+  try {
+    const rawText = await fil.text();
+    const json = JSON.parse(rawText);
+    const mapData = json.CityMapData || json.cityMapData || {};
+    const entities = Object.values(mapData);
+    if (entities.length === 0) throw new Error("Hittade ingen CityMapData i filen.");
+
+    const defKarta = new Map();
+    const hamtaDefs = obj => {
+      if (!obj || typeof obj !== "object") return;
+      for (const [k, v] of Object.entries(obj)) {
+        if (k === "CityMapData" || k === "cityMapData") continue;
+        if (v && typeof v === "object" && typeof v.name === "string" && (v.id || v.asset_id)) {
+          defKarta.set(v.id || k, v);
+        }
+      }
+    };
+    hamtaDefs(json);
+    Object.values(json).forEach(val => { if (val && typeof val === "object" && !Array.isArray(val)) hamtaDefs(val); });
+
+    const byEntityId = new Map();
+    const byNamn = new Map();
+    stadByggnadLista.forEach(b => {
+      if (b.foe_entity_id) byEntityId.set(b.foe_entity_id.toLowerCase(), b);
+      const nKey = (b.namn || "").trim().toLowerCase();
+      if (!byNamn.has(nKey) || b.era === "Rymdhubben") byNamn.set(nKey, b);
+    });
+
+    const antalPerByggnad = new Map();
+    const saknadeMap = new Map();
+    const ignoreraTyper = new Set(["street", "main_building", "off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost"]);
+
+    for (const ent of entities) {
+      if (!ent || ignoreraTyper.has(ent.type)) continue;
+      const eid = String(ent.cityentity_id || "").trim();
+      if (!eid || eid.startsWith("S_")) continue;
+
+      const def = defKarta.get(eid);
+      const svNamn = (def?.name || "").trim();
+
+      let match = byEntityId.get(eid.toLowerCase());
+      if (!match && svNamn) {
+        match = byNamn.get(svNamn.toLowerCase()) ||
+                byNamn.get(svNamn.replace(/\s*-\s*nivå\s*/i, " nivå ").toLowerCase());
+      }
+
+      if (match) {
+        const prev = antalPerByggnad.get(match.id) || 0;
+        const nytt = arMaktigByggnad(match.era) ? 1 : prev + 1;
+        antalPerByggnad.set(match.id, nytt);
+      } else {
+        const visNamn = svNamn || eid;
+        const bef = saknadeMap.get(visNamn) || {
+          eid,
+          namn: visNamn,
+          antal: 0,
+          storlek: (Number(def?.components?.AllAge?.placement?.size?.x) || 0) * (Number(def?.components?.AllAge?.placement?.size?.y) || 0) || 16,
+          vag: Number(def?.components?.AllAge?.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0
+        };
+        bef.antal += 1;
+        saknadeMap.set(visNamn, bef);
+      }
+    }
+
+    if (antalPerByggnad.size === 0) {
+      throw new Error("Kunde inte matcha någon byggnad mot katalogen. Kontrollera att du laddade upp rätt JSON-fil.");
+    }
+
+    await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
+    const nyaRader = [...antalPerByggnad.entries()].map(([byggnadId, antal]) => ({
+      user_id: aktivAnvandare.id,
+      byggnad_id: byggnadId,
+      antal
+    }));
+    await supabaseUpsert("user_stad", "user_id,byggnad_id", nyaRader);
+
+    stadJsonSaknade = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal);
+    const totEx = nyaRader.reduce((s, r) => s + r.antal, 0);
+
+    await laddaMinStad();
+
+    const boxEfter = document.getElementById("stadJsonImportBox");
+    const resEfter = document.getElementById("stadJsonResultat");
+    if (boxEfter) boxEfter.style.display = "block";
+    if (resEfter) {
+      const saknadeHtml = stadJsonSaknade.length > 0
+        ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
+             <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper saknas i katalogen (klicka ➕ för att lägga till):</div>
+             <div style="max-height:160px;overflow-y:auto;">
+               ${stadJsonSaknade.map((s, i) => `
+                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
+                   <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
+                   <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>
+                 </div>`).join("")}
+             </div>
+           </div>`
+        : "";
+      resEfter.innerHTML = `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${nyaRader.length} olika typer)!</div>${saknadeHtml}`;
+    }
+    visaStadKvitto(`✅ FoE Helper-import klar: ${totEx} byggnader inlagda!`);
+  } catch (fel) {
+    if (resEl) resEl.innerHTML = `<p style="color:#ef4444;margin:6px 0;">❌ ${escapeHtml(fel.message)}</p>`;
+  } finally {
+    inputEl.value = "";
+  }
+}
+
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
@@ -408,12 +545,22 @@ function ritaMinStad() {
   listaEl.style.flexBasis = "100%";
   listaEl.style.boxSizing = "border-box";
 
-  const verktygHtml = `
+    const verktygHtml = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;width:100%;">
       <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
       <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>
+      <button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>
       <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
       <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
+    </div>
+    <div id="stadJsonImportBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="color:#38bdf8;">📂 Importera hel stad från FoE Helper (.json)</strong>
+        <button type="button" class="btn-mini" onclick="document.getElementById('stadJsonImportBox').style.display='none'">✖</button>
+      </div>
+      <p style="color:#cbd5e1;margin:0 0 8px 0;">Exportera din stad som JSON i FoE Helper och välj filen nedan. Nuvarande lista ersätts automatiskt (dubbletter slås ihop).</p>
+      <input type="file" accept=".json,application/json" onchange="hanteraFoeHelperJson(this)" style="font-size:0.8rem;color:#cbd5e1;">
+      <div id="stadJsonResultat"></div>
     </div>
     <div id="stadSnabbByggBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
@@ -460,6 +607,7 @@ function ritaMinStad() {
         <button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>
       </div>
     </div>`;
+
 
   if (stadRader.length === 0) {
     listaEl.innerHTML = verktygHtml + "<p style='color:#94a3b8; margin:0;'>Inga byggnader tillagda ännu.</p>";
