@@ -1,6 +1,6 @@
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
-let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [] };
+let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], senasteImport: null };
 
 function hamtaValdVarld() {
   return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
@@ -11,6 +11,27 @@ function bytVarld() {
   localStorage.setItem("foe_vald_varld", varldId);
   if (typeof laddaMeddelanden === "function") laddaMeddelanden();
   laddaData(false);
+}
+
+function formateraAdminImportTid(isoStr) {
+  if (!isoStr) return "";
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return "";
+  const datum = d.toLocaleDateString("sv-SE");
+  const tid = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+  return `${datum} ${tid}`;
+}
+
+async function hamtaSenasteImport(varldId) {
+  const filter = varldId === "kamp" ? "id=in.(se1,se2,se3,se4,se5)" : `id=eq.${varldId}`;
+  const url = `${SUPABASE_URL}/rest/v1/varldar?${filter}&select=id,senaste_import`;
+  const res = await fetch(url, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+  });
+  if (!res.ok) return null;
+  const rader = await res.json();
+  const tider = (rader || []).map(r => r.senaste_import).filter(Boolean).sort();
+  return tider.at(-1) || null;
 }
 
 async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
@@ -65,9 +86,12 @@ async function laddaData(tvingaUppdatering = false) {
       if (typeof startaApp === "function") startaApp();
 
       if (arFarskCache && !tvingaUppdatering) {
-        const klockslag = new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+        const importTid = formateraAdminImportTid(db.senasteImport);
+        const tidText = importTid
+          ? `databas uppdaterad ${importTid}`
+          : `hämtad ${new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}`;
         statusEl.style.color = "#10b981";
-        statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (synkad ${klockslag})`;
+        statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (${tidText})`;
         return;
       }
       statusEl.style.color = "#2dd4bf";
@@ -82,16 +106,17 @@ async function laddaData(tvingaUppdatering = false) {
   }
 
   try {
-    const [imperier, spelare, spelarVarldar, sasonger, logg, kvantum] = await Promise.all([
+    const [imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport] = await Promise.all([
       hamtaAllaRaderSupabase("imperier", varldId),
       hamtaAllaRaderSupabase("spelare", varldId),
       hamtaAllaRaderSupabase("spelar_varldar", varldId, "varld_id.asc,spelare_id.asc"),
       hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
       hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
-      hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc")
+      hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc"),
+      hamtaSenasteImport(varldId)
     ]);
 
-    const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum };
+    const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport };
     try {
       localStorage.setItem(cacheKey, JSON.stringify(raw));
       localStorage.setItem(timeKey, String(Date.now()));
@@ -102,10 +127,12 @@ async function laddaData(tvingaUppdatering = false) {
     }
     appliceraSupabaseData(raw, arKamp);
 
-
-    const nuTid = new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+    const importTid = formateraAdminImportTid(db.senasteImport);
+    const tidText = importTid
+      ? `databas uppdaterad ${importTid}`
+      : new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${nuTid})`;
+    statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${tidText})`;
 
     if (typeof startaApp === "function") startaApp();
   } catch (fel) {
@@ -120,7 +147,14 @@ async function laddaData(tvingaUppdatering = false) {
 }
 
 function appliceraSupabaseData(raw, arKamp) {
-  db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [] };
+  db = {
+    imperier: {},
+    spelare: {},
+    sasonger: [],
+    logg: [],
+    kvantum: [],
+    senasteImport: raw.senasteImport || null
+  };
 
   (raw.imperier || []).forEach(i => {
     const id = arKamp ? `${i.varld_id}_${i.id}` : i.id;
@@ -191,4 +225,5 @@ function appliceraSupabaseData(raw, arKamp) {
     rewardTier: k.reward_tier || "-"
   }));
 }
+
 
