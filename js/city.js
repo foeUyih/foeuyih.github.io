@@ -454,7 +454,11 @@ async function hanteraFoeHelperJson(inputEl) {
     const byEntityId = new Map();
     const byNamn = new Map();
     stadByggnadLista.forEach(b => {
-      if (b.foe_entity_id) byEntityId.set(b.foe_entity_id.toLowerCase(), b);
+      if (b.foe_entity_id) {
+        const key = b.foe_entity_id.toLowerCase();
+        if (!byEntityId.has(key)) byEntityId.set(key, []);
+        byEntityId.get(key).push(b);
+      }
       const nKey = (b.namn || "").trim().toLowerCase();
       if (!byNamn.has(nKey) || b.era === "Rymdhubben") byNamn.set(nKey, b);
     });
@@ -471,7 +475,18 @@ async function hanteraFoeHelperJson(inputEl) {
       const def = defKarta.get(eid);
       const svNamn = (def?.name || "").trim();
 
-      let match = byEntityId.get(eid.toLowerCase());
+      const kandidater = byEntityId.get(eid.toLowerCase()) || [];
+      let match = null;
+      if (kandidater.length === 1) {
+        match = kandidater[0];
+      } else if (kandidater.length > 1) {
+        const entLevel = Number(ent.level) || 0;
+        match = [...kandidater].sort((a, b) => {
+          const la = Number((a.namn.match(/nivå\s*(\d+)/i) || [])[1]) || 0;
+          const lb = Number((b.namn.match(/nivå\s*(\d+)/i) || [])[1]) || 0;
+          return Math.abs(la - entLevel) - Math.abs(lb - entLevel);
+        })[0];
+      }
       if (!match && svNamn) {
         match = byNamn.get(svNamn.toLowerCase()) ||
                 byNamn.get(svNamn.replace(/\s*-\s*nivå\s*/i, " nivå ").toLowerCase());
