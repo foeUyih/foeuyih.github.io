@@ -17,9 +17,16 @@ function formateraAdminImportTid(isoStr) {
   if (!isoStr) return "";
   const d = new Date(isoStr);
   if (Number.isNaN(d.getTime())) return "";
-  const datum = d.toLocaleDateString("sv-SE");
-  const tid = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
-  return `${datum} ${tid}`;
+
+  const nu = new Date();
+  const idagStr = nu.toLocaleDateString("sv-SE");
+  const igarStr = new Date(nu.getTime() - 86400000).toLocaleDateString("sv-SE");
+  const datumStr = d.toLocaleDateString("sv-SE");
+  const tidStr = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+
+  if (datumStr === idagStr) return `i dag ${tidStr}`;
+  if (datumStr === igarStr) return `i går ${tidStr}`;
+  return `${datumStr} ${tidStr}`;
 }
 
 async function hamtaSenasteImport(varldId) {
@@ -88,14 +95,16 @@ async function laddaData(tvingaUppdatering = false) {
       if (arFarskCache && !tvingaUppdatering) {
         const importTid = formateraAdminImportTid(db.senasteImport);
         const tidText = importTid
-          ? `databas uppdaterad ${importTid}`
-          : `hämtad ${new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}`;
+          ? `Uppdaterad ${importTid}`
+          : `Hämtad ${new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}`;
+        const antSp = Object.keys(db.spelare).length.toLocaleString("sv-SE");
+        const antImp = Object.keys(db.imperier).length.toLocaleString("sv-SE");
         statusEl.style.color = "#10b981";
-        statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (${tidText})`;
+        statusEl.textContent = `✅ [${etikett}] ${tidText} • ${antSp} spelare, ${antImp} lag`;
         return;
       }
       statusEl.style.color = "#2dd4bf";
-      statusEl.textContent = `⚡ [${etikett}] Visar sparad data (${db.logg.length} rader) • Hämtar färskt...`;
+      statusEl.textContent = `⚡ [${etikett}] Visar sparad data • Hämtar färskt...`;
     } catch {
       localStorage.removeItem(cacheKey);
       localStorage.removeItem(timeKey);
@@ -129,10 +138,12 @@ async function laddaData(tvingaUppdatering = false) {
 
     const importTid = formateraAdminImportTid(db.senasteImport);
     const tidText = importTid
-      ? `databas uppdaterad ${importTid}`
-      : new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+      ? `Uppdaterad ${importTid}`
+      : `Hämtad ${new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}`;
+    const antSp = Object.keys(db.spelare).length.toLocaleString("sv-SE");
+    const antImp = Object.keys(db.imperier).length.toLocaleString("sv-SE");
     statusEl.style.color = "#10b981";
-    statusEl.textContent = `✅ [${etikett}] Redo • ${db.logg.length} loggrader (${Object.keys(db.spelare).length} spelare, ${Object.keys(db.imperier).length} imperier • ${tidText})`;
+    statusEl.textContent = `✅ [${etikett}] ${tidText} • ${antSp} spelare, ${antImp} lag`;
 
     if (typeof startaApp === "function") startaApp();
   } catch (fel) {
