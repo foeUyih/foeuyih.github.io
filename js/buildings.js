@@ -142,6 +142,9 @@ function klonaByggnadFranKatalog(byggnadId) {
   }
 
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) {
+    const nyBox = document.getElementById("stadNyByggnadBox");
+    if (nyBox) nyBox.style.display = "none";
+
     const msgEl = document.getElementById("authStatusMsg") || document.getElementById("authMeddelande");
     if (msgEl) {
       msgEl.style.color = "#f59e0b";
