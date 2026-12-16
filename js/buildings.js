@@ -134,6 +134,31 @@ function ritaByggnadDuellBox() {
   const vinnare = hamtaByggnadSortVarde(b1, kol) >= hamtaByggnadSortVarde(b2, kol) ? b1.namn : b2.namn;
   return `<div style="background:rgba(56,189,248,0.08);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.84rem;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:var(--accent-secondary);">⚔️ ${b1.namn} vs ${b2.namn}</strong><button type="button" class="btn-mini" onclick="valdaByggnadIds=[];ritaByggnadTabell();">✖ Stäng</button></div><div>📐 Yta: <b>${b1.effektiv_yta}</b> vs <b>${b2.effektiv_yta}</b> • ⚡ Eff/r: <b>${b1.eff_per_ruta}</b> vs <b>${b2.eff_per_ruta}</b> • 🛡️ ISF E/R: <b>${b1.er_isf_tot}</b> vs <b>${b2.er_isf_tot}</b> • 📚 FP: <b>${b1.fp||0}</b> vs <b>${b2.fp||0}</b> → 🏆 <b>${vinnare}</b></div></div>`;
 }
+function klonaByggnadFranKatalog(byggnadId) {
+  const panel = document.getElementById("panelAuth");
+  if (panel && panel.style.display === "none") {
+    if (typeof vaxlaToppPanel === "function") vaxlaToppPanel("panelAuth");
+    else panel.style.display = "block";
+  }
+
+  if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) {
+    const msgEl = document.getElementById("authStatusMsg") || document.getElementById("authMeddelande");
+    if (msgEl) {
+      msgEl.style.color = "#f59e0b";
+      msgEl.textContent = "🔒 Logga in eller skapa gratiskonto för att använda byggnaden som mall.";
+    } else {
+      alert("🔒 Logga in (👤 Logga in högst upp) för att använda byggnaden som mall för en ny variant.");
+    }
+    panel?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
+  if (typeof oppnaStadByggnadForm === "function") {
+    oppnaStadByggnadForm(byggnadId, true);
+    document.getElementById("stadNyByggnadBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+
 function ritaByggnadTabell() {
   const container = document.getElementById("byggnaderListaPublik");
   if (!container) return;
@@ -161,33 +186,9 @@ function ritaByggnadTabell() {
     const farg = aktiv ? "color:var(--accent-primary);" : "";
     return `<th style="padding:6px 4px;text-align:${align};cursor:pointer;user-select:none;white-space:nowrap;${farg}" onclick="sorteraByggnader('${kol}')">${etikett}${pil}</th>`;
   };
-function klonaByggnadFranKatalog(byggnadId) {
-  const panel = document.getElementById("panelAuth");
-  if (panel && panel.style.display === "none") {
-    if (typeof vaxlaToppPanel === "function") vaxlaToppPanel("panelAuth");
-    else panel.style.display = "block";
-  }
 
-  if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) {
-    const msgEl = document.getElementById("authStatusMsg") || document.getElementById("authMeddelande");
-    if (msgEl) {
-      msgEl.style.color = "#f59e0b";
-      msgEl.textContent = "🔒 Logga in eller skapa gratiskonto för att använda byggnaden som mall.";
-    } else {
-      alert("🔒 Logga in (👤 Logga in högst upp) för att använda byggnaden som mall för en ny variant.");
-    }
-    panel?.scrollIntoView({ behavior: "smooth", block: "center" });
-    return;
-  }
+  const rader = filtrerade.map((b, idx) => {
 
-  if (typeof oppnaStadByggnadForm === "function") {
-    oppnaStadByggnadForm(byggnadId, true);
-    document.getElementById("stadNyByggnadBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }
-}
-
-
-const rader = filtrerade.map((b, idx) => {
     const m = beraknaByggnadNyckeltal(b);
     const arVald = valdaByggnadIds.includes(b.id);
     const fpPerRuta = Number(b.fp_per_ruta || 0).toFixed(2).replace(".", ",");
