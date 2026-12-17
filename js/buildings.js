@@ -134,7 +134,7 @@ function ritaByggnadDuellBox() {
   const vinnare = hamtaByggnadSortVarde(b1, kol) >= hamtaByggnadSortVarde(b2, kol) ? b1.namn : b2.namn;
   return `<div style="background:rgba(56,189,248,0.08);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.84rem;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:var(--accent-secondary);">⚔️ ${b1.namn} vs ${b2.namn}</strong><button type="button" class="btn-mini" onclick="valdaByggnadIds=[];ritaByggnadTabell();">✖ Stäng</button></div><div>📐 Yta: <b>${b1.effektiv_yta}</b> vs <b>${b2.effektiv_yta}</b> • ⚡ Eff/r: <b>${b1.eff_per_ruta}</b> vs <b>${b2.eff_per_ruta}</b> • 🛡️ ISF E/R: <b>${b1.er_isf_tot}</b> vs <b>${b2.er_isf_tot}</b> • 📚 FP: <b>${b1.fp||0}</b> vs <b>${b2.fp||0}</b> → 🏆 <b>${vinnare}</b></div></div>`;
 }
-function klonaByggnadFranKatalog(byggnadId) {
+async function klonaByggnadFranKatalog(byggnadId) {
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) {
     const panel = document.getElementById("panelAuth");
     if (panel && panel.style.display === "none") {
@@ -151,8 +151,20 @@ function klonaByggnadFranKatalog(byggnadId) {
   }
 
   const tabBtn = document.getElementById("tabMinStadBtn");
-  if (typeof bytFlik === "function") bytFlik("minstad", tabBtn);
+  aktivFlik = "minstad";
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  if (tabBtn) tabBtn.classList.add("active");
 
+  ["utskriftPanel", "kurvorVy", "serverpulsVy", "reglerVy", "byggnaderVy"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = "none";
+  });
+  const minStadEl = document.getElementById("minStadVy");
+  if (minStadEl) minStadEl.style.display = "block";
+
+  if (typeof laddaMinStad === "function") {
+    await laddaMinStad();
+  }
   if (typeof oppnaStadByggnadForm === "function") {
     oppnaStadByggnadForm(byggnadId, true);
     document.getElementById("stadNyByggnadBox")?.scrollIntoView({ behavior: "smooth", block: "center" });
