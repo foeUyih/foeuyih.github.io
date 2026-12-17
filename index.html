@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Stridsstatistik</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=54">
+  <link rel="stylesheet" href="css/style.css?v=115">
 </head>
 <body>
   <div class="container">
@@ -36,17 +36,18 @@
       <div class="imp-header"><h2 class="info-rubrik" style="margin:0; color:var(--accent-secondary);">ℹ️ Om FoE Stridsstatistik</h2><button type="button" class="btn-mini" onclick="vaxlaToppPanel('panelOm')">✖ Stäng</button></div>
       <div id="panelOmInnehall" style="margin-top:10px;">Laddar...</div>
     </div>
+
     <div id="panelAuth" class="panel sektion-avstand" style="display:none; border-color:var(--accent-primary);">
       <div class="imp-header">
         <h2 class="info-rubrik" style="margin:0; color:var(--accent-primary);">👤 Konto &amp; Profil</h2>
         <button type="button" class="btn-mini" onclick="vaxlaAuthPanel()">✖ Stäng</button>
       </div>
-<form id="authUtloggad" onsubmit="event.preventDefault(); hanteraLosenordsInloggning();" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-  <input type="email" id="authEpostInput" autocomplete="username" placeholder="Din e-postadress" style="flex:1; min-width:180px;">
-  <input type="password" id="authLosenInput" autocomplete="current-password" placeholder="Lösenord (valfritt)" style="min-width:140px;">
-  <button type="submit" class="btn-mini">🔑 Logga in</button>
-  <button type="button" class="btn-mini" onclick="hanteraSkickaMagicLink()">✉️ Skicka inloggningslänk</button>
-</form>
+      <form id="authUtloggad" onsubmit="event.preventDefault(); hanteraLosenordsInloggning();" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <input type="email" id="authEpostInput" autocomplete="username" placeholder="Din e-postadress" style="flex:1; min-width:180px;">
+        <input type="password" id="authLosenInput" autocomplete="current-password" placeholder="Lösenord (valfritt)" style="min-width:140px;">
+        <button type="submit" class="btn-mini">🔑 Logga in</button>
+        <button type="button" class="btn-mini" onclick="hanteraSkickaMagicLink()">✉️ Skicka inloggningslänk</button>
+      </form>
       <div id="authInloggad" style="margin-top:10px; display:none;">
         <div class="row" style="display:flex; gap:10px; flex-wrap:wrap;">
           <div style="flex:1.2; min-width:160px;">
@@ -65,29 +66,29 @@
           </div>
           <div style="flex:1.2; min-width:160px;">
             <label for="profilEraInput">Tidsålder (era):</label>
-<select id="profilEraInput" style="width:100%;">
-  <option value="Rymdhubben" selected>Rymdhubben</option>
-  <option value="Titan">Rymdålder Titan</option>
-  <option value="Jupiters måne">Rymdålder Jupiters måne</option>
-  <option value="Venus">Rymdålder Venus</option>
-  <option value="Asteroidbältet">Rymdålder Asteroidbältet</option>
-  <option value="Mars">Rymdålder Mars</option>
-  <option value="Virtuell framtid">Virtuell framtid</option>
-  <option value="Oceanisk framtid">Oceanisk framtid</option>
-  <option value="Arktisk framtid">Arktisk framtid</option>
-  <option value="Framtiden">Framtiden</option>
-  <option value="Morgondagen">Morgondagen</option>
-  <option value="Nutid">Nutid</option>
-  <option value="Postmodern tid">Postmodern tid</option>
-  <option value="Modern tid">Modern tid</option>
-  <option value="Progressiva eran">Progressiva eran</option>
-  <option value="Industriåldern">Industriåldern</option>
-  <option value="Kolonialåldern">Kolonialåldern</option>
-  <option value="Senmedeltiden">Senmedeltiden</option>
-  <option value="Högmedeltiden">Högmedeltiden</option>
-  <option value="Tidig medeltid">Tidig medeltid</option>
-  <option value="Järnåldern">Järnåldern</option>
-</select>
+            <select id="profilEraInput" style="width:100%;">
+              <option value="Rymdhubben" selected>Rymdhubben</option>
+              <option value="Titan">Rymdålder Titan</option>
+              <option value="Jupiters måne">Rymdålder Jupiters måne</option>
+              <option value="Venus">Rymdålder Venus</option>
+              <option value="Asteroidbältet">Rymdålder Asteroidbältet</option>
+              <option value="Mars">Rymdålder Mars</option>
+              <option value="Virtuell framtid">Virtuell framtid</option>
+              <option value="Oceanisk framtid">Oceanisk framtid</option>
+              <option value="Arktisk framtid">Arktisk framtid</option>
+              <option value="Framtiden">Framtiden</option>
+              <option value="Morgondagen">Morgondagen</option>
+              <option value="Nutid">Nutid</option>
+              <option value="Postmodern tid">Postmodern tid</option>
+              <option value="Modern tid">Modern tid</option>
+              <option value="Progressiva eran">Progressiva eran</option>
+              <option value="Industriåldern">Industriåldern</option>
+              <option value="Kolonialåldern">Kolonialåldern</option>
+              <option value="Senmedeltiden">Senmedeltiden</option>
+              <option value="Högmedeltiden">Högmedeltiden</option>
+              <option value="Tidig medeltid">Tidig medeltid</option>
+              <option value="Järnåldern">Järnåldern</option>
+            </select>
           </div>
         </div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -96,17 +97,8 @@
         </div>
       </div>
       <div id="authStatusMsg" style="margin-top:8px; font-size:0.85rem; color:#94a3b8;"></div>
-      <div style="margin-top:14px; padding-top:12px; border-top:1px solid #1e293b;">
-       <h3 style="margin:0 0 8px; font-size:0.95rem;">🏙️ Min stad</h3>
-        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-         <select id="stadByggnadVal" style="flex:2; min-width:180px;"></select>
-          <input type="number" id="stadAntalInput" value="1" min="1" max="200" style="width:72px;">
-          <button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>
-        </div>
-      <div id="stadLista" style="margin-top:8px;"></div>
-        </div>
-
     </div>
+
     <div class="panel">
       <div class="row" style="display:flex; flex-wrap:wrap; gap:10px;">
         <div style="flex:1.2; min-width:145px;"><label for="varldVal">Värld:</label><select id="varldVal" onchange="bytVarld()" style="width:100%;"><option value="se5" selected>SE5 – East-Nagach</option><option value="se1">SE1 – Arvahall</option><option value="se2">SE2 – Brisgard</option><option value="se3">SE3 – Cirgard</option><option value="se4">SE4 – Dinegu</option><option value="kamp">🌍 Världskampen (SE1–SE5)</option></select></div>
@@ -127,7 +119,6 @@
         <div id="imperieLista" class="imp-box"></div>
       </div>
     </div>
-
     <div class="tabs sektion-avstand" style="flex-wrap:wrap;">
       <button type="button" class="tab-btn active" onclick="bytFlik('imperier', this)">Imperier</button>
       <button type="button" class="tab-btn" onclick="bytFlik('lageff', this)">Lag-snitt</button>
@@ -142,7 +133,9 @@
       <button type="button" class="tab-btn" onclick="bytFlik('serverpuls', this)">💓 Serverpuls</button>
       <button type="button" class="tab-btn" id="tabReglerBtn" onclick="bytFlik('regler', this)">⚔️ Spelhandbok</button>
       <button type="button" class="tab-btn" id="tabByggnaderBtn" onclick="bytFlik('byggnader', this)">🏰 Byggnader</button>
+      <button type="button" class="tab-btn" id="tabMinStadBtn" onclick="bytFlik('minstad', this)">🏙️ Min stad</button>
     </div>
+
     <div id="utskriftPanel" class="panel flik-innehall">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; width:100%;">
         <button type="button" id="kopieraBtn" onclick="kopieraText()" style="margin:0;">📋 Kopiera text</button>
@@ -175,7 +168,7 @@
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button type="button" class="btn-mini puls-mode active" onclick="bytPulsKurva('total_strider', this)">⚔️ Totalstrider / dag</button>
           <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('aktiva_spelare', this)">👥 Aktiva krigare / dag</button>
-          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('snitt_krigare', this)">🎯 Snitt & Median</button>
+          <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('snitt_krigare', this)">🎯 Snitt &amp; Median</button>
           <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('varldskamp', this)">🌍 Jämför servrar</button>
           <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('kvantum_dag', this)">🌀 Kvantum / dag</button>
         </div>
@@ -228,6 +221,28 @@
       </div>
     </div>
 
+    <div id="minStadVy" style="display:none;">
+      <div class="panel">
+        <div class="imp-header" style="margin-bottom:10px;">
+          <h2 class="info-rubrik" style="margin:0; color:var(--accent-primary);">🏙️ Min stad – Optimeringsanalys</h2>
+        </div>
+
+        <div id="minStadUtloggad" style="padding:14px; background:rgba(15,23,42,0.75); border:1px solid #334155; border-radius:8px; text-align:center;">
+          <p style="margin:0 0 10px 0; color:#cbd5e1;">🔒 Logga in eller skapa ett gratiskonto för att spara din stad, importera från FoE Helper och se vilka byggnader som bör bytas ut först.</p>
+          <button type="button" class="btn-mini" onclick="vaxlaAuthPanel()">👤 Logga in / Skapa konto</button>
+        </div>
+
+        <div id="minStadInloggad" style="display:none;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px;">
+            <select id="stadByggnadVal" style="flex:2; min-width:180px;"></select>
+            <input type="number" id="stadAntalInput" value="1" min="1" max="200" style="width:72px;">
+            <button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>
+          </div>
+          <div id="stadLista" style="margin-top:8px;"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="imp-header" style="margin-bottom:10px;">
         <h2 class="info-rubrik" style="margin:0;">💬 Lagchatt</h2>
@@ -242,24 +257,8 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=54"></script>
-  <script src="js/utils.js?v=54"></script>
-  <script src="js/chat.js?v=54"></script>
-  <script src="js/data.js?v=54"></script>
-  <script src="js/reports/imperier.js?v=54"></script>
-  <script src="js/reports/lagsnitt.js?v=54"></script>
-  <script src="js/reports/spelare.js?v=54"></script>
-  <script src="js/reports/stridsindex.js?v=54"></script>
-  <script src="js/reports/hojdpunkter.js?v=54"></script>
-  <script src="js/reports/medlemmar.js?v=54"></script>
-  <script src="js/reports/duell.js?v=54"></script>
-  <script src="js/reports/formkurva.js?v=54"></script>
-  <script src="js/reports/varldskamp.js?v=54"></script>
-  <script src="js/charts.js?v=54"></script>
-  <script src="js/buildings.js?v=54"></script>
-  <script src="js/api.js?v=59"></script>
-  <script src="js/auth.js?v=59"></script>
-  <script src="js/city.js?v=61"></script>
-  <script src="js/app.js?v=54"></script>
-</body>
-</html>
+  <script src="js/config.js?v=115"></script>
+  <script src="js/utils.js?v=115"></script>
+  <script src="js/chat.js?v=115"></script>
+
+    
