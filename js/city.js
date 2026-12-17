@@ -106,6 +106,10 @@ function fyllStadByggnadDropdown(sokText = "") {
 }
 
 async function laddaMinStad(tvingaKatalog = false) {
+  const utEl = document.getElementById("minStadUtloggad");
+const inEl = document.getElementById("minStadInloggad");
+if (utEl) utEl.style.display = aktivAnvandare ? "none" : "block";
+if (inEl) inEl.style.display = aktivAnvandare ? "block" : "none";
   const listaEl = document.getElementById("stadLista");
   if (!aktivAnvandare || !listaEl) return;
 
