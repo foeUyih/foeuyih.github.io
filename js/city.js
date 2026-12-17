@@ -246,7 +246,6 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   box.style.display = "block";
   document.getElementById("sbNamn")?.focus();
 }
-
 async function sparaStadEgenByggnad() {
   if (!aktivAnvandare) return;
   const n = id => Number(document.getElementById(id)?.value) || 0;
@@ -264,6 +263,8 @@ async function sparaStadEgenByggnad() {
     }
   }
 
+  const jsonPost = (aktivJsonSaknadIdx !== null) ? stadJsonSaknade[aktivJsonSaknadIdx] : null;
+
   const payload = {
     namn,
     era,
@@ -278,7 +279,8 @@ async function sparaStadEgenByggnad() {
     kvantum_rod_att: n("sbKvRAtt"), kvantum_rod_forsv: n("sbKvRFor"),
     kvantum_bla_att: n("sbKvBAtt"), kvantum_bla_forsv: n("sbKvBFor"),
     verifierad: false,
-    skapad_av: aktivAnvandare.id
+    skapad_av: aktivAnvandare.id,
+    ...(jsonPost?.eid ? { foe_entity_id: jsonPost.eid } : {})
   };
 
   try {
@@ -289,21 +291,33 @@ async function sparaStadEgenByggnad() {
       sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
     }
     const rad = Array.isArray(sparad) ? sparad[0] : sparad;
+    const antalIStad = jsonPost?.antal || 1;
     if (rad?.id && !stadRedigerarByggnadId) {
       await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
         user_id: aktivAnvandare.id,
         byggnad_id: rad.id,
-        antal: 1
+        antal: antalIStad
       }]);
     }
+
+    const varJsonFlode = aktivJsonSaknadIdx !== null;
+    if (varJsonFlode) {
+      stadJsonSaknade.splice(aktivJsonSaknadIdx, 1);
+    }
+    aktivJsonSaknadIdx = null;
     stadRedigerarByggnadId = null;
-    document.getElementById("stadNyByggnadBox").style.display = "none";
-    visaStadKvitto(`✅ Sparat förslag: ${namn} (⚠️ väntar på granskning)`);
+
+    visaStadKvitto(`✅ Sparat: ${antalIStad}× ${namn} (⚠️ väntar på granskning)`);
     await laddaMinStad(true);
+
+    if (varJsonFlode) {
+      ritaJsonSaknadLista();
+    }
   } catch (fel) {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
 function stangOvrigaStadPaneler(behallId) {
   ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox", "stadJsonImportBox"].forEach(id => {
     if (id !== behallId) {
@@ -536,9 +550,38 @@ function extraheraKatalogDefaultsFranDef(def) {
   return res;
 }
 
+let aktivJsonSaknadIdx = null;
+
+function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
+  const box = document.getElementById("stadJsonImportBox");
+  const res = document.getElementById("stadJsonResultat");
+  if (!box || !res) return;
+  box.style.display = "block";
+
+  const rubrikHtml = totEx !== null
+    ? `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${antalTyper} olika typer)!</div>`
+    : `<div style="color:#6ee7b7;font-weight:600;">✅ Byggnad sparad till katalogen och inlagd i din stad!</div>`;
+
+  const saknadeHtml = stadJsonSaknade.length > 0
+    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
+         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper kvar att lägga till (klicka ➕):</div>
+         <div style="max-height:180px;overflow-y:auto;">
+           ${stadJsonSaknade.map((s, i) => `
+             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
+               <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
+               <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>
+             </div>`).join("")}
+         </div>
+       </div>`
+    : `<div style="margin-top:6px;color:#2dd4bf;">🎉 Samtliga byggnader i din JSON-fil finns nu i katalogen!</div>`;
+
+  res.innerHTML = rubrikHtml + saknadeHtml;
+}
+
 function oppnaJsonSaknadForm(idx) {
   const item = stadJsonSaknade[idx];
   if (!item) return;
+  aktivJsonSaknadIdx = idx;
   oppnaStadByggnadForm(null, false);
   const d = item.defaults || {};
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
@@ -557,7 +600,6 @@ function oppnaJsonSaknadForm(idx) {
   const rub = document.getElementById("sbFormRubrik");
   if (rub) rub.textContent = `➕ Förifyllt från FoE Helper: "${item.namn}" (kontrollera & spara)`;
 }
-
 function extraheraMbPersonligData(ent) {
   if (!ent || ent.type !== "greatbuilding") return { egen_niva: null, egen_bonus: null };
   const niva = Number(ent.level) || null;
