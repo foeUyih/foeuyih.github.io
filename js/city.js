@@ -654,17 +654,50 @@ async function hanteraFoeHelperJson(inputEl) {
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
-  listaEl.style.width = "100%";
-  listaEl.style.flexBasis = "100%";
-  listaEl.style.boxSizing = "border-box";
 
-    const verktygHtml = `
-    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;width:100%;">
-      <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:150px;">
-      <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>
-      <button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>
-      <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
-      <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
+  const tomStad = stadRader.length === 0;
+
+  const startKortHtml = `
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px;">
+      <div style="background:rgba(15,23,42,0.8);border:1px solid #38bdf8;border-radius:10px;padding:12px;">
+        <div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">1. 💻 PC med FoE Helper</div>
+        <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Ladda ner JSON-filen i FoE Helper så läses hela din stad och dina MB in på några sekunder.</p>
+        <button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>
+      </div>
+      <div style="background:rgba(15,23,42,0.8);border:1px solid #2dd4bf;border-radius:10px;padding:12px;">
+        <div style="font-weight:700;color:#2dd4bf;margin-bottom:4px;">2. 📱 Mobil: Rivningsbänken</div>
+        <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Lägg bara in de 10–15 svagaste byggnaderna du funderar på att riva — inte hela staden.</p>
+        <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Öppna Snabbbyggare</button>
+      </div>
+      <div style="background:rgba(15,23,42,0.8);border:1px solid #a855f7;border-radius:10px;padding:12px;">
+        <div style="font-weight:700;color:#c084fc;margin-bottom:4px;">3. 🏗️ Snabbstart med mall</div>
+        <p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Fyll i 12 typiska rivningskandidater med ett klick och justera antalen med +/−.</p>
+        <button type="button" class="btn-mini" onclick="laddaStadStartMall()">🏗️ Ladda startmall</button>
+      </div>
+    </div>`;
+
+  const verktygHtml = `
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;width:100%;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        ${tomStad ? "" : `<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>`}
+        <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
+      </div>
+    </div>
+
+    ${tomStad ? startKortHtml : ""}
+
+    <div id="stadVerktygPanel" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+        <input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:140px;">
+        <select id="stadByggnadVal" style="flex:2;min-width:180px;"></select>
+        <input type="number" id="stadAntalInput" value="1" min="1" max="200" style="width:65px;">
+        <button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>
+        <button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>
+        <button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>
+      </div>
     </div>
     <div id="stadJsonImportBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
@@ -675,6 +708,7 @@ function ritaMinStad() {
       <input type="file" accept=".json,application/json" onchange="hanteraFoeHelperJson(this)" style="font-size:0.8rem;color:#cbd5e1;">
       <div id="stadJsonResultat"></div>
     </div>
+
     <div id="stadSnabbByggBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
         <strong style="color:var(--accent-secondary);">⚡ Snabbbyggare (sätt antal för flera byggnader samtidigt)</strong>
@@ -686,7 +720,9 @@ function ritaMinStad() {
         <button type="button" class="btn-mini" onclick="sparaSnabbByggare()">💾 Spara ändringar i staden</button>
       </div>
     </div>
+
     <div id="stadHjalpBox" style="display:none;width:100%;box-sizing:border-box;margin-bottom:10px;"></div>
+
     <div id="stadNyByggnadBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid var(--accent-primary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <strong id="sbFormRubrik" style="color:var(--accent-primary);">➕ Föreslå ny byggnad</strong>
@@ -721,9 +757,9 @@ function ritaMinStad() {
       </div>
     </div>`;
 
-
-  if (stadRader.length === 0) {
-    listaEl.innerHTML = verktygHtml + "<p style='color:#94a3b8; margin:0;'>Inga byggnader tillagda ännu.</p>";
+  if (tomStad) {
+    listaEl.innerHTML = verktygHtml;
+    if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
     return;
   }
 
@@ -754,39 +790,23 @@ function ritaMinStad() {
   };
 
   const bytbaraRader = sorterade.filter(r => !arMaktigByggnad(r.era));
+  const svagaste = [...bytbaraRader]
+    .sort((a, b) => hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) - hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol))
+    .slice(0, 3);
 
-  let coachHtml = "";
-  if (bytbaraRader.length > 0) {
-    const coachSorterade = [...bytbaraRader].sort((a, b) =>
-      hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) -
-      hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol)
-    );
-    const svagaste = coachSorterade.slice(0, 3).map(r => {
-      const v = hamtaStadSortVarde(r, katKarta.get(r.byggnad_id), coachKol);
-      return `${escapeHtml(r.namn)} (${Number(v).toFixed(1).replace(".", ",")})`;
-    }).join(", ");
+  const agdaIds = new Set(stadRader.map(r => r.byggnad_id));
+  const toppKatalog = stadByggnadLista
+    .filter(b => !agdaIds.has(b.id) && !arMaktigByggnad(b.era))
+    .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, a, coachKol))
+    .slice(0, 3);
 
-    const minVarde = hamtaStadSortVarde(coachSorterade[0], katKarta.get(coachSorterade[0].byggnad_id), coachKol);
-    const agdaIds = new Set(sorterade.map(r => r.byggnad_id));
-    const agdaNamn = new Set(sorterade.map(r => (r.namn || "").trim().toLowerCase()));
+  const formateraCoachVarde = v => coachKol === "fp_per_ruta" ? v.toFixed(2).replace(".", ",") : v.toFixed(1).replace(".", ",");
+  const malEtikett = coachEtiketter[coachKol] || "Eff/r";
 
-    const forslag = stadByggnadLista
-      .filter(b =>
-        b.era === "Rymdhubben" &&
-        !agdaIds.has(b.id) &&
-        !agdaNamn.has((b.namn || "").trim().toLowerCase()) &&
-        hamtaStadSortVarde(b, b, coachKol) > minVarde
-      )
-      .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, b, coachKol))
-      .slice(0, 3);
-
-    const forslagText = forslag.length > 0
-      ? forslag.map(b => `${escapeHtml(b.namn)} (${Number(hamtaStadSortVarde(b, b, coachKol)).toFixed(1).replace(".", ",")})`).join(", ")
-      : "Inga starkare saknade i Rymdhubben";
-
-    coachHtml = `<br>Byt ut först (${coachEtiketter[coachKol] || "Eff/r"}): ${svagaste}<br>Bästa saknade i Rymdhubben: ${forslagText}`;
-  }
-
+  const coachHtml = `<div style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">
+    <div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">💡 Coach (Mål: ${malEtikett}) – Byt ut först:</strong> ${svagaste.length ? svagaste.map(s => `${escapeHtml(s.namn)} (${formateraCoachVarde(hamtaStadSortVarde(s, katKarta.get(s.byggnad_id), coachKol))})`).join(" • ") : "Alla byggnader är Mäktiga Byggnader"}</div>
+    ${toppKatalog.length ? `<div><strong style="color:var(--accent-secondary);">🚀 Bäst i katalogen du saknar:</strong> ${toppKatalog.map(b => `${escapeHtml(b.namn)} (${formateraCoachVarde(hamtaStadSortVarde(b, b, coachKol))})`).join(" • ")}</div>` : ""}
+  </div>`;
   const th = (kol, etikett, align = "right") => {
     const aktiv = stadSortering === kol;
     const pil = aktiv ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "";
@@ -794,12 +814,7 @@ function ritaMinStad() {
     return `<th style="padding:6px 4px;text-align:${align};cursor:pointer;user-select:none;white-space:nowrap;${farg}" onclick="sorteraMinStad('${kol}')">${etikett}${pil}</th>`;
   };
 
-  const summering = `
-    <div style="width:100%;box-sizing:border-box;font-size:0.81rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:8px 10px; border-radius:6px; border:1px solid #1e293b; margin-bottom:8px;">
-      Yta: <b>${totYta.toFixed(1).replace(".", ",")}</b> • Snitt Eff/r: <b>${snittEff.toFixed(1).replace(".", ",")}</b> • FP: <b>${Math.round(totFp)}</b> • ISF-summa: <b>${Math.round(totIsf)}</b> • QI-summa: <b>${Math.round(totKv)}</b>${coachHtml}
-    </div>`;
-
-    const raderHtml = sorterade.map(r => {
+  const raderHtml = sorterade.map(r => {
     const basKat = katKarta.get(r.byggnad_id);
     const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
     const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
@@ -841,21 +856,37 @@ function ritaMinStad() {
     </tr>`;
   }).join("");
 
-  listaEl.innerHTML = `${verktygHtml}${summering}<div style="width:100%;overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.8rem;color:var(--text-main);">
-    <thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
-      ${th("antal", "Antal", "left")}
-      ${th("namn", "Byggnad", "left")}
-      ${th("total_yta", "Yta")}
-      ${th("eff_per_ruta", "Eff/r")}
-      ${th("er_isf_tot", "ISF E/R")}
-      ${th("isf_rod", "🔴 ISF Röd", "left")}
-      ${th("isf_bla", "🔵 ISF Blå", "left")}
-      ${th("kv_rod", "🔴 QI Röd", "left")}
-      ${th("kv_bla", "🔵 QI Blå", "left")}
-      ${th("fp_per_ruta", "FP (FP/r)")}
-      ${th("skattis", "Skattis")}
-      <th style="padding:6px 4px;"></th>
-    </tr></thead>
-    <tbody>${raderHtml}</tbody>
-  </table></div>`;
+  listaEl.innerHTML = `
+    ${verktygHtml}
+    <div style="display:flex;gap:12px;flex-wrap:wrap;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:0.82rem;">
+      <span>📐 Yta: <b>${totYta.toFixed(1).replace(".", ",")}</b> rutor</span>
+      <span>⚡ Snitt Eff/r: <b style="color:#2dd4bf;">${snittEff.toFixed(1).replace(".", ",")}</b></span>
+      <span>🛡️ ISF-summa: <b style="color:#38bdf8;">${Math.round(totIsf).toLocaleString("sv-SE")}</b></span>
+      <span>🌀 QI-summa: <b style="color:#a855f7;">${Math.round(totKv).toLocaleString("sv-SE")}</b></span>
+      <span>📚 FP: <b>${totFp.toLocaleString("sv-SE")}</b></span>
+    </div>
+    ${coachHtml}
+    <div style="overflow-x:auto;">
+      <table style="width:100%;border-collapse:collapse;font-size:0.81rem;">
+        <thead>
+          <tr style="border-bottom:1px solid #334155;color:#94a3b8;">
+            ${th("antal", "Antal", "left")}
+            ${th("namn", "Byggnad", "left")}
+            ${th("total_yta", "Yta")}
+            ${th("eff_per_ruta", "Eff/r")}
+            ${th("er_isf_tot", "ISF E/R")}
+            ${th("isf_rod", "🔴 ISF Röd", "left")}
+            ${th("isf_bla", "🔵 ISF Blå", "left")}
+            ${th("kv_rod", "🔴 QI Röd", "left")}
+            ${th("kv_bla", "🔵 QI Blå", "left")}
+            ${th("fp_per_ruta", "FP (FP/r)")}
+            ${th("skattis", "Skattis")}
+            <th style="padding:6px 4px;text-align:right;">Åtgärd</th>
+          </tr>
+        </thead>
+        <tbody>${raderHtml}</tbody>
+      </table>
+    </div>`;
+
+  if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
 }
