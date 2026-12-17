@@ -1,52 +1,23 @@
-<div class="panel flik-innehall" style="margin:0; padding:18px 20px; border:1px solid var(--accent-secondary);">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-    <h2 class="info-rubrik" style="margin:0;">🏰 Komplett guide: Byggnadsanalys &amp; Min stad</h2>
-   <button type="button" class="btn-mini" onclick="['byggnadHjalpBox','stadHjalpBox'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';})">✖ Stäng</button>
-  </div>
-
-  <p style="color:#cbd5e1; font-size:0.88rem; line-height:1.65; margin:0 0 14px;">
-    <b>Syfte:</b> Sluta gissa när platsen i staden tar slut. Verktyget räknar om varje byggnads bonusar till <b>värde per ruta</b> (inklusive väg) och visar exakt vilka byggnader i din stad som ger minst utdelning för ditt valda mål – samt vilka eventbyggnader som slår dem.
+<div style="background:rgba(15,23,42,0.85); border:1px solid #334155; border-radius:10px; padding:14px 16px; font-size:0.84rem; color:#cbd5e1; line-height:1.55;">
+  <h3 style="margin:0 0 8px 0; color:#2dd4bf; font-size:1rem;">🏰 Byggnadsanalys &amp; Min stad – Så fungerar det</h3>
+  <p style="margin:0 0 12px 0;">
+    <b>Syfte:</b> Hjälpa dig att avgöra <b>vilka byggnader i din stad som ger minst värde per ruta</b> och bör rivas först när du vinner nya eventbyggnader – anpassat efter om du prioriterar <b>ISF</b>, <b>Kvantum (QI)</b>, <b>FP</b> eller <b>Skattkammarvaror</b>. Alla värden i katalogen utgår från <b>Rymdhubben</b> inklusive nödvändig väganslutning (+1 ruta).
   </p>
 
-  <h3 style="color:var(--accent-secondary); font-size:0.95rem; margin:18px 0 8px;">1. Metod &amp; Nyckeltal</h3>
-  <ul style="color:#cbd5e1; font-size:0.85rem; line-height:1.65; padding-left:20px; margin:0 0 14px;">
-    <li style="margin-bottom:6px;"><b>Referensera (Rymdhubben):</b> För att slippa spretiga tabeller över 20+ tidsåldrar används <b>Rymdhubben</b> som gemensam måttstock. Ligger du i en lägre tidsålder stämmer den inbördes rangordningen oftast bättre än de exakta procenttalen.</li>
-    <li style="margin-bottom:6px;"><b>Effektiv yta &amp; Väg-regeln:</b> Byggnader som kräver väganslutning räknas med <b>+1 ruta</b> i effektiv yta (<code>storlek + 1</code>), medan väglösa byggnader räknas på sin exakta yta.</li>
-    <li style="margin-bottom:6px;"><b>Eff/r (Total effektivitet per ruta):</b> Ett samlat snitt över byggnadens samtliga stridsbonusar delat med effektiv yta. Bra som grov överblick, men sortera på en specifik kolumn när du bygger för ett visst spelläge.</li>
-    <li style="margin-bottom:6px;"><b>ISF E/R:</b> Samlad stridseffektivitet per ruta specifikt för <b>Imperieslagfältet</b> (Röd + Blå, Attack + Försvar).</li>
-    <li><b>Färgkolumner (🔴 / 🔵):</b> Visar alltid <b>Attack% / Försvar%</b> för respektive läge (<i>ISF Röd</i>, <i>ISF Blå</i>, <i>QI Röd</i>, <i>QI Blå</i>) och sorterar på totalbonusen (Attack + Försvar) för den färgen.</li>
-  </ul>
-
-  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:18px 0 8px;">2. Snabbstart: Bygg upp Min stad</h3>
-  <ol style="color:#cbd5e1; font-size:0.85rem; line-height:1.65; padding-left:20px; margin:0 0 14px;">
-    <li style="margin-bottom:6px;"><b>Snabbast för ny stad (⚡ Snabbbyggare):</b> Klicka på <b>⚡ Snabbbyggare</b>, filtrera fram dina byggnader, fyll i hur många du har av varje och klicka på <i>💾 Spara ändringar i staden</i> – allt sparas i ett enda svep.</li>
-    <li style="margin-bottom:6px;"><b>Enstaka byggnader:</b> Sök i rutan <i>🔍 Sök i katalogen</i>, välj byggnad och antal och klicka <i>➕ Lägg till</i>.</li>
-    <li><b>Justera löpande:</b> Använd knapparna <b>+</b> och <b>−</b> direkt på raden i tabellen (går antalet ner till 0 tas byggnaden bort).</li>
+  <h4 style="margin:0 0 6px 0; color:#38bdf8; font-size:0.92rem;">🚀 Steg-för-steg: Kom igång med Min stad på under 2 minuter</h4>
+  <ol style="margin:0 0 12px 0; padding-left:20px;">
+    <li style="margin-bottom:4px;"><b>Skapa ett gratiskonto:</b> Klicka på <b>👤 Logga in</b> högst upp (logga in med Magic Link eller lösenord).</li>
+    <li style="margin-bottom:4px;"><b>Välj det startspår som passar dig bäst:</b>
+      <ul style="margin:4px 0 6px 0; padding-left:18px;">
+        <li><b>Alternativ A – PC med FoE Helper (Snabbast, hela staden på 10 sek):</b> Öppna <i>Stadsöversikt (City Overview)</i> i webbläsartillägget FoE Helper → klicka på <b>Ladda ner data (JSON)</b>. Gå hit till <i>Min stad</i>, klicka på <b>📂 Importera JSON</b> och välj filen. Hela din stad och dina Mäktiga Byggnader läses in automatiskt.</li>
+        <li><b>Alternativ B – Mobil / Surfplatta ("Rivningsbänken" – 2 minuter):</b> Du behöver <b>inte</b> lägga in hela din stad! Klicka på <b>⚡ Snabbbyggare</b> och lägg bara in de <b>10–15 svagaste eller äldsta byggnaderna</b> i din stad (de du faktiskt funderar på att riva). Coachen ger dig ändå exakt rätt svar på vad som ska ut först.</li>
+        <li><b>Alternativ C – Enstaka byggnader eller nya varianter:</b> Sök i rullistan ovanför tabellen och klicka <b>➕ Lägg till</b>, eller klicka på <b>📋</b> bredvid valfri byggnad i katalogen för att skapa en ny nivå/variant.</li>
+      </ul>
+    </li>
+    <li><b>Sätt ditt mål med kolumnrubrikerna:</b> Klicka på valfri rubrik i tabellen (t.ex. <b>Eff/r</b>, <b>ISF E/R</b>, <b>🔴 QI Röd</b> eller <b>FP (FP/r)</b>). Coachen överst pekar direkt ut dina <b>3 svagaste byggnader</b> för just det målet samt de bästa saknade byggnaderna i katalogen.</li>
   </ol>
 
-  <h3 style="color:var(--accent-secondary); font-size:0.95rem; margin:18px 0 8px;">3. Coachen &amp; Sortering</h3>
-  <ul style="color:#cbd5e1; font-size:0.85rem; line-height:1.65; padding-left:20px; margin:0 0 14px;">
-    <li style="margin-bottom:6px;"><b>Klickbara kolumner:</b> Klicka på valfri rubrik i tabellhuvudet för att sortera stigande (▲) eller fallande (▼).</li>
-    <li style="margin-bottom:6px;"><b>Byt ut först:</b> Coachen läser av vilken kolumn du sorterar på och listar de <b>3 svagaste byggnaderna</b> i din stad för just den variabeln (<b>Mäktiga Byggnader</b> exkluderas automatiskt, medan bosättningsbyggnader ingår).</li>
-    <li><b>Bästa saknade i Rymdhubben:</b> Visar de 3 starkaste byggnaderna i referenseran som <b>inte redan finns i din stad</b> och som slår din svagaste byggnad på valt mål.</li>
-  </ul>
-
-  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:18px 0 8px;">4. Ikonguide &amp; Egna byggnadsförslag</h3>
-  <ul style="color:#cbd5e1; font-size:0.85rem; line-height:1.65; padding-left:20px; margin:0 0 14px;">
-    <li style="margin-bottom:6px;"><b>➕ Ny byggnad:</b> Saknas en ny eventbyggnad? Lägg in den själv! Den läggs till i din stad och blir synlig i katalogen direkt.</li>
-    <li style="margin-bottom:6px;"><b>📋 Använd som mall:</b> Klicka på <b>📋</b> bredvid en godkänd byggnad i din stad för att kopiera alla dess värden till en ny variant (t.ex. en ny nivå eller gyllene uppgradering) utan att skriva över originalet.</li>
-    <li style="margin-bottom:6px;"><b>⚠️ Overifierad byggnad:</b> Nya användarförslag och mallkopior märks med <b>⚠️</b> tills en administratör har granskat och godkänt siffrorna.</li>
-    <li><b>✏️ Redigera eget förslag:</b> Så länge din inlagda byggnad har <b>⚠️</b> kan du själv klicka på <b>✏️</b> för att rätta siffror. När den godkänts av admin låses den för allmän redigering.</li>
-  </ul>
-
-  <div style="background:rgba(245,158,11,0.12); border-left:3px solid #f59e0b; padding:10px 12px; border-radius:4px; margin:14px 0;">
-    <p style="color:#fde68a; font-size:0.84rem; line-height:1.6; margin:0;">
-      <b>⚠️ Viktigt att tänka på:</b> Coachen tar <b>enbart hänsyn till den kolumn du sorterar på</b>. En byggnad kan ha lägre stridsvärde per ruta men ändå vara värd att behålla för andra resurser (t.ex. FP, varor, enheter eller specialbonusar).
-    </p>
+  <div style="background:rgba(45,212,191,0.08); border-left:3px solid #2dd4bf; padding:8px 10px; border-radius:4px; font-size:0.81rem;">
+    <b>💡 Begreppsförklaring:</b> <b>Eff/r</b> = viktat totalvärde för röd + blå attack och försvar i Stad, ISF och IE delat med effektiv yta (inkl. 1 vägruta om byggnaden kräver väg). <b>ISF E/R</b> = ren ISF-effektivitet per ruta.
   </div>
-
-  <h3 style="color:var(--accent-secondary); font-size:0.95rem; margin:18px 0 8px;">5. Nuläge &amp; Status (Under uppbyggnad)</h3>
-  <p style="color:#cbd5e1; font-size:0.85rem; line-height:1.65; margin:0;">
-    Verktyget är öppet för skarp testning, men <b>befinner sig fortfarande under konstruktion</b>. Det återstår en hel del innan nuvarande version är fullständig – bland annat saknas fortfarande siffror för många byggnader, det finns mindre skavanker kvar (t.ex. att man kan råka välja antal på Mäktiga Byggnader) och flera funktioner finslipas löpande. Använd därför resultaten som ett tidigt beslutsstöd och hjälp gärna till att fylla i saknade byggnader!
-  </p>
 </div>
