@@ -455,17 +455,107 @@ function vaxlaJsonImport() {
   box.style.display = skaVisas ? "block" : "none";
 }
 
+function extraheraKatalogDefaultsFranDef(def) {
+  const res = {
+    storlek: 16, vag: 1, fp: 0, skattis: 0,
+    rod_att_stad: 0, rod_att_isf: 0, rod_att_ie: 0,
+    rod_forsv_stad: 0, rod_forsv_isf: 0, rod_forsv_ie: 0,
+    bla_att_stad: 0, bla_att_isf: 0, bla_att_ie: 0,
+    bla_forsv_stad: 0, bla_forsv_isf: 0, bla_forsv_ie: 0,
+    kvantum_rod_att: 0, kvantum_rod_forsv: 0, kvantum_bla_att: 0, kvantum_bla_forsv: 0
+  };
+  if (!def || typeof def !== "object") return res;
+
+  const comp = def.components || {};
+  const allAge = comp.AllAge || {};
+  const sz = allAge.placement?.size;
+  if (sz) res.storlek = (Number(sz.x) || 0) * (Number(sz.y) || 0) || 16;
+  res.vag = Number(allAge.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0;
+
+  const eraComp = comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || comp.AllAge || {};
+
+  for (const b of (eraComp.boosts?.boosts || [])) {
+    if (b.isBonusMultiplier) continue;
+    const val = Number(b.value) || 0;
+    const target = b.targetedFeature || "all";
+    const t = b.type || "";
+
+    if (target === "quantum_invasion" || t.includes("quantum")) {
+      if (t.includes("att_def_boost_attacker_defender") || t.includes("advanced_tactics")) {
+        res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
+        res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
+      } else if (t.includes("military_boost")) {
+        res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
+      } else if (t.includes("fierce_resistance")) {
+        res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
+      } else if (t.includes("attacker_defense")) {
+        res.kvantum_rod_forsv += val;
+      } else if (t.includes("attack")) {
+        res.kvantum_rod_att += val;
+      } else if (t.includes("defender_attack")) {
+        res.kvantum_bla_att += val;
+      } else if (t.includes("defense")) {
+        res.kvantum_bla_forsv += val;
+      }
+      continue;
+    }
+
+    const sfx = target === "battleground" ? "isf" : target === "guild_expedition" ? "ie" : "stad";
+    if (t === "att_def_boost_attacker_defender" || t === "advanced_tactics") {
+      res[`rod_att_${sfx}`] += val; res[`rod_forsv_${sfx}`] += val;
+      res[`bla_att_${sfx}`] += val; res[`bla_forsv_${sfx}`] += val;
+    } else if (t === "military_boost") {
+      res[`rod_att_${sfx}`] += val; res[`rod_forsv_${sfx}`] += val;
+    } else if (t === "fierce_resistance") {
+      res[`bla_att_${sfx}`] += val; res[`bla_forsv_${sfx}`] += val;
+    } else if (t === "attack_boost") {
+      res[`rod_att_${sfx}`] += val;
+    } else if (t === "attacker_defense_boost") {
+      res[`rod_forsv_${sfx}`] += val;
+    } else if (t === "defender_attack_boost") {
+      res[`bla_att_${sfx}`] += val;
+    } else if (t === "defense_boost") {
+      res[`bla_forsv_${sfx}`] += val;
+    }
+  }
+
+  const opts = eraComp.production?.options || [];
+  if (opts.length > 0) {
+    const valdOpt = opts.find(o => Number(o.time) === 86400) || [...opts].sort((a, b) => (Number(b.time) || 0) - (Number(a.time) || 0))[0];
+    for (const p of (valdOpt?.products || [])) {
+      const pRes = p.playerResources?.resources || {};
+      if (pRes.strategy_points) res.fp += Number(pRes.strategy_points) || 0;
+      const gRes = p.guildResources?.resources || {};
+      for (const [gKey, gVal] of Object.entries(gRes)) {
+        const num = Number(gVal) || 0;
+        res.skattis += (gKey === "all_goods_of_age" || gKey === "all_goods_of_previous_age") ? num * 5 : num;
+      }
+    }
+  }
+
+  return res;
+}
 
 function oppnaJsonSaknadForm(idx) {
   const item = stadJsonSaknade[idx];
   if (!item) return;
   oppnaStadByggnadForm(null, false);
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  const d = item.defaults || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
   set("sbNamn", item.namn);
-  set("sbStorlek", item.storlek || 16);
-  set("sbVag", item.vag ?? 1);
+  set("sbStorlek", d.storlek ?? item.storlek ?? 16);
+  set("sbVag", d.vag ?? item.vag ?? 1);
+  set("sbFp", d.fp);
+  set("sbSkattis", d.skattis);
+  set("sbRAttStad", d.rod_att_stad);   set("sbRAttIsf", d.rod_att_isf);   set("sbRAttIe", d.rod_att_ie);
+  set("sbRForStad", d.rod_forsv_stad); set("sbRForIsf", d.rod_forsv_isf); set("sbRForIe", d.rod_forsv_ie);
+  set("sbBAttStad", d.bla_att_stad);   set("sbBAttIsf", d.bla_att_isf);   set("sbBAttIe", d.bla_att_ie);
+  set("sbBForStad", d.bla_forsv_stad); set("sbBForIsf", d.bla_forsv_isf); set("sbBForIe", d.bla_forsv_ie);
+  set("sbKvRAtt", d.kvantum_rod_att);  set("sbKvRFor", d.kvantum_rod_forsv);
+  set("sbKvBAtt", d.kvantum_bla_att);  set("sbKvBFor", d.kvantum_bla_forsv);
+
   const rub = document.getElementById("sbFormRubrik");
-  if (rub) rub.textContent = `➕ Ny byggnad från FoE Helper: "${item.namn}" (fyll i bonusar & spara)`;
+  if (rub) rub.textContent = `➕ Förifyllt från FoE Helper: "${item.namn}" (kontrollera & spara)`;
 }
 
 function extraheraMbPersonligData(ent) {
@@ -600,12 +690,14 @@ async function hanteraFoeHelperJson(inputEl) {
         }
       } else {
         const visNamn = svNamn || eid;
+        const defs = extraheraKatalogDefaultsFranDef(def);
         const bef = saknadeMap.get(visNamn) || {
           eid,
           namn: visNamn,
           antal: 0,
-          storlek: (Number(def?.components?.AllAge?.placement?.size?.x) || 0) * (Number(def?.components?.AllAge?.placement?.size?.y) || 0) || 16,
-          vag: Number(def?.components?.AllAge?.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0
+          storlek: defs.storlek,
+          vag: defs.vag,
+          defaults: defs
         };
         bef.antal += 1;
         saknadeMap.set(visNamn, bef);
@@ -650,6 +742,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
