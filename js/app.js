@@ -175,22 +175,33 @@ function bytFlik(flik, btn) {
     } else {
       sortEl.style.display = "none";
     }
-     const btn3 = document.getElementById("sortBtn3");
-      if (btn3) btn3.style.display = (flik === "imperier") ? "inline-block" : "none";
+    const btn3 = document.getElementById("sortBtn3");
+    if (btn3) btn3.style.display = (flik === "imperier") ? "inline-block" : "none";
   }
 
   document.getElementById("utskriftPanel").style.display =
-    (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader") ? "none" : "block";
+    (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader" || flik === "minstad") ? "none" : "block";
   document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
   document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
   document.getElementById("reglerVy").style.display = (flik === "regler") ? "block" : "none";
   document.getElementById("byggnaderVy").style.display = (flik === "byggnader") ? "block" : "none";
+  const minStadEl = document.getElementById("minStadVy");
+  if (minStadEl) minStadEl.style.display = (flik === "minstad") ? "block" : "none";
 
   if (flik === "regler" && !document.getElementById("reglerInnehall").innerHTML.trim()) {
     visaGuideSida("imperium", document.querySelector(".guide-filter"));
   }
   if (flik === "byggnader" && typeof laddaByggnaderVy === "function") {
     laddaByggnaderVy();
+    return;
+  }
+  if (flik === "minstad") {
+    const arInloggad = typeof aktivAnvandare !== "undefined" && !!aktivAnvandare;
+    const utEl = document.getElementById("minStadUtloggad");
+    const inEl = document.getElementById("minStadInloggad");
+    if (utEl) utEl.style.display = arInloggad ? "none" : "block";
+    if (inEl) inEl.style.display = arInloggad ? "block" : "none";
+    if (arInloggad && typeof laddaMinStad === "function") laddaMinStad();
     return;
   }
   uppdateraRapport();
