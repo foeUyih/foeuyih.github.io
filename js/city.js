@@ -212,6 +212,8 @@ async function taBortStadByggnad(radId) {
 }
 function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) return;
+  const vPanel = document.getElementById("stadVerktygPanel");
+  if (vPanel) vPanel.style.display = "block";
   const box = document.getElementById("stadNyByggnadBox");
   if (!box) return;
 
@@ -312,13 +314,18 @@ function stangOvrigaStadPaneler(behallId) {
 }
 
 function vaxlaSnabbByggare() {
+  const vPanel = document.getElementById("stadVerktygPanel");
+  if (vPanel) vPanel.style.display = "block";
   const box = document.getElementById("stadSnabbByggBox");
   if (!box) return;
   const skaVisas = box.style.display === "none";
-  if (skaVisas) stangOvrigaStadPaneler("stadSnabbByggBox");
+  if (skaVisas) {
+    stangOvrigaStadPaneler("stadSnabbByggBox");
+    ritaSnabbByggLista("");
+  }
   box.style.display = skaVisas ? "block" : "none";
-  if (skaVisas) ritaSnabbByggLista("");
 }
+
 
 function ritaSnabbByggLista(sokText = "") {
   const listDiv = document.getElementById("stadSnabbByggLista");
@@ -408,14 +415,46 @@ async function vaxlaStadHjalp() {
 }
 
 let stadJsonSaknade = [];
+function vaxlaStadVerktyg() {
+  const box = document.getElementById("stadVerktygPanel");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (!skaVisas) stangOvrigaStadPaneler(null);
+  box.style.display = skaVisas ? "block" : "none";
+}
+
+async function laddaStadStartMall() {
+  if (!aktivAnvandare) return;
+  const eventByggnader = stadByggnadLista.filter(b => !arMaktigByggnad(b.era));
+  if (eventByggnader.length === 0) return;
+
+  const kandidater = [...eventByggnader]
+    .sort((a, b) => (Number(a.eff_per_ruta) || 0) - (Number(b.eff_per_ruta) || 0))
+    .slice(0, 12);
+
+  const rader = kandidater.map(b => ({
+    user_id: aktivAnvandare.id,
+    byggnad_id: b.id,
+    antal: 1,
+    egen_niva: null,
+    egen_bonus: null
+  }));
+
+  await supabaseUpsert("user_stad", "user_id,byggnad_id", rader);
+  await laddaMinStad();
+  visaStadKvitto(`🏗️ Startmall inlagd (${rader.length} rivningskandidater) – justera antal med +/−!`);
+}
 
 function vaxlaJsonImport() {
+  const vPanel = document.getElementById("stadVerktygPanel");
+  if (vPanel) vPanel.style.display = "block";
   const box = document.getElementById("stadJsonImportBox");
   if (!box) return;
   const skaVisas = box.style.display === "none";
   if (skaVisas) stangOvrigaStadPaneler("stadJsonImportBox");
   box.style.display = skaVisas ? "block" : "none";
 }
+
 
 function oppnaJsonSaknadForm(idx) {
   const item = stadJsonSaknade[idx];
