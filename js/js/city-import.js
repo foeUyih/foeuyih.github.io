@@ -1,0 +1,546 @@
+let stadJsonSaknade = [];
+let aktivJsonSaknadIdx = null;
+
+function stangOvrigaStadPaneler(behallId) {
+  ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox", "stadJsonImportBox"].forEach(id => {
+    if (id !== behallId) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = "none";
+    }
+  });
+}
+
+function vaxlaStadVerktyg() {
+  const box = document.getElementById("stadVerktygPanel");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (!skaVisas) stangOvrigaStadPaneler(null);
+  box.style.display = skaVisas ? "block" : "none";
+}
+
+function vaxlaJsonImport() {
+  const vPanel = document.getElementById("stadVerktygPanel");
+  if (vPanel) vPanel.style.display = "block";
+  const box = document.getElementById("stadJsonImportBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (skaVisas) stangOvrigaStadPaneler("stadJsonImportBox");
+  box.style.display = skaVisas ? "block" : "none";
+}
+
+function vaxlaSnabbByggare() {
+  const vPanel = document.getElementById("stadVerktygPanel");
+  if (vPanel) vPanel.style.display = "block";
+  const box = document.getElementById("stadSnabbByggBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (skaVisas) {
+    stangOvrigaStadPaneler("stadSnabbByggBox");
+    ritaSnabbByggLista("");
+  }
+  box.style.display = skaVisas ? "block" : "none";
+}
+
+async function vaxlaStadHjalp() {
+  const box = document.getElementById("stadHjalpBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (skaVisas) stangOvrigaStadPaneler("stadHjalpBox");
+  box.style.display = skaVisas ? "block" : "none";
+  if (skaVisas && !box.dataset.laddad) {
+    box.innerHTML = "<p style='color:#94a3b8;margin:0;'>Laddar guide...</p>";
+    try {
+      const res = await fetch(`pages/byggnader-info.html?v=${Date.now()}`);
+      if (!res.ok) throw new Error();
+      box.innerHTML = await res.text();
+      box.dataset.laddad = "1";
+    } catch {
+      box.innerHTML = "<p style='color:#ef4444;margin:0;'>Kunde inte ladda pages/byggnader-info.html.</p>";
+    }
+  }
+}
+
+function ritaSnabbByggLista(sokText = "") {
+  const listDiv = document.getElementById("stadSnabbByggLista");
+  if (!listDiv) return;
+  const q = sokText.trim().toLowerCase();
+  const agdaKarta = new Map(stadRader.map(r => [r.byggnad_id, Number(r.antal) || 0]));
+
+  const filtrerade = stadByggnadLista.filter(b =>
+    !q || (b.namn || "").toLowerCase().includes(q) || (b.era || "").toLowerCase().includes(q)
+  );
+
+  listDiv.innerHTML = filtrerade.map(b => {
+    const nuAntal = agdaKarta.get(b.id) || 0;
+    const varning = b.verifierad === false ? "⚠️ " : "";
+    const eraTag = b.era && b.era !== "Rymdhubben" ? ` (${escapeHtml(b.era)})` : "";
+    const maxAttr = arMaktigByggnad(b.era) ? 'max="1"' : "";
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0; border-bottom:1px solid #1e293b;">
+        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+          ${varning}<b>${escapeHtml(b.namn)}</b><span style="color:#94a3b8; font-size:0.74rem;">${eraTag} • ${Number(b.eff_per_ruta || 0).toFixed(1)} Eff/r</span>
+        </span>
+        <input type="number" class="sb-bulk-antal" data-id="${b.id}" data-orig="${nuAntal}" min="0" ${maxAttr} value="${nuAntal}"
+               style="width:56px; text-align:center; padding:2px 4px; background:var(--bg-input); color:var(--text-main); border:1px solid var(--border-subtle); border-radius:4px;">
+      </div>`;
+  }).join("") || "<p style='color:#94a3b8;margin:4px 0;'>Inga byggnader matchar sökningen.</p>";
+}
+
+async function sparaSnabbByggare() {
+  if (!aktivAnvandare) return;
+  const inputs = Array.from(document.querySelectorAll(".sb-bulk-antal"));
+  const attUpserta = [];
+  const attTaBortIds = [];
+
+  inputs.forEach(inp => {
+    const id = Number(inp.dataset.id);
+    const orig = Number(inp.dataset.orig) || 0;
+    const kat = stadByggnadLista.find(b => b.id === id);
+    let nytt = Math.max(0, parseInt(inp.value, 10) || 0);
+    if (arMaktigByggnad(kat?.era) && nytt > 1) nytt = 1;
+
+    if (nytt === orig) return;
+    if (nytt > 0) {
+      attUpserta.push({ user_id: aktivAnvandare.id, byggnad_id: id, antal: nytt });
+    } else if (orig > 0 && nytt === 0) {
+      attTaBortIds.push(id);
+    }
+  });
+
+  if (attUpserta.length === 0 && attTaBortIds.length === 0) {
+    document.getElementById("stadSnabbByggBox").style.display = "none";
+    return;
+  }
+
+  try {
+    if (attUpserta.length > 0) {
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", attUpserta);
+    }
+    for (const bId of attTaBortIds) {
+      await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}&byggnad_id=eq.${bId}`);
+    }
+    document.getElementById("stadSnabbByggBox").style.display = "none";
+    const totalAndrade = attUpserta.length + attTaBortIds.length;
+    visaStadKvitto(`✅ Snabbbyggare sparad (${totalAndrade} byggnad${totalAndrade === 1 ? "" : "er"} uppdaterade)`);
+    await laddaMinStad();
+  } catch (fel) {
+    alert("Fel vid massparande: " + fel.message);
+  }
+}
+
+async function laddaStadStartMall() {
+  if (!aktivAnvandare) return;
+  const eventByggnader = stadByggnadLista.filter(b => !arMaktigByggnad(b.era));
+  if (eventByggnader.length === 0) return;
+
+  const kandidater = eventByggnader.slice()
+    .sort((a, b) => (Number(a.eff_per_ruta) || 0) - (Number(b.eff_per_ruta) || 0))
+    .slice(0, 12);
+
+  const rader = kandidater.map(b => ({
+    user_id: aktivAnvandare.id,
+    byggnad_id: b.id,
+    antal: 1,
+    egen_niva: null,
+    egen_bonus: null
+  }));
+
+  await supabaseUpsert("user_stad", "user_id,byggnad_id", rader);
+  await laddaMinStad();
+  visaStadKvitto(`🏗️ Startmall inlagd (${rader.length} rivningskandidater) – justera antal med +/−!`);
+}
+function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
+  if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) return;
+  const vPanel = document.getElementById("stadVerktygPanel");
+  if (vPanel) vPanel.style.display = "block";
+  const box = document.getElementById("stadNyByggnadBox");
+  if (!box) return;
+
+  const b = byggnadId
+    ? (stadByggnadLista.find(x => x.id === byggnadId) || (typeof allaByggnader !== "undefined" ? allaByggnader.find(x => x.id === byggnadId) : null))
+    : null;
+  stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("sbNamn", b ? (somMall ? `${b.namn} (ny nivå)` : b.namn) : "");
+  set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
+  set("sbStorlek", b?.storlek ?? 16);
+  set("sbVag", b?.vag ?? 1);
+  set("sbFp", b?.fp ?? 0);
+  set("sbSkattis", b?.skattis ?? 0);
+  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? 0);   set("sbRAttIe", b?.rod_att_ie ?? 0);
+  set("sbRForStad", b?.rod_forsv_stad ?? 0); set("sbRForIsf", b?.rod_forsv_isf ?? 0); set("sbRForIe", b?.rod_forsv_ie ?? 0);
+  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? 0);   set("sbBAttIe", b?.bla_att_ie ?? 0);
+  set("sbBForStad", b?.bla_forsv_stad ?? 0); set("sbBForIsf", b?.bla_forsv_isf ?? 0); set("sbBForIe", b?.bla_forsv_ie ?? 0);
+  set("sbKvRAtt", b?.kvantum_rod_att ?? 0);  set("sbKvRFor", b?.kvantum_rod_forsv ?? 0);
+  set("sbKvBAtt", b?.kvantum_bla_att ?? 0);  set("sbKvBFor", b?.kvantum_bla_forsv ?? 0);
+
+  const rub = document.getElementById("sbFormRubrik");
+  if (rub) {
+    if (b && !somMall) rub.textContent = `✏️ Redigera "${b.namn}" (⚠️ overifierad)`;
+    else if (b && somMall) rub.textContent = `📋 Ny variant utifrån "${b.namn}" (ändra namn/nivå & spara)`;
+    else rub.textContent = "➕ Föreslå ny byggnad (märks med ⚠️ tills admin godkänt)";
+  }
+  stangOvrigaStadPaneler("stadNyByggnadBox");
+  box.style.display = "block";
+  document.getElementById("sbNamn")?.focus();
+}
+
+function extraheraMbPersonligData(ent) {
+  if (!ent || ent.type !== "greatbuilding") return { egen_niva: null, egen_bonus: null };
+  const niva = Number(ent.level) || null;
+  const bonus = {};
+
+  for (const b of (ent.bonuses || [])) {
+    if (b.isBonusMultiplier) continue;
+    const val = Number(b.value) || 0;
+    const target = b.targetedFeature || "all";
+    if (target !== "all") continue;
+
+    if (b.type === "military_boost") {
+      bonus.rod_att_stad = (bonus.rod_att_stad || 0) + val;
+      bonus.rod_forsv_stad = (bonus.rod_forsv_stad || 0) + val;
+    } else if (b.type === "fierce_resistance") {
+      bonus.bla_att_stad = (bonus.bla_att_stad || 0) + val;
+      bonus.bla_forsv_stad = (bonus.bla_forsv_stad || 0) + val;
+    } else if (b.type === "advanced_tactics") {
+      bonus.rod_att_stad = (bonus.rod_att_stad || 0) + val;
+      bonus.rod_forsv_stad = (bonus.rod_forsv_stad || 0) + val;
+      bonus.bla_att_stad = (bonus.bla_att_stad || 0) + val;
+      bonus.bla_forsv_stad = (bonus.bla_forsv_stad || 0) + val;
+    } else if (b.type === "clan_goods" || b.type === "clan_goods_extended") {
+      bonus.skattis = (bonus.skattis || 0) + val;
+    }
+  }
+
+  const prods = ent.state?.current_product?.products || [];
+  let fpSum = 0;
+  for (const p of prods) {
+    if (p.name === "strategy_points" && p.product?.resources?.strategy_points) {
+      fpSum += Number(p.product.resources.strategy_points) || 0;
+    }
+  }
+  if (fpSum > 0) bonus.fp = fpSum;
+
+  return { egen_niva: niva, egen_bonus: Object.keys(bonus).length > 0 ? bonus : null };
+}
+
+function extraheraKatalogDefaultsFranDef(def) {
+  const res = {
+    storlek: 16, vag: 1, fp: 0, skattis: 0,
+    rod_att_stad: 0, rod_att_isf: 0, rod_att_ie: 0,
+    rod_forsv_stad: 0, rod_forsv_isf: 0, rod_forsv_ie: 0,
+    bla_att_stad: 0, bla_att_isf: 0, bla_att_ie: 0,
+    bla_forsv_stad: 0, bla_forsv_isf: 0, bla_forsv_ie: 0,
+    kvantum_rod_att: 0, kvantum_rod_forsv: 0, kvantum_bla_att: 0, kvantum_bla_forsv: 0
+  };
+  if (!def || typeof def !== "object") return res;
+
+  const comp = def.components || {};
+  const allAge = comp.AllAge || {};
+  const sz = allAge.placement?.size;
+  if (sz) res.storlek = (Number(sz.x) || 0) * (Number(sz.y) || 0) || 16;
+  res.vag = Number(allAge.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0;
+
+  const eraComp = comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || comp.AllAge || {};
+  for (const b of (eraComp.boosts?.boosts || [])) {
+    if (b.isBonusMultiplier) continue;
+    const val = Number(b.value) || 0;
+    const target = b.targetedFeature || "all";
+    const t = b.type || "";
+    const sfx = target === "battleground" ? "isf" : target === "guild_expedition" ? "ie" : "stad";
+    if (target === "quantum_invasion" || t.includes("quantum")) {
+      if (t.includes("att_def_boost_attacker_defender") || t.includes("advanced_tactics")) {
+        res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
+        res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
+      } else if (t.includes("military_boost")) {
+        res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
+      } else if (t.includes("fierce_resistance")) {
+        res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
+      } else if (t.includes("attacker_defense")) res.kvantum_rod_forsv += val;
+      else if (t.includes("attack")) res.kvantum_rod_att += val;
+      else if (t.includes("defender_attack")) res.kvantum_bla_att += val;
+      else if (t.includes("defense")) res.kvantum_bla_forsv += val;
+      continue;
+    }
+    if (t === "att_def_boost_attacker_defender" || t === "advanced_tactics") {
+      res[`rod_att_${sfx}`] += val; res[`rod_forsv_${sfx}`] += val;
+      res[`bla_att_${sfx}`] += val; res[`bla_forsv_${sfx}`] += val;
+    } else if (t === "military_boost") {
+      res[`rod_att_${sfx}`] += val; res[`rod_forsv_${sfx}`] += val;
+    } else if (t === "fierce_resistance") {
+      res[`bla_att_${sfx}`] += val; res[`bla_forsv_${sfx}`] += val;
+    } else if (t === "attack_boost") res[`rod_att_${sfx}`] += val;
+    else if (t === "attacker_defense_boost") res[`rod_forsv_${sfx}`] += val;
+    else if (t === "defender_attack_boost") res[`bla_att_${sfx}`] += val;
+    else if (t === "defense_boost") res[`bla_forsv_${sfx}`] += val;
+  }
+
+  const opts = eraComp.production?.options || [];
+  if (opts.length > 0) {
+    const valdOpt = opts.find(o => Number(o.time) === 86400) || opts.slice().sort((a, b) => (Number(b.time) || 0) - (Number(a.time) || 0))[0];
+    for (const p of (valdOpt?.products || [])) {
+      const pRes = p.playerResources?.resources || {};
+      if (pRes.strategy_points) res.fp += Number(pRes.strategy_points) || 0;
+      const gRes = p.guildResources?.resources || {};
+      for (const [gKey, gVal] of Object.entries(gRes)) {
+        const num = Number(gVal) || 0;
+        res.skattis += (gKey === "all_goods_of_age" || gKey === "all_goods_of_previous_age") ? num * 5 : num;
+      }
+    }
+  }
+  return res;
+}function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
+  const box = document.getElementById("stadJsonImportBox");
+  const res = document.getElementById("stadJsonResultat");
+  if (!box || !res) return;
+  box.style.display = "block";
+
+  const arAdmin = aktivProfil?.roll === "admin" || aktivProfil?.roll === "mod";
+  const rubrikHtml = totEx !== null
+    ? `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${antalTyper} olika typer)!</div>`
+    : `<div style="color:#6ee7b7;font-weight:600;">✅ Byggnad sparad till katalogen och inlagd i din stad!</div>`;
+
+  const saknadeHtml = stadJsonSaknade.length > 0
+    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
+         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper saknas i katalogen:</div>
+         <div style="max-height:180px;overflow-y:auto;">
+           ${stadJsonSaknade.map((s, i) => `
+             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
+               <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
+               ${arAdmin
+                 ? `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>`
+                 : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="onskaJsonSaknadByggnad(${i})">💡 Önska</button>`}
+             </div>`).join("")}
+         </div>
+       </div>`
+    : `<div style="margin-top:6px;color:#2dd4bf;">🎉 Samtliga byggnader i din JSON-fil finns nu i katalogen!</div>`;
+
+  res.innerHTML = rubrikHtml + saknadeHtml;
+}
+
+function oppnaJsonSaknadForm(idx) {
+  const item = stadJsonSaknade[idx];
+  if (!item) return;
+  aktivJsonSaknadIdx = idx;
+  oppnaStadByggnadForm(null, false);
+  const d = item.defaults || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
+  set("sbNamn", item.namn);
+  set("sbStorlek", d.storlek ?? item.storlek ?? 16);
+  set("sbVag", d.vag ?? item.vag ?? 1);
+  set("sbFp", d.fp);
+  set("sbSkattis", d.skattis);
+  set("sbRAttStad", d.rod_att_stad);   set("sbRAttIsf", d.rod_att_isf);   set("sbRAttIe", d.rod_att_ie);
+  set("sbRForStad", d.rod_forsv_stad); set("sbRForIsf", d.rod_forsv_isf); set("sbRForIe", d.rod_forsv_ie);
+  set("sbBAttStad", d.bla_att_stad);   set("sbBAttIsf", d.bla_att_isf);   set("sbBAttIe", d.bla_att_ie);
+  set("sbBForStad", d.bla_forsv_stad); set("sbBForIsf", d.bla_forsv_isf); set("sbBForIe", d.bla_forsv_ie);
+  set("sbKvRAtt", d.kvantum_rod_att);  set("sbKvRFor", d.kvantum_rod_forsv);
+  set("sbKvBAtt", d.kvantum_bla_att);  set("sbKvBFor", d.kvantum_bla_forsv);
+
+  const rub = document.getElementById("sbFormRubrik");
+  if (rub) rub.textContent = `➕ Förifyllt från FoE Helper: "${item.namn}" (kontrollera & spara)`;
+}
+
+async function onskaJsonSaknadByggnad(idx) {
+  const item = stadJsonSaknade[idx];
+  if (!item || !aktivAnvandare) return;
+
+  const payload = {
+    namn: item.namn,
+    era: "Rymdhubben",
+    storlek: item.storlek || 16,
+    vag: item.vag ?? 1,
+    fp: 0, skattis: 0,
+    rod_att_stad: 0, rod_att_isf: 0, rod_att_ie: 0,
+    rod_forsv_stad: 0, rod_forsv_isf: 0, rod_forsv_ie: 0,
+    bla_att_stad: 0, bla_att_isf: 0, bla_att_ie: 0,
+    bla_forsv_stad: 0, bla_forsv_isf: 0, bla_forsv_ie: 0,
+    kvantum_rod_att: 0, kvantum_rod_forsv: 0,
+    kvantum_bla_att: 0, kvantum_bla_forsv: 0,
+    verifierad: false,
+    skapad_av: aktivAnvandare.id,
+    ...(item.eid ? { foe_entity_id: item.eid } : {})
+  };
+
+  try {
+    const sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
+    const rad = Array.isArray(sparad) ? sparad[0] : sparad;
+    if (rad?.id) {
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+        user_id: aktivAnvandare.id,
+        byggnad_id: rad.id,
+        antal: item.antal || 1
+      }]);
+    }
+    stadJsonSaknade.splice(idx, 1);
+    visaStadKvitto(`💡 Önskemål skickat: ${item.antal}× ${item.namn} (tänds automatiskt när admin godkänt)`);
+    await laddaMinStad(true);
+    ritaJsonSaknadLista();
+  } catch (fel) {
+    alert("Kunde inte skicka önskemål: " + fel.message);
+  }
+}
+async function hanteraFoeHelperJson(inputEl) {
+  const fil = inputEl?.files?.[0];
+  if (!fil || !aktivAnvandare) return;
+  const resEl = document.getElementById("stadJsonResultat");
+  if (resEl) resEl.innerHTML = "<p style='color:#2dd4bf;margin:6px 0;'>⏳ Läser och matchar din stad...</p>";
+
+  try {
+    const rawText = await fil.text();
+    const json = JSON.parse(rawText);
+    const mapData = json.CityMapData || json.cityMapData || {};
+    const entities = Object.values(mapData);
+    if (entities.length === 0) throw new Error("Hittade ingen CityMapData i filen.");
+
+    const defKarta = new Map();
+    const hamtaDefs = obj => {
+      if (!obj || typeof obj !== "object") return;
+      for (const [k, v] of Object.entries(obj)) {
+        if (k === "CityMapData" || k === "cityMapData") continue;
+        if (v && typeof v === "object" && typeof v.name === "string" && (v.id || v.asset_id)) {
+          defKarta.set(v.id || k, v);
+        }
+      }
+    };
+    hamtaDefs(json);
+    Object.values(json).forEach(val => { if (val && typeof val === "object" && !Array.isArray(val)) hamtaDefs(val); });
+
+    const byEntityId = new Map();
+    const byNamn = new Map();
+    stadByggnadLista.forEach(b => {
+      if (b.foe_entity_id) {
+        const key = b.foe_entity_id.toLowerCase();
+        if (!byEntityId.has(key)) byEntityId.set(key, []);
+        byEntityId.get(key).push(b);
+      }
+      const nKey = (b.namn || "").trim().toLowerCase();
+      if (!byNamn.has(nKey) || b.era === "Rymdhubben") byNamn.set(nKey, b);
+    });
+
+    const stadObjKarta = new Map();
+    const saknadeMap = new Map();
+    const ignoreraTyper = new Set(["street", "main_building", "off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost"]);
+
+    for (const ent of entities) {
+      if (!ent || ignoreraTyper.has(ent.type)) continue;
+      const eid = String(ent.cityentity_id || "").trim();
+      if (!eid || eid.startsWith("S_")) continue;
+
+      const def = defKarta.get(eid);
+      const svNamn = (def?.name || "").trim();
+
+      const kandidater = byEntityId.get(eid.toLowerCase()) || [];
+      let match = null;
+      if (kandidater.length === 1) {
+        match = kandidater[0];
+      } else if (kandidater.length > 1) {
+        const entLevel = Number(ent.level) || 0;
+        match = [...kandidater].sort((a, b) => {
+          const la = Number((a.namn.match(/nivå\s*(\d+)/i) || [])[1]) || 0;
+          const lb = Number((b.namn.match(/nivå\s*(\d+)/i) || [])[1]) || 0;
+          return Math.abs(la - entLevel) - Math.abs(lb - entLevel);
+        })[0];
+      }
+      if (!match && svNamn) {
+        match = byNamn.get(svNamn.toLowerCase()) ||
+                byNamn.get(svNamn.replace(/\s*-\s*nivå\s*/i, " nivå ").toLowerCase());
+      }
+
+      if (match) {
+        const bef = stadObjKarta.get(match.id);
+        const arMb = arMaktigByggnad(match.era);
+        if (arMb) {
+          const mbData = extraheraMbPersonligData(ent);
+          stadObjKarta.set(match.id, {
+            user_id: aktivAnvandare.id, byggnad_id: match.id, antal: 1,
+            egen_niva: mbData.egen_niva, egen_bonus: mbData.egen_bonus
+          });
+        } else {
+          stadObjKarta.set(match.id, {
+            user_id: aktivAnvandare.id, byggnad_id: match.id, antal: (bef?.antal || 0) + 1,
+            egen_niva: null, egen_bonus: null
+          });
+        }
+      } else {
+        const visNamn = svNamn || eid;
+        const defs = extraheraKatalogDefaultsFranDef(def);
+        const bef = saknadeMap.get(visNamn) || { eid, namn: visNamn, antal: 0, storlek: defs.storlek, vag: defs.vag, defaults: defs };
+        bef.antal += 1;
+        saknadeMap.set(visNamn, bef);
+      }
+    }
+
+    if (stadObjKarta.size === 0) throw new Error("Kunde inte matcha någon byggnad mot katalogen.");
+
+    await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
+    const nyaRader = [...stadObjKarta.values()];
+    await supabaseUpsert("user_stad", "user_id,byggnad_id", nyaRader);
+
+    stadJsonSaknade = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal);
+    const totEx = nyaRader.reduce((s, r) => s + r.antal, 0);
+
+    await laddaMinStad();
+    ritaJsonSaknadLista(totEx, nyaRader.length);
+    visaStadKvitto(`✅ FoE Helper-import klar: ${totEx} byggnader inlagda!`);
+  } catch (fel) {
+    if (resEl) resEl.innerHTML = `<p style="color:#ef4444;margin:6px 0;">❌ ${escapeHtml(fel.message)}</p>`;
+  } finally {
+    inputEl.value = "";
+  }
+}
+
+async function sparaStadEgenByggnad() {
+  if (!aktivAnvandare) return;
+  const n = id => Number(document.getElementById(id)?.value) || 0;
+  const namn = (document.getElementById("sbNamn")?.value || "").trim();
+  if (!namn) return alert("Ange byggnadsnamn.");
+
+  const era = (document.getElementById("sbEra")?.value || "Rymdhubben").trim();
+  if (!stadRedigerarByggnadId) {
+    const finnsRedan = stadByggnadLista.some(
+      b => (b.namn || "").trim().toLowerCase() === namn.toLowerCase() &&
+           (b.era || "").trim().toLowerCase() === era.toLowerCase()
+    );
+    if (finnsRedan) return alert(`"${namn}" (${era}) finns redan i katalogen.`);
+  }
+
+  const jsonPost = (aktivJsonSaknadIdx !== null) ? stadJsonSaknade[aktivJsonSaknadIdx] : null;
+  const payload = {
+    namn, era, storlek: n("sbStorlek") || 1, vag: n("sbVag"), fp: n("sbFp"), skattis: n("sbSkattis"),
+    rod_att_stad: n("sbRAttStad"), rod_att_isf: n("sbRAttIsf"), rod_att_ie: n("sbRAttIe"),
+    rod_forsv_stad: n("sbRForStad"), rod_forsv_isf: n("sbRForIsf"), rod_forsv_ie: n("sbRForIe"),
+    bla_att_stad: n("sbBAttStad"), bla_att_isf: n("sbBAttIsf"), bla_att_ie: n("sbBAttIe"),
+    bla_forsv_stad: n("sbBForStad"), bla_forsv_isf: n("sbBForIsf"), bla_forsv_ie: n("sbBForIe"),
+    kvantum_rod_att: n("sbKvRAtt"), kvantum_rod_forsv: n("sbKvRFor"),
+    kvantum_bla_att: n("sbKvBAtt"), kvantum_bla_forsv: n("sbKvBFor"),
+    verifierad: false, skapad_av: aktivAnvandare.id,
+    ...(jsonPost?.eid ? { foe_entity_id: jsonPost.eid } : {})
+  };
+
+  try {
+    const sparad = stadRedigerarByggnadId
+      ? await supabaseUpsert("byggnader", "id", [{ id: stadRedigerarByggnadId, ...payload }])
+      : await supabaseUpsert("byggnader", "namn,era", [payload]);
+    const rad = Array.isArray(sparad) ? sparad[0] : sparad;
+    const antalIStad = jsonPost?.antal || 1;
+    if (rad?.id && !stadRedigerarByggnadId) {
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+        user_id: aktivAnvandare.id, byggnad_id: rad.id, antal: antalIStad
+      }]);
+    }
+    const varJsonFlode = aktivJsonSaknadIdx !== null;
+    if (varJsonFlode) stadJsonSaknade.splice(aktivJsonSaknadIdx, 1);
+    aktivJsonSaknadIdx = null;
+    stadRedigerarByggnadId = null;
+
+    visaStadKvitto(`✅ Sparat: ${antalIStad}× ${namn} (⚠️ väntar på granskning)`);
+    await laddaMinStad(true);
+    if (varJsonFlode) ritaJsonSaknadLista();
+  } catch (fel) {
+    alert("Kunde inte spara byggnad: " + fel.message);
+  }
+}
+
+
