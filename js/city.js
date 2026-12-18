@@ -959,8 +959,13 @@ function ritaMinStad() {
     fp_per_ruta: "FP/r", skattis: "Skattis"
   };
 
-  const bytbaraRader = sorterade.filter(r => !arMaktigByggnad(r.era));
+  const bytbaraRader = sorterade.filter(r =>
+    !arMaktigByggnad(r.era) &&
+    !String(katKarta.get(r.byggnad_id)?.foe_entity_id || "").startsWith("X_")
+  );
+
   const svagaste = [...bytbaraRader]
+    .filter(r => katKarta.get(r.byggnad_id)?.verifierad !== false || Number(r.eff_per_ruta) > 0)
     .sort((a, b) => hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) - hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol))
     .slice(0, 3);
 
