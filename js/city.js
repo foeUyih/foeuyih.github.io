@@ -965,8 +965,16 @@ function ritaMinStad() {
     .slice(0, 3);
 
   const agdaIds = new Set(stadRader.map(r => r.byggnad_id));
+  const agdaEntityIds = new Set(
+    stadRader.map(r => katKarta.get(r.byggnad_id)?.foe_entity_id).filter(Boolean)
+  );
   const toppKatalog = stadByggnadLista
-    .filter(b => !agdaIds.has(b.id) && !arMaktigByggnad(b.era))
+    .filter(b =>
+      !agdaIds.has(b.id) &&
+      !(b.foe_entity_id && agdaEntityIds.has(b.foe_entity_id)) &&
+      !arMaktigByggnad(b.era) &&
+      !String(b.foe_entity_id || "").startsWith("X_")
+    )
     .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, a, coachKol))
     .slice(0, 3);
 
