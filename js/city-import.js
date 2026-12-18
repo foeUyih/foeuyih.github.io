@@ -249,7 +249,7 @@ function extraheraKatalogDefaultsFranDef(def) {
     const target = b.targetedFeature || "all";
     const t = b.type || "";
     const sfx = target === "battleground" ? "isf" : target === "guild_expedition" ? "ie" : "stad";
-    if (target === "quantum_invasion" || t.includes("quantum")) {
+        if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
       if (t.includes("att_def_boost_attacker_defender") || t.includes("advanced_tactics")) {
         res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
         res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
@@ -544,3 +544,4 @@ async function sparaStadEgenByggnad() {
 }
 
 
+F
