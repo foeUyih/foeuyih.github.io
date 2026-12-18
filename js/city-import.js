@@ -320,6 +320,7 @@ function extraheraKatalogDefaultsFranDef(def) {
 }
 
 
+
 function oppnaJsonSaknadForm(idx) {
   const item = stadJsonSaknade[idx];
   if (!item) return;
@@ -545,4 +546,4 @@ async function sparaStadEgenByggnad() {
 }
 
 
-F
+
