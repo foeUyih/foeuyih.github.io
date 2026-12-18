@@ -558,18 +558,21 @@ function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
   if (!box || !res) return;
   box.style.display = "block";
 
+  const arAdmin = aktivProfil?.roll === "admin" || aktivProfil?.roll === "mod";
   const rubrikHtml = totEx !== null
     ? `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${antalTyper} olika typer)!</div>`
     : `<div style="color:#6ee7b7;font-weight:600;">✅ Byggnad sparad till katalogen och inlagd i din stad!</div>`;
 
   const saknadeHtml = stadJsonSaknade.length > 0
     ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
-         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper kvar att lägga till (klicka ➕):</div>
+         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper saknas i katalogen:</div>
          <div style="max-height:180px;overflow-y:auto;">
            ${stadJsonSaknade.map((s, i) => `
              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
                <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
-               <button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>
+               ${arAdmin
+                 ? `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>`
+                 : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="onskaJsonSaknadByggnad(${i})">💡 Önska</button>`}
              </div>`).join("")}
          </div>
        </div>`
@@ -578,28 +581,46 @@ function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
   res.innerHTML = rubrikHtml + saknadeHtml;
 }
 
-function oppnaJsonSaknadForm(idx) {
+async function onskaJsonSaknadByggnad(idx) {
   const item = stadJsonSaknade[idx];
-  if (!item) return;
-  aktivJsonSaknadIdx = idx;
-  oppnaStadByggnadForm(null, false);
-  const d = item.defaults || {};
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
-  set("sbNamn", item.namn);
-  set("sbStorlek", d.storlek ?? item.storlek ?? 16);
-  set("sbVag", d.vag ?? item.vag ?? 1);
-  set("sbFp", d.fp);
-  set("sbSkattis", d.skattis);
-  set("sbRAttStad", d.rod_att_stad);   set("sbRAttIsf", d.rod_att_isf);   set("sbRAttIe", d.rod_att_ie);
-  set("sbRForStad", d.rod_forsv_stad); set("sbRForIsf", d.rod_forsv_isf); set("sbRForIe", d.rod_forsv_ie);
-  set("sbBAttStad", d.bla_att_stad);   set("sbBAttIsf", d.bla_att_isf);   set("sbBAttIe", d.bla_att_ie);
-  set("sbBForStad", d.bla_forsv_stad); set("sbBForIsf", d.bla_forsv_isf); set("sbBForIe", d.bla_forsv_ie);
-  set("sbKvRAtt", d.kvantum_rod_att);  set("sbKvRFor", d.kvantum_rod_forsv);
-  set("sbKvBAtt", d.kvantum_bla_att);  set("sbKvBFor", d.kvantum_bla_forsv);
+  if (!item || !aktivAnvandare) return;
 
-  const rub = document.getElementById("sbFormRubrik");
-  if (rub) rub.textContent = `➕ Förifyllt från FoE Helper: "${item.namn}" (kontrollera & spara)`;
+  const payload = {
+    namn: item.namn,
+    era: "Rymdhubben",
+    storlek: item.storlek || 16,
+    vag: item.vag ?? 1,
+    fp: 0, skattis: 0,
+    rod_att_stad: 0, rod_att_isf: 0, rod_att_ie: 0,
+    rod_forsv_stad: 0, rod_forsv_isf: 0, rod_forsv_ie: 0,
+    bla_att_stad: 0, bla_att_isf: 0, bla_att_ie: 0,
+    bla_forsv_stad: 0, bla_forsv_isf: 0, bla_forsv_ie: 0,
+    kvantum_rod_att: 0, kvantum_rod_forsv: 0,
+    kvantum_bla_att: 0, kvantum_bla_forsv: 0,
+    verifierad: false,
+    skapad_av: aktivAnvandare.id,
+    ...(item.eid ? { foe_entity_id: item.eid } : {})
+  };
+
+  try {
+    const sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
+    const rad = Array.isArray(sparad) ? sparad[0] : sparad;
+    if (rad?.id) {
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+        user_id: aktivAnvandare.id,
+        byggnad_id: rad.id,
+        antal: item.antal || 1
+      }]);
+    }
+    stadJsonSaknade.splice(idx, 1);
+    visaStadKvitto(`💡 Önskemål skickat: ${item.antal}× ${item.namn} (tänds automatiskt när admin godkänt)`);
+    await laddaMinStad(true);
+    ritaJsonSaknadLista();
+  } catch (fel) {
+    alert("Kunde inte skicka önskemål: " + fel.message);
+  }
 }
+
 function extraheraMbPersonligData(ent) {
   if (!ent || ent.type !== "greatbuilding") return { egen_niva: null, egen_bonus: null };
   const niva = Number(ent.level) || null;
@@ -895,6 +916,11 @@ function ritaMinStad() {
 
   const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
   const totFp = sorterade.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
+  const totSkattis = sorterade.reduce((s, r) => {
+  const kat = katKarta.get(r.byggnad_id);
+  const sk = Number(r.skattis ?? kat?.skattis ?? 0);
+  return s + sk * (Number(r.antal) || 0);
+}, 0);
   const viktadEff = sorterade.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
   const snittEff = totYta > 0 ? (viktadEff / totYta) : 0;
   const totIsf = sorterade.reduce((s, r) => s + (Number(r.isf_bidrag) || 0), 0);
@@ -932,7 +958,7 @@ function ritaMinStad() {
     return `<th style="padding:6px 4px;text-align:${align};cursor:pointer;user-select:none;white-space:nowrap;${farg}" onclick="sorteraMinStad('${kol}')">${etikett}${pil}</th>`;
   };
 
-  const raderHtml = sorterade.map(r => {
+      const raderHtml = sorterade.map(r => {
     const basKat = katKarta.get(r.byggnad_id);
     const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
     const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
@@ -956,14 +982,14 @@ function ritaMinStad() {
         </div>
       </td>
       <td style="padding:6px 4px;">${varningTag}<b>${escapeHtml(r.namn)}</b><span style="font-size:0.74rem;color:#94a3b8;">${eraTag}</span></td>
-      <td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">${Number(r.total_yta || 0).toFixed(1).replace(".", ",")}</td>
+      <td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">${Number(r.effektiv_yta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(r.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">${Number(r.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔴", m.isfAttRod, m.isfForsvRod)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔵", m.isfAttBla, m.isfForsvBla)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔴", m.kvAttRod, m.kvForsvRod)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">${formateraStadFargPar("🔵", m.kvAttBla, m.kvForsvBla)}</td>
-      <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${r.total_fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
+      <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${r.fp || 0} <span style="font-size:0.73rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
       <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${r.skattis ?? kat?.skattis ?? 0}</td>
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;">
         ${kanRedigera
@@ -974,6 +1000,7 @@ function ritaMinStad() {
     </tr>`;
   }).join("");
 
+
   listaEl.innerHTML = `
     ${verktygHtml}
     <div style="display:flex;gap:12px;flex-wrap:wrap;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:0.82rem;">
@@ -982,6 +1009,7 @@ function ritaMinStad() {
       <span>🛡️ ISF-summa: <b style="color:#38bdf8;">${Math.round(totIsf).toLocaleString("sv-SE")}</b></span>
       <span>🌀 QI-summa: <b style="color:#a855f7;">${Math.round(totKv).toLocaleString("sv-SE")}</b></span>
       <span>📚 FP: <b>${totFp.toLocaleString("sv-SE")}</b></span>
+      <span>🏛️ Skattis: <b>${Math.round(totSkattis).toLocaleString("sv-SE")}</b></span>
     </div>
     ${coachHtml}
     <div style="overflow-x:auto;">
