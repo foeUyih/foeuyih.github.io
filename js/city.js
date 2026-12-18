@@ -150,11 +150,14 @@ function ritaMinStad() {
   const agdaEntityIds = new Set(
     stadRader.map(r => katKarta.get(r.byggnad_id)?.foe_entity_id).filter(Boolean)
   );
-  const agdaMbBasnamn = new Set(
-    stadRader
-      .filter(r => arMaktigByggnad(r.era))
-      .map(r => (r.namn || "").replace(/\s*nivå\s*\d+.*$/i, "").trim().toLowerCase())
-      .filter(Boolean)
+    const normaliseraNamn = s => String(s || "")
+    .replace(/[-–,]?\s*nivå\s*\d+.*$/i, "")
+    .replace(/\([^)]*\)/g, "")
+    .trim()
+    .toLowerCase();
+
+  const agdaBasnamn = new Set(
+    stadRader.map(r => normaliseraNamn(r.namn)).filter(Boolean)
   );
 
   const toppKatalog = stadByggnadLista
@@ -163,8 +166,7 @@ function ritaMinStad() {
       if (b.foe_entity_id && agdaEntityIds.has(b.foe_entity_id)) return false;
       if (arMaktigByggnad(b.era)) return false;
       if (String(b.foe_entity_id || "").startsWith("X_")) return false;
-      const basNamn = (b.namn || "").replace(/\s*nivå\s*\d+.*$/i, "").trim().toLowerCase();
-      if (agdaMbBasnamn.has(basNamn)) return false;
+      if (agdaBasnamn.has(normaliseraNamn(b.namn))) return false;
       return true;
     })
     .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, a, coachKol))
