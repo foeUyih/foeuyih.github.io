@@ -67,18 +67,22 @@ function formateraStadFargPar(prick, att, forsv) {
 function hamtaStadSortVarde(rad, kat, kol) {
   if (kol === "namn") return rad.namn || "";
   if (kol === "antal") return Number(rad.antal) || 0;
-  if (kol === "total_yta") return Number(rad.total_yta) || 0;
+  if (kol === "total_yta" || kol === "effektiv_yta") return Number(rad.effektiv_yta) || 0;
   if (kol === "eff_per_ruta") return Number(rad.eff_per_ruta) || 0;
   if (kol === "er_isf_tot") return Number(rad.er_isf_tot) || 0;
-  if (!kat) return 0;
-  const m = beraknaStadNyckeltal(kat);
+  if (kol === "fp_per_ruta") {
+    return Number(rad.effektiv_yta) > 0 ? (Number(rad.fp || 0) / Number(rad.effektiv_yta)) : 0;
+  }
+  if (kol === "skattis") return Number(rad.skattis ?? kat?.skattis ?? 0);
+
+  const effKat = (kat && rad.egen_bonus) ? { ...kat, ...rad.egen_bonus } : kat;
+  if (!effKat) return 0;
+  const m = beraknaStadNyckeltal(effKat);
   if (kol === "isf_rod") return m.isfRodSum;
   if (kol === "isf_bla") return m.isfBlaSum;
   if (kol === "kv_rod") return m.kvRodSum;
   if (kol === "kv_bla") return m.kvBlaSum;
-  if (kol === "fp_per_ruta") return Number(kat.fp_per_ruta) || 0;
-  if (kol === "skattis") return Number(kat.skattis) || 0;
-  return Number(kat[kol]) || 0;
+  return Number(effKat[kol]) || 0;
 }
 
 function sorteraMinStad(kolumn) {
