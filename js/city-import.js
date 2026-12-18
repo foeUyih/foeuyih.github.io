@@ -242,43 +242,69 @@ function extraheraKatalogDefaultsFranDef(def) {
   if (sz) res.storlek = (Number(sz.x) || 0) * (Number(sz.y) || 0) || 16;
   res.vag = Number(allAge.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0;
 
-  const eraComp = comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || comp.AllAge || {};
-  for (const b of (eraComp.boosts?.boosts || [])) {
+  const eraComp = comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || allAge;
+  const allaBoosts = [
+    ...(eraComp.boosts?.boosts || []),
+    ...(eraComp !== allAge ? (allAge.boosts?.boosts || []) : [])
+  ];
+
+  for (const b of allaBoosts) {
     if (b.isBonusMultiplier) continue;
     const val = Number(b.value) || 0;
     const target = b.targetedFeature || "all";
     const t = b.type || "";
-    const sfx = target === "battleground" ? "isf" : target === "guild_expedition" ? "ie" : "stad";
-        if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
-      if (t.includes("att_def_boost_attacker_defender") || t.includes("advanced_tactics")) {
+
+    const arAll = t === "att_def_boost_attacker_defender" || t === "advanced_tactics";
+    const arRodBoth = t === "att_def_boost_attacker" || t === "military_boost";
+    const arBlaBoth = t === "att_def_boost_defender" || t === "fierce_resistance";
+    const arRodAtt = t === "att_boost_attacker" || t === "attack_boost";
+    const arRodFor = t === "def_boost_attacker" || t === "attacker_defense_boost";
+    const arBlaAtt = t === "att_boost_defender" || t === "defender_attack_boost";
+    const arBlaFor = t === "def_boost_defender" || t === "defense_boost";
+
+    if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
+      if (arAll) {
         res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
         res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
-      } else if (t.includes("military_boost")) {
+      } else if (arRodBoth) {
         res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
-      } else if (t.includes("fierce_resistance")) {
+      } else if (arBlaBoth) {
         res.kvantum_bla_att += val; res.kvantum_bla_forsv += val;
-      } else if (t.includes("attacker_defense")) res.kvantum_rod_forsv += val;
-      else if (t.includes("attack")) res.kvantum_rod_att += val;
-      else if (t.includes("defender_attack")) res.kvantum_bla_att += val;
-      else if (t.includes("defense")) res.kvantum_bla_forsv += val;
+      } else if (arRodAtt) {
+        res.kvantum_rod_att += val;
+      } else if (arRodFor) {
+        res.kvantum_rod_forsv += val;
+      } else if (arBlaAtt) {
+        res.kvantum_bla_att += val;
+      } else if (arBlaFor) {
+        res.kvantum_bla_forsv += val;
+      }
       continue;
     }
-    if (t === "att_def_boost_attacker_defender" || t === "advanced_tactics") {
+
+    const sfx = target === "battleground" ? "isf" : target === "guild_expedition" ? "ie" : "stad";
+    if (arAll) {
       res[`rod_att_${sfx}`] += val; res[`rod_forsv_${sfx}`] += val;
       res[`bla_att_${sfx}`] += val; res[`bla_forsv_${sfx}`] += val;
-    } else if (t === "military_boost") {
+    } else if (arRodBoth) {
       res[`rod_att_${sfx}`] += val; res[`rod_forsv_${sfx}`] += val;
-    } else if (t === "fierce_resistance") {
+    } else if (arBlaBoth) {
       res[`bla_att_${sfx}`] += val; res[`bla_forsv_${sfx}`] += val;
-    } else if (t === "attack_boost") res[`rod_att_${sfx}`] += val;
-    else if (t === "attacker_defense_boost") res[`rod_forsv_${sfx}`] += val;
-    else if (t === "defender_attack_boost") res[`bla_att_${sfx}`] += val;
-    else if (t === "defense_boost") res[`bla_forsv_${sfx}`] += val;
+    } else if (arRodAtt) {
+      res[`rod_att_${sfx}`] += val;
+    } else if (arRodFor) {
+      res[`rod_forsv_${sfx}`] += val;
+    } else if (arBlaAtt) {
+      res[`bla_att_${sfx}`] += val;
+    } else if (arBlaFor) {
+      res[`bla_forsv_${sfx}`] += val;
+    }
   }
 
-  const opts = eraComp.production?.options || [];
+  const opts = eraComp.production?.options || allAge.production?.options || [];
   if (opts.length > 0) {
-    const valdOpt = opts.find(o => Number(o.time) === 86400) || opts.slice().sort((a, b) => (Number(b.time) || 0) - (Number(a.time) || 0))[0];
+    const valdOpt = opts.find(o => Number(o.time) === 86400) ||
+      opts.slice().sort((a, b) => (Number(b.time) || 0) - (Number(a.time) || 0))[0];
     for (const p of (valdOpt?.products || [])) {
       const pRes = p.playerResources?.resources || {};
       if (pRes.strategy_points) res.fp += Number(pRes.strategy_points) || 0;
@@ -289,35 +315,10 @@ function extraheraKatalogDefaultsFranDef(def) {
       }
     }
   }
+
   return res;
-}function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
-  const box = document.getElementById("stadJsonImportBox");
-  const res = document.getElementById("stadJsonResultat");
-  if (!box || !res) return;
-  box.style.display = "block";
-
-  const arAdmin = aktivProfil?.roll === "admin" || aktivProfil?.roll === "mod";
-  const rubrikHtml = totEx !== null
-    ? `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${antalTyper} olika typer)!</div>`
-    : `<div style="color:#6ee7b7;font-weight:600;">✅ Byggnad sparad till katalogen och inlagd i din stad!</div>`;
-
-  const saknadeHtml = stadJsonSaknade.length > 0
-    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
-         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper saknas i katalogen:</div>
-         <div style="max-height:180px;overflow-y:auto;">
-           ${stadJsonSaknade.map((s, i) => `
-             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
-               <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
-               ${arAdmin
-                 ? `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>`
-                 : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="onskaJsonSaknadByggnad(${i})">💡 Önska</button>`}
-             </div>`).join("")}
-         </div>
-       </div>`
-    : `<div style="margin-top:6px;color:#2dd4bf;">🎉 Samtliga byggnader i din JSON-fil finns nu i katalogen!</div>`;
-
-  res.innerHTML = rubrikHtml + saknadeHtml;
 }
+
 
 function oppnaJsonSaknadForm(idx) {
   const item = stadJsonSaknade[idx];
