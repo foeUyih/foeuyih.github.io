@@ -141,16 +141,16 @@ function ritaMinStad() {
     !String(katKarta.get(r.byggnad_id)?.foe_entity_id || "").startsWith("X_")
   );
 
-  const svagaste = bytbaraRader.slice()
+    const svagaste = bytbaraRader.slice()
     .filter(r => katKarta.get(r.byggnad_id)?.verifierad !== false || Number(r.eff_per_ruta) > 0)
     .sort((a, b) => hamtaStadSortVarde(a, katKarta.get(a.byggnad_id), coachKol) - hamtaStadSortVarde(b, katKarta.get(b.byggnad_id), coachKol))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const agdaIds = new Set(stadRader.map(r => r.byggnad_id));
   const agdaEntityIds = new Set(
     stadRader.map(r => katKarta.get(r.byggnad_id)?.foe_entity_id).filter(Boolean)
   );
-    const normaliseraNamn = s => String(s || "")
+  const normaliseraNamn = s => String(s || "")
     .replace(/[-–,]?\s*nivå\s*\d+.*$/i, "")
     .replace(/\([^)]*\)/g, "")
     .trim()
@@ -170,21 +170,23 @@ function ritaMinStad() {
       return true;
     })
     .sort((a, b) => hamtaStadSortVarde(b, b, coachKol) - hamtaStadSortVarde(a, a, coachKol))
-    .slice(0, 3);
+    .slice(0, 5);
 
   const formateraCoachVarde = v => coachKol === "fp_per_ruta" ? v.toFixed(2).replace(".", ",") : v.toFixed(1).replace(".", ",");
   const malEtikett = coachEtiketter[coachKol] || "Eff/r";
 
   const coachHtml = [
     '<div style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
-      '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">💡 Coach (Mål: ' + malEtikett + ') – Byt ut först:</strong> ' +
+      '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">💡 Coach (Mål: ' + malEtikett + ') – 5 svagaste att överväga riva:</strong> ' +
         (svagaste.length ? svagaste.map(s => escapeHtml(s.namn) + ' (' + formateraCoachVarde(hamtaStadSortVarde(s, katKarta.get(s.byggnad_id), coachKol)) + ')').join(" • ") : "Alla byggnader är Mäktiga Byggnader") +
       '</div>',
       toppKatalog.length
-        ? '<div><strong style="color:var(--accent-secondary);">🚀 Bäst i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + ' (' + formateraCoachVarde(hamtaStadSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
+        ? '<div style="margin-bottom:5px;"><strong style="color:var(--accent-secondary);">🚀 Topp 5 i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + ' (' + formateraCoachVarde(hamtaStadSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
         : "",
+      '<div style="font-size:0.75rem;color:#fbbf24;">⚠️ <i>OBS: Rankningen utgår enbart från valt mål (' + malEtikett + '). En byggnad på rivningslistan kan ge andra värdefulla bonusar (t.ex. specialenheter, fragment, uppgraderingskit eller varor) som gör den värd att behålla.</i></div>',
     '</div>'
   ].join("");
+
   const th = (kol, etikett, align = "right") => {
     const aktiv = stadSortering === kol;
     const pil = aktiv ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "";
