@@ -580,6 +580,28 @@ function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
 
   res.innerHTML = rubrikHtml + saknadeHtml;
 }
+function oppnaJsonSaknadForm(idx) {
+  const item = stadJsonSaknade[idx];
+  if (!item) return;
+  aktivJsonSaknadIdx = idx;
+  oppnaStadByggnadForm(null, false);
+  const d = item.defaults || {};
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
+  set("sbNamn", item.namn);
+  set("sbStorlek", d.storlek ?? item.storlek ?? 16);
+  set("sbVag", d.vag ?? item.vag ?? 1);
+  set("sbFp", d.fp);
+  set("sbSkattis", d.skattis);
+  set("sbRAttStad", d.rod_att_stad);   set("sbRAttIsf", d.rod_att_isf);   set("sbRAttIe", d.rod_att_ie);
+  set("sbRForStad", d.rod_forsv_stad); set("sbRForIsf", d.rod_forsv_isf); set("sbRForIe", d.rod_forsv_ie);
+  set("sbBAttStad", d.bla_att_stad);   set("sbBAttIsf", d.bla_att_isf);   set("sbBAttIe", d.bla_att_ie);
+  set("sbBForStad", d.bla_forsv_stad); set("sbBForIsf", d.bla_forsv_isf); set("sbBForIe", d.bla_forsv_ie);
+  set("sbKvRAtt", d.kvantum_rod_att);  set("sbKvRFor", d.kvantum_rod_forsv);
+  set("sbKvBAtt", d.kvantum_bla_att);  set("sbKvBFor", d.kvantum_bla_forsv);
+
+  const rub = document.getElementById("sbFormRubrik");
+  if (rub) rub.textContent = `➕ Förifyllt från FoE Helper: "${item.namn}" (kontrollera & spara)`;
+}
 
 async function onskaJsonSaknadByggnad(idx) {
   const item = stadJsonSaknade[idx];
