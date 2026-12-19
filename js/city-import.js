@@ -310,6 +310,11 @@ function extraheraKatalogDefaultsFranDef(def) {
     const target = b.targetedFeature || "all";
     const t = b.type || "";
 
+    if (t === "guild_raids_action_points_collection" || t.includes("action_points")) {
+      res.qi_atgarder += val;
+      continue;
+    }
+
     const arAll = t === "att_def_boost_attacker_defender" || t === "advanced_tactics";
     const arRodBoth = t === "att_def_boost_attacker" || t === "military_boost";
     const arBlaBoth = t === "att_def_boost_defender" || t === "fierce_resistance";
@@ -318,10 +323,6 @@ function extraheraKatalogDefaultsFranDef(def) {
     const arBlaAtt = t === "att_boost_defender" || t === "defender_attack_boost";
     const arBlaFor = t === "def_boost_defender" || t === "defense_boost";
 
-    if (t === "guild_raids_action_points_collection" || t.includes("action_points")) {
-  res.qi_atgarder += val;
-  continue;
-}
     if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
       if (arAll) {
         res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
@@ -370,9 +371,8 @@ function extraheraKatalogDefaultsFranDef(def) {
       if (pRes.strategy_points) res.fp += Number(pRes.strategy_points) || 0;
       const gRes = p.guildResources?.resources || {};
       for (const [gKey, gVal] of Object.entries(gRes)) {
-        const num = Number(gVal) || 0;
-        res.skattis += num;
-
+        res.skattis += Number(gVal) || 0;
+      }
     }
   }
 
