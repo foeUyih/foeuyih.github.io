@@ -452,12 +452,15 @@ async function hanteraFoeHelperJson(inputEl) {
 
     const stadObjKarta = new Map();
     const saknadeMap = new Map();
-    const ignoreraTyper = new Set(["street", "main_building", "off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost"]);
+        const ignoreraTyper = new Set([
+      "street", "main_building", "off_grid", "friends_tavern", "port",
+      "antiques_dealer", "pvp_arena", "cultural_outpost", "hub_main", "hub_part"
+    ]);
 
     for (const ent of entities) {
       if (!ent || ignoreraTyper.has(ent.type)) continue;
       const eid = String(ent.cityentity_id || "").trim();
-      if (!eid || eid.startsWith("S_")) continue;
+      if (!eid || eid.startsWith("S_") || eid.startsWith("O_") || eid.startsWith("U_") || eid.startsWith("Y_")) continue;
 
       const def = defKarta.get(eid);
       const svNamn = (def?.name || "").trim();
