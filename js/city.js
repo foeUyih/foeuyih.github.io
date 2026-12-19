@@ -16,10 +16,14 @@ function ritaMinStad() {
         '<p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Lägg bara in de 10–15 svagaste byggnaderna du funderar på att riva — inte hela staden.</p>',
         '<button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Öppna Snabbbyggare</button>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.8);border:1px solid #a855f7;border-radius:10px;padding:12px;">',
-        '<div style="font-weight:700;color:#c084fc;margin-bottom:4px;">3. 🏗️ Snabbstart med mall</div>',
-        '<p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Fyll i 12 typiska rivningskandidater med ett klick och justera antalen med +/−.</p>',
-        '<button type="button" class="btn-mini" onclick="laddaStadStartMall()">🏗️ Ladda startmall</button>',
+            '<div style="background:rgba(15,23,42,0.8);border:1px solid #a855f7;border-radius:10px;padding:12px;">',
+        '<div style="font-weight:700;color:#c084fc;margin-bottom:4px;">3. 🏗️ Snabbstart med färdig mall</div>',
+        '<p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 8px 0;">Välj den stadstyp som liknar din egen mest (10–12 MB + ~20 eventbyggnader) och finjustera antal med +/−:</p>',
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">',
+          '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Slagfält &amp; Strid</button>',
+          '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'allround\')">⚖️ Allround</button>',
+          '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'utveckling\')">🌱 Utveckling</button>',
+        '</div>',
       '</div>',
     '</div>'
   ].join("");
