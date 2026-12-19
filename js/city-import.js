@@ -322,10 +322,6 @@ function extraheraKatalogDefaultsFranDef(def) {
   res.qi_atgarder += val;
   continue;
 }
-    if (t === "guild_raids_action_points_collection" || t.includes("action_points")) {
-  res.qi_atgarder += val;
-  continue;
-}
     if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
       if (arAll) {
         res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
