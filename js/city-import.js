@@ -311,8 +311,8 @@ function extraheraKatalogDefaultsFranDef(def) {
       const gRes = p.guildResources?.resources || {};
       for (const [gKey, gVal] of Object.entries(gRes)) {
         const num = Number(gVal) || 0;
-        res.skattis += (gKey === "all_goods_of_age" || gKey === "all_goods_of_previous_age") ? num * 5 : num;
-      }
+        res.skattis += num;
+
     }
   }
 
