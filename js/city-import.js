@@ -227,7 +227,7 @@ function extraheraMbPersonligData(ent) {
 
 function extraheraKatalogDefaultsFranDef(def) {
   const res = {
-    storlek: 16, vag: 1, fp: 0, skattis: 0,
+    storlek: 16, vag: 1, fp: 0, skattis: 0, qi_atgarder: 0,
     rod_att_stad: 0, rod_att_isf: 0, rod_att_ie: 0,
     rod_forsv_stad: 0, rod_forsv_isf: 0, rod_forsv_ie: 0,
     bla_att_stad: 0, bla_att_isf: 0, bla_att_ie: 0,
@@ -262,6 +262,14 @@ function extraheraKatalogDefaultsFranDef(def) {
     const arBlaAtt = t === "att_boost_defender" || t === "defender_attack_boost";
     const arBlaFor = t === "def_boost_defender" || t === "defense_boost";
 
+    if (t === "guild_raids_action_points_collection" || t.includes("action_points")) {
+  res.qi_atgarder += val;
+  continue;
+}
+    if (t === "guild_raids_action_points_collection" || t.includes("action_points")) {
+  res.qi_atgarder += val;
+  continue;
+}
     if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
       if (arAll) {
         res.kvantum_rod_att += val; res.kvantum_rod_forsv += val;
