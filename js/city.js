@@ -28,14 +28,33 @@ function ritaMinStad() {
     '</div>'
   ].join("");
 
+    const eraOptions = Object.entries(STAD_ERA_FAKTORER).map(([namn, fak]) =>
+    '<option value="' + escapeHtml(namn) + '"' + (stadValdEra === namn ? ' selected' : '') + '>' +
+    '🏛️ ' + escapeHtml(namn) + ' (' + Math.round(fak * 100) + '%)</option>'
+  ).join("");
+
   const verktygHtml = [
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;width:100%;">',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>',
+        tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button>',
+        '<select onchange="andraStadValdEra(this.value)" title="Välj din tidsålder (skalar stridsvärden utifrån Rymdhubben 100%)" style="padding:3px 6px;font-size:0.78rem;border-radius:6px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-subtle);">' + eraOptions + '</select>',
         '<button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>',
       '</div>',
     '</div>',
     tomStad ? startKortHtml : "",
+    '<div id="stadBytSimBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">',
+        '<strong style="color:#38bdf8;">🔄 Byt-simulator ("Jag vann ny byggnad – vad ska ut?")</strong>',
+        '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadBytSimBox\').style.display=\'none\'">✖</button>',
+      '</div>',
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
+        '<input type="text" id="stadBytSokInput" placeholder="🔍 Sök ny byggnad..." oninput="fyllBytSimDropdown(this.value)" style="flex:1;min-width:140px;">',
+        '<select id="stadBytVal" onchange="korBytSimulator()" style="flex:2;min-width:190px;"></select>',
+        '<input type="number" id="stadBytAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:60px;">',
+      '</div>',
+      '<div id="stadBytResultat"></div>',
+    '</div>',
     '<div id="stadVerktygPanel" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px;">',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
         '<input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:140px;">',
@@ -47,6 +66,9 @@ function ritaMinStad() {
         '<button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>',
         '<button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>',
+        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Mall: Slagfält &amp; Strid</button>',
+        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'allround\')">⚖️ Mall: Allround</button>',
+        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'utveckling\')">🌱 Mall: Utveckling</button>',
       '</div>',
     '</div>',
     '<div id="stadJsonImportBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
@@ -82,6 +104,7 @@ function ritaMinStad() {
         '<div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>FP</label><input type="number" id="sbFp" value="0" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>Skattis</label><input type="number" id="sbSkattis" value="0" style="width:100%;box-sizing:border-box;"></div>',
+        '<div><label>⚡ QI-åtg/h</label><input type="number" id="sbQiAtgarder" value="0" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>🔴 Att Stad</label><input type="number" id="sbRAttStad" value="0" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>🔴 Att ISF</label><input type="number" id="sbRAttIsf" value="0" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>🔴 Att IE</label><input type="number" id="sbRAttIe" value="0" style="width:100%;box-sizing:border-box;"></div>',
@@ -99,8 +122,7 @@ function ritaMinStad() {
         '<div><label>🔵 QI Att</label><input type="number" id="sbKvBAtt" value="0" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>🔵 QI Försv</label><input type="number" id="sbKvBFor" value="0" style="width:100%;box-sizing:border-box;"></div>',
       '</div>',
-      '<div style="margin-top:8px;text-align:right;">',
-        '<button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>',
+      '<div style="margin-top:8px;text-align:right;">💾 Spara byggnad</button>',
       '</div>',
     '</div>'
   ].join("");
