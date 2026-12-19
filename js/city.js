@@ -257,17 +257,31 @@ function ritaMinStad() {
     ].join("");
   }).join("");
 
-    const summeringHtml = [
-    '<div style="display:flex;gap:12px;flex-wrap:wrap;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:0.82rem;">',
-      '<span>📐 Yta: <b>' + totYta.toFixed(1).replace(".", ",") + '</b> rutor</span>',
-      '<span>⚡ Snitt Eff/r: <b style="color:#2dd4bf;">' + snittEff.toFixed(1).replace(".", ",") + '</b></span>',
-      '<span>🛡️ ISF: <b style="color:#f87171;">🔴 ' + Math.round(totIsfRod).toLocaleString("sv-SE") + '%</b> / <b style="color:#38bdf8;">🔵 ' + Math.round(totIsfBla).toLocaleString("sv-SE") + '%</b></span>',
-      '<span>🌀 QI: <b style="color:#f87171;">🔴 ' + Math.round(totKvRod).toLocaleString("sv-SE") + '%</b> / <b style="color:#38bdf8;">🔵 ' + Math.round(totKvBla).toLocaleString("sv-SE") + '%</b></span>',
-      '<span>🗺️ IE: <b style="color:#f87171;">🔴 ' + Math.round(totIeRod).toLocaleString("sv-SE") + '%</b> / <b style="color:#38bdf8;">🔵 ' + Math.round(totIeBla).toLocaleString("sv-SE") + '%</b></span>',
-      '<span>📚 FP: <b>' + totFp.toLocaleString("sv-SE") + '</b></span>',
-      '<span>🏛️ Skattis: <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + '</b></span>',
+  const summeringHtml = [
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px;font-size:0.82rem;">',
+      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+        '<div style="color:#94a3b8;font-size:0.74rem;">📐 Yta &amp; Snitt</div>',
+        '<div><b>' + totYta.toFixed(1).replace(".", ",") + '</b> rutor • <b style="color:#2dd4bf;">' + snittEff.toFixed(1).replace(".", ",") + ' Eff/r</b></div>',
+      '</div>',
+      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+        '<div style="color:#94a3b8;font-size:0.74rem;">🛡️ ISF (Attack + Försv)</div>',
+        '<div><b style="color:#f87171;">🔴 ' + Math.round(totIsfRod).toLocaleString("sv-SE") + '%</b> &nbsp;|&nbsp; <b style="color:#38bdf8;">🔵 ' + Math.round(totIsfBla).toLocaleString("sv-SE") + '%</b></div>',
+      '</div>',
+      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+        '<div style="color:#94a3b8;font-size:0.74rem;">🌀 Kvantum (QI)</div>',
+        '<div><b style="color:#f87171;">🔴 ' + Math.round(totKvRod).toLocaleString("sv-SE") + '%</b> &nbsp;|&nbsp; <b style="color:#38bdf8;">🔵 ' + Math.round(totKvBla).toLocaleString("sv-SE") + '%</b></div>',
+      '</div>',
+      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+        '<div style="color:#94a3b8;font-size:0.74rem;">🗺️ Imperieexpedition (IE)</div>',
+        '<div><b style="color:#f87171;">🔴 ' + Math.round(totIeRod).toLocaleString("sv-SE") + '%</b> &nbsp;|&nbsp; <b style="color:#38bdf8;">🔵 ' + Math.round(totIeBla).toLocaleString("sv-SE") + '%</b></div>',
+      '</div>',
+      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+        '<div style="color:#94a3b8;font-size:0.74rem;">📚 Produktion / dygn</div>',
+        '<div><b>' + totFp.toLocaleString("sv-SE") + ' FP</b> &nbsp;|&nbsp; <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + ' Skattis</b></div>',
+      '</div>',
     '</div>'
   ].join("");
+
 
   const tabellHtml = [
     '<div style="overflow-x:auto;">',
