@@ -208,9 +208,8 @@ function extraheraMbPersonligData(ent) {
       bonus.rod_forsv_stad = (bonus.rod_forsv_stad || 0) + val;
       bonus.bla_att_stad = (bonus.bla_att_stad || 0) + val;
       bonus.bla_forsv_stad = (bonus.bla_forsv_stad || 0) + val;
-    }     } else if (b.type === "clan_goods" || b.type === "clan_goods_extended") {
+    } else if (b.type === "clan_goods" || b.type === "clan_goods_extended") {
       bonus.skattis = (bonus.skattis || 0) + val * 5;
-
     }
   }
 
