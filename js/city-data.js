@@ -1,3 +1,40 @@
+const STAD_ERA_FAKTORER = {
+  "Stjärnupptäckt": 1.12,
+  "Rymdhubben": 1.00,
+  "Titan": 0.88,
+  "Jupiters måne": 0.78,
+  "Venus": 0.69,
+  "Asteroidbältet": 0.61,
+  "Mars": 0.54,
+  "Virtuell framtid": 0.48,
+  "Oceanisk framtid": 0.43,
+  "Arktisk framtid": 0.39,
+  "Framtiden": 0.35,
+  "Morgondagen": 0.32,
+  "Nutid": 0.29,
+  "Postmodern": 0.27,
+  "Modern": 0.25,
+  "Progressiv": 0.23,
+  "Industriåldern": 0.21,
+  "Kolonialåldern": 0.19,
+  "Senmedeltiden": 0.18,
+  "Högmedeltiden": 0.17,
+  "Tidig medeltid": 0.16,
+  "Järnåldern": 0.15,
+  "Bronsåldern": 0.14
+};
+let stadValdEra = localStorage.getItem("foe_stad_vald_era") || "Rymdhubben";
+
+function hamtaStadEraFaktor(byggnadEra) {
+  if (arMaktigByggnad(byggnadEra)) return 1.0;
+  return STAD_ERA_FAKTORER[stadValdEra] ?? 1.0;
+}
+
+function andraStadValdEra(nyEra) {
+  stadValdEra = nyEra || "Rymdhubben";
+  localStorage.setItem("foe_stad_vald_era", stadValdEra);
+  ritaMinStad();
+}
 let stadByggnadLista = [];
 let stadRader = [];
 let stadSortering = "eff_per_ruta";
