@@ -189,10 +189,10 @@ async function laddaStadStartMall(typ = "allround") {
   }
 
   const raderMap = new Map();
-  valdaMb.forEach(mb => {
-    const sk = skalanMb(mb, mbFaktor);
-    raderMap.set(mb.id, { user_id: aktivAnvandare.id, byggnad_id: mb.id, antal: 1, egen_niva: sk.egen_niva, egen_bonus: sk.egen_bonus });
+    valdaMb.forEach(mb => {
+    raderMap.set(mb.id, { user_id: aktivAnvandare.id, byggnad_id: mb.id, antal: 1, egen_niva: null, egen_bonus: null });
   });
+
   valdaEvent.forEach(({ b, antal }) => {
     raderMap.set(b.id, { user_id: aktivAnvandare.id, byggnad_id: b.id, antal, egen_niva: null, egen_bonus: null });
   });
