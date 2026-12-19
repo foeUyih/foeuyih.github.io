@@ -118,7 +118,7 @@ function ritaMinStad() {
     return faktor * (va - vb) || a.namn.localeCompare(b.namn, "sv");
   });
 
-  const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
+    const totYta = sorterade.reduce((s, r) => s + (Number(r.total_yta) || 0), 0);
   const totFp = sorterade.reduce((s, r) => s + (Number(r.total_fp) || 0), 0);
   const totSkattis = sorterade.reduce((s, r) => {
     const kat = katKarta.get(r.byggnad_id);
@@ -126,8 +126,25 @@ function ritaMinStad() {
   }, 0);
   const viktadEff = sorterade.reduce((s, r) => s + (Number(r.eff_per_ruta) || 0) * (Number(r.total_yta) || 0), 0);
   const snittEff = totYta > 0 ? (viktadEff / totYta) : 0;
-  const totIsf = sorterade.reduce((s, r) => s + (Number(r.isf_bidrag) || 0), 0);
-  const totKv = sorterade.reduce((s, r) => s + (Number(r.kvantum_bidrag) || 0), 0);
+
+  let totIsfRod = 0, totIsfBla = 0, totKvRod = 0, totKvBla = 0, totIeRod = 0, totIeBla = 0;
+  for (const r of sorterade) {
+    const ant = Number(r.antal) || 0;
+    const basKat = katKarta.get(r.byggnad_id);
+    const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
+    if (!kat) continue;
+    const m = beraknaStadNyckeltal(kat);
+    totIsfRod += m.isfRodSum * ant;
+    totIsfBla += m.isfBlaSum * ant;
+    totKvRod += m.kvRodSum * ant;
+    totKvBla += m.kvBlaSum * ant;
+    const ieRod = (Number(kat.rod_att_stad) || 0) + (Number(kat.rod_att_ie) || 0) +
+                  (Number(kat.rod_forsv_stad) || 0) + (Number(kat.rod_forsv_ie) || 0);
+    const ieBla = (Number(kat.bla_att_stad) || 0) + (Number(kat.bla_att_ie) || 0) +
+                  (Number(kat.bla_forsv_stad) || 0) + (Number(kat.bla_forsv_ie) || 0);
+    totIeRod += ieRod * ant;
+    totIeBla += ieBla * ant;
+  }
 
   const coachKol = ["namn", "antal", "total_yta", "effektiv_yta"].includes(stadSortering) ? "eff_per_ruta" : stadSortering;
   const coachEtiketter = {
@@ -240,12 +257,13 @@ function ritaMinStad() {
     ].join("");
   }).join("");
 
-  const summeringHtml = [
+    const summeringHtml = [
     '<div style="display:flex;gap:12px;flex-wrap:wrap;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 12px;margin-bottom:8px;font-size:0.82rem;">',
       '<span>📐 Yta: <b>' + totYta.toFixed(1).replace(".", ",") + '</b> rutor</span>',
       '<span>⚡ Snitt Eff/r: <b style="color:#2dd4bf;">' + snittEff.toFixed(1).replace(".", ",") + '</b></span>',
-      '<span>🛡️ ISF-summa: <b style="color:#38bdf8;">' + Math.round(totIsf).toLocaleString("sv-SE") + '</b></span>',
-      '<span>🌀 QI-summa: <b style="color:#a855f7;">' + Math.round(totKv).toLocaleString("sv-SE") + '</b></span>',
+      '<span>🛡️ ISF: <b style="color:#f87171;">🔴 ' + Math.round(totIsfRod).toLocaleString("sv-SE") + '%</b> / <b style="color:#38bdf8;">🔵 ' + Math.round(totIsfBla).toLocaleString("sv-SE") + '%</b></span>',
+      '<span>🌀 QI: <b style="color:#f87171;">🔴 ' + Math.round(totKvRod).toLocaleString("sv-SE") + '%</b> / <b style="color:#38bdf8;">🔵 ' + Math.round(totKvBla).toLocaleString("sv-SE") + '%</b></span>',
+      '<span>🗺️ IE: <b style="color:#f87171;">🔴 ' + Math.round(totIeRod).toLocaleString("sv-SE") + '%</b> / <b style="color:#38bdf8;">🔵 ' + Math.round(totIeBla).toLocaleString("sv-SE") + '%</b></span>',
       '<span>📚 FP: <b>' + totFp.toLocaleString("sv-SE") + '</b></span>',
       '<span>🏛️ Skattis: <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + '</b></span>',
     '</div>'
