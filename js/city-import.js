@@ -128,27 +128,83 @@ async function sparaSnabbByggare() {
   }
 }
 
-async function laddaStadStartMall() {
+async function laddaStadStartMall(typ = "allround") {
   if (!aktivAnvandare) return;
-  const eventByggnader = stadByggnadLista.filter(b => !arMaktigByggnad(b.era));
-  if (eventByggnader.length === 0) return;
 
-  const kandidater = eventByggnader.slice()
-    .sort((a, b) => (Number(a.eff_per_ruta) || 0) - (Number(b.eff_per_ruta) || 0))
-    .slice(0, 12);
+  const godkanda = stadByggnadLista.filter(b => b.verifierad !== false);
+  const allaMb = godkanda.filter(b => arMaktigByggnad(b.era));
+  const allaEvent = godkanda.filter(b => !arMaktigByggnad(b.era));
+  if (allaEvent.length === 0) return;
 
-  const rader = kandidater.map(b => ({
-    user_id: aktivAnvandare.id,
-    byggnad_id: b.id,
-    antal: 1,
-    egen_niva: null,
-    egen_bonus: null
-  }));
+  const skalanMb = (mb, faktor) => {
+    if (faktor >= 1) return { egen_niva: null, egen_bonus: null };
+    const b = {};
+    const falt = [
+      "rod_att_stad", "rod_att_isf", "rod_att_ie",
+      "rod_forsv_stad", "rod_forsv_isf", "rod_forsv_ie",
+      "bla_att_stad", "bla_att_isf", "bla_att_ie",
+      "bla_forsv_stad", "bla_forsv_isf", "bla_forsv_ie",
+      "fp", "skattis"
+    ];
+    falt.forEach(k => {
+      if (Number(mb[k]) > 0) b[k] = Math.round(Number(mb[k]) * faktor);
+    });
+    return { egen_niva: null, egen_bonus: Object.keys(b).length ? b : null };
+  };
+
+  const plockaMb = nyckelOrd => allaMb.filter(mb =>
+    nyckelOrd.some(ord => (mb.namn || "").toLowerCase().includes(ord))
+  );
+
+  const totalStyrka = b =>
+    (Number(b.eff_per_ruta) || 0) +
+    ((Number(b.kvantum_bidrag) || 0) / Math.max(1, Number(b.effektiv_yta) || 1)) * 1.5 +
+    ((Number(b.fp) || 0) / Math.max(1, Number(b.effektiv_yta) || 1)) * 4;
+
+  let valdaMb = [];
+  let valdaEvent = [];
+  let rubrik = "";
+  let mbFaktor = 1.0;
+
+  if (typ === "endgame") {
+    rubrik = "⚔️ Slagfält & Strid";
+    mbFaktor = 1.0;
+    valdaMb = plockaMb(["zeus", "cdm", "aachen", "terracotta", "hydra", "pegasus", "stjärnkrig", "observatorium", "arken", "orangeri", "galax", "katalysator"]);
+    const isfTopp = allaEvent.slice().sort((a, b) => (Number(b.er_isf_tot) || 0) - (Number(a.er_isf_tot) || 0));
+    valdaEvent = isfTopp.slice(0, 20).map((b, i) => ({ b, antal: i < 5 ? 6 : i < 12 ? 3 : 2 }));
+  } else if (typ === "utveckling") {
+    rubrik = "🌱 Utvecklingsstad";
+    mbFaktor = 0.5;
+    valdaMb = plockaMb(["zeus", "cdm", "aachen", "arken", "observatorium", "frontenac", "tempel", "alcatraz"]);
+    const utanRenQi = allaEvent
+      .filter(b => (Number(b.kvantum_bidrag) || 0) === 0 && (Number(b.qi_atgarder) || 0) === 0)
+      .sort((a, b) => totalStyrka(a) - totalStyrka(b));
+    valdaEvent = utanRenQi.slice(0, 18).map((b, i) => ({ b, antal: i < 8 ? 3 : 2 }));
+  } else {
+    rubrik = "⚖️ Balanserad Allround-stad";
+    mbFaktor = 0.75;
+    valdaMb = plockaMb(["zeus", "cdm", "aachen", "terracotta", "observatorium", "arken", "orangeri", "galax", "frontenac", "hydra"]);
+    const allround = allaEvent.slice().sort((a, b) => totalStyrka(b) - totalStyrka(a));
+    valdaEvent = allround.slice(0, 20).map((b, i) => ({ b, antal: i < 6 ? 4 : 2 }));
+  }
+
+  const raderMap = new Map();
+  valdaMb.forEach(mb => {
+    const sk = skalanMb(mb, mbFaktor);
+    raderMap.set(mb.id, { user_id: aktivAnvandare.id, byggnad_id: mb.id, antal: 1, egen_niva: sk.egen_niva, egen_bonus: sk.egen_bonus });
+  });
+  valdaEvent.forEach(({ b, antal }) => {
+    raderMap.set(b.id, { user_id: aktivAnvandare.id, byggnad_id: b.id, antal, egen_niva: null, egen_bonus: null });
+  });
+
+  const rader = Array.from(raderMap.values());
+  if (rader.length === 0) return;
 
   await supabaseUpsert("user_stad", "user_id,byggnad_id", rader);
   await laddaMinStad();
-  visaStadKvitto(`🏗️ Startmall inlagd (${rader.length} rivningskandidater) – justera antal med +/−!`);
+  visaStadKvitto(`${rubrik} inlagd (${rader.length} byggnadstyper) – justera antal med +/−!`);
 }
+
 function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) return;
   const vPanel = document.getElementById("stadVerktygPanel");
@@ -370,6 +426,7 @@ function oppnaJsonSaknadForm(idx) {
   set("sbVag", d.vag ?? item.vag ?? 1);
   set("sbFp", d.fp);
   set("sbSkattis", d.skattis);
+  set("sbQiAtgarder", d.qi_atgarder);
   set("sbRAttStad", d.rod_att_stad);   set("sbRAttIsf", d.rod_att_isf);   set("sbRAttIe", d.rod_att_ie);
   set("sbRForStad", d.rod_forsv_stad); set("sbRForIsf", d.rod_forsv_isf); set("sbRForIe", d.rod_forsv_ie);
   set("sbBAttStad", d.bla_att_stad);   set("sbBAttIsf", d.bla_att_isf);   set("sbBAttIe", d.bla_att_ie);
@@ -550,7 +607,7 @@ async function sparaStadEgenByggnad() {
 
   const jsonPost = (aktivJsonSaknadIdx !== null) ? stadJsonSaknade[aktivJsonSaknadIdx] : null;
   const payload = {
-    namn, era, storlek: n("sbStorlek") || 1, vag: n("sbVag"), fp: n("sbFp"), skattis: n("sbSkattis"),
+    namn, era, storlek: n("sbStorlek") || 1, vag: n("sbVag"), fp: n("sbFp"), skattis: n("sbSkattis"), qi_atgarder: n("sbQiAtgarder"),
     rod_att_stad: n("sbRAttStad"), rod_att_isf: n("sbRAttIsf"), rod_att_ie: n("sbRAttIe"),
     rod_forsv_stad: n("sbRForStad"), rod_forsv_isf: n("sbRForIsf"), rod_forsv_ie: n("sbRForIe"),
     bla_att_stad: n("sbBAttStad"), bla_att_isf: n("sbBAttIsf"), bla_att_ie: n("sbBAttIe"),
