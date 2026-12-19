@@ -152,9 +152,24 @@ async function laddaStadStartMall(typ = "allround") {
     return { egen_niva: null, egen_bonus: Object.keys(b).length ? b : null };
   };
 
-  const plockaMb = nyckelOrd => allaMb.filter(mb =>
-    nyckelOrd.some(ord => (mb.namn || "").toLowerCase().includes(ord))
-  );
+  const mbPoang = mb =>
+    (Number(mb.eff_per_ruta) || 0) * 10 + (Number(mb.skattis) || 0) + (Number(mb.fp) || 0) * 5;
+
+  const plockaMb = nyckelOrd => {
+    const resultat = [];
+    const tagnaIds = new Set();
+    nyckelOrd.forEach(ord => {
+      const basta = allaMb
+        .filter(mb => !tagnaIds.has(mb.id) && (mb.namn || "").toLowerCase().includes(ord))
+        .sort((a, b) => mbPoang(b) - mbPoang(a))[0];
+      if (basta) {
+        tagnaIds.add(basta.id);
+        resultat.push(basta);
+      }
+    });
+    return resultat;
+  };
+
 
   const totalStyrka = b =>
     (Number(b.eff_per_ruta) || 0) +
