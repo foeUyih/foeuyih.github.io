@@ -242,7 +242,7 @@ function extraheraKatalogDefaultsFranDef(def) {
   if (sz) res.storlek = (Number(sz.x) || 0) * (Number(sz.y) || 0) || 16;
   res.vag = Number(allAge.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0;
 
-  const eraComp = comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || allAge;
+  const eraComp = comp.StellarAgeDiscovery || comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || allAge;
   const allaBoosts = [
     ...(eraComp.boosts?.boosts || []),
     ...(eraComp !== allAge ? (allAge.boosts?.boosts || []) : [])
@@ -317,6 +317,35 @@ function extraheraKatalogDefaultsFranDef(def) {
   }
 
   return res;
+}
+function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
+  const box = document.getElementById("stadJsonImportBox");
+  const res = document.getElementById("stadJsonResultat");
+  if (!box || !res) return;
+  box.style.display = "block";
+  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+  const arAdmin = aktivProfil?.roll === "admin" || aktivProfil?.roll === "mod";
+  const rubrikHtml = totEx !== null
+    ? `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${antalTyper} olika typer)!</div>`
+    : `<div style="color:#6ee7b7;font-weight:600;">✅ Byggnad sparad till katalogen och inlagd i din stad!</div>`;
+
+  const saknadeHtml = stadJsonSaknade.length > 0
+    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
+         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper saknas i katalogen:</div>
+         <div style="max-height:180px;overflow-y:auto;">
+           ${stadJsonSaknade.map((s, i) => `
+             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
+               <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
+               ${arAdmin
+                 ? `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>`
+                 : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="onskaJsonSaknadByggnad(${i})">💡 Önska</button>`}
+             </div>`).join("")}
+         </div>
+       </div>`
+    : `<div style="margin-top:6px;color:#2dd4bf;">🎉 Samtliga byggnader i din JSON-fil finns nu i katalogen!</div>`;
+
+  res.innerHTML = rubrikHtml + saknadeHtml;
 }
 
 
