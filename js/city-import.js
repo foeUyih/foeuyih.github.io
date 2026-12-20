@@ -9,6 +9,114 @@ function stangOvrigaStadPaneler(behallId) {
     }
   });
 }
+function vaxlaBytSimulator() {
+  const box = document.getElementById("stadBytSimBox");
+  if (!box) return;
+  const skaVisas = box.style.display === "none";
+  if (skaVisas) {
+    stangOvrigaStadPaneler("stadBytSimBox");
+    fyllBytSimDropdown("");
+    korBytSimulator();
+  }
+  box.style.display = skaVisas ? "block" : "none";
+}
+
+function fyllBytSimDropdown(sokText = "") {
+  const sel = document.getElementById("stadBytVal");
+  if (!sel) return;
+  const q = sokText.trim().toLowerCase();
+  const filtrerade = stadByggnadLista
+    .filter(b => !arMaktigByggnad(b.era) && b.verifierad !== false)
+    .filter(b => !q || (b.namn || "").toLowerCase().includes(q));
+
+  sel.innerHTML = filtrerade.map(b => {
+    const ef = hamtaStadEraFaktor(b.era);
+    const eff = (Number(b.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",");
+    const yta = Number(b.effektiv_yta || 0).toFixed(0);
+    return `<option value="${b.id}">${escapeHtml(b.namn)} (${yta} rutor • ${eff} Eff/r)</option>`;
+  }).join("") || `<option value="">Inga träffar</option>`;
+}
+
+function korBytSimulator() {
+  const resEl = document.getElementById("stadBytResultat");
+  const nyId = Number(document.getElementById("stadBytVal")?.value);
+  const nyAntal = Math.max(1, parseInt(document.getElementById("stadBytAntal")?.value, 10) || 1);
+  if (!resEl || !nyId) return;
+
+  const nyBygg = stadByggnadLista.find(b => b.id === nyId);
+  if (!nyBygg) return;
+
+  const efNy = hamtaStadEraFaktor(nyBygg.era);
+  const behovYta = (Number(nyBygg.effektiv_yta) || 0) * nyAntal;
+  const nyEffTot = (Number(nyBygg.eff_per_ruta) || 0) * efNy * behovYta;
+  const nyIsfTot = (Number(nyBygg.er_isf_tot) || 0) * efNy * behovYta;
+  const nyFpTot = (Number(nyBygg.fp) || 0) * nyAntal;
+
+  const katKarta = new Map(stadByggnadLista.map(b => [b.id, b]));
+  const enheter = [];
+  stadRader.forEach(r => {
+    if (arMaktigByggnad(r.era)) return;
+    const kat = katKarta.get(r.byggnad_id);
+    if (kat?.verifierad === false && Number(r.eff_per_ruta) === 0) return;
+    const ef = hamtaStadEraFaktor(r.era);
+    const yta1 = Number(r.effektiv_yta) || 1;
+    const effPerRuta = (Number(r.eff_per_ruta) || 0) * ef;
+    const isfPerRuta = (Number(r.er_isf_tot) || 0) * ef;
+    for (let i = 0; i < (Number(r.antal) || 0); i++) {
+      enheter.push({
+        namn: r.namn,
+        yta: yta1,
+        effTot: effPerRuta * yta1,
+        isfTot: isfPerRuta * yta1,
+        fp: Number(r.fp) || 0,
+        effPerRuta,
+        qiAtg: Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0)
+      });
+    }
+  });
+
+  enheter.sort((a, b) => a.effPerRuta - b.effPerRuta);
+
+  let frigjordYta = 0, bortEffTot = 0, bortIsfTot = 0, bortFpTot = 0;
+  const rivLista = new Map();
+  for (const e of enheter) {
+    if (frigjordYta >= behovYta) break;
+    frigjordYta += e.yta;
+    bortEffTot += e.effTot;
+    bortIsfTot += e.isfTot;
+    bortFpTot += e.fp;
+    const bef = rivLista.get(e.namn) || { antal: 0, yta: e.yta, qiAtg: e.qiAtg };
+    bef.antal += 1;
+    rivLista.set(e.namn, bef);
+  }
+
+  if (frigjordYta < behovYta) {
+    resEl.innerHTML = `<p style="color:#fbbf24;margin:4px 0;">⚠️ Din stad har bara ${frigjordYta.toFixed(0)} rivbara rutor (behöver ${behovYta.toFixed(0)} rutor).</p>`;
+    return;
+  }
+
+  const diffIsf = Math.round(nyIsfTot - bortIsfTot);
+  const diffFp = Math.round(nyFpTot - bortFpTot);
+  const overskott = frigjordYta - behovYta;
+  const isfFarg = diffIsf >= 0 ? "#6ee7b7" : "#f87171";
+  const fpFarg = diffFp >= 0 ? "#6ee7b7" : "#f87171";
+
+  const rivRader = Array.from(rivLista.entries()).map(([namn, info]) => {
+    const qWarn = info.qiAtg > 0 ? ` <span style="color:#fbbf24;">(⚠️ ger ⚡+${info.qiAtg}/h)</span>` : "";
+    return `<li><b>${info.antal}× ${escapeHtml(namn)}</b> (${(info.antal * info.yta).toFixed(0)} rutor)${qWarn}</li>`;
+  }).join("");
+
+  resEl.innerHTML = `
+    <div style="background:rgba(30,41,59,0.7);border-radius:6px;padding:8px;">
+      <div style="margin-bottom:4px;"><b>In:</b> ${nyAntal}× ${escapeHtml(nyBygg.namn)} (${behovYta.toFixed(0)} rutor)</div>
+      <div style="margin-bottom:4px;"><b>Riv för att frigöra plats (${frigjordYta.toFixed(0)} rutor${overskott > 0 ? `, +${overskott.toFixed(0)} över` : ""}):</b></div>
+      <ul style="margin:0 0 6px 18px;padding:0;">${rivRader}</ul>
+      <div style="border-top:1px solid #334155;padding-top:6px;display:flex;gap:14px;flex-wrap:wrap;">
+        <span>🛡️ ISF-förändring: <b style="color:${isfFarg};">${diffIsf >= 0 ? "+" : ""}${diffIsf.toLocaleString("sv-SE")}%</b></span>
+        <span>📚 FP-förändring: <b style="color:${fpFarg};">${diffFp >= 0 ? "+" : ""}${diffFp.toLocaleString("sv-SE")} FP/dygn</b></span>
+      </div>
+    </div>`;
+}
 
 
 function vaxlaStadVerktyg() {
