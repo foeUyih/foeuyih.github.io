@@ -18,6 +18,7 @@ function vaxlaBytSimulator() {
   if (skaVisas) {
     stangOvrigaStadPaneler("stadBytSimBox");
     fyllBytSimDropdown("");
+    fyllBytSimUtDropdown("");
     korBytSimulator();
   }
   box.style.display = skaVisas ? "block" : "none";
@@ -35,15 +36,37 @@ function fyllBytSimDropdown(sokText = "") {
     const ef = hamtaStadEraFaktor(b.era);
     const eff = (Number(b.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",");
     const yta = Number(b.effektiv_yta || 0).toFixed(0);
-    return `<option value="${b.id}">${escapeHtml(b.namn)} (${yta} rutor • ${eff} Eff/r)</option>`;
+    return `<option value="${b.id}">In: ${escapeHtml(b.namn)} (${yta} rutor • ${eff} Eff/r)</option>`;
   }).join("") || `<option value="">Inga träffar</option>`;
 
+  korBytSimulator();
+}
+
+function fyllBytSimUtDropdown(sokText = "") {
+  const sel = document.getElementById("stadBytUtVal");
+  if (!sel) return;
+  const q = sokText.trim().toLowerCase();
+  const mina = stadRader
+    .filter(r => !arMaktigByggnad(r.era) && (Number(r.antal) || 0) > 0)
+    .filter(r => !q || (r.namn || "").toLowerCase().includes(q))
+    .sort((a, b) => (Number(a.eff_per_ruta) || 0) - (Number(b.eff_per_ruta) || 0));
+
+  const autoOpt = `<option value="auto">🤖 Auto: Riv svagaste byggnaderna automatiskt</option>`;
+  const minaOpts = mina.map(r => {
+    const ef = hamtaStadEraFaktor(r.era);
+    const eff = (Number(r.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",");
+    const yta = Number(r.effektiv_yta || 0).toFixed(0);
+    return `<option value="${r.id}">Ut: ${r.antal}× ${escapeHtml(r.namn)} (${yta} rutor/st • ${eff} Eff/r)</option>`;
+  }).join("");
+
+  sel.innerHTML = autoOpt + minaOpts;
   korBytSimulator();
 }
 
 function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
   const nyId = Number(document.getElementById("stadBytVal")?.value);
+  const utVal = document.getElementById("stadBytUtVal")?.value || "auto";
   const nyAntal = Math.max(1, parseInt(document.getElementById("stadBytAntal")?.value, 10) || 1);
   const ledigYta = Math.max(0, Number(document.getElementById("stadBytLedigt")?.value) || 0);
   if (!resEl || !nyId) return;
@@ -76,12 +99,16 @@ function korBytSimulator() {
         isfTot: isfPerRuta * yta1,
         fp: Number(r.fp) || 0,
         effPerRuta,
-        qiAtg: Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0)
+        qiAtg: Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0),
+        arValdUt: utVal !== "auto" && String(r.id) === String(utVal)
       });
     }
   });
 
-  enheter.sort((a, b) => a.effPerRuta - b.effPerRuta);
+  enheter.sort((a, b) => {
+    if (a.arValdUt !== b.arValdUt) return a.arValdUt ? -1 : 1;
+    return a.effPerRuta - b.effPerRuta;
+  });
 
   let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
@@ -137,6 +164,7 @@ function korBytSimulator() {
       </div>
     </div>`;
 }
+
 
 
 async function genomforBytSimulator() {
