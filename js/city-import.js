@@ -140,7 +140,6 @@ function korBytSimulator() {
     return a.effPerRuta - b.effPerRuta;
   });
 
-  let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
     let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
