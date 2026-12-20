@@ -51,7 +51,8 @@ function ritaMinStad() {
       '</div>',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
         '<input type="text" id="stadBytUtSokInput" placeholder="🔍 Sök mina byggnader..." oninput="fyllBytSimUtDropdown(this.value)" style="flex:1;min-width:160px;">',
-        '<select id="stadBytUtVal" onchange="korBytSimulator()" style="flex:2;min-width:180px;"></select>',
+        '<select id="stadBytUtVal" onchange="uppdateraBytUtMaxAntal()" style="flex:2;min-width:180px;"></select>',
+        '<label style="font-size:0.76rem;color:#94a3b8;">Antal ut: <input type="number" id="stadBytUtAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:52px;"></label>',
       '</div>',
       '<div id="stadBytResultat"></div>',
     '</div>',
@@ -362,6 +363,6 @@ function ritaMinStad() {
   listaEl.innerHTML = verktygHtml + summeringHtml + coachHtml + tabellHtml;
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
+  if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
-
   
