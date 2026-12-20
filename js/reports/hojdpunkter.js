@@ -128,8 +128,6 @@ function skapaHojdpunkterRapport(info) {
     const topp5Qi = qiSorterad.slice(0, 5).map(r =>
       `${r.plac}. (${rankPil(r.impId, r.plac)}) ${r.lagNamn}: ${formateraTal(r.qiStrider)} str (${formateraTal(r.qiPoints)} p)`
     ).join("\n");
-    kvBlock += `\n\n📋 QI Topp 5 (${kv.datum}):\n${topp5Qi}`;
-  }
 
     RAPPORT_FOTNOT;
 }
