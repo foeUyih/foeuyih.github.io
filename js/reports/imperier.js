@@ -6,93 +6,85 @@ function hamtaKvantumDag(tillDatum) {
 }
 
 function skapaImperieRapport(info) {
-  const { periodData, dagData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
+  const karta = {};
 
-  if (sortLage === "kvantum") {
-    const { datum, rader } = hamtaKvantumDag(tillDatum);
-    let lista = valdaImpIds.length > 0
-      ? rader.filter(r => valdaImpIds.includes(r.impId))
-      : [...rader];
-    lista.sort((a, b) => (b.qiPoints - a.qiPoints) || (a.ranking - b.ranking));
-    if (valdaImpIds.length === 0) lista = lista.slice(0, antalTopp);
+  periodData.forEach(rad => {
+    if (!karta[rad.impId]) {
+      karta[rad.impId] = { impId: rad.impId, namn: db.imperier[rad.impId]?.namn || rad.impId, totStrider: 0, totSpelare: new Set(), dagStrider: 0, dagSpelare: new Set() };
+    }
+    karta[rad.impId].totStrider += rad.strider;
+    karta[rad.impId].totSpelare.add(rad.spelareId);
+    if (rad.datum === tillDatum) {
+      karta[rad.impId].dagStrider += rad.strider;
+      karta[rad.impId].dagSpelare.add(rad.spelareId);
+    }
+  });
 
-    const linjer = [
-      `🌀 IMPERIER – KVANTUM (${datum || tillDatum})`,
-      "(10 QI = 1 strid • omgångens ställning)",
-      ""
-    ];
+  const sorterade = Object.values(karta)
+    .sort((a, b) => b.totStrider - a.totStrider)
+    .map((imp, idx) => ({ ...imp, plac: idx + 1 }));
 
-    lista.forEach((r, idx) => {
-      const namn = db.imperier[r.impId]?.namn || r.impNamn || r.impId;
-      const arEget = stjarnLag && namn.toLowerCase().includes(stjarnLag);
-      const visNamn = parentesImpIds.includes(r.impId) ? `(${namn})` : namn;
-      const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
-      const delta = r.deltaStrider >= 0 ? `+${formateraTal(r.deltaStrider)}` : formateraTal(r.deltaStrider);
+  const visade = valdaImpIds.length > 0 ? sorterade.filter(i => valdaImpIds.includes(i.impId)) : sorterade.slice(0, antalTopp);
+  const underRubrik = arEnskild ? `(${franDatum} (spelare) • Enskild dag)` : `(${tillDatum} (spelare) • Totalt ${franDatum} – ${tillDatum})`;
 
-      linjer.push(`${prefix} ${visNamn}: ${formateraTal(r.qiStrider)} str (${delta} • 🏆 ${r.championships})`);
-    });
+  let text = `══ 📊 STRIDSSTATISTIK – ${rubrikPeriod} ══\n${underRubrik}\n\n`;
+  text += visade.map(imp => {
+    const namn = parentesImpIds.includes(imp.impId) ? `(${imp.namn})` : imp.namn;
+    const prefix = (stjarnLag && imp.namn.toLowerCase().includes(stjarnLag)) ? "⭐ " : "";
+    return `${prefix}${imp.plac}. ${namn}\n   ↳ ⚔️ ${formateraTal(imp.dagStrider)} (${imp.dagSpelare.size})  •  ⚔️ ${formateraTal(imp.totStrider)} (${imp.totSpelare.size})`;
+  }).join("\n\n");
 
-    if (lista.length === 0) linjer.push("Ingen Kvantumdata sparad t.o.m. valt datum.");
-    linjer.push(RAPPORT_FOTNOT);
-    return linjer.join("\n");
+  if (stjarnLag) {
+    const egetIdx = sorterade.findIndex(i => i.namn.toLowerCase().includes(stjarnLag));
+    if (egetIdx !== -1) {
+      const varldTagg = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
+      const start = Math.max(0, egetIdx - 3);
+      const slut = Math.min(sorterade.length, egetIdx + 4);
+      const rivaler = sorterade.slice(start, slut);
+      const egetLagObj = sorterade[egetIdx];
+
+      text += `\n\n══ 🎯 JÄMBÖRDIGA RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
+      text += rivaler.map(imp => {
+        const arEget = imp.impId === egetLagObj.impId;
+        const diff = imp.totStrider - egetLagObj.totStrider;
+        const diffTxt = arEget ? "⭐ Ditt lag" : `${diff >= 0 ? "+" : ""}${formateraTal(diff)} strider`;
+        return `${arEget ? "⭐" : "  "} ${imp.plac}. ${imp.namn} (${varldTagg}) — ⚔️ ${formateraTal(imp.totStrider)} (${diffTxt})`;
+      }).join("\n");
+    }
   }
 
-  const sorteraPaDag = !arEnskild && sortLage === "sekundar";
+  return text + `\n\n────────────────────\nℹ️ Källa: https://foestats.com (Topp 200 spelare/dag)`;
+}
 
-  const perTot = {}, perSp = {};
-  periodData.forEach(l => {
-    perTot[l.impId] = (perTot[l.impId] || 0) + l.strider;
-    if (l.strider > 0) {
-      if (!perSp[l.impId]) perSp[l.impId] = new Set();
-      perSp[l.impId].add(l.spelareId);
+function skapaSpelarRapport(info) {
+  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, antalTopp, stjarnLag } = info;
+  const karta = {};
+
+  periodData.forEach(rad => {
+    if (!karta[rad.spelareId]) {
+      const spObj = db.spelare[rad.spelareId];
+      karta[rad.spelareId] = { spelareId: rad.spelareId, namn: spObj?.namn || rad.spelareId, impId: rad.impId, totStrider: 0, dagStrider: 0, dagar: new Set() };
     }
+    karta[rad.spelareId].impId = rad.impId;
+    karta[rad.spelareId].totStrider += rad.strider;
+    karta[rad.spelareId].dagar.add(rad.datum);
+    if (rad.datum === tillDatum) karta[rad.spelareId].dagStrider += rad.strider;
   });
 
-  const dagTot = {}, dagSp = {};
-  dagData.forEach(l => {
-    dagTot[l.impId] = (dagTot[l.impId] || 0) + l.strider;
-    if (l.strider > 0) {
-      if (!dagSp[l.impId]) dagSp[l.impId] = new Set();
-      dagSp[l.impId].add(l.spelareId);
-    }
-  });
+  const sorterade = Object.values(karta)
+    .sort((a, b) => b.totStrider - a.totStrider)
+    .map((sp, idx) => ({ ...sp, plac: idx + 1, impNamn: db.imperier[sp.impId]?.namn || sp.impId }));
 
-  let impIds = valdaImpIds.length > 0 ? valdaImpIds : Object.keys(perTot);
-  impIds.sort((a, b) => sorteraPaDag
-    ? ((dagTot[b] || 0) - (dagTot[a] || 0)) || ((perTot[b] || 0) - (perTot[a] || 0))
-    : ((perTot[b] || 0) - (perTot[a] || 0)) || ((dagTot[b] || 0) - (dagTot[a] || 0))
-  );
-  if (valdaImpIds.length === 0) impIds = impIds.slice(0, antalTopp);
+  const filtrerade = valdaImpIds.length > 0 ? sorterade.filter(s => valdaImpIds.includes(s.impId)) : sorterade;
+  const topp = filtrerade.slice(0, antalTopp);
+  const underRubrik = arEnskild ? `(Strider ${franDatum})` : `(${tillDatum} • Totalt ${franDatum} – ${tillDatum} (dagar i topp 200))`;
 
-  const rubrikTag = sorteraPaDag ? ` • Dagsbäst ${tillDatum}` : "";
-  const linjer = [
-    arEnskild
-      ? `🏆 IMPERIER – STRIDER (${tillDatum})`
-      : `🏆 IMPERIER – STRIDER (${rubrikPeriod}: ${franDatum} – ${tillDatum}${rubrikTag})`,
-    ""
-  ];
+  let text = `══ 📊 SPELARSTATISTIK TOPP ${topp.length} – ${rubrikPeriod} ══\n${underRubrik}\n\n`;
+  text += topp.map(sp => {
+    const prefix = (stjarnLag && sp.impNamn.toLowerCase().includes(stjarnLag)) ? "⭐ " : "";
+    return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚔️ ${formateraTal(sp.dagStrider)} • ⚔️ ${formateraTal(sp.totStrider)} (${sp.dagar.size} dgr)`;
+  }).join("\n\n");
 
-  impIds.forEach((id, idx) => {
-    const namn = db.imperier[id]?.namn || id;
-    const arEget = stjarnLag && namn.toLowerCase().includes(stjarnLag);
-    const visNamn = parentesImpIds.includes(id) ? `(${namn})` : namn;
-    const prefix = arEget ? `⭐ ${idx + 1}.` : `${idx + 1}.`;
-
-    const dStr = formateraTal(dagTot[id] || 0);
-    const dAnt = dagSp[id] ? dagSp[id].size : 0;
-    const pStr = formateraTal(perTot[id] || 0);
-    const pAnt = perSp[id] ? perSp[id].size : 0;
-
-    if (arEnskild) {
-      linjer.push(`${prefix} ${visNamn}: ${dStr} (${dAnt} st)`);
-    } else if (sorteraPaDag) {
-      linjer.push(`${prefix} ${visNamn}: ${dStr} (${dAnt} st) idag | Tot: ${pStr} (${pAnt} st)`);
-    } else {
-      linjer.push(`${prefix} ${visNamn}: ${dStr} (${dAnt} st) | Tot: ${pStr} (${pAnt} st)`);
-    }
-  });
-
-  if (impIds.length === 0) linjer.push("Ingen stridsdata för valt urval.");
-  linjer.push(RAPPORT_FOTNOT);
-  return linjer.join("\n");
+  return text + `\n\n────────────────────\nℹ️ Källa: https://foestats.com (Topp 200 spelare/dag)`;
 }
