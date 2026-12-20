@@ -60,6 +60,24 @@ function fyllBytSimUtDropdown(sokText = "") {
   }).join("");
 
   sel.innerHTML = autoOpt + minaOpts;
+  uppdateraBytUtMaxAntal();
+}
+
+function uppdateraBytUtMaxAntal() {
+  const utVal = document.getElementById("stadBytUtVal")?.value || "auto";
+  const antInp = document.getElementById("stadBytUtAntal");
+  if (antInp) {
+    if (utVal === "auto") {
+      antInp.disabled = true;
+      antInp.value = 1;
+    } else {
+      const rad = stadRader.find(r => String(r.id) === String(utVal));
+      const maxAnt = Math.max(1, Number(rad?.antal) || 1);
+      antInp.disabled = false;
+      antInp.max = maxAnt;
+      if (Number(antInp.value) > maxAnt) antInp.value = maxAnt;
+    }
+  }
   korBytSimulator();
 }
 
@@ -67,6 +85,7 @@ function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
   const nyId = Number(document.getElementById("stadBytVal")?.value);
   const utVal = document.getElementById("stadBytUtVal")?.value || "auto";
+  const utMaxAntal = Math.max(1, parseInt(document.getElementById("stadBytUtAntal")?.value, 10) || 1);
   const nyAntal = Math.max(1, parseInt(document.getElementById("stadBytAntal")?.value, 10) || 1);
   const ledigYta = Math.max(0, Number(document.getElementById("stadBytLedigt")?.value) || 0);
   if (!resEl || !nyId) return;
@@ -90,6 +109,7 @@ function korBytSimulator() {
     const yta1 = Number(r.effektiv_yta) || 1;
     const effPerRuta = (Number(r.eff_per_ruta) || 0) * ef;
     const isfPerRuta = (Number(r.er_isf_tot) || 0) * ef;
+    const arValdRad = utVal !== "auto" && String(r.id) === String(utVal);
     for (let i = 0; i < (Number(r.antal) || 0); i++) {
       enheter.push({
         radId: r.id,
@@ -100,7 +120,7 @@ function korBytSimulator() {
         fp: Number(r.fp) || 0,
         effPerRuta,
         qiAtg: Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0),
-        arValdUt: utVal !== "auto" && String(r.id) === String(utVal)
+        arValdUt: arValdRad && i < utMaxAntal
       });
     }
   });
@@ -113,7 +133,7 @@ function korBytSimulator() {
   let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
   for (const e of enheter) {
-    if (frigjordYta >= attFrigora) break;
+    if (frigjordYta >= attFrigora && !e.arValdUt) break;
     frigjordYta += e.yta;
     bortIsfTot += e.isfTot;
     bortFpTot += e.fp;
@@ -146,7 +166,7 @@ function korBytSimulator() {
     return `<li><b>${info.antal}× ${escapeHtml(info.namn)}</b> (${(info.antal * info.yta).toFixed(0)} rutor)${qWarn}</li>`;
   }).join("");
 
-  const rivSektion = attFrigora === 0
+  const rivSektion = (attFrigora === 0 && rivLista.size === 0)
     ? `<div style="color:#6ee7b7;margin-bottom:6px;">✨ Får plats direkt på dina ${ledigYta} lediga rutor (${overskott.toFixed(0)} rutor kvar)!</div>`
     : `<div style="margin-bottom:4px;"><b>Riv för att frigöra plats (${frigjordYta.toFixed(0)} rutor${ledigYta > 0 ? ` + ${ledigYta} lediga` : ""}${overskott > 0 ? `, +${overskott.toFixed(0)} över` : ""}):</b></div>
        <ul style="margin:0 0 6px 18px;padding:0;">${rivRader}</ul>`;
@@ -164,8 +184,6 @@ function korBytSimulator() {
       </div>
     </div>`;
 }
-
-
 
 async function genomforBytSimulator() {
   if (!aktivAnvandare || !aktivtBytForslag) return;
