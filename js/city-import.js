@@ -85,7 +85,17 @@ function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
   const nyId = Number(document.getElementById("stadBytVal")?.value);
   const utVal = document.getElementById("stadBytUtVal")?.value || "auto";
-  const utMaxAntal = Math.max(1, parseInt(document.getElementById("stadBytUtAntal")?.value, 10) || 1);
+    const utInp = document.getElementById("stadBytUtAntal");
+  let utMaxAntal = Math.max(1, parseInt(utInp?.value, 10) || 1);
+  if (utVal !== "auto") {
+    const valdRad = stadRader.find(r => String(r.id) === String(utVal));
+    const maxIStad = Math.max(1, Number(valdRad?.antal) || 1);
+    if (utMaxAntal > maxIStad) {
+      utMaxAntal = maxIStad;
+      if (utInp) utInp.value = maxIStad;
+    }
+  }
+
   const nyAntal = Math.max(1, parseInt(document.getElementById("stadBytAntal")?.value, 10) || 1);
   const ledigYta = Math.max(0, Number(document.getElementById("stadBytLedigt")?.value) || 0);
   if (!resEl || !nyId) return;
