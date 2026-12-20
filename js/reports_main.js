@@ -45,6 +45,25 @@ function skapaImperieRapport(info) {
     return `${prefix}${imp.plac}. ${namn}\n   ↳ ⚔️ ${formateraTal(imp.dagStrider)} (${imp.dagSpelare.size})  •  ⚔️ ${formateraTal(imp.totStrider)} (${imp.totSpelare.size})`;
   }).join("\n\n");
 
+  if (stjarnLag) {
+    const egetIdx = sorterade.findIndex(i => i.namn.toLowerCase().includes(stjarnLag));
+    if (egetIdx !== -1) {
+      const varldTagg = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
+      const start = Math.max(0, egetIdx - 3);
+      const slut = Math.min(sorterade.length, egetIdx + 4);
+      const rivaler = sorterade.slice(start, slut);
+      const egetLagObj = sorterade[egetIdx];
+
+      text += `\n\n══ 🎯 JÄMBÖRDIGA RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
+      text += rivaler.map(imp => {
+        const arEget = imp.impId === egetLagObj.impId;
+        const diff = imp.totStrider - egetLagObj.totStrider;
+        const diffTxt = arEget ? "⭐ Ditt lag" : `${diff >= 0 ? "+" : ""}${formateraTal(diff)} strider`;
+        return `${arEget ? "⭐" : "  "} ${imp.plac}. ${imp.namn} (${varldTagg}) — ⚔️ ${formateraTal(imp.totStrider)} (${diffTxt})`;
+      }).join("\n");
+    }
+  }
+
   return text + `\n\n────────────────────\nℹ️ Källa: https://foestats.com (Topp 200 spelare/dag)`;
 }
 
