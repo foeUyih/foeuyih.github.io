@@ -2,13 +2,14 @@ let stadJsonSaknade = [];
 let aktivJsonSaknadIdx = null;
 
 function stangOvrigaStadPaneler(behallId) {
-  ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox", "stadJsonImportBox"].forEach(id => {
+  ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox", "stadJsonImportBox", "stadBytSimBox"].forEach(id => {
     if (id !== behallId) {
       const el = document.getElementById(id);
       if (el) el.style.display = "none";
     }
   });
 }
+
 
 function vaxlaStadVerktyg() {
   const box = document.getElementById("stadVerktygPanel");
