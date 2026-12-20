@@ -373,7 +373,7 @@ function ritaMinStad() {
     '</div>'
   ].join("");
 
-    listaEl.innerHTML = verktygHtml + coachHtml + summeringHtml + tabellHtml;
+    listaEl.innerHTML = coachHtml + verktygHtml +  summeringHtml + tabellHtml;
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
