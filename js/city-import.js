@@ -85,7 +85,7 @@ function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
   const nyId = Number(document.getElementById("stadBytVal")?.value);
   const utVal = document.getElementById("stadBytUtVal")?.value || "auto";
-    const utInp = document.getElementById("stadBytUtAntal");
+  const utInp = document.getElementById("stadBytUtAntal");
   let utMaxAntal = Math.max(1, parseInt(utInp?.value, 10) || 1);
   if (utVal !== "auto") {
     const valdRad = stadRader.find(r => String(r.id) === String(utVal));
@@ -95,7 +95,6 @@ function korBytSimulator() {
       if (utInp) utInp.value = maxIStad;
     }
   }
-
   const nyAntal = Math.max(1, parseInt(document.getElementById("stadBytAntal")?.value, 10) || 1);
   const ledigYta = Math.max(0, Number(document.getElementById("stadBytLedigt")?.value) || 0);
   if (!resEl || !nyId) return;
@@ -140,8 +139,7 @@ function korBytSimulator() {
     return a.effPerRuta - b.effPerRuta;
   });
 
-  const rivLista = new Map();
-    let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
+  let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
   for (const e of enheter) {
     if (utVal !== "auto") {
@@ -200,6 +198,7 @@ function korBytSimulator() {
       </div>
     </div>`;
 }
+
 
 async function genomforBytSimulator() {
   if (!aktivAnvandare || !aktivtBytForslag) return;
