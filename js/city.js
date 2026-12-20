@@ -59,7 +59,7 @@ function ritaMinStad() {
     '</div>',
     '<div id="stadVerktygPanel" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px;">',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
-        '<input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök i katalogen..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:140px;">',
+        '<input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök mina byggnader..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:160px;">',
         '<select id="stadByggnadVal" style="flex:2;min-width:180px;"></select>',
         '<input type="number" id="stadAntalInput" value="1" min="1" max="200" style="width:65px;">',
         '<button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>',
