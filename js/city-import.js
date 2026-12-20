@@ -26,7 +26,7 @@ function fyllBytSimDropdown(sokText = "") {
   if (!sel) return;
   const q = sokText.trim().toLowerCase();
   const filtrerade = stadByggnadLista
-    .filter(b => !arMaktigByggnad(b.era) && b.verifierad !== false)
+    .filter(b => !arMaktigByggnad(b.era))
     .filter(b => !q || (b.namn || "").toLowerCase().includes(q));
 
   sel.innerHTML = filtrerade.map(b => {
@@ -36,6 +36,7 @@ function fyllBytSimDropdown(sokText = "") {
     return `<option value="${b.id}">${escapeHtml(b.namn)} (${yta} rutor • ${eff} Eff/r)</option>`;
   }).join("") || `<option value="">Inga träffar</option>`;
 }
+
 
 function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
