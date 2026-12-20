@@ -247,22 +247,25 @@ function ritaMinStad() {
   const formateraCoachVarde = v => coachKol === "fp_per_ruta" ? v.toFixed(2).replace(".", ",") : v.toFixed(1).replace(".", ",");
   const malEtikett = coachEtiketter[coachKol] || "Eff/r";
 
-  const coachHtml = [
-    '<div style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
-      '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">💡 Coach (Mål: ' + malEtikett + ' • ' + escapeHtml(stadValdEra) + ') – 5 svagaste att överväga riva:</strong> ' +
-        (svagaste.length ? svagaste.map(s => {
-          const kat = katKarta.get(s.byggnad_id);
-          const qAtg = Number(s.qi_atgarder ?? kat?.qi_atgarder ?? 0);
-          const qTxt = qAtg > 0 ? ' ⚡+' + qAtg + '/h' : '';
-          const tempTxt = arTidsbegransad(kat || s) ? ' ⏳' : '';
-          return escapeHtml(s.namn) + tempTxt + ' (' + formateraCoachVarde(skalatSortVarde(s, kat, coachKol)) + qTxt + ')';
-        }).join(" • ") : "Alla byggnader är Mäktiga Byggnader") +
+    const coachHtml = [
+    '<details style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
+      '<summary style="cursor:pointer;font-weight:700;color:var(--accent-primary);user-select:none;">💡 Optimeringsanalys &amp; Coach (Mål: ' + malEtikett + ' • ' + escapeHtml(stadValdEra) + ')</summary>',
+      '<div style="margin-top:8px;">',
+        '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">5 svagaste att överväga riva:</strong> ' +
+          (svagaste.length ? svagaste.map(s => {
+            const kat = katKarta.get(s.byggnad_id);
+            const qAtg = Number(s.qi_atgarder ?? kat?.qi_atgarder ?? 0);
+            const qTxt = qAtg > 0 ? ' ⚡+' + qAtg + '/h' : '';
+            const tempTxt = arTidsbegransad(kat || s) ? ' ⏳' : '';
+            return escapeHtml(s.namn) + tempTxt + ' (' + formateraCoachVarde(skalatSortVarde(s, kat, coachKol)) + qTxt + ')';
+          }).join(" • ") : "Alla byggnader är Mäktiga Byggnader") +
+        '</div>',
+        toppKatalog.length
+          ? '<div style="margin-bottom:5px;"><strong style="color:var(--accent-secondary);">🚀 Topp 5 i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + (arTidsbegransad(b) ? ' ⏳' : '') + ' (' + formateraCoachVarde(skalatSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
+          : "",
+        '<div style="font-size:0.75rem;color:#fbbf24;">⚠️ <i>OBS: Rankningen utgår enbart från valt mål (' + malEtikett + '). En byggnad på rivningslistan kan ge andra värdefulla bonusar (t.ex. ⚡ QI-åtgärder/h, specialenheter, fragment eller varor) – och ⏳ markerar tidsbegränsade byggnader som återgår efter utgångstid.</i></div>',
       '</div>',
-      toppKatalog.length
-        ? '<div style="margin-bottom:5px;"><strong style="color:var(--accent-secondary);">🚀 Topp 5 i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + (arTidsbegransad(b) ? ' ⏳' : '') + ' (' + formateraCoachVarde(skalatSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
-        : "",
-      '<div style="font-size:0.75rem;color:#fbbf24;">⚠️ <i>OBS: Rankningen utgår enbart från valt mål (' + malEtikett + '). En byggnad på rivningslistan kan ge andra värdefulla bonusar (t.ex. ⚡ QI-åtgärder/h, specialenheter, fragment eller varor) – och ⏳ markerar tidsbegränsade byggnader som återgår efter utgångstid.</i></div>',
-    '</div>'
+    '</details>'
   ].join("");
 
   const th = (kol, etikett, align = "right") => {
