@@ -363,7 +363,7 @@ function ritaMinStad() {
             th("isf_bla", "🔵 ISF Blå", "left"),
             th("kv_rod", "🔴 QI Röd", "left"),
             th("kv_bla", "🔵 QI Blå", "left"),
-            th("qi_atgarder", "⚡ QI-åtg/h". "right"),
+            th("qi_atgarder", "⚡ QI-åtg/h", "right"),
             th("fp_per_ruta", "FP (FP/r)"),
             th("skattis", "Skattis"),
             '<th style="padding:6px 4px;text-align:right;">Åtgärd</th>',
