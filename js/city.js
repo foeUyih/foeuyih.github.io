@@ -33,7 +33,7 @@ function ritaMinStad() {
     '🏛️ ' + escapeHtml(namn) + ' (' + Math.round(fak * 100) + '%)</option>'
   ).join("");
 
-  const verktygHtml = [
+    const verktygHtml = [
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;width:100%;">',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>',
@@ -43,16 +43,25 @@ function ritaMinStad() {
       '</div>',
     '</div>',
     tomStad ? startKortHtml : "",
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
-        '<input type="text" id="stadBytSokInput" placeholder="🔍 Sök ny byggnad..." oninput="fyllBytSimDropdown(this.value)" style="flex:1;min-width:160px;">',
-        '<select id="stadBytVal" onchange="korBytSimulator()" style="flex:2;min-width:180px;"></select>',
-        '<label style="font-size:0.76rem;color:#94a3b8;">Antal: <input type="number" id="stadBytAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:52px;"></label>',
-        '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="stadBytLedigt" value="0" min="0" max="500" oninput="korBytSimulator()" style="width:56px;"></label>',
+    '<div id="stadBytSimBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
+        '<strong style="color:#38bdf8;">🔄 Byt-simulator ("Jag vann ny byggnad – vad ska ut?")</strong>',
+        '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadBytSimBox\').style.display=\'none\'">✖</button>',
       '</div>',
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
-        '<input type="text" id="stadBytUtSokInput" placeholder="🔍 Sök mina byggnader..." oninput="fyllBytSimUtDropdown(this.value)" style="flex:1;min-width:160px;">',
-        '<select id="stadBytUtVal" onchange="uppdateraBytUtMaxAntal()" style="flex:2;min-width:180px;"></select>',
-        '<label style="font-size:0.76rem;color:#94a3b8;">Antal ut: <input type="number" id="stadBytUtAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:52px;"></label>',
+      '<div style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,2fr) minmax(210px,1.2fr);gap:6px;align-items:center;margin-bottom:6px;">',
+        '<input type="text" id="stadBytSokInput" placeholder="🔍 Sök ny byggnad..." oninput="fyllBytSimDropdown(this.value)" style="width:100%;box-sizing:border-box;">',
+        '<select id="stadBytVal" onchange="korBytSimulator()" style="width:100%;box-sizing:border-box;"></select>',
+        '<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;white-space:nowrap;">',
+          '<label style="font-size:0.76rem;color:#94a3b8;">In: <input type="number" id="stadBytAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:46px;"></label>',
+          '<label style="font-size:0.76rem;color:#94a3b8;">Ledigt: <input type="number" id="stadBytLedigt" value="0" min="0" max="500" oninput="korBytSimulator()" style="width:52px;"></label>',
+        '</div>',
+      '</div>',
+      '<div style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,2fr) minmax(210px,1.2fr);gap:6px;align-items:center;margin-bottom:8px;">',
+        '<input type="text" id="stadBytUtSokInput" placeholder="🔍 Sök mina byggnader..." oninput="fyllBytSimUtDropdown(this.value)" style="width:100%;box-sizing:border-box;">',
+        '<select id="stadBytUtVal" onchange="uppdateraBytUtMaxAntal()" style="width:100%;box-sizing:border-box;"></select>',
+        '<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;white-space:nowrap;">',
+          '<label style="font-size:0.76rem;color:#94a3b8;">Ut antal: <input type="number" id="stadBytUtAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:46px;"></label>',
+        '</div>',
       '</div>',
       '<div id="stadBytResultat"></div>',
     '</div>',
@@ -128,6 +137,7 @@ function ritaMinStad() {
       '</div>',
     '</div>'
   ].join("");
+
 
   if (tomStad) {
     listaEl.innerHTML = verktygHtml;
