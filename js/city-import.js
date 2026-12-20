@@ -196,7 +196,9 @@ async function genomforBytSimulator() {
     }]);
 
     aktivtBytForslag = null;
-    document.getElementById("stadBytSimBox").style.display = "none";
+    const simBox = document.getElementById("stadBytSimBox");
+    if (simBox) simBox.style.display = "none";
+
     await laddaMinStad();
     visaStadKvitto(`✅ Bytet genomfört: +${nyAntal}× ${nyNamn} inlagd!`);
   } catch (fel) {
