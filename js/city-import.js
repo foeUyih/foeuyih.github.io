@@ -175,30 +175,32 @@ async function genomforBytSimulator() {
     for (const riv of attRiva) {
       const befRad = stadRader.find(r => r.id === riv.radId);
       if (!befRad) continue;
+      const bId = riv.byggnadId || befRad.byggnad_id;
       const nyttAntal = (Number(befRad.antal) || 0) - riv.antal;
       if (nyttAntal <= 0) {
         await supabaseDelete(`user_stad?id=eq.${riv.radId}`);
-      } else {
+      } else if (bId) {
         await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
           user_id: aktivAnvandare.id,
-          byggnad_id: riv.byggnadId,
+          byggnad_id: bId,
           antal: nyttAntal
         }]);
       }
     }
 
-    const befNy = stadRader.find(r => r.byggnad_id === nyByggnadId);
-    const slutAntalNy = (Number(befNy?.antal) || 0) + nyAntal;
-    await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
-      user_id: aktivAnvandare.id,
-      byggnad_id: nyByggnadId,
-      antal: slutAntalNy
-    }]);
+    if (nyByggnadId) {
+      const befNy = stadRader.find(r => r.byggnad_id === nyByggnadId);
+      const slutAntalNy = (Number(befNy?.antal) || 0) + nyAntal;
+      await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+        user_id: aktivAnvandare.id,
+        byggnad_id: nyByggnadId,
+        antal: slutAntalNy
+      }]);
+    }
 
     aktivtBytForslag = null;
     const simBox = document.getElementById("stadBytSimBox");
     if (simBox) simBox.style.display = "none";
-
     await laddaMinStad();
     visaStadKvitto(`✅ Bytet genomfört: +${nyAntal}× ${nyNamn} inlagd!`);
   } catch (fel) {
