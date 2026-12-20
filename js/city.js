@@ -205,7 +205,7 @@ function ritaMinStad() {
   const coachEtiketter = {
     eff_per_ruta: "Eff/r", er_isf_tot: "ISF E/R", isf_rod: "ISF Röd",
     isf_bla: "ISF Blå", kv_rod: "QI Röd", kv_bla: "QI Blå",
-    fp_per_ruta: "FP/r", skattis: "Skattis"
+     qi_atgarder: "QI-åtg/h", fp_per_ruta: "FP/r", skattis: "Skattis"
   };
 
   const bytbaraRader = sorterade.filter(r =>
