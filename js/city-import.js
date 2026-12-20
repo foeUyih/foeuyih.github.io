@@ -9,6 +9,8 @@ function stangOvrigaStadPaneler(behallId) {
     }
   });
 }
+let aktivtBytForslag = null;
+
 function vaxlaBytSimulator() {
   const box = document.getElementById("stadBytSimBox");
   if (!box) return;
@@ -36,9 +38,6 @@ function fyllBytSimDropdown(sokText = "") {
     return `<option value="${b.id}">${escapeHtml(b.namn)} (${yta} rutor • ${eff} Eff/r)</option>`;
   }).join("") || `<option value="">Inga träffar</option>`;
 }
-
-
-let aktivtBytForslag = null;
 
 function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
@@ -136,6 +135,7 @@ function korBytSimulator() {
       </div>
     </div>`;
 }
+
 
 async function genomforBytSimulator() {
   if (!aktivAnvandare || !aktivtBytForslag) return;
