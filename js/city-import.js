@@ -38,10 +38,13 @@ function fyllBytSimDropdown(sokText = "") {
 }
 
 
+let aktivtBytForslag = null;
+
 function korBytSimulator() {
   const resEl = document.getElementById("stadBytResultat");
   const nyId = Number(document.getElementById("stadBytVal")?.value);
   const nyAntal = Math.max(1, parseInt(document.getElementById("stadBytAntal")?.value, 10) || 1);
+  const ledigYta = Math.max(0, Number(document.getElementById("stadBytLedigt")?.value) || 0);
   if (!resEl || !nyId) return;
 
   const nyBygg = stadByggnadLista.find(b => b.id === nyId);
@@ -49,7 +52,7 @@ function korBytSimulator() {
 
   const efNy = hamtaStadEraFaktor(nyBygg.era);
   const behovYta = (Number(nyBygg.effektiv_yta) || 0) * nyAntal;
-  const nyEffTot = (Number(nyBygg.eff_per_ruta) || 0) * efNy * behovYta;
+  const attFrigora = Math.max(0, behovYta - ledigYta);
   const nyIsfTot = (Number(nyBygg.er_isf_tot) || 0) * efNy * behovYta;
   const nyFpTot = (Number(nyBygg.fp) || 0) * nyAntal;
 
@@ -65,9 +68,10 @@ function korBytSimulator() {
     const isfPerRuta = (Number(r.er_isf_tot) || 0) * ef;
     for (let i = 0; i < (Number(r.antal) || 0); i++) {
       enheter.push({
+        radId: r.id,
+        byggnadId: r.byggnad_id,
         namn: r.namn,
         yta: yta1,
-        effTot: effPerRuta * yta1,
         isfTot: isfPerRuta * yta1,
         fp: Number(r.fp) || 0,
         effPerRuta,
@@ -78,45 +82,96 @@ function korBytSimulator() {
 
   enheter.sort((a, b) => a.effPerRuta - b.effPerRuta);
 
-  let frigjordYta = 0, bortEffTot = 0, bortIsfTot = 0, bortFpTot = 0;
+  let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
   for (const e of enheter) {
-    if (frigjordYta >= behovYta) break;
+    if (frigjordYta >= attFrigora) break;
     frigjordYta += e.yta;
-    bortEffTot += e.effTot;
     bortIsfTot += e.isfTot;
     bortFpTot += e.fp;
-    const bef = rivLista.get(e.namn) || { antal: 0, yta: e.yta, qiAtg: e.qiAtg };
+    const bef = rivLista.get(e.radId) || { radId: e.radId, byggnadId: e.byggnad_id, namn: e.namn, antal: 0, yta: e.yta, qiAtg: e.qiAtg };
     bef.antal += 1;
-    rivLista.set(e.namn, bef);
+    rivLista.set(e.radId, bef);
   }
 
-  if (frigjordYta < behovYta) {
-    resEl.innerHTML = `<p style="color:#fbbf24;margin:4px 0;">⚠️ Din stad har bara ${frigjordYta.toFixed(0)} rivbara rutor (behöver ${behovYta.toFixed(0)} rutor).</p>`;
+  if (frigjordYta < attFrigora) {
+    aktivtBytForslag = null;
+    resEl.innerHTML = `<p style="color:#fbbf24;margin:4px 0;">⚠️ Din stad har bara ${frigjordYta.toFixed(0)} rivbara rutor (behöver ${attFrigora.toFixed(0)} rutor utöver dina ${ledigYta} lediga).</p>`;
     return;
   }
 
   const diffIsf = Math.round(nyIsfTot - bortIsfTot);
   const diffFp = Math.round(nyFpTot - bortFpTot);
-  const overskott = frigjordYta - behovYta;
+  const overskott = (ledigYta + frigjordYta) - behovYta;
   const isfFarg = diffIsf >= 0 ? "#6ee7b7" : "#f87171";
   const fpFarg = diffFp >= 0 ? "#6ee7b7" : "#f87171";
 
-  const rivRader = Array.from(rivLista.entries()).map(([namn, info]) => {
+  aktivtBytForslag = {
+    nyByggnadId: nyBygg.id,
+    nyNamn: nyBygg.namn,
+    nyAntal,
+    attRiva: Array.from(rivLista.values())
+  };
+
+  const rivRader = aktivtBytForslag.attRiva.map(info => {
     const qWarn = info.qiAtg > 0 ? ` <span style="color:#fbbf24;">(⚠️ ger ⚡+${info.qiAtg}/h)</span>` : "";
-    return `<li><b>${info.antal}× ${escapeHtml(namn)}</b> (${(info.antal * info.yta).toFixed(0)} rutor)${qWarn}</li>`;
+    return `<li><b>${info.antal}× ${escapeHtml(info.namn)}</b> (${(info.antal * info.yta).toFixed(0)} rutor)${qWarn}</li>`;
   }).join("");
+
+  const rivSektion = attFrigora === 0
+    ? `<div style="color:#6ee7b7;margin-bottom:6px;">✨ Får plats direkt på dina ${ledigYta} lediga rutor (${overskott.toFixed(0)} rutor kvar)!</div>`
+    : `<div style="margin-bottom:4px;"><b>Riv för att frigöra plats (${frigjordYta.toFixed(0)} rutor${ledigYta > 0 ? ` + ${ledigYta} lediga` : ""}${overskott > 0 ? `, +${overskott.toFixed(0)} över` : ""}):</b></div>
+       <ul style="margin:0 0 6px 18px;padding:0;">${rivRader}</ul>`;
 
   resEl.innerHTML = `
     <div style="background:rgba(30,41,59,0.7);border-radius:6px;padding:8px;">
       <div style="margin-bottom:4px;"><b>In:</b> ${nyAntal}× ${escapeHtml(nyBygg.namn)} (${behovYta.toFixed(0)} rutor)</div>
-      <div style="margin-bottom:4px;"><b>Riv för att frigöra plats (${frigjordYta.toFixed(0)} rutor${overskott > 0 ? `, +${overskott.toFixed(0)} över` : ""}):</b></div>
-      <ul style="margin:0 0 6px 18px;padding:0;">${rivRader}</ul>
-      <div style="border-top:1px solid #334155;padding-top:6px;display:flex;gap:14px;flex-wrap:wrap;">
-        <span>🛡️ ISF-förändring: <b style="color:${isfFarg};">${diffIsf >= 0 ? "+" : ""}${diffIsf.toLocaleString("sv-SE")}%</b></span>
-        <span>📚 FP-förändring: <b style="color:${fpFarg};">${diffFp >= 0 ? "+" : ""}${diffFp.toLocaleString("sv-SE")} FP/dygn</b></span>
+      ${rivSektion}
+      <div style="border-top:1px solid #334155;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <span>🛡️ ISF-förändring: <b style="color:${isfFarg};">${diffIsf >= 0 ? "+" : ""}${diffIsf.toLocaleString("sv-SE")}%</b></span>
+          <span>📚 FP-förändring: <b style="color:${fpFarg};">${diffFp >= 0 ? "+" : ""}${diffFp.toLocaleString("sv-SE")} FP/dygn</b></span>
+        </div>
+        <button type="button" class="btn-mini" onclick="genomforBytSimulator()">✅ Genomför bytet i Min stad</button>
       </div>
     </div>`;
+}
+
+async function genomforBytSimulator() {
+  if (!aktivAnvandare || !aktivtBytForslag) return;
+  const { nyByggnadId, nyNamn, nyAntal, attRiva } = aktivtBytForslag;
+
+  try {
+    for (const riv of attRiva) {
+      const befRad = stadRader.find(r => r.id === riv.radId);
+      if (!befRad) continue;
+      const nyttAntal = (Number(befRad.antal) || 0) - riv.antal;
+      if (nyttAntal <= 0) {
+        await supabaseDelete(`user_stad?id=eq.${riv.radId}`);
+      } else {
+        await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+          user_id: aktivAnvandare.id,
+          byggnad_id: riv.byggnadId,
+          antal: nyttAntal
+        }]);
+      }
+    }
+
+    const befNy = stadRader.find(r => r.byggnad_id === nyByggnadId);
+    const slutAntalNy = (Number(befNy?.antal) || 0) + nyAntal;
+    await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
+      user_id: aktivAnvandare.id,
+      byggnad_id: nyByggnadId,
+      antal: slutAntalNy
+    }]);
+
+    aktivtBytForslag = null;
+    document.getElementById("stadBytSimBox").style.display = "none";
+    await laddaMinStad();
+    visaStadKvitto(`✅ Bytet genomfört: +${nyAntal}× ${nyNamn} inlagd!`);
+  } catch (fel) {
+    alert("Kunde inte genomföra bytet: " + fel.message);
+  }
 }
 
 
