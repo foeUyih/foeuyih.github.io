@@ -216,7 +216,8 @@ function ritaMinStad() {
         '<div><label>🔵 QI Att</label><input type="number" id="sbKvBAtt" value="0" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>🔵 QI Försv</label><input type="number" id="sbKvBFor" value="0" style="width:100%;box-sizing:border-box;"></div>',
       '</div>',
-      '<div style="margin-top:8px;text-align:right;">💾 Spara byggnad</button>',
+      '<div style="margin-top:8px;text-align:right;">',
+        '<button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>',
       '</div>',
     '</div>'
   ].join("");
