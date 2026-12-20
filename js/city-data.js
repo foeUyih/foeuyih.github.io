@@ -101,26 +101,27 @@ function formateraStadFargPar(prick, att, forsv) {
   return `<span style="display:inline-flex;align-items:center;justify-content:flex-start;min-width:72px;font-variant-numeric:tabular-nums;"><span style="display:inline-block;width:1.35em;text-align:center;">${prick}</span><span>${att}% / ${forsv}%</span></span>`;
 }
 
-function hamtaStadSortVarde(rad, kat, kol) {
-  if (kol === "namn") return rad.namn || "";
-  if (kol === "antal") return Number(rad.antal) || 0;
-  if (kol === "total_yta" || kol === "effektiv_yta") return Number(rad.effektiv_yta) || 0;
-  if (kol === "eff_per_ruta") return Number(rad.eff_per_ruta) || 0;
-  if (kol === "er_isf_tot") return Number(rad.er_isf_tot) || 0;
+function hamtaStadSortVarde(r, kat, kol) {
+  if (kol === "namn") return r.namn || "";
+  if (kol === "antal") return Number(r.antal) || 0;
+  if (kol === "total_yta") return Number(r.total_yta) || 0;
+  if (kol === "effektiv_yta") return Number(r.effektiv_yta) || 0;
+  if (kol === "er_isf_tot") return Number(r.er_isf_tot) || 0;
   if (kol === "fp_per_ruta") {
-    return Number(rad.effektiv_yta) > 0 ? (Number(rad.fp || 0) / Number(rad.effektiv_yta)) : 0;
+    const yta = Number(r.effektiv_yta) || 0;
+    return yta > 0 ? (Number(r.fp) || 0) / yta : 0;
   }
-  if (kol === "skattis") return Number(rad.skattis ?? kat?.skattis ?? 0);
+  if (kol === "skattis") return Number(r.skattis ?? kat?.skattis ?? 0);
+  if (kol === "qi_atgarder") return Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0);
 
-  const effKat = (kat && rad.egen_bonus) ? { ...kat, ...rad.egen_bonus } : kat;
-  if (!effKat) return 0;
-  const m = beraknaStadNyckeltal(effKat);
+  const b = (kat && r.egen_bonus) ? { ...kat, ...r.egen_bonus } : kat;
+  if (!b) return Number(r.eff_per_ruta) || 0;
+  const m = beraknaStadNyckeltal(b);
   if (kol === "isf_rod") return m.isfRodSum;
   if (kol === "isf_bla") return m.isfBlaSum;
   if (kol === "kv_rod") return m.kvRodSum;
   if (kol === "kv_bla") return m.kvBlaSum;
-  if (kol === "qi_atgarder") return Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0);
-  return Number(effKat[kol]) || 0;
+  return Number(r.eff_per_ruta) || 0;
 }
 
 function sorteraMinStad(kolumn) {
