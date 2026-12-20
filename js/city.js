@@ -155,7 +155,7 @@ function ritaMinStad() {
   const skalatSortVarde = (r, kat, kol) => {
     const bas = hamtaStadSortVarde(r, kat, kol);
     if (typeof bas !== "number") return bas;
-    if (["antal", "total_yta", "effektiv_yta", "fp_per_ruta", "skattis"].includes(kol)) return bas;
+    if (["antal", "total_yta", "effektiv_yta", "fp_per_ruta", "skattis", "qi_atgarder"].includes(kol)) return bas;
     return bas * hamtaStadEraFaktor(r.era);
   };
 
