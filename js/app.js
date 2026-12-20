@@ -21,11 +21,20 @@ function startaApp() {
   });
 
   const sorteradeSasonger = [...(aktivaSasonger.length > 0 ? aktivaSasonger : unikaSasonger)].reverse();
+  const aktivaSasongIds = new Set([
+    ...(typeof allaPoster !== "undefined" ? allaPoster : []).map(p => String(p.sasong_id ?? p.sasong ?? "")),
+    ...(typeof allaKvantumPoster !== "undefined" ? allaKvantumPoster : []).map(p => String(p.sasong_id ?? p.sasong ?? ""))
+  ].filter(Boolean));
+
+  const synligaSasonger = aktivaSasongIds.size > 0
+    ? sorteradeSasonger.filter(s => aktivaSasongIds.has(String(s.id)))
+    : sorteradeSasonger;
+
   sasongEl.innerHTML = [
     `<option value="ALLA">🌐 Alla säsonger (Totalhistorik)</option>`,
-    ...sorteradeSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`)
+    ...synligaSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`)
   ].join("");
-  sasongEl.value = sorteradeSasonger[0]?.id || "ALLA";
+  sasongEl.value = synligaSasonger[0]?.id || "ALLA";
 
   // Påminnelse om att lägga in nya säsonger när sista inlagda säsong närmar sig slut
   const sistaSasong = [...unikaSasonger].sort((a, b) =>
