@@ -361,6 +361,5 @@ function ritaMinStad() {
 
   listaEl.innerHTML = verktygHtml + summeringHtml + coachHtml + tabellHtml;
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
+  if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
 }
-
-  
