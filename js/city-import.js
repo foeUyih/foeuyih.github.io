@@ -142,8 +142,14 @@ function korBytSimulator() {
 
   let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
   const rivLista = new Map();
+    let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
+  const rivLista = new Map();
   for (const e of enheter) {
-    if (frigjordYta >= attFrigora && !e.arValdUt) break;
+    if (utVal !== "auto") {
+      if (!e.arValdUt) continue;
+    } else {
+      if (frigjordYta >= attFrigora) break;
+    }
     frigjordYta += e.yta;
     bortIsfTot += e.isfTot;
     bortFpTot += e.fp;
@@ -154,7 +160,8 @@ function korBytSimulator() {
 
   if (frigjordYta < attFrigora) {
     aktivtBytForslag = null;
-    resEl.innerHTML = `<p style="color:#fbbf24;margin:4px 0;">⚠️ Din stad har bara ${frigjordYta.toFixed(0)} rivbara rutor (behöver ${attFrigora.toFixed(0)} rutor utöver dina ${ledigYta} lediga).</p>`;
+    const saknas = Math.ceil(attFrigora - frigjordYta);
+    resEl.innerHTML = `<p style="color:#f87171;margin:4px 0;font-weight:600;">⛔ Otillräcklig yta: Du frigör ${frigjordYta.toFixed(0)} rutor (+ ${ledigYta} lediga), men behöver ${behovYta.toFixed(0)} rutor (saknar ${saknas} rutor). Öka antal ut, öka lediga rutor eller minska antal nya byggnader.</p>`;
     return;
   }
 
