@@ -135,98 +135,6 @@ function ritaMinStad() {
     return;
   }
 
-    '<div id="stadBytSimBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
-            '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
-        '<input type="text" id="stadBytSokInput" placeholder="🔍 Sök ny byggnad..." oninput="fyllBytSimDropdown(this.value)" style="flex:1;min-width:160px;">',
-        '<select id="stadBytVal" onchange="korBytSimulator()" style="flex:2;min-width:180px;"></select>',
-        '<label style="font-size:0.76rem;color:#94a3b8;">Antal: <input type="number" id="stadBytAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:52px;"></label>',
-        '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="stadBytLedigt" value="0" min="0" max="500" oninput="korBytSimulator()" style="width:56px;"></label>',
-      '</div>',
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
-        '<input type="text" id="stadBytSokInput" placeholder="🔍 Sök ny byggnad..." oninput="fyllBytSimDropdown(this.value)" style="flex:1;min-width:140px;">',
-        '<select id="stadBytVal" onchange="korBytSimulator()" style="flex:2;min-width:190px;"></select>',
-        '<input type="number" id="stadBytAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:60px;">',
-      '</div>',
-      '<div id="stadBytResultat"></div>',
-    '</div>',
-    '<div id="stadVerktygPanel" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px;">',
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
-        '<input type="text" id="stadSokByggnadInput" placeholder="🔍 Sök mina byggnader..." oninput="fyllStadByggnadDropdown(this.value)" style="flex:1;min-width:160px;">',
-        '<select id="stadByggnadVal" style="flex:2;min-width:180px;"></select>',
-        '<input type="number" id="stadAntalInput" value="1" min="1" max="200" style="width:65px;">',
-        '<button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>',
-      '</div>',
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
-        '<button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>',
-        '<button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>',
-        '<button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>',
-        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Mall: Slagfält &amp; Strid</button>',
-        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'allround\')">⚖️ Mall: Allround</button>',
-        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'utveckling\')">🌱 Mall: Utveckling</button>',
-      '</div>',
-    '</div>',
-    '<div id="stadJsonImportBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid #38bdf8;border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">',
-        '<strong style="color:#38bdf8;">📂 Importera hel stad från FoE Helper (.json)</strong>',
-        '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadJsonImportBox\').style.display=\'none\'">✖</button>',
-      '</div>',
-      '<p style="color:#cbd5e1;margin:0 0 8px 0;">Exportera din stad som JSON i FoE Helper och välj filen nedan. Nuvarande lista ersätts automatiskt (dubbletter slås ihop).</p>',
-      '<input type="file" accept=".json,application/json" onchange="hanteraFoeHelperJson(this)" style="font-size:0.8rem;color:#cbd5e1;">',
-      '<div id="stadJsonResultat"></div>',
-    '</div>',
-    '<div id="stadSnabbByggBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">',
-        '<strong style="color:var(--accent-secondary);">⚡ Snabbbyggare (sätt antal för flera byggnader samtidigt)</strong>',
-        '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadSnabbByggBox\').style.display=\'none\'">✖</button>',
-      '</div>',
-      '<input type="text" placeholder="🔍 Filtrera listan..." oninput="ritaSnabbByggLista(this.value)" style="width:100%;box-sizing:border-box;margin-bottom:8px;">',
-      '<div id="stadSnabbByggLista" style="max-height:260px;overflow-y:auto;padding-right:4px;"></div>',
-      '<div style="margin-top:8px;text-align:right;">',
-        '<button type="button" class="btn-mini" onclick="sparaSnabbByggare()">💾 Spara ändringar i staden</button>',
-      '</div>',
-    '</div>',
-    '<div id="stadHjalpBox" style="display:none;width:100%;box-sizing:border-box;margin-bottom:10px;"></div>',
-    '<div id="stadNyByggnadBox" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.85);border:1px solid var(--accent-primary);border-radius:8px;padding:10px;margin-bottom:10px;font-size:0.8rem;">',
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">',
-        '<strong id="sbFormRubrik" style="color:var(--accent-primary);">➕ Föreslå ny byggnad</strong>',
-        '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadNyByggnadBox\').style.display=\'none\'">✖</button>',
-      '</div>',
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;">',
-        '<div><label>Namn</label><input type="text" id="sbNamn" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>Era</label><input type="text" id="sbEra" value="Rymdhubben" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>FP</label><input type="number" id="sbFp" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>Skattis</label><input type="number" id="sbSkattis" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>⚡ QI-åtg/h</label><input type="number" id="sbQiAtgarder" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 Att Stad</label><input type="number" id="sbRAttStad" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 Att ISF</label><input type="number" id="sbRAttIsf" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 Att IE</label><input type="number" id="sbRAttIe" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 Försv Stad</label><input type="number" id="sbRForStad" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 Försv ISF</label><input type="number" id="sbRForIsf" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 Försv IE</label><input type="number" id="sbRForIe" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 Att Stad</label><input type="number" id="sbBAttStad" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 Att ISF</label><input type="number" id="sbBAttIsf" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 Att IE</label><input type="number" id="sbBAttIe" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 Försv Stad</label><input type="number" id="sbBForStad" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 Försv ISF</label><input type="number" id="sbBForIsf" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 Försv IE</label><input type="number" id="sbBForIe" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 QI Att</label><input type="number" id="sbKvRAtt" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔴 QI Försv</label><input type="number" id="sbKvRFor" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 QI Att</label><input type="number" id="sbKvBAtt" value="0" style="width:100%;box-sizing:border-box;"></div>',
-        '<div><label>🔵 QI Försv</label><input type="number" id="sbKvBFor" value="0" style="width:100%;box-sizing:border-box;"></div>',
-      '</div>',
-      '<div style="margin-top:8px;text-align:right;">',
-        '<button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>',
-      '</div>',
-    '</div>'
-  ].join("");
-
-  if (tomStad) {
-    listaEl.innerHTML = verktygHtml;
-    if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
-    return;
-  }
     const katKarta = new Map(stadByggnadLista.map(b => [b.id, b]));
   const faktor = stadSortRiktning === "asc" ? 1 : -1;
 
@@ -456,3 +364,5 @@ function ritaMinStad() {
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
 }
+
+  
