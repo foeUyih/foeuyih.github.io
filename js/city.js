@@ -297,7 +297,7 @@ function ritaMinStad() {
       ? '<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(' + r.byggnad_id + ', false)">✏️</button> '
       : '<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(' + r.byggnad_id + ', true)">📋</button> ';
 
-    return [
+        return [
       '<tr style="border-bottom:1px solid var(--border-subtle);">',
         '<td style="padding:6px 4px;white-space:nowrap;">',
           '<div style="display:inline-flex;align-items:center;gap:4px;">',
@@ -314,7 +314,7 @@ function ritaMinStad() {
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef)) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>',
-        '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;' + (qAtg > 0 ? 'color:#fbbf24;font-weight:700;' : 'color:#94a3b8;') + '">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>',
+        '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>',
         '<td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (r.fp || 0) + ' <span style="font-size:0.73rem;color:#94a3b8;">(' + fpPerRuta + '/r)</span></td>',
         '<td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">' + (r.skattis ?? kat?.skattis ?? 0) + '</td>',
         '<td style="padding:6px 4px;text-align:right;white-space:nowrap;">',
@@ -337,8 +337,8 @@ function ritaMinStad() {
       '</div>',
       '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
         '<div style="color:#94a3b8;font-size:0.74rem;">🌀 Kvantum (QI)</div>',
-        '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>',
-        '</div>',
+        '<div><b style="color:#f87171;">🔴 ' + Math.round(totKvRod).toLocaleString("sv-SE") + '%</b> | <b style="color:#38bdf8;">🔵 ' + Math.round(totKvBla).toLocaleString("sv-SE") + '%</b> • <b style="color:#fbbf24;">⚡ +' + totQiAtgarder.toLocaleString("sv-SE") + '/h</b></div>',
+      '</div>',
       '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
         '<div style="color:#94a3b8;font-size:0.74rem;">🗺️ Imperieexpedition (IE)</div>',
         '<div><b style="color:#f87171;">🔴 ' + Math.round(totIeRod).toLocaleString("sv-SE") + '%</b> &nbsp;|&nbsp; <b style="color:#38bdf8;">🔵 ' + Math.round(totIeBla).toLocaleString("sv-SE") + '%</b></div>',
@@ -362,9 +362,9 @@ function ritaMinStad() {
             th("er_isf_tot", "ISF E/R"),
             th("isf_rod", "🔴 ISF Röd", "left"),
             th("isf_bla", "🔵 ISF Blå", "left"),
-            th("kv_rod", "🔴 QI Röd", "left"),
-            th("kv_bla", "🔵 QI Blå", "left"),
-            th("qi_atgarder", "⚡ QI-åtg/h", "left"),
+            '<th style="padding:6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;width:1%;' + (stadSortering === "kv_rod" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'kv_rod\')">🔴 QI Röd' + (stadSortering === "kv_rod" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
+            '<th style="padding:6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;width:1%;' + (stadSortering === "kv_bla" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'kv_bla\')">🔵 QI Blå' + (stadSortering === "kv_bla" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
+            '<th style="padding:6px 6px 6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;' + (stadSortering === "qi_atgarder" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'qi_atgarder\')">⚡ QI-åtg/h' + (stadSortering === "qi_atgarder" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
             th("fp_per_ruta", "FP (FP/r)"),
             th("skattis", "Skattis"),
             '<th style="padding:6px 4px;text-align:right;">Åtgärd</th>',
