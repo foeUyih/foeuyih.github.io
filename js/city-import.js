@@ -37,6 +37,8 @@ function fyllBytSimDropdown(sokText = "") {
     const yta = Number(b.effektiv_yta || 0).toFixed(0);
     return `<option value="${b.id}">${escapeHtml(b.namn)} (${yta} rutor • ${eff} Eff/r)</option>`;
   }).join("") || `<option value="">Inga träffar</option>`;
+
+  korBytSimulator();
 }
 
 function korBytSimulator() {
