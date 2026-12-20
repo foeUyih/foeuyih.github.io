@@ -119,6 +119,7 @@ function hamtaStadSortVarde(rad, kat, kol) {
   if (kol === "isf_bla") return m.isfBlaSum;
   if (kol === "kv_rod") return m.kvRodSum;
   if (kol === "kv_bla") return m.kvBlaSum;
+  if (kol === "qi_atgarder") return Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0);
   return Number(effKat[kol]) || 0;
 }
 
