@@ -323,12 +323,12 @@ window.addEventListener("DOMContentLoaded", () => {
 
 // SLUT PÅ APP.JS
 
-// --- KAKFRI BESÖKSRÄKNARE (1 LOGGNING PER SESSION) ---
+// --- KAKFRI BESÖKSRÄKNARE (1 LOGGNING PER KALENDERDAG) ---
 async function loggaAnonymsBesok() {
   try {
-    if (sessionStorage.getItem("foe_besok_loggat")) return;
-    sessionStorage.setItem("foe_besok_loggat", "1");
     const idag = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem("foe_besok_dag") === idag) return;
+    localStorage.setItem("foe_besok_dag", idag);
     await fetch(`${SUPABASE_URL}/rest/v1/besoks_logg`, {
       method: "POST",
       headers: {
@@ -338,6 +338,5 @@ async function loggaAnonymsBesok() {
       },
       body: JSON.stringify({ datum: idag, varld_id: typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5" })
     });
-  } catch { /* Tyst fallback om tabellen ännu inte skapats i Supabase */ }
+  } catch { /* Tyst fallback */ }
 }
-window.addEventListener("DOMContentLoaded", loggaAnonymsBesok);
