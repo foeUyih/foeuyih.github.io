@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="sv">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin – FoE Stridsstatistik</title>
+  <title>Admin – FoE Statistik &amp; Stad SE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
   <link rel="stylesheet" href="css/style.css?v=8">
 </head>
@@ -14,7 +14,7 @@
       <div style="display:flex; align-items:center; gap:14px;">
         <img src="assets/uyih.jpg" alt="Profilbild" class="avatar" onerror="this.style.display='none'">
         <div>
-          <h1>🛡️ FoE Adminpanel</h1>
+          <h1>🛡️ FoE Statistik &amp; Stad SE – Admin</h1>
           <p id="adminStatus" style="margin:0; color:#94a3b8;">Kontrollerar inloggning...</p>
         </div>
       </div>
@@ -50,7 +50,7 @@
         <button class="tab-btn active" onclick="bytAdminFlik('sasonger', this)">🏆 Säsonger</button>
         <button class="tab-btn" onclick="bytAdminFlik('byggnader', this)">🏰 Byggnader</button>
         <button class="tab-btn" onclick="bytAdminFlik('chatt', this)">💬 Chattmoderering</button>
-        <button class="tab-btn" onclick="bytAdminFlik('import', this)">📥 CSV-import</button>
+        <button class="tab-btn" onclick="bytAdminFlik('import', this)">📥 CSV-import &amp; Historik</button>
       </div>
 
       <!-- FLIK 1: SÄSONGER -->
@@ -211,11 +211,24 @@
           <span id="importStatus" style="font-size:0.84rem; color:#94a3b8;"></span>
           <button type="button" onclick="importeraCsvData()">🚀 Importera CSV-rader</button>
         </div>
+
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-subtle); display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px;">
+          <div>
+            <h3 class="info-rubrik" style="margin-top:0; font-size:0.95rem;">📜 Senaste importer (import_logg)</h3>
+            <div id="importLoggAdmin" style="font-size:0.82rem; color:#cbd5e1; max-height:220px; overflow-y:auto;">Laddar importhistorik...</div>
+          </div>
+          <div>
+            <h3 class="info-rubrik" style="margin-top:0; font-size:0.95rem;">👁️ Besöksstatistik (besoks_logg)</h3>
+            <div id="besoksStatAdmin" style="font-size:0.86rem; color:#cbd5e1; background:rgba(15,23,42,0.5); padding:10px; border-radius:6px;">Laddar besöksstatistik...</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <script src="js/config.js?v=13"></script>
-  <script src="js/admin.js?v=13"></script>
+  <script src="js/core/config.js?v=205"></script>
+  <script src="js/admin/admin-core.js?v=205"></script>
+  <script src="js/admin/admin-katalog.js?v=205"></script>
 </body>
 </html>
+

@@ -1,0 +1,240 @@
+const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+
+let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], senasteImport: null };
+
+function hamtaValdVarld() {
+  return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
+}
+
+function bytVarld() {
+  const varldId = hamtaValdVarld();
+  localStorage.setItem("foe_vald_varld", varldId);
+  if (typeof laddaMeddelanden === "function") laddaMeddelanden();
+  laddaData(false);
+}
+
+function formateraAdminImportTid(isoStr) {
+  if (!isoStr) return "";
+  const d = new Date(isoStr);
+  if (Number.isNaN(d.getTime())) return "";
+
+  const nu = new Date();
+  const idagStr = nu.toLocaleDateString("sv-SE");
+  const igarStr = new Date(nu.getTime() - 86400000).toLocaleDateString("sv-SE");
+  const datumStr = d.toLocaleDateString("sv-SE");
+  const tidStr = d.toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" });
+
+  if (datumStr === idagStr) return `i dag ${tidStr}`;
+  if (datumStr === igarStr) return `i går ${tidStr}`;
+  return `${datumStr} ${tidStr}`;
+}
+
+async function hamtaSenasteImport(varldId) {
+  const filter = varldId === "kamp" ? "id=in.(se1,se2,se3,se4,se5)" : `id=eq.${varldId}`;
+  const url = `${SUPABASE_URL}/rest/v1/varldar?${filter}&select=id,senaste_import`;
+  const res = await fetch(url, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+  });
+  if (!res.ok) return null;
+  const rader = await res.json();
+  const tider = (rader || []).map(r => r.senaste_import).filter(Boolean).sort();
+  return tider.at(-1) || null;
+}
+
+async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
+  let alla = [];
+  let start = 0;
+  const steg = 1000;
+  const standardOrdning = tabell === "stridslogg"
+    ? "datum.asc,varld_id.asc,spelare_id.asc"
+    : (ordning || "varld_id.asc,id.asc");
+
+  while (true) {
+    const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
+    const url = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=*&order=${standardOrdning}`;
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+        Range: `${start}-${start + steg - 1}`
+      }
+    });
+    if (!res.ok) throw new Error(`Kunde inte hämta ${tabell} (HTTP ${res.status})`);
+    const del = await res.json();
+    alla = alla.concat(del);
+    if (del.length < steg) break;
+    start += steg;
+  }
+  return alla;
+}
+
+async function laddaData(tvingaUppdatering = false) {
+  if (tvingaUppdatering) {
+    ["se1", "se2", "se3", "se4", "se5", "kamp"].forEach(v => {
+      localStorage.removeItem(`foe_sb_cache_${v}`);
+      localStorage.removeItem(`foe_sb_time_${v}`);
+    });
+  }
+
+  const statusEl = document.getElementById("status");
+  const varldId = hamtaValdVarld();
+  const arKamp = varldId === "kamp";
+  const etikett = arKamp ? "SE1–SE5" : varldId.toUpperCase();
+  const cacheKey = `foe_sb_cache_${varldId}`;
+  const timeKey = `foe_sb_time_${varldId}`;
+
+  const sparadCache = localStorage.getItem(cacheKey);
+  const sparadTid = Number(localStorage.getItem(timeKey) || 0);
+  const arFarskCache = sparadCache && (Date.now() - sparadTid < CACHE_TTL_MS);
+
+  if (sparadCache) {
+    try {
+      appliceraSupabaseData(JSON.parse(sparadCache), arKamp);
+      if (typeof startaApp === "function") startaApp();
+
+      if (arFarskCache && !tvingaUppdatering) {
+        const importTid = formateraAdminImportTid(db.senasteImport);
+        const tidText = importTid
+          ? `Uppdaterad ${importTid}`
+          : `Hämtad ${new Date(sparadTid).toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}`;
+        const antSp = Object.keys(db.spelare).length.toLocaleString("sv-SE");
+        const antImp = Object.keys(db.imperier).length.toLocaleString("sv-SE");
+        statusEl.style.color = "#10b981";
+        statusEl.textContent = `✅ [${etikett}] ${tidText} • ${antSp} spelare, ${antImp} lag`;
+        return;
+      }
+      statusEl.style.color = "#2dd4bf";
+      statusEl.textContent = `⚡ [${etikett}] Visar sparad data • Hämtar färskt...`;
+    } catch {
+      localStorage.removeItem(cacheKey);
+      localStorage.removeItem(timeKey);
+    }
+  } else {
+    statusEl.style.color = "#f59e0b";
+    statusEl.textContent = `⏳ [${etikett}] Laddar stridsstatistik från Supabase...`;
+  }
+
+  try {
+    const [imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport] = await Promise.all([
+      hamtaAllaRaderSupabase("imperier", varldId),
+      hamtaAllaRaderSupabase("spelare", varldId),
+      hamtaAllaRaderSupabase("spelar_varldar", varldId, "varld_id.asc,spelare_id.asc"),
+      hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
+      hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
+      hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc"),
+      hamtaSenasteImport(varldId)
+    ]);
+
+    const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport };
+    try {
+      localStorage.setItem(cacheKey, JSON.stringify(raw));
+      localStorage.setItem(timeKey, String(Date.now()));
+    } catch {
+      Object.keys(localStorage)
+        .filter(k => k.startsWith("foe_sb_cache_") || k.startsWith("foe_sb_time_"))
+        .forEach(k => localStorage.removeItem(k));
+    }
+    appliceraSupabaseData(raw, arKamp);
+
+    const importTid = formateraAdminImportTid(db.senasteImport);
+    const tidText = importTid
+      ? `Uppdaterad ${importTid}`
+      : `Hämtad ${new Date().toLocaleTimeString("sv-SE", { hour: "2-digit", minute: "2-digit" })}`;
+    const antSp = Object.keys(db.spelare).length.toLocaleString("sv-SE");
+    const antImp = Object.keys(db.imperier).length.toLocaleString("sv-SE");
+    statusEl.style.color = "#10b981";
+    statusEl.textContent = `✅ [${etikett}] ${tidText} • ${antSp} spelare, ${antImp} lag`;
+
+    if (typeof startaApp === "function") startaApp();
+  } catch (fel) {
+    if (db.logg.length > 0) {
+      statusEl.style.color = "#f59e0b";
+      statusEl.textContent = `⚠️ [${etikett}] Offline-läge (sparad data: ${db.logg.length} rader)`;
+    } else {
+      statusEl.style.color = "#ef4444";
+      statusEl.textContent = `❌ Fel [${etikett}]: ${fel.message}`;
+    }
+  }
+}
+
+function appliceraSupabaseData(raw, arKamp) {
+  db = {
+    imperier: {},
+    spelare: {},
+    sasonger: [],
+    logg: [],
+    kvantum: [],
+    senasteImport: raw.senasteImport || null
+  };
+
+  (raw.imperier || []).forEach(i => {
+    const id = arKamp ? `${i.varld_id}_${i.id}` : i.id;
+    const basNamn = typeof renaNamn === "function" ? renaNamn(i.namn) : i.namn;
+    const namn = arKamp ? `${basNamn} [${i.varld_id.toUpperCase()}]` : basNamn;
+    db.imperier[id] = { id, varldId: i.varld_id, namn };
+  });
+
+  (raw.spelare || []).forEach(s => {
+    const id = arKamp ? `${s.varld_id}_${s.id}` : s.id;
+    const impId = s.imp_id ? (arKamp ? `${s.varld_id}_${s.imp_id}` : s.imp_id) : "";
+    const namn = typeof renaNamn === "function" ? renaNamn(s.namn) : s.namn;
+    db.spelare[id] = {
+      id,
+      varldId: s.varld_id,
+      namn,
+      impId,
+      tidsalder: s.tidsalder || "-",
+      poang: Number(s.poang) || 0,
+      status: s.status || "Aktiv"
+    };
+  });
+
+  (raw.spelarVarldar || []).forEach(sv => {
+    const prefix = `${sv.varld_id}_`;
+    const basId = sv.spelare_id.startsWith(prefix) ? sv.spelare_id.slice(prefix.length) : sv.spelare_id;
+    const id = arKamp ? `${sv.varld_id}_${basId}` : basId;
+    const impId = sv.imp_id ? (arKamp ? `${sv.varld_id}_${sv.imp_id}` : sv.imp_id) : "";
+    const bef = db.spelare[id] || { id, varldId: sv.varld_id, namn: basId };
+    db.spelare[id] = {
+      ...bef,
+      impId,
+      tidsalder: sv.tidsalder || bef.tidsalder || "-",
+      poang: Number(sv.poang ?? bef.poang) || 0,
+      status: sv.status || bef.status || "Aktiv"
+    };
+  });
+
+  const sasMap = new Map();
+  (raw.sasonger || []).forEach(s => {
+    if (!sasMap.has(s.id)) {
+      sasMap.set(s.id, { id: s.id, namn: s.namn || s.id, startDatum: s.start_datum });
+    }
+  });
+  db.sasonger = [...sasMap.values()].sort((a, b) => String(a.startDatum || "").localeCompare(String(b.startDatum || "")));
+
+  db.logg = (raw.logg || []).map(l => ({
+    varldId: l.varld_id,
+    sasongId: l.sasong_id,
+    datum: l.datum,
+    spelareId: arKamp ? `${l.varld_id}_${l.spelare_id}` : l.spelare_id,
+    impId: arKamp ? `${l.varld_id}_${l.imp_id}` : l.imp_id,
+    points: Number(l.points) || 0,
+    strider: Number(l.strider) || 0
+  }));
+
+  db.kvantum = (raw.kvantum || []).map(k => ({
+    varldId: k.varld_id,
+    datum: k.datum,
+    impId: arKamp ? `${k.varld_id}_${k.imp_id}` : k.imp_id,
+    impNamn: k.imp_namn,
+    ranking: Number(k.ranking) || 0,
+    qiPoints: Number(k.qi_points) || 0,
+    pointsChange: Number(k.points_change) || 0,
+    qiStrider: Math.round((Number(k.qi_points) || 0) / 10),
+    deltaStrider: Math.round((Number(k.points_change) || 0) / 10),
+    championships: Number(k.championships) || 0,
+    rewardTier: k.reward_tier || "-"
+  }));
+}
+
+

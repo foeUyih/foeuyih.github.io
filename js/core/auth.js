@@ -1,0 +1,249 @@
+const AUTH_TOKEN_KEY = "foe_auth_token";
+const AUTH_USER_KEY = "foe_auth_user";
+const AUTH_REFRESH_KEY = "foe_auth_refresh";
+
+let aktivAnvandare = null;
+let aktivProfil = null;
+
+function hamtaAuthRedirectUrl() {
+  return `${location.origin}${location.pathname}`;
+}
+
+function sparaSession(token, user, refreshToken) {
+  if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+  else localStorage.removeItem(AUTH_TOKEN_KEY);
+
+  if (refreshToken !== undefined) {
+    if (refreshToken) localStorage.setItem(AUTH_REFRESH_KEY, refreshToken);
+    else localStorage.removeItem(AUTH_REFRESH_KEY);
+  }
+
+  if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
+  else localStorage.removeItem(AUTH_USER_KEY);
+
+  aktivAnvandare = user || null;
+}
+
+async function skickaMagicLink(epost) {
+  const ren = String(epost || "").trim().toLowerCase();
+  if (!ren || !ren.includes("@")) throw new Error("Ange en giltig e-postadress.");
+
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: ren,
+      create_user: true,
+      options: { emailRedirectTo: hamtaAuthRedirectUrl() }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.msg || err.error_description || `HTTP ${res.status}`);
+  }
+}
+
+async function lasSessionFranUrl() {
+  const hash = location.hash.startsWith("#") ? location.hash.slice(1) : "";
+  if (!hash.includes("access_token=")) return false;
+
+  const params = new URLSearchParams(hash);
+  const token = params.get("access_token");
+  const refresh = params.get("refresh_token");
+  if (!token) return false;
+
+  localStorage.setItem(AUTH_TOKEN_KEY, token);
+  if (refresh) localStorage.setItem(AUTH_REFRESH_KEY, refresh);
+  history.replaceState(null, "", `${location.pathname}${location.search}`);
+  return true;
+}
+
+async function fornyaSession() {
+  const refresh = localStorage.getItem(AUTH_REFRESH_KEY);
+  if (!refresh) return null;
+
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({ refresh_token: refresh })
+  });
+  if (!res.ok) return null;
+
+  const data = await res.json();
+  if (!data.access_token) return null;
+
+  sparaSession(data.access_token, data.user || aktivAnvandare, data.refresh_token || refresh);
+  return data.access_token;
+}
+
+async function hamtaInloggadAnvandare() {
+  let token = localStorage.getItem(AUTH_TOKEN_KEY);
+  if (!token) return null;
+
+  let res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+    headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+  });
+  if (!res.ok) {
+    token = await fornyaSession();
+    if (!token) {
+      sparaSession(null, null, null);
+      aktivProfil = null;
+      return null;
+    }
+    res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) {
+      sparaSession(null, null, null);
+      aktivProfil = null;
+      return null;
+    }
+  }
+  const user = await res.json();
+  sparaSession(token, user);
+  return user;
+}
+
+async function synkaAnvandarProfil() {
+  if (!aktivAnvandare) {
+    aktivProfil = null;
+    return null;
+  }
+  const rader = await supabaseGet(`user_profiler?user_id=eq.${aktivAnvandare.id}&select=*`);
+  if (rader && rader.length > 0) {
+    aktivProfil = rader[0];
+  } else {
+    const standardNamn = (aktivAnvandare.email || "Spelare").split("@")[0].slice(0, 30);
+    const skapad = await supabaseUpsert("user_profiler", "user_id", [{
+      user_id: aktivAnvandare.id,
+      visningsnamn: standardNamn,
+      vald_varld: typeof hamtaValdVarld === "function" && hamtaValdVarld() !== "kamp" ? hamtaValdVarld() : "se5"
+    }]);
+    aktivProfil = Array.isArray(skapad) ? skapad[0] : skapad;
+  }
+
+  if (aktivProfil?.vald_varld && localStorage.getItem("foe_vald_varld") !== "kamp") {
+    localStorage.setItem("foe_vald_varld", aktivProfil.vald_varld);
+  }
+  return aktivProfil;
+}
+
+function loggaUtAnvandare() {
+  sparaSession(null, null, null);
+  aktivProfil = null;
+  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+}
+
+async function initAuth() {
+  await lasSessionFranUrl();
+  const user = await hamtaInloggadAnvandare();
+  if (user) {
+    try { await synkaAnvandarProfil(); } catch {}
+  }
+  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+}
+
+function vaxlaAuthPanel() {
+  const el = document.getElementById("panelAuth");
+  if (!el) return;
+  const skaVisas = el.style.display === "none";
+  ["panelHjalp", "panelOm"].forEach(id => {
+    const p = document.getElementById(id);
+    if (p) p.style.display = "none";
+  });
+  el.style.display = skaVisas ? "block" : "none";
+  if (skaVisas) ritaAuthStatus();
+}
+
+function ritaAuthStatus() {
+  const btn = document.getElementById("authHeaderBtn");
+  const ut = document.getElementById("authUtloggad");
+  const inl = document.getElementById("authInloggad");
+  if (!btn || !ut || !inl) return;
+
+  if (!aktivAnvandare) {
+    btn.textContent = "👤 Logga in";
+    ut.style.display = "flex";
+    inl.style.display = "none";
+    return;
+  }
+
+  const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Konto";
+  btn.textContent = `👤 ${namn}`;
+  ut.style.display = "none";
+  inl.style.display = "block";
+  document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
+  document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
+  document.getElementById("profilEraInput").value = aktivProfil?.vald_era || "";
+  if (typeof laddaMinStad === "function") laddaMinStad();
+}
+
+async function hanteraSkickaMagicLink() {
+  const msg = document.getElementById("authStatusMsg");
+  const epost = document.getElementById("authEpostInput")?.value || "";
+  msg.textContent = "Skickar länk...";
+  try {
+    await skickaMagicLink(epost);
+    msg.textContent = "Kolla inkorgen (och skräppost) och klicka på länken.";
+  } catch (fel) {
+    msg.textContent = `Fel: ${fel.message}`;
+  }
+}
+
+async function sparaAnvandarProfil() {
+  if (!aktivAnvandare) return;
+  const msg = document.getElementById("authStatusMsg");
+  msg.textContent = "Sparar...";
+  try {
+    const rad = {
+      user_id: aktivAnvandare.id,
+      visningsnamn: document.getElementById("profilNamnInput").value.trim().slice(0, 30) || "Spelare",
+      vald_varld: document.getElementById("profilVarldVal").value || "se5",
+      vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben"
+    };
+    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
+    aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
+    localStorage.setItem("foe_vald_varld", rad.vald_varld);
+    ritaAuthStatus();
+    msg.textContent = "Profil sparad.";
+  } catch (fel) {
+    msg.textContent = `Fel: ${fel.message}`;
+  }
+}
+async function loggaInMedLosenord(epost, losenord) {
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    method: "POST",
+    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      email: String(epost || "").trim().toLowerCase(),
+      password: String(losenord || "")
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.access_token) {
+    throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
+  }
+  sparaSession(data.access_token, data.user, data.refresh_token);
+  await synkaAnvandarProfil();
+  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+}
+
+async function hanteraLosenordsInloggning() {
+  const msg = document.getElementById("authStatusMsg");
+  const epost = document.getElementById("authEpostInput")?.value || "";
+  const losen = document.getElementById("authLosenInput")?.value || "";
+  if (!epost || !losen) {
+    msg.textContent = "Fyll i både e-post och lösenord.";
+    return;
+  }
+  msg.textContent = "Loggar in...";
+  try {
+    await loggaInMedLosenord(epost, losen);
+    msg.textContent = "Inloggad.";
+  } catch (fel) {
+    msg.textContent = `Fel: ${fel.message}`;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", initAuth);
+
