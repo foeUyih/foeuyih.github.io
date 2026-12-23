@@ -12,10 +12,14 @@
 let stadJsonSaknade = [];
 let aktivJsonSaknadIdx = null;
 
+function extraheraMbPersonligData(ent) {
+  if (!ent || ent.type !== "greatbuilding") return { egen_niva: null, egen_bonus: null };
+  const niva = Number(ent.level) || null;
+  const bonus = {};
+
   for (const b of (ent.bonuses || [])) {
     if (b.isBonusMultiplier) continue;
-    const val = Number(b.value) || 0;
-    const target = b.targetedFeature || "all";
+    const val = Number(b.value) || 0;    const target = b.targetedFeature || "all";
     if (target !== "all") continue;
 
     if (b.type === "military_boost") {
@@ -352,3 +356,6 @@ async function hanteraFoeHelperJson(inputEl) {
 }
 
 async function sparaStadEgenByggnad() {
+
+
+

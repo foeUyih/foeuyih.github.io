@@ -10,6 +10,7 @@
  *                     korBytSimulator(), genomforBytSimulator()
  * ============================================================================
  */
+let aktivtBytForslag = null;
 
 function vaxlaBytSimulator() {
   const box = document.getElementById("stadBytSimBox");
@@ -236,3 +237,10 @@ async function genomforBytSimulator() {
     if (simBox) simBox.style.display = "none";
     await laddaMinStad();
     visaStadKvitto(`✅ Bytet genomfört: +${nyAntal}× ${nyNamn} inlagd!`);
+  } catch (fel) {
+    alert("Kunde inte genomföra bytet: " + fel.message);
+  }
+}
+
+
+

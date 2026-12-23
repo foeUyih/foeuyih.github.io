@@ -20,10 +20,7 @@ function stangOvrigaStadPaneler(behallId) {
     }
   });
 }
-let aktivtBytForslag = null;
 
-  }
-}
 
 
 function vaxlaStadVerktyg() {
@@ -329,6 +326,11 @@ function extraheraMbPersonligData(ent) {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
+
+
+
+
 
 
 
