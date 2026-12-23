@@ -204,28 +204,32 @@ async function loggaImportHistorik(varldId, typ, antalRader, token) {
 async function laddaImportLogg() {
   const box = document.getElementById("importLoggAdmin");
   if (!box) return;
+  const session = hamtaSparadSession();
   try {
-    const data = await supabaseFetch("/rest/v1/import_logg?select=*&order=skapad_tid.desc&limit=15");
+    const data = await supabaseFetch("/rest/v1/import_logg?select=*&order=id.desc&limit=15", {}, session?.access_token);
     box.innerHTML = (data || []).map(r => {
-      const tid = (r.skapad_tid || "").replace("T", " ").slice(0, 16);
-      return `<div class="imp-rad"><span><b>[${(r.varld_id || "-").toUpperCase()}]</b> ${r.typ || "ISF"} (${r.antal_rader || 0} rader)</span><span style="color:#94a3b8;">${tid}</span></div>`;
+      const rawTid = r.skapad_tid || r.created_at || r.tidpunkt || "";
+      const tid = String(rawTid).replace("T", " ").slice(0, 16);
+      const filInfo = r.filnamn ? ` • ${r.filnamn}` : "";
+      return `<div class="imp-rad"><span><b>[${(r.varld_id || "-").toUpperCase()}]</b> ${r.typ || "ISF"}${filInfo} (${r.antal_rader || 0} rader)</span><span style="color:#94a3b8;">${tid}</span></div>`;
     }).join("") || "Ingen importhistorik ännu.";
-  } catch {
-    box.innerHTML = "<span style='color:#94a3b8;'>Tabellen import_logg är redo att aktiveras i Supabase.</span>";
+  } catch (err) {
+    box.innerHTML = `<span style='color:#94a3b8;'>Ingen importhistorik tillgänglig (${err.message}).</span>`;
   }
 }
 
 async function laddaBesoksStatistik() {
   const box = document.getElementById("besoksStatAdmin");
   if (!box) return;
+  const session = hamtaSparadSession();
   try {
     const idag = new Date().toISOString().slice(0, 10);
-    const data = await supabaseFetch("/rest/v1/besoks_logg?select=datum&order=datum.desc&limit=5000");
+    const data = await supabaseFetch("/rest/v1/besoks_logg?select=datum&order=datum.desc&limit=5000", {}, session?.access_token);
     const rader = Array.isArray(data) ? data : [];
     const antalIdag = rader.filter(r => r.datum === idag).length;
     box.innerHTML = `<span>👁️ Besök idag: <b>${antalIdag}</b></span> &nbsp;|&nbsp; <span>Totalt loggade besök: <b>${rader.length}</b></span>`;
-  } catch {
-    box.innerHTML = "<span style='color:#94a3b8;'>Tabellen besoks_logg är redo att aktiveras i Supabase.</span>";
+  } catch (err) {
+    box.innerHTML = `<span style='color:#94a3b8;'>Besöksstatistik ej tillgänglig (${err.message}).</span>`;
   }
 }
 
