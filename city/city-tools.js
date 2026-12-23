@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * MODUL: js/city/city-tools.js
  * ANSVAR: Panelväxling i Min stad, Snabbbyggare för mobil/surfplatta,
@@ -11,7 +11,6 @@
  *                     sparaStadEgenByggnad()
  * ============================================================================
  */
-
 function stangOvrigaStadPaneler(behallId) {
   ["stadSnabbByggBox", "stadNyByggnadBox", "stadHjalpBox", "stadJsonImportBox", "stadBytSimBox"].forEach(id => {
     if (id !== behallId) {
@@ -20,8 +19,6 @@ function stangOvrigaStadPaneler(behallId) {
     }
   });
 }
-
-
 
 function vaxlaStadVerktyg() {
   const box = document.getElementById("stadVerktygPanel");
@@ -140,7 +137,6 @@ async function sparaSnabbByggare() {
     alert("Fel vid massparande: " + fel.message);
   }
 }
-
 async function laddaStadStartMall(typ = "allround") {
   if (!aktivAnvandare) return;
 
@@ -148,22 +144,6 @@ async function laddaStadStartMall(typ = "allround") {
   const allaMb = godkanda.filter(b => arMaktigByggnad(b.era));
   const allaEvent = godkanda.filter(b => !arMaktigByggnad(b.era));
   if (allaEvent.length === 0) return;
-
-  const skalanMb = (mb, faktor) => {
-    if (faktor >= 1) return { egen_niva: null, egen_bonus: null };
-    const b = {};
-    const falt = [
-      "rod_att_stad", "rod_att_isf", "rod_att_ie",
-      "rod_forsv_stad", "rod_forsv_isf", "rod_forsv_ie",
-      "bla_att_stad", "bla_att_isf", "bla_att_ie",
-      "bla_forsv_stad", "bla_forsv_isf", "bla_forsv_ie",
-      "fp", "skattis"
-    ];
-    falt.forEach(k => {
-      if (Number(mb[k]) > 0) b[k] = Math.round(Number(mb[k]) * faktor);
-    });
-    return { egen_niva: null, egen_bonus: Object.keys(b).length ? b : null };
-  };
 
   const mbPoang = mb =>
     (Number(mb.eff_per_ruta) || 0) * 10 + (Number(mb.skattis) || 0) + (Number(mb.fp) || 0) * 5;
@@ -183,7 +163,6 @@ async function laddaStadStartMall(typ = "allround") {
     return resultat;
   };
 
-
   const totalStyrka = b =>
     (Number(b.eff_per_ruta) || 0) +
     ((Number(b.kvantum_bidrag) || 0) / Math.max(1, Number(b.effektiv_yta) || 1)) * 1.5 +
@@ -192,17 +171,14 @@ async function laddaStadStartMall(typ = "allround") {
   let valdaMb = [];
   let valdaEvent = [];
   let rubrik = "";
-  let mbFaktor = 1.0;
 
   if (typ === "endgame") {
     rubrik = "⚔️ Slagfält & Strid";
-    mbFaktor = 1.0;
     valdaMb = plockaMb(["zeus", "cdm", "aachen", "terracotta", "hydra", "pegasus", "stjärnkrig", "observatorium", "arken", "orangeri", "galax", "katalysator"]);
     const isfTopp = allaEvent.slice().sort((a, b) => (Number(b.er_isf_tot) || 0) - (Number(a.er_isf_tot) || 0));
     valdaEvent = isfTopp.slice(0, 20).map((b, i) => ({ b, antal: i < 5 ? 6 : i < 12 ? 3 : 2 }));
   } else if (typ === "utveckling") {
     rubrik = "🌱 Utvecklingsstad";
-    mbFaktor = 0.5;
     valdaMb = plockaMb(["zeus", "cdm", "aachen", "arken", "observatorium", "frontenac", "tempel", "alcatraz"]);
     const utanRenQi = allaEvent
       .filter(b => (Number(b.kvantum_bidrag) || 0) === 0 && (Number(b.qi_atgarder) || 0) === 0)
@@ -210,17 +186,15 @@ async function laddaStadStartMall(typ = "allround") {
     valdaEvent = utanRenQi.slice(0, 18).map((b, i) => ({ b, antal: i < 8 ? 3 : 2 }));
   } else {
     rubrik = "⚖️ Balanserad Allround-stad";
-    mbFaktor = 0.75;
     valdaMb = plockaMb(["zeus", "cdm", "aachen", "terracotta", "observatorium", "arken", "orangeri", "galax", "frontenac", "hydra"]);
     const allround = allaEvent.slice().sort((a, b) => totalStyrka(b) - totalStyrka(a));
     valdaEvent = allround.slice(0, 20).map((b, i) => ({ b, antal: i < 6 ? 4 : 2 }));
   }
 
   const raderMap = new Map();
-    valdaMb.forEach(mb => {
+  valdaMb.forEach(mb => {
     raderMap.set(mb.id, { user_id: aktivAnvandare.id, byggnad_id: mb.id, antal: 1, egen_niva: null, egen_bonus: null });
   });
-
   valdaEvent.forEach(({ b, antal }) => {
     raderMap.set(b.id, { user_id: aktivAnvandare.id, byggnad_id: b.id, antal, egen_niva: null, egen_bonus: null });
   });
@@ -252,6 +226,7 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   set("sbVag", b?.vag ?? 1);
   set("sbFp", b?.fp ?? 0);
   set("sbSkattis", b?.skattis ?? 0);
+  set("sbQiAtgarder", b?.qi_atgarder ?? 0);
   set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? 0);   set("sbRAttIe", b?.rod_att_ie ?? 0);
   set("sbRForStad", b?.rod_forsv_stad ?? 0); set("sbRForIsf", b?.rod_forsv_isf ?? 0); set("sbRForIe", b?.rod_forsv_ie ?? 0);
   set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? 0);   set("sbBAttIe", b?.bla_att_ie ?? 0);
@@ -270,12 +245,7 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   document.getElementById("sbNamn")?.focus();
 }
 
-function extraheraMbPersonligData(ent) {
-  if (!ent || ent.type !== "greatbuilding") return { egen_niva: null, egen_bonus: null };
-  const niva = Number(ent.level) || null;
-  const bonus = {};
-
-
+async function sparaStadEgenByggnad() {
   if (!aktivAnvandare) return;
   const n = id => Number(document.getElementById(id)?.value) || 0;
   const namn = (document.getElementById("sbNamn")?.value || "").trim();
@@ -326,8 +296,4 @@ function extraheraMbPersonligData(ent) {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
-
-
-
-
 
