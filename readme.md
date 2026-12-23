@@ -1,4 +1,4 @@
-﻿# ⚔️ FoE Statistik & Stad SE (v3.0)
+﻿# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.0)
 
 Svensk statistik- och stadsoptimeringsportal för **Forge of Empires** (`SE1`–`SE5`).
 Byggd med statisk frontend (HTML/CSS/Vanilla JS) och **Supabase** (PostgreSQL + REST API + Row Level Security).
@@ -76,3 +76,4 @@ All administration sköts direkt i webbläsaren via **`admin.html`** (kräver `r
   - Utfällbar **QI-omgångsväljare** kopplad till Från/Till-datum samt mästerskapsvy (`championships`) i huvudmenyn.
 - [ ] **🎨 CSS-refaktorering:**
   - Flytta kvarvarande inline-stilar i `js/city/*.js` till återanvändbara CSS-klasser i `css/style.css`.
+
