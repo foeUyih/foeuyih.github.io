@@ -355,7 +355,3 @@ async function hanteraFoeHelperJson(inputEl) {
   }
 }
 
-async function sparaStadEgenByggnad() {
-
-
-
