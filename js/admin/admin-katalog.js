@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * MODUL: js/admin/admin-katalog.js
  * ANSVAR: Hantering, granskning (godkänn ⚠️), redigering och bulk-import av
@@ -10,17 +10,11 @@
  *                     raknaByggnadPreview()
  * ============================================================================
  */
-    }, session?.access_token);
-    e.target.reset();
-    laddaAdminSasonger();
-  } catch (err) {
-    alert("Kunde inte spara: " + err.message);
-  }
-}
+let adminByggnader = [];
+let redigerarByggnadId = null;
 
-// --- BYGGNADER ---
 function raknaByggnadPreview() {
-  const n = id => Number(document.getElementById(id).value) || 0;
+  const n = id => Number(document.getElementById(id)?.value) || 0;
   const yta = n("bygStorlek") + n("bygVag");
   if (yta <= 0) return;
 
@@ -36,15 +30,16 @@ function raknaByggnadPreview() {
 
   const totKv = n("kvRodAtt") + n("kvRodFor") + n("kvBlaAtt") + n("kvBlaFor");
 
-  document.getElementById("bygPreview").textContent =
-    `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
+  const prevEl = document.getElementById("bygPreview");
+  if (prevEl) {
+    prevEl.textContent = `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
+  }
 }
-let adminByggnader = [];
-let redigerarByggnadId = null;
 
 async function laddaAdminByggnader() {
   const box = document.getElementById("byggnadListaAdmin");
   const dl = document.getElementById("bygNamnLista");
+  if (!box) return;
   try {
     const data = await supabaseFetch("/rest/v1/byggnader?select=*&order=verifierad.asc,namn.asc");
     adminByggnader = Array.isArray(data) ? data : [];
@@ -129,7 +124,7 @@ async function taBortAdminByggnad(id) {
 async function sparaByggnad(e) {
   e.preventDefault();
   const session = hamtaSparadSession();
-  const n = id => Number(document.getElementById(id).value) || 0;
+  const n = id => Number(document.getElementById(id)?.value) || 0;
   const rad = {
     namn: document.getElementById("bygNamn").value.trim(),
     era: document.getElementById("bygEra").value,
@@ -166,14 +161,12 @@ async function sparaByggnad(e) {
   }
 }
 
-
 async function importeraByggnaderBulk() {
   const session = hamtaSparadSession();
   const statusEl = document.getElementById("bygImportStatus");
   const rawText = document.getElementById("bygCsvInput").value.trim();
   if (!rawText) return;
 
-  // Tolka tabb-separerad text inkl. radbrytningar inne i citattecken "..."
   const rader = [];
   let rad = [], cell = "", iCitat = false;
   for (let i = 0; i < rawText.length; i++) {
@@ -240,9 +233,3 @@ async function importeraByggnaderBulk() {
     statusEl.textContent = `❌ Fel: ${err.message}`;
   }
 }
-
-// --- CHATTMODERERING ---
-async function laddaAdminChatt() {
-  const box = document.getElementById("chattListaAdmin");
-  try {
-    const data = await supabaseFetch("/rest/v1/chatt?select=*&order=skapad_tid.desc&limit=30");
