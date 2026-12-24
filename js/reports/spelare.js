@@ -8,10 +8,17 @@
  */
 function skapaSpelarRapport(info) {
   const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, antalTopp, stjarnLag, sortLage } = info;
-  const basSp = aggregeraSpelare(periodData, tillDatum); const sorterade = (sortLage === "sekundar" ? [...basSp].sort((a, b) => b.dagStrider - a.dagStrider).map((x, i) => ({ ...x, plac: i + 1 })) : basSp);
+  const basSp = aggregeraSpelare(periodData, tillDatum);
+  const sorterade = sortLage === "sekundar"
+    ? [...basSp].sort((a, b) => b.dagStrider - a.dagStrider).map((x, i) => ({ ...x, plac: i + 1 }))
+    : basSp;
+
   const filtrerade = valdaImpIds.length > 0 ? sorterade.filter(s => valdaImpIds.includes(s.impId)) : sorterade;
   const topp = filtrerade.slice(0, antalTopp);
-  const underRubrik = arEnskild ? `(Strider ${franDatum})` : `(${tillDatum} • Totalt ${franDatum} – ${tillDatum} (dagar i topp 200))`;
+  const sortLabel = sortLage === "sekundar" ? " • Sorterat på senaste dagen" : "";
+  const underRubrik = arEnskild
+    ? `(Strider ${franDatum})`
+    : `(${tillDatum} • Totalt ${franDatum} – ${tillDatum} (dagar i topp 200)${sortLabel})`;
 
   let text = skapaRapportHeader("📊", `SPELARSTATISTIK TOPP ${topp.length}`, rubrikPeriod, underRubrik);
   text += topp.map(sp => {
@@ -21,4 +28,3 @@ function skapaSpelarRapport(info) {
 
   return text + skapaRapportFotnot("Topp 200 spelare/dag");
 }
-
