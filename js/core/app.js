@@ -161,7 +161,11 @@ function rensaVal() {
 const HUVUD_GRUPPER = {
   grp_imperier: [
     { id: "imperier", label: "🏆 ISF Topplista" },
-    { id: "lageff", label: "⚖️ Lag-snitt" }
+    { id: "lageff", label: "⚖️ Lag-snitt" }, { id: "kvantum", label: "🌀 Kvantum (SE1–SE5)" }
+  ],
+  grp_kvantum: [
+    { id: "kvantum_alla", label: "🌍 Hela Sverige (SE1–SE5)" },
+    { id: "kvantum_vald", label: "🎯 Vald server" }
   ],
   grp_spelare: [
     { id: "spelare", label: "⚔️ Topplista" },
@@ -245,7 +249,7 @@ function bytFlik(flik, btn) {
       sortEl.style.display = "none";
     }
     const btn3 = document.getElementById("sortBtn3");
-    if (btn3) btn3.style.display = (flik === "imperier") ? "inline-block" : "none";
+    if (btn3) btn3.style.display = "none";
   }
 
   document.getElementById("utskriftPanel").style.display =
@@ -362,7 +366,7 @@ function uppdateraRapport() {
   };
 
   let resultat = "";
-  if (aktivFlik === "imperier" && typeof skapaImperieRapport === "function") resultat = skapaImperieRapport(info);
+  if (aktivFlik === "imperier" && typeof skapaImperieRapport === "function") resultat = skapaImperieRapport(info); else if (aktivFlik === "kvantum" && typeof skapaKvantumRapport === "function") resultat = skapaKvantumRapport(info);
   else if (aktivFlik === "lageff" && typeof skapaLagEffektivitetRapport === "function") resultat = skapaLagEffektivitetRapport(info);
   else if (aktivFlik === "spelare" && typeof skapaSpelarRapport === "function") resultat = skapaSpelarRapport(info);
   else if (aktivFlik === "effektivitet" && typeof skapaEffektivitetsRapport === "function") resultat = skapaEffektivitetsRapport(info);
@@ -400,4 +404,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
+
+
 
