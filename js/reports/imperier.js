@@ -13,8 +13,8 @@ function hamtaKvantumDag(tillDatum) {
 }
 
 function skapaImperieRapport(info) {
-  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag } = info;
-  const sorterade = aggregeraImperier(periodData, tillDatum);
+  const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
+  const basLista = aggregeraImperier(periodData, tillDatum); const sorterade = (sortLage === "sekundar" ? [...basLista].sort((a, b) => b.dagStrider - a.dagStrider).map((x, i) => ({ ...x, plac: i + 1 })) : basLista);
   const visade = valdaImpIds.length > 0 ? sorterade.filter(i => valdaImpIds.includes(i.impId)) : sorterade.slice(0, antalTopp);
   const underRubrik = arEnskild ? `(${franDatum} (spelare) • Enskild dag)` : `(${tillDatum} (spelare) • Totalt ${franDatum} – ${tillDatum})`;
 
@@ -37,3 +37,4 @@ function skapaImperieRapport(info) {
 
   return text + skapaRapportFotnot("Topp 200 spelare/dag");
 }
+
