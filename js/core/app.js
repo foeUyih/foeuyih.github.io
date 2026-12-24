@@ -366,15 +366,17 @@ function uppdateraRapport() {
   };
 
   let resultat = "";
-  if (aktivFlik === "imperier" && typeof skapaImperieRapport === "function") resultat = skapaImperieRapport(info); else if (aktivFlik === "kvantum" && typeof skapaKvantumRapport === "function") resultat = skapaKvantumRapport(info);
+  if ((aktivFlik === "kvantum_alla" || aktivFlik === "kvantum_vald") && typeof skapaKvantumRapport === "function") {
+    resultat = skapaKvantumRapport({ ...info, qiAllaServrar: aktivFlik === "kvantum_alla" });
+  } else if (aktivFlik === "imperier" && typeof skapaImperieRapport === "function") resultat = skapaImperieRapport(info);
   else if (aktivFlik === "lageff" && typeof skapaLagEffektivitetRapport === "function") resultat = skapaLagEffektivitetRapport(info);
   else if (aktivFlik === "spelare" && typeof skapaSpelarRapport === "function") resultat = skapaSpelarRapport(info);
   else if (aktivFlik === "effektivitet" && typeof skapaEffektivitetsRapport === "function") resultat = skapaEffektivitetsRapport(info);
   else if (aktivFlik === "hojdpunkter" && typeof skapaHojdpunkterRapport === "function") resultat = skapaHojdpunkterRapport(info);
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
-else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
-else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
+  else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
+  else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
+  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
 }
 window.addEventListener("DOMContentLoaded", () => {
   const varldEl = document.getElementById("varldVal");
@@ -404,6 +406,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
