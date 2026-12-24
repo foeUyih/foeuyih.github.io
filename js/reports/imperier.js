@@ -6,6 +6,8 @@
  * PUBLIKA FUNKTIONER: hamtaKvantumDag(), skapaImperieRapport(), skapaKvantumRapport()
  * ============================================================================
  */
+let _qiAllaCache = null;
+
 function hamtaKvantumDag(tillDatum) {
   const kv = hamtaKvantumRankning(tillDatum);
   return { datum: kv.datum, rader: kv.rader };
@@ -47,13 +49,28 @@ function skapaImperieRapport(info) {
 function skapaKvantumRapport(info) {
   const { tillDatum, rubrikPeriod, antalTopp, stjarnLag, qiAllaServrar = true } = info;
   const valdV = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
-  const basQi = Array.isArray(db.kvantum) ? db.kvantum : [];
-  if (basQi.length === 0) return `Ingen Kvantum-statistik (QI) inlagd för ${valdV.toUpperCase()} ännu.`;
 
-  const harVarldFalt = basQi.some(k => k.varldId || k.varld_id);
-  const allaQi = (!qiAllaServrar && valdV !== "kamp" && harVarldFalt)
-    ? basQi.filter(k => String(k.varldId ?? k.varld_id ?? "").toLowerCase() === valdV)
-    : basQi;
+  if (qiAllaServrar && valdV !== "kamp" && !_qiAllaCache) {
+    hamtaAllaRaderSupabase("kvantum_logg", "kamp", "datum.asc,varld_id.asc,imp_id.asc")
+      .then(rader => {
+        _qiAllaCache = (rader || []).map(k => ({
+          varldId: k.varld_id,
+          datum: k.datum,
+          impId: `${k.varld_id}_${k.imp_id}`,
+          impNamn: k.imp_namn,
+          qiPoints: Number(k.qi_points) || 0
+        }));
+        if (typeof uppdateraRapport === "function") uppdateraRapport();
+      })
+      .catch(() => { _qiAllaCache = db.kvantum || []; });
+    return "⏳ Hämtar Kvantum-statistik för hela Sverige (SE1–SE5)...";
+  }
+
+  const allaQi = (qiAllaServrar && valdV !== "kamp" && Array.isArray(_qiAllaCache) && _qiAllaCache.length > 0)
+    ? _qiAllaCache
+    : (db.kvantum || []);
+
+  if (allaQi.length === 0) return `Ingen Kvantum-statistik (QI) inlagd ännu.`;
 
   const giltiga = allaQi.filter(k => !tillDatum || (k.datum || "") <= tillDatum);
   const aktivLista = giltiga.length > 0 ? giltiga : allaQi;
@@ -61,38 +78,36 @@ function skapaKvantumRapport(info) {
   const tidigare = [...new Set(aktivLista.filter(k => k.datum < senaste).map(k => k.datum))].sort();
   const forraDatum = tidigare.at(-1) || null;
 
-  const hamtaId = r => String(r.impId ?? r.imp_id ?? "");
-  const hamtaPoang = r => Number(r.qiPoints ?? r.qi_points) || 0;
-
   const forraPlac = {};
   if (forraDatum) {
     aktivLista.filter(k => k.datum === forraDatum)
-      .sort((a, b) => hamtaPoang(b) - hamtaPoang(a))
-      .forEach((r, idx) => { forraPlac[hamtaId(r)] = idx + 1; });
+      .sort((a, b) => (Number(b.qiPoints) || 0) - (Number(a.qiPoints) || 0))
+      .forEach((r, idx) => { forraPlac[String(r.impId)] = idx + 1; });
   }
 
   const sorterade = aktivLista.filter(k => k.datum === senaste)
-    .sort((a, b) => hamtaPoang(b) - hamtaPoang(a))
+    .sort((a, b) => (Number(b.qiPoints) || 0) - (Number(a.qiPoints) || 0))
     .map((r, idx) => {
       const plac = idx + 1;
-      const id = hamtaId(r);
+      const id = String(r.impId);
       const gammal = forraPlac[id];
       const rankPil = !gammal ? "🆕" : plac < gammal ? `▲${gammal - plac}` : plac > gammal ? `▼${plac - gammal}` : "➖";
-      const vRaw = r.varldId ?? r.varld_id ?? (valdV !== "kamp" ? valdV : "");
+      const vRaw = r.varldId || (valdV !== "kamp" ? valdV : "");
       const vTagg = vRaw ? ` [${String(vRaw).toUpperCase()}]` : "";
-      const basNamn = db.imperier[id]?.namn || r.impNamn || r.imp_namn || id;
+      const basNamn = db.imperier[id]?.namn || r.impNamn || id;
+      const visasMedTagg = basNamn.includes("[SE") ? basNamn : `${basNamn}${vTagg}`;
       return {
         impId: id,
-        namn: `${basNamn}${vTagg}`,
+        namn: visasMedTagg,
         rawNamn: basNamn,
-        totStrider: hamtaPoang(r),
+        totStrider: Number(r.qiPoints) || 0,
         plac,
         rankPil
       };
     });
 
   const topp = sorterade.slice(0, antalTopp);
-  const rubrikOmrade = (qiAllaServrar && (valdV === "kamp" || harVarldFalt)) ? "HELA SVERIGE (SE1–SE5)" : valdV.toUpperCase();
+  const rubrikOmrade = (qiAllaServrar || valdV === "kamp") ? "HELA SVERIGE (SE1–SE5)" : valdV.toUpperCase();
   let text = skapaRapportHeader("🌀", `KVANTUM (QI) TOPP ${topp.length} – ${rubrikOmrade}`, rubrikPeriod, `(Mätning ${senaste}${forraDatum ? ` • Jämfört med ${forraDatum}` : ""})`);
 
   text += topp.map(r => {
