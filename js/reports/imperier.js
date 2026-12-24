@@ -1,7 +1,7 @@
 ﻿/**
  * ============================================================================
  * MODUL: js/reports/imperier.js
- * ANSVAR: Chattvänlig stridsstatistik per imperium (ISF) + Kvantum (SE1–SE5).
+ * ANSVAR: Chattvänlig stridsstatistik per imperium (ISF) + Kvantum (QI).
  * BEROENDEN: aggregeraImperier(), hamtaKvantumRankning(), formateraRivalBlock()
  * PUBLIKA FUNKTIONER: hamtaKvantumDag(), skapaImperieRapport(), skapaKvantumRapport()
  * ============================================================================
@@ -45,46 +45,55 @@ function skapaImperieRapport(info) {
 }
 
 function skapaKvantumRapport(info) {
-  const { tillDatum, rubrikPeriod, antalTopp, stjarnLag } = info;
-  const allaQi = (typeof allaKvantumPoster !== "undefined" && allaKvantumPoster.length > 0)
-    ? allaKvantumPoster
-    : (db.kvantum || []);
+  const { tillDatum, rubrikPeriod, antalTopp, stjarnLag, qiAllaServrar = true } = info;
+  const valdV = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
+  const basQi = Array.isArray(db.kvantum) ? db.kvantum : [];
+  if (basQi.length === 0) return `Ingen Kvantum-statistik (QI) inlagd för ${valdV.toUpperCase()} ännu.`;
 
-  const giltiga = allaQi.filter(k => (k.datum || "") <= tillDatum);
-  if (giltiga.length === 0) return `Ingen Kvantum-statistik (QI) inlagd till och med ${tillDatum} ännu.`;
+  const harVarldFalt = basQi.some(k => k.varldId || k.varld_id);
+  const allaQi = (!qiAllaServrar && valdV !== "kamp" && harVarldFalt)
+    ? basQi.filter(k => String(k.varldId ?? k.varld_id ?? "").toLowerCase() === valdV)
+    : basQi;
 
-  const senaste = giltiga.reduce((max, k) => (k.datum > max ? k.datum : max), "");
-  const tidigare = [...new Set(giltiga.filter(k => k.datum < senaste).map(k => k.datum))].sort();
+  const giltiga = allaQi.filter(k => !tillDatum || (k.datum || "") <= tillDatum);
+  const aktivLista = giltiga.length > 0 ? giltiga : allaQi;
+  const senaste = aktivLista.reduce((max, k) => (k.datum > max ? k.datum : max), "");
+  const tidigare = [...new Set(aktivLista.filter(k => k.datum < senaste).map(k => k.datum))].sort();
   const forraDatum = tidigare.at(-1) || null;
+
+  const hamtaId = r => String(r.impId ?? r.imp_id ?? "");
+  const hamtaPoang = r => Number(r.qiPoints ?? r.qi_points) || 0;
 
   const forraPlac = {};
   if (forraDatum) {
-    giltiga.filter(k => k.datum === forraDatum)
-      .sort((a, b) => (Number(b.qi_points ?? b.qiPoints) || 0) - (Number(a.qi_points ?? a.qiPoints) || 0))
-      .forEach((r, idx) => { forraPlac[`${r.varld_id || ""}_${r.imp_id ?? r.impId}`] = idx + 1; });
+    aktivLista.filter(k => k.datum === forraDatum)
+      .sort((a, b) => hamtaPoang(b) - hamtaPoang(a))
+      .forEach((r, idx) => { forraPlac[hamtaId(r)] = idx + 1; });
   }
 
-  const sorterade = giltiga.filter(k => k.datum === senaste)
-    .sort((a, b) => (Number(b.qi_points ?? b.qiPoints) || 0) - (Number(a.qi_points ?? a.qiPoints) || 0))
+  const sorterade = aktivLista.filter(k => k.datum === senaste)
+    .sort((a, b) => hamtaPoang(b) - hamtaPoang(a))
     .map((r, idx) => {
       const plac = idx + 1;
-      const nyckel = `${r.varld_id || ""}_${r.imp_id ?? r.impId}`;
-      const gammal = forraPlac[nyckel];
+      const id = hamtaId(r);
+      const gammal = forraPlac[id];
       const rankPil = !gammal ? "🆕" : plac < gammal ? `▲${gammal - plac}` : plac > gammal ? `▼${plac - gammal}` : "➖";
-      const vTagg = r.varld_id ? ` [${String(r.varld_id).toUpperCase()}]` : "";
-      const basNamn = db.imperier[r.imp_id ?? r.impId]?.namn || r.imp_namn || r.impNamn || String(r.imp_id ?? r.impId);
+      const vRaw = r.varldId ?? r.varld_id ?? (valdV !== "kamp" ? valdV : "");
+      const vTagg = vRaw ? ` [${String(vRaw).toUpperCase()}]` : "";
+      const basNamn = db.imperier[id]?.namn || r.impNamn || r.imp_namn || id;
       return {
-        impId: nyckel,
+        impId: id,
         namn: `${basNamn}${vTagg}`,
         rawNamn: basNamn,
-        totStrider: Number(r.qi_points ?? r.qiPoints) || 0,
+        totStrider: hamtaPoang(r),
         plac,
         rankPil
       };
     });
 
   const topp = sorterade.slice(0, antalTopp);
-  let text = skapaRapportHeader("🌀", `KVANTUM (QI) TOPP ${topp.length} – HELA SVERIGE`, rubrikPeriod, `(Mätning ${senaste}${forraDatum ? ` • Jämfört med ${forraDatum}` : ""})`);
+  const rubrikOmrade = (qiAllaServrar && (valdV === "kamp" || harVarldFalt)) ? "HELA SVERIGE (SE1–SE5)" : valdV.toUpperCase();
+  let text = skapaRapportHeader("🌀", `KVANTUM (QI) TOPP ${topp.length} – ${rubrikOmrade}`, rubrikPeriod, `(Mätning ${senaste}${forraDatum ? ` • Jämfört med ${forraDatum}` : ""})`);
 
   text += topp.map(r => {
     const prefix = arStjarnLag(r.rawNamn, stjarnLag) ? "⭐ " : "";
@@ -96,9 +105,9 @@ function skapaKvantumRapport(info) {
       sorteradLista: sorterade,
       matchFn: i => arStjarnLag(i.rawNamn, stjarnLag),
       enhet: "p",
-      rubrik: "🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • SE1–SE5)"
+      rubrik: `🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • ${rubrikOmrade})`
     });
   }
 
-  return text + skapaRapportFotnot("Kvantum (QI) sammanslaget över SE1–SE5");
+  return text + skapaRapportFotnot("Kvantum (QI) rankning");
 }
