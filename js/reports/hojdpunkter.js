@@ -112,7 +112,7 @@
         const rivaler = qiSorterad.slice(start, slut);
         const egetObj = qiSorterad[egetIdx];
 
-        kvBlock += `\n\n\n════════════════════\n══ 🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
+        kvBlock += `\n════════════════════════════\n\n══ 🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
         kvBlock += rivaler.map(r => {
           const arEget = r.impId === egetObj.impId;
           const diffP = (Number(r.qiPoints) || 0) - (Number(egetObj.qiPoints) || 0);
@@ -140,4 +140,5 @@
     kvBlock +
     RAPPORT_FOTNOT;
 }
+
 
