@@ -1,4 +1,28 @@
-﻿let aktivFlik = "imperier";
+﻿const FLIK_FORKLARINGAR = {
+  total: "<b>🏆 ISF Topplista:</b> Visar imperiernas totala strider i vald period (samt senaste dagens strider). Skriv in ditt lag under <b>Eget lag (⭐)</b> för att se dina <b>±3 närmaste rivaler</b>.",
+  lagsnitt: "<b>⚖️ Lag-effektivitet:</b> Mäter hur hårt varje aktiv medlem strider i genomsnitt per dag (minst 3 aktiva spelare), oavsett om laget har 10 eller 80 medlemmar.",
+  kvantum_alla: "<b>🌀 Kvantum (Hela Sverige):</b> Jämför alla svenska imperier (SE1–SE5) utifrån Kvantumpoäng (QI). Varje 10 QI-poäng motsvarar 1 Kvantum-strid.",
+  kvantum_varld: "<b>🌀 Kvantum (Vald server):</b> Visar QI-ställningen och ±3 rivaler enbart på din valda värld.",
+  spelare: "<b>⚔️ Spelartopplista:</b> Rankar enskilda spelare efter totalstrider eller senaste dagen. Fyll i <b>Mitt spelarnamn (🎯)</b> för att se dina ±3 närmaste rivaler.",
+  effektivitet: "<b>⚡ Stridsindex:</b> Mäter stridsprestation i förhållande till spelarens storlek (stadspoäng). Gör att en aktiv spelare i lägre tidsålder kan slå en jätte i Rymdhubben!",
+  hojdpunkter: "<b>🔥 Höjdpunkter:</b> Sammanfattar periodens utropstecken (dominant, stridskung, bästa stridsindex och dagens raket) i ett format redo att klistra in i chatten.",
+  duellen: "<b>⚔️ Imperieduellen:</b> Jämför två valfria imperier rakt av (totalstrider, antal aktiva spelare, lagsnitt och starkaste dag).",
+  formkurva: "<b>📈 Formkurvan:</b> Jämför spelarens snitt under de senaste 3 dagarna mot resten av perioden (🔥 Het, 📈 På gång, ❄️ Sval)."
+};
+
+function vaxlaRapportForklaring() {
+  let box = document.getElementById("rapportKontextHjalp");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "rapportKontextHjalp";
+    box.style.cssText = "display:none;background:rgba(56,189,248,0.08);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.82rem;color:#e2e8f0;line-height:1.45;";
+    document.getElementById("utskrift")?.before(box);
+  }
+  const skaVisas = box.style.display === "none";
+  box.innerHTML = FLIK_FORKLARINGAR[aktivFlik] || "Välj en flik ovan för att se statistik och kopiera färdiga rapporter till spelets chatt.";
+  box.style.display = skaVisas ? "block" : "none";
+}
+let aktivFlik = "imperier";
 let rapportSortLage = "primar";
 
 function bytRapportSort(lage, btn) {
@@ -391,7 +415,7 @@ function uppdateraRapport() {
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
   else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; const harRivaler = (resultat || "").includes("════════════════════════════\n\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
+  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; let supLegend = document.getElementById("utskriftSupLegend"); if (!supLegend) { supLegend = document.createElement("div"); supLegend.id = "utskriftSupLegend"; supLegend.style.cssText = "font-size:0.76rem;color:#94a3b8;margin-top:6px;"; document.getElementById("utskrift")?.after(supLegend); } supLegend.innerHTML = (resultat || "").includes("☕") ? "☕ <i>Supporter som bjudit portalen på kaffe via Ko-fi (Brons / Silver / Guld).</i>" : ""; const harRivaler = (resultat || "").includes("════════════════════════════\n\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
 }
 window.addEventListener("DOMContentLoaded", () => {
   const varldEl = document.getElementById("varldVal");
@@ -421,6 +445,8 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
+
 
 
 

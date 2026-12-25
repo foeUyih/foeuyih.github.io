@@ -195,9 +195,18 @@ async function sparaAnvandarProfil() {
   const msg = document.getElementById("authStatusMsg");
   msg.textContent = "Sparar...";
   try {
+    const nyttNamn = document.getElementById("profilNamnInput").value.trim().slice(0, 30) || "Spelare";
+    const egetNuNamn = (aktivProfil?.visningsnamn || "").trim().toLowerCase();
+    if (nyttNamn.toLowerCase() !== egetNuNamn) {
+      const supCheck = await supabaseGet(`vy_supporters?visningsnamn=ilike.${encodeURIComponent(nyttNamn)}&select=visningsnamn`);
+      if (supCheck && supCheck.length > 0) {
+        msg.textContent = `❌ Namnet "${nyttNamn}" är skyddat av en supporter. Välj ett annat visningsnamn.`;
+        return;
+      }
+    }
     const rad = {
       user_id: aktivAnvandare.id,
-      visningsnamn: document.getElementById("profilNamnInput").value.trim().slice(0, 30) || "Spelare",
+      visningsnamn: nyttNamn,
       vald_varld: document.getElementById("profilVarldVal").value || "se5",
       vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben"
     };
@@ -246,6 +255,7 @@ async function hanteraLosenordsInloggning() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 

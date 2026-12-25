@@ -8,9 +8,9 @@
     expTxt = ` • ${kvar} dgr kvar (t.o.m. ${giltigTill})`;
   }
   if (!somHtml) return " ☕";
-  if (n >= 5) return ` <span title="Hederssupporter – Guld (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:999px;font-size:1.22em;line-height:1.1;background:rgba(234,179,8,0.28);border:1.5px solid #eab308;box-shadow:0 0 8px rgba(234,179,8,0.5);">☕</span>`;
-  if (n >= 3) return ` <span title="Trogen supporter – Silver (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:2px 7px;border-radius:999px;font-size:1.1em;line-height:1.1;background:rgba(203,213,225,0.25);border:1.5px solid #cbd5e1;box-shadow:0 0 5px rgba(203,213,225,0.35);">☕</span>`;
-  return ` <span title="Supporter – Brons (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:999px;font-size:0.98em;line-height:1.1;background:rgba(217,119,6,0.25);border:1.5px solid #d97706;">☕</span>`;
+  if (n >= 5) return ` <span title="Hederssupporter – Guld (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:0px 5px;border-radius:999px;font-size:0.88em;line-height:1.1;vertical-align:middle;background:rgba(234,179,8,0.26);border:1px solid #eab308;box-shadow:0 0 5px rgba(234,179,8,0.4);">☕</span>`;
+  if (n >= 3) return ` <span title="Trogen supporter – Silver (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:0px 5px;border-radius:999px;font-size:0.84em;line-height:1.1;vertical-align:middle;background:rgba(203,213,225,0.24);border:1px solid #cbd5e1;box-shadow:0 0 4px rgba(203,213,225,0.3);">☕</span>`;
+  return ` <span title="Supporter – Brons (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:0px 4px;border-radius:999px;font-size:0.8em;line-height:1.1;vertical-align:middle;background:rgba(217,119,6,0.24);border:1px solid #d97706;">☕</span>`;
 }
 
 function taggaSupporter(namn) {
@@ -67,6 +67,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
 
 
 
