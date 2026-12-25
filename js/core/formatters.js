@@ -8,9 +8,9 @@
     expTxt = ` • ${kvar} dgr kvar (t.o.m. ${giltigTill})`;
   }
   if (!somHtml) return " ☕";
-  if (n >= 5) return ` <span title="Hederssupporter (${n} kaffe${expTxt})" style="display:inline-block;font-size:1.28em;line-height:1;filter:drop-shadow(0 0 4px #f59e0b);">☕</span>`;
-  if (n >= 3) return ` <span title="Trogen supporter (${n} kaffe${expTxt})" style="display:inline-block;font-size:1.12em;line-height:1;filter:drop-shadow(0 0 3px #38bdf8);">☕</span>`;
-  return ` <span title="Supporter (${n} kaffe${expTxt})" style="display:inline-block;font-size:0.92em;line-height:1;opacity:0.9;">☕</span>`;
+  if (n >= 5) return ` <span title="Hederssupporter – Guld (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:1px 6px;border-radius:999px;font-size:0.86em;line-height:1.1;background:rgba(234,179,8,0.24);border:1px solid #eab308;box-shadow:0 0 6px rgba(234,179,8,0.4);">☕</span>`;
+  if (n >= 3) return ` <span title="Trogen supporter – Silver (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:1px 5px;border-radius:999px;font-size:0.82em;line-height:1.1;background:rgba(203,213,225,0.22);border:1px solid #cbd5e1;box-shadow:0 0 4px rgba(203,213,225,0.3);">☕</span>`;
+  return ` <span title="Supporter – Brons (${n} kaffe${expTxt})" style="display:inline-flex;align-items:center;justify-content:center;padding:1px 5px;border-radius:999px;font-size:0.78em;line-height:1.1;background:rgba(217,119,6,0.22);border:1px solid #d97706;">☕</span>`;
 }
 
 function taggaSupporter(namn) {
@@ -61,6 +61,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
 
 
 

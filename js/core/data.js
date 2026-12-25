@@ -122,7 +122,7 @@ async function laddaData(tvingaUppdatering = false) {
       hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
       hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
       hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc"),
-      hamtaSenasteImport(varldId), fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }).then(r => r.ok ? r.json() : []).catch(() => [])
+      hamtaSenasteImport(varldId), fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva,supporter_till`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }).then(r => r.ok ? r.json() : []).catch(() => [])
     ]);
 
     const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport, supporters };
@@ -164,7 +164,7 @@ function appliceraSupabaseData(raw, arKamp) {
     sasonger: [],
     logg: [],
     kvantum: [],
-    senasteImport: raw.senasteImport || null, supporters: Object.fromEntries((raw.supporters || []).filter(s => s.visningsnamn).map(s => [s.visningsnamn.trim().toLowerCase(), Number(s.supporter_niva) || 0]))
+    senasteImport: raw.senasteImport || null, supporters: Object.fromEntries((raw.supporters || []).filter(s => s.visningsnamn).map(s => [s.visningsnamn.trim().toLowerCase(), { niva: Number(s.supporter_niva) || 0, till: s.supporter_till || null }]))
   };
 
   (raw.imperier || []).forEach(i => {
@@ -236,6 +236,7 @@ function appliceraSupabaseData(raw, arKamp) {
     rewardTier: k.reward_tier || "-"
   }));
 }
+
 
 
 
