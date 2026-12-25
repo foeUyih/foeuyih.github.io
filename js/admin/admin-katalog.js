@@ -1,4 +1,27 @@
-﻿const ADMIN_ERA_FAKTORER = {
+﻿async function kopplaAdminEntityId(forslagId) {
+  const forslag = adminByggnader.find(x => x.id === forslagId);
+  if (!forslag || !forslag.foe_entity_id) return;
+  const sokNamn = prompt(`Koppla ID "${forslag.foe_entity_id}" till befintlig godkänd byggnad.\nSkriv exakt namn på målbyggnaden i katalogen:`, forslag.namn);
+  if (!sokNamn) return;
+  const mal = adminByggnader.find(x => x.id !== forslagId && x.verifierad !== false && (x.namn || "").trim().toLowerCase() === sokNamn.trim().toLowerCase());
+  if (!mal) return alert(`Hittade ingen godkänd byggnad med namnet "${sokNamn.trim()}".`);
+  if (!confirm(`Koppla foe_entity_id "${forslag.foe_entity_id}" till "${mal.namn}" (${mal.era}) och radera dubblettförslaget "${forslag.namn}"?`)) return;
+
+  const session = hamtaSparadSession();
+  try {
+    await supabaseFetch(`/rest/v1/byggnader?id=eq.${mal.id}`, {
+      method: "PATCH",
+      body: JSON.stringify({ foe_entity_id: forslag.foe_entity_id })
+    }, session?.access_token);
+    await supabaseFetch(`/rest/v1/byggnader?id=eq.${forslagId}`, {
+      method: "DELETE"
+    }, session?.access_token);
+    await laddaAdminByggnader();
+  } catch (err) {
+    alert("Kunde inte koppla ID: " + err.message);
+  }
+}
+const ADMIN_ERA_FAKTORER = {
   "Stjärnupptäckt": 1.12, "Rymdhubben": 1.00, "Titan": 0.88, "Jupiters måne": 0.78,
   "Venus": 0.69, "Asteroidbältet": 0.61, "Mars": 0.54, "Virtuell framtid": 0.48,
   "Oceanisk framtid": 0.43, "Arktisk framtid": 0.39, "Framtiden": 0.35, "Morgondagen": 0.32,
@@ -113,7 +136,7 @@ function ritaAdminByggnadLista() {
       <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
         <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${varning}<b>${b.namn}</b> (${b.era})${infoIkon}${hittaLiknandeByggnad(b)}</span>
         <div style="display:flex; gap:6px; flex-shrink:0;">
-          ${godkannBtn}
+          ${godkannBtn}${(b.verifierad === false && b.foe_entity_id) ? `🔗 Koppla ID</button>` : ""}
           <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
           <button type="button" class="btn-mini" style="width:auto; border-color:#ef4444; color:#fca5a5;" onclick="taBortAdminByggnad(${b.id})">🗑️</button>
         </div>
@@ -292,4 +315,5 @@ async function importeraByggnaderBulk() {
     statusEl.textContent = `❌ Fel: ${err.message}`;
   }
 }
+
 
