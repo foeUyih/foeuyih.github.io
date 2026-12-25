@@ -178,7 +178,9 @@ const HUVUD_GRUPPER = {
     { id: "form", label: "📈 Formkurvan" }
   ],
   grp_kurvor: [
-    { id: "kurvor", label: "📈 Stridskurvor" },
+    { id: "kurvor_imp", label: "🏆 Imperier" },
+    { id: "kurvor_qi", label: "🌀 Kvantum" },
+    { id: "kurvor_sp", label: "⚔️ Spelare" },
     { id: "serverpuls", label: "💓 Serverpuls" }
   ]
 };
@@ -253,8 +255,8 @@ function bytFlik(flik, btn) {
   }
 
   document.getElementById("utskriftPanel").style.display =
-    (flik === "kurvor" || flik === "serverpuls" || flik === "regler" || flik === "byggnader" || flik === "minstad") ? "none" : "block";
-  document.getElementById("kurvorVy").style.display = (flik === "kurvor") ? "block" : "none";
+    (flik.startsWith("kurvor") || flik === "serverpuls" || flik === "regler" || flik === "byggnader" || flik === "minstad") ? "none" : "block";
+  document.getElementById("kurvorVy").style.display = flik.startsWith("kurvor") ? "block" : "none";
   document.getElementById("serverpulsVy").style.display = (flik === "serverpuls") ? "block" : "none";
 
   document.getElementById("byggnaderVy").style.display = (flik === "byggnader") ? "block" : "none";
@@ -344,7 +346,7 @@ function uppdateraRapport() {
     return;
   }
 
-  if (aktivFlik === "kurvor") {
+  if (aktivFlik.startsWith("kurvor")) {
     if (typeof ritaKurvor === "function") ritaKurvor();
     return;
   }
@@ -419,6 +421,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
