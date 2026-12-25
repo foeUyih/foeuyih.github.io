@@ -312,7 +312,7 @@ function ritaMinStad() {
     const basKat = katKarta.get(r.byggnad_id);
     const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
     const ef = hamtaStadEraFaktor(r.era);
-    const m = kat ? beraknaStadNyckeltal(kat) : { isfAttRod: 0, isfForsvRod: 0, isfAttBla: 0, isfForsvBla: 0, kvAttRod: 0, kvForsvRod: 0, kvAttBla: 0, kvForsvBla: 0 };
+        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
     const overifierad = kat?.verifierad === false;
     const kanRedigera = overifierad && kat?.skapad_av === aktivAnvandare?.id;
     const varningTag = overifierad ? '<span title="Ej granskad av admin ännu">⚠️ </span>' : "";
@@ -344,7 +344,7 @@ function ritaMinStad() {
         '<td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">' + Number(r.effektiv_yta || 0).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">' + (Number(r.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">' + (Number(r.er_isf_tot || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
+        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef))) + '</td>',
         (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>'),
         (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>'),
@@ -427,6 +427,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 
