@@ -161,7 +161,7 @@ function rensaVal() {
 const HUVUD_GRUPPER = {
   grp_imperier: [
     { id: "imperier", label: "🏆 ISF Topplista" },
-    { id: "lageff", label: "⚖️ Lag-snitt" }, { id: "kvantum", label: "🌀 Kvantum (SE1–SE5)" }
+    { id: "lageff", label: "⚖️ Lag-snitt" }
   ],
   grp_kvantum: [
     { id: "kvantum_alla", label: "🌍 Hela Sverige (SE1–SE5)" },
@@ -313,10 +313,23 @@ async function visaGuideSida(sida, btn, malEl) {
   }
 }
 
-function kopieraText() {
-  const text = document.getElementById("utskrift").innerText;
+function kopieraText(del = "alla", btnEl = null) {
+  const fullText = document.getElementById("utskrift").innerText;
+  let text = fullText;
+  const rivalIdx = fullText.indexOf("\n\n══ 🎯");
+  const fotnotIdx = fullText.indexOf("\n\n────────────────────");
+  const fotnot = fotnotIdx !== -1 ? fullText.slice(fotnotIdx) : "";
+
+  if (rivalIdx !== -1 && del === "topp") {
+    text = fullText.slice(0, rivalIdx) + fotnot;
+  } else if (rivalIdx !== -1 && del === "rivaler") {
+    const rivalDel = fotnotIdx !== -1 ? fullText.slice(rivalIdx + 2, fotnotIdx) : fullText.slice(rivalIdx + 2);
+    text = rivalDel + fotnot;
+  }
+
   navigator.clipboard.writeText(text).then(() => {
-    const btn = document.getElementById("kopieraBtn");
+    const btn = btnEl || document.getElementById("kopieraBtn");
+    if (!btn) return;
     const orig = btn.innerText;
     btn.innerText = "✅ Kopierat!";
     setTimeout(() => btn.innerText = orig, 1800);
@@ -376,7 +389,7 @@ function uppdateraRapport() {
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
   else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan.";
+  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; const harRivaler = (resultat || "").includes("══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
 }
 window.addEventListener("DOMContentLoaded", () => {
   const varldEl = document.getElementById("varldVal");
@@ -406,6 +419,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 

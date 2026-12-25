@@ -48,7 +48,8 @@ function formateraRivalBlock(opts) {
     const diffTxt = arEget ? "⭐ Ditt val" : `${diff >= 0 ? "+" : ""}${formateraTal(diff)} ${enhet}`;
     const pil = item.rankPil ? `(${item.rankPil}) ` : "";
     return `${arEget ? "⭐" : "  "} ${item.plac}. ${pil}${item[namnFalt]}${vSuffix} — ⚔️ ${formateraTal(val)} (${diffTxt})`;
-  }).join("\n");
+  }).join("\n\n");
 
   return `\n\n══ ${rubrik} ══\n${rader}`;
 }
+
