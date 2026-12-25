@@ -29,7 +29,7 @@ function formateraAdminImportTid(isoStr) {
   return `${datumStr} ${tidStr}`;
 }
 
-async function hamtaSenasteImport(varldId), fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }).then(r => r.ok ? r.json() : []).catch(() => []) {
+async function hamtaSenasteImport(varldId) {
   const filter = varldId === "kamp" ? "id=in.(se1,se2,se3,se4,se5)" : `id=eq.${varldId}`;
   const url = `${SUPABASE_URL}/rest/v1/varldar?${filter}&select=id,senaste_import`;
   const res = await fetch(url, {
@@ -236,6 +236,7 @@ function appliceraSupabaseData(raw, arKamp) {
     rewardTier: k.reward_tier || "-"
   }));
 }
+
 
 
 
