@@ -50,7 +50,8 @@ function formateraRivalBlock(opts) {
     return `${arEget ? "⭐" : "  "} ${item.plac}. ${pil}${item[namnFalt]}${vSuffix} — ⚔️ ${formateraTal(val)} (${diffTxt})`;
   }).join("\n\n");
 
-  return `\n\n\n════════════════════\n══ ${rubrik} ══\n\n${rader}`;
+  return `\n════════════════════════════\n\n══ ${rubrik} ══\n\n${rader}`;
 }
+
 
 

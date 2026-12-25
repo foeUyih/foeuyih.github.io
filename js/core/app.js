@@ -316,14 +316,14 @@ async function visaGuideSida(sida, btn, malEl) {
 function kopieraText(del = "alla", btnEl = null) {
   const fullText = document.getElementById("utskrift").innerText;
   let text = fullText;
-  const rivalIdx = fullText.indexOf("\n\n\n════════════════════");
+  const rivalIdx = fullText.indexOf("\n════════════════════════════");
   const fotnotIdx = fullText.indexOf("\n\n────────────────────");
   const fotnot = fotnotIdx !== -1 ? fullText.slice(fotnotIdx) : "";
 
   if (rivalIdx !== -1 && del === "topp") {
     text = fullText.slice(0, rivalIdx) + fotnot;
   } else if (rivalIdx !== -1 && del === "rivaler") {
-    const rivalDel = fotnotIdx !== -1 ? fullText.slice(rivalIdx + 2, fotnotIdx) : fullText.slice(rivalIdx + 2);
+    const rivalDel = fotnotIdx !== -1 ? fullText.slice(rivalIdx + 30, fotnotIdx) : fullText.slice(rivalIdx + 30);
     text = rivalDel + fotnot;
   }
 
@@ -389,7 +389,7 @@ function uppdateraRapport() {
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
   else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; const harRivaler = (resultat || "").includes("════════════════════\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
+  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; const harRivaler = (resultat || "").includes("════════════════════════════\n\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
 }
 window.addEventListener("DOMContentLoaded", () => {
   const varldEl = document.getElementById("varldVal");
@@ -419,6 +419,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
