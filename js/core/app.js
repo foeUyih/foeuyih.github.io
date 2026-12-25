@@ -26,20 +26,23 @@ function vaxlaRapportForklaring(targetBoxId = "rapportKontextHjalp", anchorEl = 
     if (ref) ref.before(box);
   }
   const skaVisas = box.style.display === "none";
-  box.innerHTML = FLIK_FORKLARINGAR[aktivFlik] || "Välj en flik ovan för att se statistik och kopiera färdiga rapporter till spelets chatt.";
+  const text = FLIK_FORKLARINGAR[aktivFlik] || "Välj en flik ovan för att se statistik och kopiera färdiga rapporter till spelets chatt.";
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div>${text}</div><button type="button" class="btn-mini" style="flex-shrink:0;" onclick="this.parentElement.parentElement.style.display='none'">✖</button></div>`;
   box.style.display = skaVisas ? "block" : "none";
 };
 
-function vaxlaRapportForklaring() {
-  let box = document.getElementById("rapportKontextHjalp");
+function vaxlaRapportForklaring(targetBoxId = "rapportKontextHjalp", anchorEl = null) {
+  let box = document.getElementById(targetBoxId);
   if (!box) {
     box = document.createElement("div");
-    box.id = "rapportKontextHjalp";
-    box.style.cssText = "display:none;background:rgba(56,189,248,0.08);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.82rem;color:#e2e8f0;line-height:1.45;";
-    document.getElementById("utskrift")?.before(box);
+    box.id = targetBoxId;
+    box.style.cssText = "display:none;background:rgba(56,189,248,0.08);border:1px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#e2e8f0;line-height:1.45;";
+    const ref = anchorEl || document.getElementById("utskrift");
+    if (ref) ref.before(box);
   }
   const skaVisas = box.style.display === "none";
-  box.innerHTML = FLIK_FORKLARINGAR[aktivFlik] || "Välj en flik ovan för att se statistik och kopiera färdiga rapporter till spelets chatt.";
+  const text = FLIK_FORKLARINGAR[aktivFlik] || "Välj en flik ovan för att se statistik och kopiera färdiga rapporter till spelets chatt.";
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div>${text}</div><button type="button" class="btn-mini" style="flex-shrink:0;" onclick="this.parentElement.parentElement.style.display='none'">✖</button></div>`;
   box.style.display = skaVisas ? "block" : "none";
 }
 let aktivFlik = "imperier";
@@ -269,7 +272,7 @@ function bytUnderFlik(flik, btn) {
   bytFlik(flik, document.querySelector(".tab-btn.active"));
 }
 function bytFlik(flik, btn) {
-  aktivFlik = flik;
+  aktivFlik = flik; ["rapportKontextHjalp", "kurvorKontextHjalp", "pulsKontextHjalp"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = "none"; });
   rapportSortLage = "primar";
   if (btn && btn.classList.contains("tab-btn")) { document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
   if (btn) btn.classList.add("active");
@@ -465,6 +468,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
