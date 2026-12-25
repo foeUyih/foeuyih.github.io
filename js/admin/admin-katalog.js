@@ -1,4 +1,41 @@
-﻿/**
+﻿const ADMIN_ERA_FAKTORER = {
+  "Stjärnupptäckt": 1.12, "Rymdhubben": 1.00, "Titan": 0.88, "Jupiters måne": 0.78,
+  "Venus": 0.69, "Asteroidbältet": 0.61, "Mars": 0.54, "Virtuell framtid": 0.48,
+  "Oceanisk framtid": 0.43, "Arktisk framtid": 0.39, "Framtiden": 0.35, "Morgondagen": 0.32,
+  "Nutid": 0.29, "Postmodern tid": 0.27, "Modern tid": 0.25, "Progressiva eran": 0.23,
+  "Industriåldern": 0.21, "Kolonialåldern": 0.19, "Senmedeltiden": 0.18,
+  "Högmedeltiden": 0.17, "Tidig medeltid": 0.16, "Järnåldern": 0.15
+};
+
+function skalaAdminByggnadTillRymdhubben() {
+  const eraEl = document.getElementById("bygEra");
+  if (!eraEl) return;
+  const era = eraEl.value;
+  const faktor = ADMIN_ERA_FAKTORER[era];
+  if (!faktor || faktor === 1) return alert("Byggnaden står redan i Rymdhubben (100%) eller saknar era-faktor.");
+  const falt = [
+    "rAttStad", "rAttIsf", "rAttIe", "rForStad", "rForIsf", "rForIe",
+    "bAttStad", "bAttIsf", "bAttIe", "bForStad", "bForIsf", "bForIe",
+    "kvRodAtt", "kvRodFor", "kvBlaAtt", "kvBlaFor"
+  ];
+  falt.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && Number(el.value) > 0) {
+      el.value = Math.round(Number(el.value) / faktor);
+    }
+  });
+  eraEl.value = "Rymdhubben";
+  raknaByggnadPreview();
+}
+
+function hittaLiknandeByggnad(b) {
+  if (b.verifierad !== false) return "";
+  const bas = String(b.namn || "").replace(/\s*[–-]\s*(nivå\s*\d+|silver|guld|upphöjd).*$/i, "").trim().toLowerCase();
+  if (bas.length < 4) return "";
+  const traff = adminByggnader.find(x => x.id !== b.id && x.verifierad !== false && String(x.namn || "").toLowerCase().includes(bas));
+  return traff ? ` <span style="font-size:0.74rem; color:#fbbf24;">(Liknar: ${traff.namn})</span>` : "";
+}
+/**
  * ============================================================================
  * MODUL: js/admin/admin-katalog.js
  * ANSVAR: Hantering, granskning (godkänn ⚠️), redigering, sökning och
@@ -74,7 +111,7 @@ function ritaAdminByggnadLista() {
       : "";
     return `
       <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${varning}<b>${b.namn}</b> (${b.era})${infoIkon}</span>
+        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${varning}<b>${b.namn}</b> (${b.era})${infoIkon}${hittaLiknandeByggnad(b)}</span>
         <div style="display:flex; gap:6px; flex-shrink:0;">
           ${godkannBtn}
           <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
@@ -255,3 +292,4 @@ async function importeraByggnaderBulk() {
     statusEl.textContent = `❌ Fel: ${err.message}`;
   }
 }
+
