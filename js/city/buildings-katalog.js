@@ -1,7 +1,26 @@
-let allaByggnader = [];
+﻿let allaByggnader = [];
 let byggnadSortering = "eff_per_ruta";
 let byggnadSortRiktning = "desc";
 let valdaByggnadIds = [];
+let byggnadTypFilter = "alla";
+
+function matcharByggnadTyp(b, typ) {
+  if (!typ || typ === "alla") return true;
+  const era = String(b?.era || "").toLowerCase();
+  const eid = String(b?.foe_entity_id || "").toLowerCase();
+  const arMb = era.includes("mäktig") || eid.startsWith("x_");
+  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
+  if (typ === "mb") return arMb;
+  if (typ === "bosattning") return arBos;
+  return !arMb && !arBos;
+}
+
+function bytByggnadTypFilter(typ, btn) {
+  byggnadTypFilter = typ;
+  document.querySelectorAll(".byg-typ-btn").forEach(b => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+  ritaByggnadTabell();
+}
 
 const BYGG_REF_ETIKETT = `
   <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:rgba(45,212,191,0.07); border:1px solid rgba(45,212,191,0.25); border-radius:8px; padding:8px 12px; margin-bottom:10px; font-size:0.82rem; color:#cbd5e1;">
@@ -178,7 +197,7 @@ function ritaByggnadTabell() {
   const faktor = byggnadSortRiktning === "asc" ? 1 : -1;
 
   const filtrerade = allaByggnader
-    .filter(b => !sok || b.namn.toLowerCase().includes(sok) || (b.era || "").toLowerCase().includes(sok))
+    .filter(b => matcharByggnadTyp(b, byggnadTypFilter) && (!sok || b.namn.toLowerCase().includes(sok) || (b.era || "").toLowerCase().includes(sok) || (b.kommentar || "").toLowerCase().includes(sok)))
     .sort((a, b) => {
       const va = hamtaByggnadSortVarde(a, byggnadSortering);
       const vb = hamtaByggnadSortVarde(b, byggnadSortering);
@@ -208,7 +227,7 @@ function ritaByggnadTabell() {
       <td style="padding:6px 4px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})"></td>
       <td style="padding:6px 4px;color:#94a3b8;">${idx + 1}.</td>
       <td style="padding:6px 4px;">
-        <b>${b.namn}</b>
+        <b>${b.namn}</b>${b.kommentar ? ` <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" title="${b.kommentar.replace(/"/g, "&quot;")}" onclick="alert(this.title)">ℹ️</button>` : ""}
         <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Använd som mall för ny variant i Min stad" onclick="klonaByggnadFranKatalog(${b.id})">📋</button>
         <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
       </td>
@@ -283,4 +302,5 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 

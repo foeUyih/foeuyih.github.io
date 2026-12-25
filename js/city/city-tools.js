@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * MODUL: js/city/city-tools.js
  * ANSVAR: Panelväxling i Min stad, Snabbbyggare för mobil/surfplatta,
@@ -280,6 +280,17 @@ async function sparaStadEgenByggnad() {
     const rad = Array.isArray(sparad) ? sparad[0] : sparad;
     const antalIStad = jsonPost?.antal || 1;
     if (rad?.id && !stadRedigerarByggnadId) {
+      if (arMaktigByggnad(era)) {
+        const basMb = namn.replace(/[-–,]?\s*nivå\s*\d+.*$/i, "").replace(/\([^)]*\)/g, "").trim().toLowerCase();
+        const gamlaRader = (stadRader || []).filter(r => {
+          if (!arMaktigByggnad(r.era) || r.byggnad_id === rad.id) return false;
+          const gBas = String(r.namn || "").replace(/[-–,]?\s*nivå\s*\d+.*$/i, "").replace(/\([^)]*\)/g, "").trim().toLowerCase();
+          return basMb && gBas === basMb;
+        });
+        for (const g of gamlaRader) {
+          await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}&byggnad_id=eq.${g.byggnad_id}`);
+        }
+      }
       await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
         user_id: aktivAnvandare.id, byggnad_id: rad.id, antal: antalIStad
       }]);
@@ -296,4 +307,5 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
 

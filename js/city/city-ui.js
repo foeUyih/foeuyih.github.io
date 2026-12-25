@@ -1,3 +1,78 @@
+﻿let stadTypFilter = "alla";
+let stadSokFilter = "";
+
+function bytStadTypFilter(typ) {
+  stadTypFilter = typ;
+  ritaMinStad();
+}
+
+function andraStadSokFilter(val) {
+  stadSokFilter = val;
+  ritaMinStad();
+  const el = document.getElementById("minStadSokInput");
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+function matcharStadTyp(r, kat, typ) {
+  if (!typ || typ === "alla") return true;
+  const era = String(r?.era || kat?.era || "").toLowerCase();
+  const eid = String(kat?.foe_entity_id || "").toLowerCase();
+  const arMb = era.includes("mäktig") || eid.startsWith("x_");
+  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
+  if (typ === "mb") return arMb;
+  if (typ === "bosattning") return arBos;
+  return !arMb && !arBos;
+}
+let stadTypFilter = "alla";
+let stadSokFilter = "";
+
+function bytStadTypFilter(typ) {
+  stadTypFilter = typ;
+  ritaMinStad();
+}
+
+function andraStadSokFilter(val) {
+  stadSokFilter = val;
+  ritaMinStad();
+  const el = document.getElementById("minStadSokInput");
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+function matcharStadTyp(r, kat, typ) {
+  if (!typ || typ === "alla") return true;
+  const era = String(r?.era || kat?.era || "").toLowerCase();
+  const eid = String(kat?.foe_entity_id || "").toLowerCase();
+  const arMb = era.includes("mäktig") || eid.startsWith("x_");
+  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
+  if (typ === "mb") return arMb;
+  if (typ === "bosattning") return arBos;
+  return !arMb && !arBos;
+}
+let stadTypFilter = "alla";
+let stadSokFilter = "";
+
+function bytStadTypFilter(typ) {
+  stadTypFilter = typ;
+  ritaMinStad();
+}
+
+function andraStadSokFilter(val) {
+  stadSokFilter = val;
+  ritaMinStad();
+  const el = document.getElementById("minStadSokInput");
+  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
+}
+
+function matcharStadTyp(r, kat, typ) {
+  if (!typ || typ === "alla") return true;
+  const era = String(r?.era || kat?.era || "").toLowerCase();
+  const eid = String(kat?.foe_entity_id || "").toLowerCase();
+  const arMb = era.includes("mäktig") || eid.startsWith("x_");
+  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
+  if (typ === "mb") return arMb;
+  if (typ === "bosattning") return arBos;
+  return !arMb && !arBos;
+}
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
@@ -274,7 +349,7 @@ function ritaMinStad() {
     const farg = aktiv ? "color:var(--accent-primary);" : "";
     return '<th style="padding:6px 4px;text-align:' + align + ';cursor:pointer;user-select:none;white-space:nowrap;' + farg + '" onclick="sorteraMinStad(\'' + kol + '\')">' + etikett + pil + '</th>';
   };
-  const raderHtml = sorterade.map(r => {
+  const qStad = stadSokFilter.trim().toLowerCase(); const visadeRader = sorterade.filter(r => { const kat = katKarta.get(r.byggnad_id); return matcharStadTyp(r, kat, stadTypFilter) && (!qStad || (r.namn || "").toLowerCase().includes(qStad) || (r.era || "").toLowerCase().includes(qStad) || (kat?.kommentar || "").toLowerCase().includes(qStad)); }); const raderHtml = visadeRader.map(r => {
     const basKat = katKarta.get(r.byggnad_id);
     const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
     const ef = hamtaStadEraFaktor(r.era);
@@ -306,7 +381,7 @@ function ritaMinStad() {
             plusBtn,
           '</div>',
         '</td>',
-        '<td style="padding:6px 4px;">' + varningTag + '<b>' + escapeHtml(r.namn) + '</b>' + tempTag + '<span style="font-size:0.74rem;color:#94a3b8;">' + eraTag + '</span></td>',
+        '<td style="padding:6px 4px;">' + varningTag + '<b>' + escapeHtml(r.namn) + '</b>' + (kat?.kommentar ? ' <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" title="' + escapeHtml(kat.kommentar) + '" onclick="alert(this.title)">ℹ️</button>' : '') + tempTag + '<span style="font-size:0.74rem;color:#94a3b8;">' + eraTag + '</span></td>',
         '<td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">' + Number(r.effektiv_yta || 0).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">' + (Number(r.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">' + (Number(r.er_isf_tot || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
@@ -350,7 +425,20 @@ function ritaMinStad() {
     '</div>'
   ].join("");
 
-  const tabellHtml = [
+  const typKnapp = (id, etikett) => '<button type="button" class="btn-mini' + (stadTypFilter === id ? ' active' : '') + '" onclick="bytStadTypFilter(\'' + id + '\')">' + etikett + '</button>';
+  const stadFilterHtml = [
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">',
+      '<div style="display:flex;gap:4px;flex-wrap:wrap;">',
+        typKnapp("alla", "Alla (" + sorterade.length + ")"),
+        typKnapp("mb", "🏛️ MB"),
+        typKnapp("bosattning", "⛵ Bosättningar"),
+        typKnapp("event", "🏰 Event"),
+      '</div>',
+      '<input type="text" id="minStadSokInput" value="' + escapeHtml(stadSokFilter) + '" placeholder="🔍 Filtrera i min stad..." oninput="andraStadSokFilter(this.value)" style="padding:4px 8px;font-size:0.8rem;width:190px;">',
+    '</div>'
+  ].join("");
+
+  const tabellHtml = stadFilterHtml + [
     '<div style="overflow-x:auto;">',
       '<table style="width:100%;border-collapse:collapse;font-size:0.81rem;">',
         '<thead>',
@@ -381,3 +469,6 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
+
+
