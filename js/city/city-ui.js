@@ -409,9 +409,9 @@ function ritaMinStad() {
             th("er_isf_tot", "ISF E/R"),
             th("isf_rod", "🔴 ISF Röd", "left"),
             th("isf_bla", "🔵 ISF Blå", "left"),
-            '<th style="padding:6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;width:1%;' + (stadSortering === "kv_rod" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'kv_rod\')">🔴 QI Röd' + (stadSortering === "kv_rod" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
-            '<th style="padding:6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;width:1%;' + (stadSortering === "kv_bla" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'kv_bla\')">🔵 QI Blå' + (stadSortering === "kv_bla" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
-            '<th style="padding:6px 6px 6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;' + (stadSortering === "qi_atgarder" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'qi_atgarder\')">⚡ QI-åtg/h' + (stadSortering === "qi_atgarder" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
+            (stadKompaktLage ? "" : th("kv_rod", "🔴 QI Röd", "left")),
+            (stadKompaktLage ? "" : th("kv_bla", "🔵 QI Blå", "left")),
+            (stadKompaktLage ? "" : th("qi_atgarder", "⚡ QI-åtg/h", "left")),
             th("fp_per_ruta", "FP (FP/r)"),
             (stadKompaktLage ? "" : th("skattis", "Skattis")),
             '<th style="padding:6px 4px;text-align:right;">Åtgärd</th>',
@@ -428,6 +428,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 
