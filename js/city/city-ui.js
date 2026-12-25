@@ -18,7 +18,7 @@ function matcharStadTyp(r, kat, typ) {
   const era = String(r?.era || kat?.era || "").toLowerCase();
   const eid = String(kat?.foe_entity_id || "").toLowerCase();
   const arMb = era.includes("mäktig") || eid.startsWith("x_");
-  const arBos = /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(era) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(eid) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(String(b?.namn || r?.namn || ''));
+  const arBos = /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(era) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(eid) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(String(kat?.namn || r?.namn || ''));
   if (typ === "mb") return arMb;
   if (typ === "bosattning") return arBos;
   return !arMb && !arBos;
@@ -419,6 +419,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 
