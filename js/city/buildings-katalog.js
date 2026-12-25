@@ -252,8 +252,8 @@ function ritaByggnadTabell() {
       </td>
       <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(b.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">${Number(b.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
-      <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔴", m.isfAttRod, m.isfForsvRod)}</td>
-      <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔵", m.isfAttBla, m.isfForsvBla)}</td>
+      <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${byggnadKompaktLage ? `🔴 ${m.isfRodSum}%` : formateraFargPar("🔴", m.isfAttRod, m.isfForsvRod)}</td>
+      <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${byggnadKompaktLage ? `🔵 ${m.isfBlaSum}%` : formateraFargPar("🔵", m.isfAttBla, m.isfForsvBla)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔴", m.kvAttRod, m.kvForsvRod)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔵", m.kvAttBla, m.kvForsvBla)}</td>
       <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${b.fp || 0} <span style="font-size:0.74rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
@@ -321,6 +321,8 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
+
 
 
 
