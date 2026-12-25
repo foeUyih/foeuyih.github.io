@@ -23,7 +23,7 @@ async function laddaMeddelanden() {
       }
     });
     if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-    const meddelanden = await svar.json(); let supMap = new Map(); try { const sRes = await fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); if (sRes.ok) { (await sRes.json()).forEach(p => { if (p.visningsnamn) supMap.set(p.visningsnamn.trim().toLowerCase(), p.supporter_niva); }); } } catch {}
+    const meddelanden = await svar.json(); let supMap = new Map(); try { const sRes = await fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); if (sRes.ok) { (await sRes.json()).forEach(p => { if (p.visningsnamn) supMap.set(p.visningsnamn.trim().toLowerCase(), p); }); } } catch {}
 
     if (meddelanden.length === 0) {
       listaEl.innerHTML = `<p style='color:#94a3b8;'>Inga meddelanden för ${arKamp ? "Sverige" : varldId.toUpperCase()} ännu. Bli först med att skriva!</p>`;
@@ -96,5 +96,6 @@ window.addEventListener("DOMContentLoaded", () => {
   laddaMeddelanden();
 });
 // SLUT PÅ CHAT.JS
+
 
 
