@@ -316,7 +316,7 @@ async function visaGuideSida(sida, btn, malEl) {
 function kopieraText(del = "alla", btnEl = null) {
   const fullText = document.getElementById("utskrift").innerText;
   let text = fullText;
-  const rivalIdx = fullText.indexOf("\n\n══ 🎯");
+  const rivalIdx = fullText.indexOf("\n\n\n════════════════════");
   const fotnotIdx = fullText.indexOf("\n\n────────────────────");
   const fotnot = fotnotIdx !== -1 ? fullText.slice(fotnotIdx) : "";
 
@@ -369,13 +369,13 @@ function uppdateraRapport() {
 
   const valdaImpIds = [...document.querySelectorAll(".imp-filter:checked")].map(cb => cb.value);
   const parentesImpIds = [...document.querySelectorAll(".imp-paren:checked")].map(cb => cb.value);
-  const stjarnLag = document.getElementById("stjarnLag").value.trim().toLowerCase();
+  const stjarnLag = document.getElementById("stjarnLag").value.trim().toLowerCase(); const stjarnSpelare = (document.getElementById("stjarnSpelare")?.value || document.getElementById("profilNamnInput")?.value || "").trim().toLowerCase();
   const antalTopp = parseInt(document.getElementById("antalTopp").value, 10) || 10;
 
   const info = {
     sasongLogg, periodData, dagData, franDatum, tillDatum,
     periodDagar, arEnskild, rubrikPeriod, valdaImpIds,
-    parentesImpIds, antalTopp, stjarnLag, sortLage: rapportSortLage
+    parentesImpIds, antalTopp, stjarnLag, stjarnSpelare, sortLage: rapportSortLage
   };
 
   let resultat = "";
@@ -389,7 +389,7 @@ function uppdateraRapport() {
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
   else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; const harRivaler = (resultat || "").includes("══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
+  document.getElementById("utskrift").innerText = resultat || "Välj alternativ i menyn ovan."; const harRivaler = (resultat || "").includes("════════════════════\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
 }
 window.addEventListener("DOMContentLoaded", () => {
   const varldEl = document.getElementById("varldVal");
@@ -419,6 +419,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
