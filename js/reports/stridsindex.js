@@ -33,7 +33,7 @@ function skapaEffektivitetsRapport(info) {
   text += topp.map(sp => {
     const arJag = stjarnSpelare && sp.namn.toLowerCase().includes(stjarnSpelare);
     const prefix = arJag ? "🎯 " : (arStjarnLag(sp.impNamn, stjarnLag) ? "⭐ " : "");
-    return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚡ ${formateraDecimal(sp.index)} (${sp.antalDagar} dgr)`;
+    return `${prefix}${sp.plac}. ${taggaSupporter(sp.namn)} [${sp.impNamn}] • ⚡ ${formateraDecimal(sp.index)} (${sp.antalDagar} dgr)`;
   }).join("\n\n");
 
   if (stjarnSpelare) {
@@ -41,7 +41,7 @@ function skapaEffektivitetsRapport(info) {
     const rivalLista = sorterade.map(s => ({
       ...s,
       impId: s.spelareId || s.namn,
-      namn: `${s.namn} [${s.impNamn}]`,
+      namn: `${taggaSupporter(s.namn)} [${s.impNamn}]`,
       rawNamn: s.namn,
       stridsIndex: Math.round((Number(s.index) || 0) * 100) / 100
     }));
@@ -57,3 +57,4 @@ function skapaEffektivitetsRapport(info) {
 
   return text + RAPPORT_FOTNOT;
 }
+

@@ -24,12 +24,12 @@ function skapaSpelarRapport(info) {
   text += topp.map(sp => {
     const arJag = stjarnSpelare && sp.namn.toLowerCase().includes(stjarnSpelare);
     const prefix = arJag ? "🎯 " : (arStjarnLag(sp.impNamn, stjarnLag) ? "⭐ " : "");
-    return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚔️ ${formateraTal(sp.dagStrider)} • ⚔️ ${formateraTal(sp.totStrider)} (${sp.antalDagar} dgr)`;
+    return `${prefix}${sp.plac}. ${taggaSupporter(sp.namn)} [${sp.impNamn}] • ⚔️ ${formateraTal(sp.dagStrider)} • ⚔️ ${formateraTal(sp.totStrider)} (${sp.antalDagar} dgr)`;
   }).join("\n\n");
 
   if (stjarnSpelare) {
     const varldTagg = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
-    const rivalLista = sorterade.map(s => ({ ...s, impId: s.spelareId || s.namn, namn: `${s.namn} [${s.impNamn}]`, rawNamn: s.namn }));
+    const rivalLista = sorterade.map(s => ({ ...s, impId: s.spelareId || s.namn, namn: `${taggaSupporter(s.namn)} [${s.impNamn}]`, rawNamn: s.namn }));
     text += formateraRivalBlock({
       sorteradLista: rivalLista,
       matchFn: i => i.rawNamn.toLowerCase().includes(stjarnSpelare),
@@ -41,3 +41,4 @@ function skapaSpelarRapport(info) {
 
   return text + RAPPORT_FOTNOT;
 }
+
