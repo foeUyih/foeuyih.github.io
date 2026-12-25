@@ -1,4 +1,60 @@
-﻿const STAD_ERA_FAKTORER = {
+﻿let deladStadInfo = null;
+
+function kopieraStadDelningsLank() {
+  if (!aktivAnvandare) return;
+  const url = `${location.origin}${location.pathname}?stad=${encodeURIComponent(aktivAnvandare.id)}`;
+  navigator.clipboard.writeText(url).then(() => {
+    visaStadKvitto("🔗 Delningslänk kopierad! Klistra in i chatten eller på Discord.");
+  });
+}
+
+async function laddaDeladStad(deladUserId) {
+  const utEl = document.getElementById("minStadUtloggad");
+  const inEl = document.getElementById("minStadInloggad");
+  const listaEl = document.getElementById("stadLista");
+  if (utEl) utEl.style.display = "none";
+  if (inEl) inEl.style.display = "block";
+  if (!listaEl) return;
+
+  try {
+    const rader = await supabaseGet(`vy_delad_stad?user_id=eq.${encodeURIComponent(deladUserId)}&order=eff_per_ruta.desc`);
+    if (!rader || rader.length === 0) {
+      listaEl.innerHTML = "<p style='color:#f59e0b;'>Den delade staden är tom eller kunde inte hittas.</p>";
+      return;
+    }
+    const forsta = rader[0];
+    deladStadInfo = {
+      userId: deladUserId,
+      namn: forsta.visningsnamn || "Spelare",
+      era: forsta.vald_era || "Rymdhubben",
+      supporterNiva: Number(forsta.supporter_niva) || 0
+    };
+    stadValdEra = normaliseraEraNyckel(deladStadInfo.era);
+    stadByggnadLista = rader.map(r => ({ ...r, id: r.byggnad_id, verifierad: true }));
+    stadRader = rader.map(r => ({
+      ...r,
+      id: r.byggnad_id,
+      total_yta: (Number(r.effektiv_yta) || 0) * (Number(r.antal) || 1),
+      total_fp: (Number(r.fp) || 0) * (Number(r.antal) || 1)
+    }));
+    ritaMinStad();
+  } catch (fel) {
+    listaEl.innerHTML = `<p style="color:#ef4444;">Kunde inte ladda delad stad: ${escapeHtml(fel.message)}</p>`;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(location.search);
+  const deladId = params.get("stad");
+  if (deladId) {
+    setTimeout(() => {
+      const tabBtn = document.getElementById("tabMinStadBtn");
+      if (typeof bytHuvudFlik === "function") bytHuvudFlik("minstad", tabBtn);
+      laddaDeladStad(deladId);
+    }, 250);
+  }
+});
+const STAD_ERA_FAKTORER = {
   "Stjärnupptäckt": 1.12,
   "Rymdhubben": 1.00,
   "Titan": 0.88,
@@ -295,4 +351,6 @@ async function taBortStadByggnad(radId) {
   visaStadKvitto(`🗑️ Borttagen: ${namn}`, "ok", 5000);
   await laddaMinStad();
 }
+
+
 
