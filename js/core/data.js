@@ -241,3 +241,21 @@ function appliceraSupabaseData(raw, arKamp) {
 
 
 
+
+async function uppdateraSupportersLive() {
+  try {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva,supporter_till`, {
+      headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
+    });
+    if (res.ok) {
+      const lista = await res.json();
+      db.supporters = Object.fromEntries(
+        (lista || []).filter(s => s.visningsnamn).map(s => [
+          s.visningsnamn.trim().toLowerCase(),
+          { niva: Number(s.supporter_niva) || 0, till: s.supporter_till || null }
+        ])
+      );
+      if (typeof uppdateraRapport === "function") uppdateraRapport(); if (typeof uppdateraSupportersLive === "function") uppdateraSupportersLive();
+    }
+  } catch {}
+}
