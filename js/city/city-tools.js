@@ -210,22 +210,22 @@ async function laddaStadStartMall(typ = "allround") {
 function forifyllFranGrundNamn() {
   if (stadRedigerarByggnadId) return;
   const bas = (document.getElementById("sbNamn")?.value || "").trim().toLowerCase();
-  if (bas.length < 3) return;
+  if (bas.length < 2) return;
   const niva = (document.getElementById("sbNivaVal")?.value || "").trim().toLowerCase();
+  const valdEra = (document.getElementById("sbEra")?.value || "").trim();
 
   const matchar = stadByggnadLista.filter(x => {
     const xBas = String(x.namn || "").replace(/\s*[–-]\s*(nivå\s*\d+|silver|guld|upphöjd).*$/i, "").trim().toLowerCase();
-    return xBas === bas;
+    return xBas === bas || xBas.startsWith(bas);
   });
   if (matchar.length === 0) return;
 
-  const exakt = niva
-    ? matchar.find(x => String(x.namn || "").toLowerCase().includes(niva))
-    : matchar[0];
-  const mall = exakt || matchar[0];
+  const exaktNiva = niva ? matchar.find(x => String(x.namn || "").toLowerCase().includes(niva)) : null;
+  const exaktEra = valdEra ? matchar.find(x => String(x.era || "").toLowerCase() === valdEra.toLowerCase()) : null;
+  const mall = exaktNiva || exaktEra || matchar[0];
 
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  set("sbEra", mall.era || "Rymdhubben");
+  if (!valdEra) set("sbEra", mall.era || "Rymdhubben");
   set("sbStorlek", mall.storlek ?? 16);
   set("sbVag", mall.vag ?? 1);
   set("sbFp", mall.fp ?? 0);
@@ -363,6 +363,7 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
 
 
 
