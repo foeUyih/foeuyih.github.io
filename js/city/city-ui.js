@@ -133,7 +133,8 @@ function ritaMinStad() {
         '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadNyByggnadBox\').style.display=\'none\'">✖</button>',
       '</div>',
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;">',
-        '<div><label>Namn</label><input type="text" id="sbNamn" style="width:100%;box-sizing:border-box;"></div>',
+        '<div style="grid-column:span 2;"><label>Grundnamn</label><input type="text" id="sbNamn" list="sbGrundNamnLista" placeholder="T.ex. Neo Koloss" style="width:100%;box-sizing:border-box;"><datalist id="sbGrundNamnLista"></datalist></div>',
+        '<div><label>Nivå / Variant</label><select id="sbNivaVal" style="width:100%;box-sizing:border-box;"><option value="">Standard</option><option value="Nivå 1">Nivå 1</option><option value="Nivå 2">Nivå 2</option><option value="Nivå 3">Nivå 3</option><option value="Nivå 4">Nivå 4</option><option value="Nivå 5">Nivå 5</option><option value="Nivå 6">Nivå 6</option><option value="Nivå 7">Nivå 7</option><option value="Nivå 8">Nivå 8</option><option value="Nivå 9">Nivå 9</option><option value="Nivå 10">Nivå 10</option><option value="Nivå 11">Nivå 11</option><option value="Nivå 12">Nivå 12</option><option value="Nivå 15">Nivå 15</option><option value="Silver">Silver</option><option value="Guld">Guld</option><option value="Upphöjd">Upphöjd</option></select></div>',
         '<div><label>Era</label><input type="text" id="sbEra" value="Rymdhubben" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" style="width:100%;box-sizing:border-box;"></div>',
         '<div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" style="width:100%;box-sizing:border-box;"></div>',
@@ -419,6 +420,8 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
+
 
 
 

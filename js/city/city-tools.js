@@ -220,7 +220,28 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
 
   const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-  set("sbNamn", b ? (somMall ? `${b.namn} (ny nivå)` : b.namn) : "");
+  const dl = document.getElementById("sbGrundNamnLista");
+  if (dl) {
+    const basNamnSet = new Set(
+      stadByggnadLista
+        .filter(x => x.verifierad !== false)
+        .map(x => String(x.namn || "").replace(/\s*[–-]\s*(nivå\s*\d+|silver|guld|upphöjd).*$/i, "").trim())
+        .filter(Boolean)
+    );
+    dl.innerHTML = [...basNamnSet].sort((a, b) => a.localeCompare(b, "sv")).map(n => `<option value="${escapeHtml(n)}"></option>`).join("");
+  }
+  let basStr = "", nivaStr = "";
+  if (b?.namn) {
+    const m = String(b.namn).match(/^(.*?)\s*[–-]\s*(nivå\s*\d+|silver|guld|upphöjd)$/i);
+    if (m) {
+      basStr = m[1].trim();
+      nivaStr = somMall ? "" : m[2].replace(/^nivå/i, "Nivå").replace(/^silver$/i, "Silver").replace(/^guld$/i, "Guld").replace(/^upphöjd$/i, "Upphöjd");
+    } else {
+      basStr = String(b.namn).replace(/\s*\(ny nivå\)$/i, "").trim();
+    }
+  }
+  set("sbNamn", basStr);
+  set("sbNivaVal", nivaStr);
   set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
   set("sbStorlek", b?.storlek ?? 16);
   set("sbVag", b?.vag ?? 1);
@@ -307,5 +328,6 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
 
 
