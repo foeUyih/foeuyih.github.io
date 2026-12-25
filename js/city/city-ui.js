@@ -1,4 +1,10 @@
-﻿let stadTypFilter = "alla";
+﻿let stadKompaktLage = window.innerWidth < 820;
+
+function vaxlaStadKompakt() {
+  stadKompaktLage = !stadKompaktLage;
+  ritaMinStad();
+}
+let stadTypFilter = "alla";
 let stadSokFilter = "";
 
 function bytStadTypFilter(typ) {
@@ -64,6 +70,7 @@ function ritaMinStad() {
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button>',
         '<select onchange="andraStadValdEra(this.value)" title="Välj din tidsålder (skalar stridsvärden utifrån Rymdhubben 100%)" style="padding:3px 6px;font-size:0.78rem;border-radius:6px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-subtle);">' + eraOptions + '</select>',
+        '<button type="button" class="btn-mini" onclick="vaxlaStadKompakt()">' + (stadKompaktLage ? '🖥️ Alla kolumner' : '📱 Kompakt tabell') + '</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>',
         (typeof deladStadInfo !== "undefined" && deladStadInfo ? '' : '<button type="button" class="btn-mini" onclick="kopieraStadDelningsLank()" title="Kopiera skrivskyddad länk till din stad">🔗 Dela min stad</button>'),
       '</div>',
@@ -89,7 +96,7 @@ function ritaMinStad() {
           '<label style="font-size:0.76rem;color:#94a3b8;">Ut antal: <input type="number" id="stadBytUtAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:46px;"></label>',
         '</div>',
       '</div>',
-      '<div id="stadBytResultat"></div>',
+      '<div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">💡 <i>Välj den nya byggnaden du vunnit (rad 1) och vilken befintlig byggnad du funderar på att riva (rad 2) för att se nettovinsten per ruta.</i></div><div style="font-size:0.75rem;color:#94a3b8;margin-bottom:6px;">💡 <i>Välj den nya byggnaden du vunnit (rad 1) och vilken befintlig byggnad du funderar på att riva (rad 2) för att se nettovinsten per ruta.</i></div><div id="stadBytResultat"></div>',
     '</div>',
     '<div id="stadVerktygPanel" style="display:none;width:100%;box-sizing:border-box;background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:10px;margin-bottom:10px;">',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">',
@@ -341,9 +348,9 @@ function ritaMinStad() {
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef)) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>',
-        '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>',
+        (stadKompaktLage ? '' : '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>'),
         '<td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (r.fp || 0) + ' <span style="font-size:0.73rem;color:#94a3b8;">(' + fpPerRuta + '/r)</span></td>',
-        '<td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">' + (r.skattis ?? kat?.skattis ?? 0) + '</td>',
+        (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">' + (r.skattis ?? kat?.skattis ?? 0) + '</td>'),
         '<td style="padding:6px 4px;text-align:right;white-space:nowrap;">',
           editBtn,
           '<button type="button" class="btn-mini" data-del-id="' + r.id + '" style="padding:1px 6px;" onclick="taBortStadByggnad(' + r.id + ')">✖</button>',
@@ -406,7 +413,7 @@ function ritaMinStad() {
             '<th style="padding:6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;width:1%;' + (stadSortering === "kv_bla" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'kv_bla\')">🔵 QI Blå' + (stadSortering === "kv_bla" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
             '<th style="padding:6px 6px 6px 4px;text-align:left;cursor:pointer;user-select:none;white-space:nowrap;' + (stadSortering === "qi_atgarder" ? "color:var(--accent-primary);" : "") + '" onclick="sorteraMinStad(\'qi_atgarder\')">⚡ QI-åtg/h' + (stadSortering === "qi_atgarder" ? (stadSortRiktning === "asc" ? " ▲" : " ▼") : "") + '</th>',
             th("fp_per_ruta", "FP (FP/r)"),
-            th("skattis", "Skattis"),
+            (stadKompaktLage ? "" : th("skattis", "Skattis")),
             '<th style="padding:6px 4px;text-align:right;">Åtgärd</th>',
           '</tr>',
         '</thead>',
@@ -421,6 +428,9 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
+
+
 
 
 
