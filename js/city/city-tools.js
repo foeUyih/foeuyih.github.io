@@ -207,6 +207,41 @@ async function laddaStadStartMall(typ = "allround") {
   visaStadKvitto(`${rubrik} inlagd (${rader.length} byggnadstyper) – justera antal med +/−!`);
 }
 
+function forifyllFranGrundNamn() {
+  if (stadRedigerarByggnadId) return;
+  const bas = (document.getElementById("sbNamn")?.value || "").trim().toLowerCase();
+  if (bas.length < 3) return;
+  const niva = (document.getElementById("sbNivaVal")?.value || "").trim().toLowerCase();
+
+  const matchar = stadByggnadLista.filter(x => {
+    const xBas = String(x.namn || "").replace(/\s*[–-]\s*(nivå\s*\d+|silver|guld|upphöjd).*$/i, "").trim().toLowerCase();
+    return xBas === bas;
+  });
+  if (matchar.length === 0) return;
+
+  const exakt = niva
+    ? matchar.find(x => String(x.namn || "").toLowerCase().includes(niva))
+    : matchar[0];
+  const mall = exakt || matchar[0];
+
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set("sbEra", mall.era || "Rymdhubben");
+  set("sbStorlek", mall.storlek ?? 16);
+  set("sbVag", mall.vag ?? 1);
+  set("sbFp", mall.fp ?? 0);
+  set("sbSkattis", mall.skattis ?? 0);
+  set("sbQiAtgarder", mall.qi_atgarder ?? 0);
+  set("sbRAttStad", mall.rod_att_stad ?? 0);   set("sbRAttIsf", mall.rod_att_isf ?? 0);   set("sbRAttIe", mall.rod_att_ie ?? 0);
+  set("sbRForStad", mall.rod_forsv_stad ?? 0); set("sbRForIsf", mall.rod_forsv_isf ?? 0); set("sbRForIe", mall.rod_forsv_ie ?? 0);
+  set("sbBAttStad", mall.bla_att_stad ?? 0);   set("sbBAttIsf", mall.bla_att_isf ?? 0);   set("sbBAttIe", mall.bla_att_ie ?? 0);
+  set("sbBForStad", mall.bla_forsv_stad ?? 0); set("sbBForIsf", mall.bla_forsv_isf ?? 0); set("sbBForIe", mall.bla_forsv_ie ?? 0);
+  set("sbKvRAtt", mall.kvantum_rod_att ?? 0);  set("sbKvRFor", mall.kvantum_rod_forsv ?? 0);
+  set("sbKvBAtt", mall.kvantum_bla_att ?? 0);  set("sbKvBFor", mall.kvantum_bla_forsv ?? 0);
+
+  const rub = document.getElementById("sbFormRubrik");
+  if (rub) rub.textContent = `📋 Förifylld från "${mall.namn}" – justera värdena för din nivå`;
+}
+
 function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) return;
   const vPanel = document.getElementById("stadVerktygPanel");
@@ -328,6 +363,7 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
 
 
 
