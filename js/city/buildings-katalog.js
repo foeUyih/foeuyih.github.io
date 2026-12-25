@@ -9,7 +9,7 @@ function matcharByggnadTyp(b, typ) {
   const era = String(b?.era || "").toLowerCase();
   const eid = String(b?.foe_entity_id || "").toLowerCase();
   const arMb = era.includes("mäktig") || eid.startsWith("x_");
-  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
+  const arBos = /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(era) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(eid) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(String(b?.namn || r?.namn || ''));
   if (typ === "mb") return arMb;
   if (typ === "bosattning") return arBos;
   return !arMb && !arBos;
@@ -302,6 +302,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
