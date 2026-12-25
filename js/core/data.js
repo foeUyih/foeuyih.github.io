@@ -1,6 +1,6 @@
-const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+﻿const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
-let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], senasteImport: null };
+let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], supporters: {}, senasteImport: null };
 
 function hamtaValdVarld() {
   return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
@@ -29,7 +29,7 @@ function formateraAdminImportTid(isoStr) {
   return `${datumStr} ${tidStr}`;
 }
 
-async function hamtaSenasteImport(varldId) {
+async function hamtaSenasteImport(varldId), fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }).then(r => r.ok ? r.json() : []).catch(() => []) {
   const filter = varldId === "kamp" ? "id=in.(se1,se2,se3,se4,se5)" : `id=eq.${varldId}`;
   const url = `${SUPABASE_URL}/rest/v1/varldar?${filter}&select=id,senaste_import`;
   const res = await fetch(url, {
@@ -115,17 +115,17 @@ async function laddaData(tvingaUppdatering = false) {
   }
 
   try {
-    const [imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport] = await Promise.all([
+    const [imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport, supporters] = await Promise.all([
       hamtaAllaRaderSupabase("imperier", varldId),
       hamtaAllaRaderSupabase("spelare", varldId),
       hamtaAllaRaderSupabase("spelar_varldar", varldId, "varld_id.asc,spelare_id.asc"),
       hamtaAllaRaderSupabase("sasonger", varldId, "start_datum.asc"),
       hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc"),
       hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc"),
-      hamtaSenasteImport(varldId)
+      hamtaSenasteImport(varldId), fetch(`${SUPABASE_URL}/rest/v1/vy_supporters?select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }).then(r => r.ok ? r.json() : []).catch(() => [])
     ]);
 
-    const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport };
+    const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport, supporters };
     try {
       localStorage.setItem(cacheKey, JSON.stringify(raw));
       localStorage.setItem(timeKey, String(Date.now()));
@@ -164,7 +164,7 @@ function appliceraSupabaseData(raw, arKamp) {
     sasonger: [],
     logg: [],
     kvantum: [],
-    senasteImport: raw.senasteImport || null
+    senasteImport: raw.senasteImport || null, supporters: Object.fromEntries((raw.supporters || []).filter(s => s.visningsnamn).map(s => [s.visningsnamn.trim().toLowerCase(), Number(s.supporter_niva) || 0]))
   };
 
   (raw.imperier || []).forEach(i => {
@@ -236,5 +236,6 @@ function appliceraSupabaseData(raw, arKamp) {
     rewardTier: k.reward_tier || "-"
   }));
 }
+
 
 

@@ -1,4 +1,17 @@
-﻿/**
+﻿function hamtaSupporterBadge(niva) {
+  const n = Number(niva) || 0;
+  if (n >= 5) return " 👑";
+  if (n >= 3) return " 🏆☕";
+  if (n >= 1) return " ☕";
+  return "";
+}
+
+function taggaSupporter(namn) {
+  if (!namn || typeof db === "undefined" || !db.supporters) return namn;
+  const niva = db.supporters[String(namn).trim().toLowerCase()];
+  if (!niva || /👑|🏆☕|☕/.test(namn)) return namn; return `${namn}${hamtaSupporterBadge(niva)}`;
+}
+/**
  * ============================================================================
  * MODUL: js/core/formatters.js
  * ANSVAR: Gemensam formatering av tal, decimaler, stjärntaggar, rubriker och
@@ -37,4 +50,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
+
+
 
