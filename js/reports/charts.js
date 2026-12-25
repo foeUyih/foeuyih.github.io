@@ -191,7 +191,7 @@ function ritaKurvor() {
     }
   }
 
-  if (infoEl) infoEl.innerHTML = `<div style="font-size:0.81rem; color:#94a3b8; background:rgba(15,23,42,0.55); padding:5px 10px; border-radius:6px; border:1px solid #1e293b; display:inline-block;">${infoText} • <i>Klicka på ett namn för att dölja/visa linje</i></div>`;
+  if (infoEl) infoEl.innerHTML = `<div style="font-size:0.81rem; color:#94a3b8; background:rgba(15,23,42,0.55); padding:5px 10px; border-radius:6px; border:1px solid #1e293b; display:inline-block;">${infoText} • <i>Klicka på ett namn för att tända/släcka linjen • För muspekaren (eller tryck) på en punkt för exakta siffror</i></div>`;
   ritaSvgDiagram(container, xEtiketter, serier, doldSerie, "vaxlaSerie", !arSasongTrend);
 }
 
@@ -239,3 +239,5 @@ function ritaServerpuls() {
   if (legendEl) legendEl.innerHTML = `<div style="font-size:0.82rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px 10px; border-radius:6px; border:1px solid #1e293b; margin-bottom:10px; display:inline-block;">${sammanfattning}</div>`;
   ritaSvgDiagram(container, datumLista, serier, doldPulsSerie, "vaxlaPulsSerie", true);
 }
+
+
