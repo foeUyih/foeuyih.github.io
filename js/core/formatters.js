@@ -2,7 +2,7 @@
  * ============================================================================
  * MODUL: js/core/formatters.js
  * ANSVAR: Gemensam formatering av tal, decimaler, stjärntaggar, rubriker och
- *         chattvänliga rapportfotnoter för hela FoE Statistik & Stad SE.
+ *         chattvänliga rapportfotnoter för hela FoE Stridsstatistik & Stadsanalys SE.
  * BEROENDEN: Inga (fristående hjälpfunktioner)
  * PUBLIKA FUNKTIONER: formateraTal(), formateraDecimal(), arStjarnLag(),
  *                     taggaStjarnLag(), skapaRapportHeader(),
@@ -30,10 +30,10 @@ function skapaRapportHeader(ikon, titel, rubrikPeriod, underRubrik = "") {
   return underRubrik ? `${rad1}\n${underRubrik}\n\n` : `${rad1}\n\n`;
 }
 
-const RAPPORT_FOTNOT = "\n\n────────────────────\n📊 Analys: foeuyih.github.io • Datakälla: foestats.com";
+const RAPPORT_FOTNOT = "\n\n────────────────────\n📊 Beräkningar & analys: FoeUyih (foeuyih.github.io) • Rådata: foestats.com";
 
 function skapaRapportFotnot(extraInfo = "") {
   return extraInfo
-    ? `\n\n────────────────────\nℹ️ ${extraInfo} • Datakälla: foestats.com`
+    ? `\n\n────────────────────\nℹ️ ${extraInfo} • Beräkningar & analys: FoeUyih (foeuyih.github.io) • Rådata: foestats.com`
     : RAPPORT_FOTNOT;
 }
