@@ -30,10 +30,11 @@ function skapaRapportHeader(ikon, titel, rubrikPeriod, underRubrik = "") {
   return underRubrik ? `${rad1}\n${underRubrik}\n\n` : `${rad1}\n\n`;
 }
 
-const RAPPORT_FOTNOT = "\n\n────────────────────\n📊 Forge of Empires (SE) • Beräkningar & analys: FoeUyih (foeuyih.github.io) • Rådata: foestats.com";
+const RAPPORT_FOTNOT = "\n\n────────────────────\n⚔️ FoeUyih • foeuyih.github.io";
 
 function skapaRapportFotnot(extraInfo = "") {
   return extraInfo
-    ? `\n\n────────────────────\nℹ️ ${extraInfo} • Forge of Empires (SE) • Beräkningar & analys: FoeUyih (foeuyih.github.io) • Rådata: foestats.com`
+    ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
