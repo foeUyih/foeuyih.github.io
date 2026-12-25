@@ -1,4 +1,4 @@
-function skapaHojdpunkterRapport(info) {
+﻿function skapaHojdpunkterRapport(info) {
   const { sasongLogg, periodData, dagData, tillDatum, periodDagar, rubrikPeriod, stjarnLag } = info;
   const tagga = (str) => arStjarnLag(str, stjarnLag) ? `⭐ ${str}` : str;
 
@@ -112,7 +112,7 @@ function skapaHojdpunkterRapport(info) {
         const rivaler = qiSorterad.slice(start, slut);
         const egetObj = qiSorterad[egetIdx];
 
-        kvBlock += `\n\n══ 🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
+        kvBlock += `\n\n\n════════════════════\n══ 🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
         kvBlock += rivaler.map(r => {
           const arEget = r.impId === egetObj.impId;
           const diffP = (Number(r.qiPoints) || 0) - (Number(egetObj.qiPoints) || 0);
@@ -140,3 +140,4 @@ function skapaHojdpunkterRapport(info) {
     kvBlock +
     RAPPORT_FOTNOT;
 }
+

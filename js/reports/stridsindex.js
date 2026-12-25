@@ -22,6 +22,19 @@ function skapaEffektivitetsRapport(info) {
     return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚡ ${formateraDecimal(sp.index)} (${sp.antalDagar} dgr)`;
   }).join("\n\n");
 
+  if (stjarnSpelare && typeof sorterade !== "undefined") {
+    const varldTagg = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
+    const rivalLista = sorterade.map(s => ({ ...s, impId: s.spelareId || s.namn, namn: `${s.namn} [${s.impNamn}]`, rawNamn: s.namn, stridsIndex: Math.round((Number(s.index || s.kvot || 0)) * 100) / 100 }));
+    text += formateraRivalBlock({
+      sorteradLista: rivalLista,
+      matchFn: i => i.rawNamn.toLowerCase().includes(stjarnSpelare),
+      vardeFalt: "stridsIndex",
+      enhet: "index",
+      rubrik: `🎯 JÄMBÖRDIGA INDEX-RIVALER (±3 RUNT ${stjarnSpelare.toUpperCase()} • ${varldTagg})`,
+      varldTagg
+    });
+  }
   return text + RAPPORT_FOTNOT;
 }
+
 
