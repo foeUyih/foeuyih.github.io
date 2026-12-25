@@ -1,3 +1,10 @@
+﻿function hamtaSupporterBadge(niva) {
+  const n = Number(niva) || 0;
+  if (n >= 5) return " 👑";
+  if (n >= 3) return " 🏆☕";
+  if (n >= 1) return " ☕";
+  return "";
+}
 const AUTH_TOKEN_KEY = "foe_auth_token";
 const AUTH_USER_KEY = "foe_auth_user";
 const AUTH_REFRESH_KEY = "foe_auth_refresh";
@@ -169,7 +176,7 @@ function ritaAuthStatus() {
   }
 
   const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Konto";
-  btn.textContent = `👤 ${namn}`;
+  btn.textContent = `👤 ${namn}${hamtaSupporterBadge(aktivProfil?.supporter_niva)}`;
   ut.style.display = "none";
   inl.style.display = "block";
   document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
@@ -246,4 +253,5 @@ async function hanteraLosenordsInloggning() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
