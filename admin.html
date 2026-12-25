@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin – FoE Stridsstatistik &amp; Stadsanalys SE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=266">
+  <link rel="stylesheet" href="css/style.css?v=270">
 </head>
 <body>
   <div class="container">
@@ -212,6 +212,13 @@
           <button type="button" class="btn-mini" onclick="laddaAdminChatt()">🔄 Uppdatera</button>
         </div>
         <div id="chattListaAdmin" style="margin-top:12px;">Laddar meddelanden...</div>
+        <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border-subtle);">
+          <div class="imp-header">
+            <h3 class="info-rubrik" style="margin:0; font-size:0.95rem;">☕ Ko-fi Supporter-symboler (Användarprofiler)</h3>
+            <button type="button" class="btn-mini" onclick="laddaAdminSupporters()">🔄 Ladda profiler</button>
+          </div>
+          <div id="supporterListaAdmin" style="margin-top:10px; font-size:0.84rem; color:#cbd5e1;">Klicka på "Ladda profiler" för att tilldela ☕ / 🏆☕ / 👑.</div>
+        </div>
       </div>
 
               <!-- FLIK 4: CSV-IMPORT -->
@@ -240,11 +247,12 @@
     </div>
   </div>
 
-  <script src="js/core/config.js?v=266"></script>
-  <script src="js/admin/admin-core.js?v=266"></script>
-  <script src="js/admin/admin-katalog.js?v=266"></script>
+  <script src="js/core/config.js?v=270"></script>
+  <script src="js/admin/admin-core.js?v=270"></script>
+  <script src="js/admin/admin-katalog.js?v=270"></script>
 </body>
 </html>
+
 
 
 
