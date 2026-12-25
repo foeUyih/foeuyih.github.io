@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Stridsstatistik &amp; Stadsanalys SE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=246">
+  <link rel="stylesheet" href="css/style.css?v=250">
 </head>
 <body>
   <div class="container">
@@ -194,6 +194,12 @@
               <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('er_kvantum_tot', this)">🌀 Kvantum E/R</button>
               <button type="button" class="btn-mini byg-sort-btn" onclick="sorteraByggnader('fp', this)">📚 FP</button>
             </span>
+            <span id="bygTypGrupp" style="display:inline-flex; gap:4px; flex-wrap:wrap;">
+              <button type="button" class="btn-mini byg-typ-btn active" onclick="bytByggnadTypFilter('alla', this)">Alla</button>
+              <button type="button" class="btn-mini byg-typ-btn" onclick="bytByggnadTypFilter('mb', this)">🏛️ MB</button>
+              <button type="button" class="btn-mini byg-typ-btn" onclick="bytByggnadTypFilter('bosattning', this)">⛵ Bosättningar</button>
+              <button type="button" class="btn-mini byg-typ-btn" onclick="bytByggnadTypFilter('event', this)">🏰 Event</button>
+            </span>
             <input type="text" id="bygSokInput" placeholder="🔍 Sök byggnad..." oninput="ritaByggnadTabell()" style="padding:4px 8px; font-size:0.82rem; width:160px;">
           </div>
         </div>
@@ -241,43 +247,44 @@
   </div>
 
   <!-- Kärna & Infrastruktur -->
-  <script src="js/core/config.js?v=246"></script>
-  <script src="js/core/utils.js?v=246"></script>
-  <script src="js/core/formatters.js?v=246"></script>
-  <script src="js/core/stats-engine.js?v=246"></script>
-  <script src="js/core/rivals-engine.js?v=246"></script>
-  <script src="js/core/api.js?v=246"></script>
-  <script src="js/core/auth.js?v=246"></script>
-  <script src="js/core/data.js?v=246"></script>
+  <script src="js/core/config.js?v=250"></script>
+  <script src="js/core/utils.js?v=250"></script>
+  <script src="js/core/formatters.js?v=250"></script>
+  <script src="js/core/stats-engine.js?v=250"></script>
+  <script src="js/core/rivals-engine.js?v=250"></script>
+  <script src="js/core/api.js?v=250"></script>
+  <script src="js/core/auth.js?v=250"></script>
+  <script src="js/core/data.js?v=250"></script>
 
   <!-- Rapporter, Diagram & Chatt -->
-  <script src="js/reports/chat.js?v=246"></script>
-  <script src="js/reports/imperier.js?v=246"></script>
-  <script src="js/reports/lagsnitt.js?v=246"></script>
-  <script src="js/reports/spelare.js?v=246"></script>
-  <script src="js/reports/stridsindex.js?v=246"></script>
-  <script src="js/reports/hojdpunkter.js?v=246"></script>
-  <script src="js/reports/medlemmar.js?v=246"></script>
-  <script src="js/reports/duell.js?v=246"></script>
-  <script src="js/reports/formkurva.js?v=246"></script>
-  <script src="js/reports/varldskamp.js?v=246"></script>
-  <script src="js/reports/charts.js?v=246"></script>
+  <script src="js/reports/chat.js?v=250"></script>
+  <script src="js/reports/imperier.js?v=250"></script>
+  <script src="js/reports/lagsnitt.js?v=250"></script>
+  <script src="js/reports/spelare.js?v=250"></script>
+  <script src="js/reports/stridsindex.js?v=250"></script>
+  <script src="js/reports/hojdpunkter.js?v=250"></script>
+  <script src="js/reports/medlemmar.js?v=250"></script>
+  <script src="js/reports/duell.js?v=250"></script>
+  <script src="js/reports/formkurva.js?v=250"></script>
+  <script src="js/reports/varldskamp.js?v=250"></script>
+  <script src="js/reports/charts.js?v=250"></script>
 
   <!-- Stadsanalys & Byggnader -->
-  <script src="js/city/buildings-katalog.js?v=246"></script>
-  <script src="js/city/city-data.js?v=246"></script>
-  <script src="js/city/city-import.js?v=246"></script>
-  <script src="js/city/city-tools.js?v=246"></script>
-  <script src="js/city/city-simulator.js?v=246"></script>
-  <script src="js/city/city-ui.js?v=246"></script>
+  <script src="js/city/buildings-katalog.js?v=250"></script>
+  <script src="js/city/city-data.js?v=250"></script>
+  <script src="js/city/city-import.js?v=250"></script>
+  <script src="js/city/city-tools.js?v=250"></script>
+  <script src="js/city/city-simulator.js?v=250"></script>
+  <script src="js/city/city-ui.js?v=250"></script>
 
   <!-- Huvudstyrning -->
-  <script src="js/core/app.js?v=246"></script>
+  <script src="js/core/app.js?v=250"></script>
 </body>
 </html>
 
 
     
+
 
 
 

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin – FoE Stridsstatistik &amp; Stadsanalys SE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/style.css?v=248">
 </head>
 <body>
   <div class="container">
@@ -142,6 +142,10 @@
               <label for="bygSkattis">Skattis:</label>
               <input type="number" id="bygSkattis" value="0" style="width:100%;">
             </div>
+            <div style="flex:0.7; min-width:85px;">
+              <label for="bygQiAtg">⚡ QI-åtg/h:</label>
+              <input type="number" id="bygQiAtg" value="0" style="width:100%;">
+            </div>
           </div>
 
           <div class="row" style="margin-top:10px;">
@@ -168,6 +172,12 @@
             <div><label>🌀 Kvantum 🔵 Att %</label><input type="number" id="kvBlaAtt" value="0" oninput="raknaByggnadPreview()"></div>
             <div><label>🌀 Kvantum 🔵 Försv %</label><input type="number" id="kvBlaFor" value="0" oninput="raknaByggnadPreview()"></div>
           </div>
+          <div class="row" style="margin-top:10px;">
+            <div style="flex:1; min-width:240px;">
+              <label for="bygKommentar">💬 Kommentar / Specialbonus (visas som ℹ️ vid namnet):</label>
+              <input type="text" id="bygKommentar" maxlength="200" placeholder="T.ex. +2% varuproduktion, +5% FP eller Kräver kedjebit..." style="width:100%;">
+            </div>
+          </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:10px;">
             <span id="bygPreview" style="font-size:0.86rem; color:#2dd4bf; font-weight:600;">Eff/ruta: 0,0 • ISF E/R: 0,0 • Kvantum E/R: 0,0</span>
@@ -187,6 +197,10 @@
             <button type="button" onclick="importeraByggnaderBulk()">🚀 Importera byggnader till Supabase</button>
           </div>
         </div>
+          <div style="margin:16px 0 8px 0; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <strong style="font-size:0.9rem; color:#cbd5e1;">📋 Sparade byggnader i katalogen</strong>
+            <input type="text" id="adminBygSok" placeholder="🔍 Sök byggnad eller era..." oninput="ritaAdminByggnadLista()" style="padding:4px 8px; font-size:0.82rem; width:220px;">
+          </div>
           <div id="byggnadListaAdmin" style="max-height:320px; overflow-y:auto;"></div>
 
       </div>
@@ -226,10 +240,11 @@
     </div>
   </div>
 
-  <script src="js/core/config.js?v=205"></script>
-  <script src="js/admin/admin-core.js?v=205"></script>
-  <script src="js/admin/admin-katalog.js?v=205"></script>
+  <script src="js/core/config.js?v=248"></script>
+  <script src="js/admin/admin-core.js?v=248"></script>
+  <script src="js/admin/admin-katalog.js?v=248"></script>
 </body>
 </html>
+
 
 
