@@ -2,7 +2,7 @@
  * ============================================================================
  * MODUL: js/reports/lagsnitt.js
  * ANSVAR: Lag-effektivitet (snittstrider/dag per aktiv spelare & serverandel %).
- * BEROENDEN: aggregeraImperier() (stats-engine.js), formatters.js
+ * BEROENDEN: aggregeraImperier() (stats-engine.js), formateraRivalBlock(), formatters.js
  * PUBLIKA FUNKTIONER: skapaLagEffektivitetRapport()
  * ============================================================================
  */
@@ -22,5 +22,17 @@ function skapaLagEffektivitetRapport(info) {
     return `${prefix}${imp.plac}. ${namn}\n   ↳ 🎯 ${formateraTal(imp.snittPerSpelareDag)} /spelare/dag (${imp.antalTotSpelare} st)  •  📊 ${formateraDecimal(imp.serverAndelPct)}% av servern`;
   }).join("\n\n");
 
-  return text + skapaRapportFotnot("Minst 3 aktiva spelare i topp 200");
+  if (stjarnLag) {
+    const varldTagg = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
+    text += formateraRivalBlock({
+      sorteradLista: lista,
+      matchFn: i => arStjarnLag(i.namn, stjarnLag),
+      vardeFalt: "snittPerSpelareDag",
+      enhet: "/sp/dag",
+      rubrik: `🎯 JÄMBÖRDIGA RIVALER – LAG-SNITT (±3 RUNT ⭐ EGET LAG • ${varldTagg})`,
+      varldTagg
+    });
+  }
+
+  return text + skapaRapportFotnot("Minst 3 aktiva spelare");
 }
