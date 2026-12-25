@@ -344,8 +344,8 @@ function ritaMinStad() {
         '<td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">' + Number(r.effektiv_yta || 0).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">' + (Number(r.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">' + (Number(r.er_isf_tot || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef)) + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef)) + '</td>',
+        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef)))) + '</td>',
+        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef)))) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>',
         '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>',
         (stadKompaktLage ? '' : '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>'),
@@ -421,13 +421,15 @@ function ritaMinStad() {
       '</table>',
     '</div>'
   ].join("");
-
-    const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : ""; listaEl.innerHTML = deladBanner + coachHtml + verktygHtml + summeringHtml + tabellHtml;
+  const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : ""; listaEl.innerHTML = deladBanner + coachHtml + verktygHtml + summeringHtml + tabellHtml;
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
+
+
 
 
 
