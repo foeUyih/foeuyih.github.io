@@ -1,4 +1,4 @@
-const STAD_ERA_FAKTORER = {
+﻿const STAD_ERA_FAKTORER = {
   "Stjärnupptäckt": 1.12,
   "Rymdhubben": 1.00,
   "Titan": 0.88,
@@ -23,15 +23,57 @@ const STAD_ERA_FAKTORER = {
   "Järnåldern": 0.15,
   "Bronsåldern": 0.14
 };
-let stadValdEra = localStorage.getItem("foe_stad_vald_era") || "Rymdhubben";
+const ERA_ALIAS = {
+  "postmodern tid": "Postmodern",
+  "modern tid": "Modern",
+  "progressiva eran": "Progressiv",
+  "space age space hub": "Rymdhubben",
+  "space age titan": "Titan",
+  "space age jupiter moon": "Jupiters måne",
+  "space age venus": "Venus",
+  "space age asteroid belt": "Asteroidbältet",
+  "space age mars": "Mars",
+  "virtual future": "Virtuell framtid",
+  "oceanic future": "Oceanisk framtid",
+  "arctic future": "Arktisk framtid",
+  "the future": "Framtiden",
+  "tomorrow": "Morgondagen",
+  "contemporary era": "Nutid",
+  "postmodern era": "Postmodern",
+  "modern era": "Modern",
+  "progressive era": "Progressiv",
+  "industrial age": "Industriåldern",
+  "colonial age": "Kolonialåldern",
+  "late middle ages": "Senmedeltiden",
+  "high middle ages": "Högmedeltiden",
+  "early middle ages": "Tidig medeltid",
+  "iron age": "Järnåldern",
+  "bronze age": "Bronsåldern"
+};
+
+function normaliseraEraNyckel(era) {
+  const raw = String(era || "").trim();
+  if (!raw) return "Rymdhubben";
+  if (STAD_ERA_FAKTORER[raw] !== undefined) return raw;
+  const low = raw.toLowerCase();
+  if (ERA_ALIAS[low]) return ERA_ALIAS[low];
+  const träff = Object.keys(STAD_ERA_FAKTORER).find(k => low.includes(k.toLowerCase()));
+  return träff || "Rymdhubben";
+}
+
+function hamtaEraFaktorFranNamn(era) {
+  return STAD_ERA_FAKTORER[normaliseraEraNyckel(era)] ?? 1.0;
+}
+
+let stadValdEra = normaliseraEraNyckel(localStorage.getItem("foe_stad_vald_era") || "Rymdhubben");
 
 function hamtaStadEraFaktor(byggnadEra) {
   if (arMaktigByggnad(byggnadEra)) return 1.0;
-  return STAD_ERA_FAKTORER[stadValdEra] ?? 1.0;
+  return hamtaEraFaktorFranNamn(stadValdEra);
 }
 
 function andraStadValdEra(nyEra) {
-  stadValdEra = nyEra || "Rymdhubben";
+  stadValdEra = normaliseraEraNyckel(nyEra);
   localStorage.setItem("foe_stad_vald_era", stadValdEra);
   ritaMinStad();
 }
@@ -47,7 +89,7 @@ let bekraftaTaBortStadId = null;
 let bekraftaTaBortTimer = null;
 
 function arMaktigByggnad(era) {
-  return String(era || "").trim().toLowerCase() === "mb";
+  const e = String(era || "").trim().toLowerCase(); return e === "mb" || e.includes("mäktig") || e.includes("great building");
 }
 
 function visaStadKvitto(text, typ = "ok", ms = 5000) {
@@ -253,3 +295,4 @@ async function taBortStadByggnad(radId) {
   visaStadKvitto(`🗑️ Borttagen: ${namn}`, "ok", 5000);
   await laddaMinStad();
 }
+
