@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Stridsstatistik &amp; Stadsanalys SE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=288">
+  <link rel="stylesheet" href="css/style.css?v=289">
 </head>
 <body>
   <div class="container">
@@ -173,7 +173,7 @@
           </div>
         </div>
       </div>
-      <div id="chartInfoBar" style="margin-bottom:8px;"></div>
+      <div style="margin-bottom:8px;"><button type="button" class="btn-mini" onclick="vaxlaRapportForklaring('kurvorKontextHjalp', document.getElementById('chartInfoBar'))">❓ Hur läser jag kurvorna?</button></div><div id="kurvorKontextHjalp" style="display:none;background:rgba(56,189,248,0.08);border:1px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#e2e8f0;line-height:1.45;"></div><div id="chartInfoBar" style="margin-bottom:8px;"></div>
       <div id="chartContainer" class="chart-container"></div>
     </div>
     <div id="serverpulsVy" class="panel flik-innehall" style="display:none;">
@@ -187,7 +187,7 @@
           <button type="button" class="btn-mini puls-mode" onclick="bytPulsKurva('kvantum_dag', this)">🌀 Kvantum / dag</button>
         </div>
       </div>
-      <div id="pulsLegend"></div>
+      <div style="margin-bottom:8px;"><button type="button" class="btn-mini" onclick="vaxlaRapportForklaring('pulsKontextHjalp', document.getElementById('pulsLegend'))">❓ Vad visar Serverpuls?</button></div><div id="pulsKontextHjalp" style="display:none;background:rgba(56,189,248,0.08);border:1px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#e2e8f0;line-height:1.45;"></div><div id="pulsLegend"></div>
       <div id="pulsContainer"></div>
     </div>
 
@@ -252,44 +252,45 @@
   </div>
 
   <!-- Kärna & Infrastruktur -->
-  <script src="js/core/config.js?v=288"></script>
-  <script src="js/core/utils.js?v=288"></script>
-  <script src="js/core/formatters.js?v=288"></script>
-  <script src="js/core/stats-engine.js?v=288"></script>
-  <script src="js/core/rivals-engine.js?v=288"></script>
-  <script src="js/core/api.js?v=288"></script>
-  <script src="js/core/auth.js?v=288"></script>
-  <script src="js/core/data.js?v=288"></script>
+  <script src="js/core/config.js?v=289"></script>
+  <script src="js/core/utils.js?v=289"></script>
+  <script src="js/core/formatters.js?v=289"></script>
+  <script src="js/core/stats-engine.js?v=289"></script>
+  <script src="js/core/rivals-engine.js?v=289"></script>
+  <script src="js/core/api.js?v=289"></script>
+  <script src="js/core/auth.js?v=289"></script>
+  <script src="js/core/data.js?v=289"></script>
 
   <!-- Rapporter, Diagram & Chatt -->
-  <script src="js/reports/chat.js?v=288"></script>
-  <script src="js/reports/imperier.js?v=288"></script>
-  <script src="js/reports/lagsnitt.js?v=288"></script>
-  <script src="js/reports/spelare.js?v=288"></script>
-  <script src="js/reports/stridsindex.js?v=288"></script>
-  <script src="js/reports/hojdpunkter.js?v=288"></script>
-  <script src="js/reports/medlemmar.js?v=288"></script>
-  <script src="js/reports/duell.js?v=288"></script>
-  <script src="js/reports/formkurva.js?v=288"></script>
-  <script src="js/reports/varldskamp.js?v=288"></script>
-  <script src="js/reports/chart-engine.js?v=288"></script>
-  <script src="js/reports/charts.js?v=288"></script>
+  <script src="js/reports/chat.js?v=289"></script>
+  <script src="js/reports/imperier.js?v=289"></script>
+  <script src="js/reports/lagsnitt.js?v=289"></script>
+  <script src="js/reports/spelare.js?v=289"></script>
+  <script src="js/reports/stridsindex.js?v=289"></script>
+  <script src="js/reports/hojdpunkter.js?v=289"></script>
+  <script src="js/reports/medlemmar.js?v=289"></script>
+  <script src="js/reports/duell.js?v=289"></script>
+  <script src="js/reports/formkurva.js?v=289"></script>
+  <script src="js/reports/varldskamp.js?v=289"></script>
+  <script src="js/reports/chart-engine.js?v=289"></script>
+  <script src="js/reports/charts.js?v=289"></script>
 
   <!-- Stadsanalys & Byggnader -->
-  <script src="js/city/buildings-katalog.js?v=288"></script>
-  <script src="js/city/city-data.js?v=288"></script>
-  <script src="js/city/city-import.js?v=288"></script>
-  <script src="js/city/city-tools.js?v=288"></script>
-  <script src="js/city/city-simulator.js?v=288"></script>
-  <script src="js/city/city-ui.js?v=288"></script>
+  <script src="js/city/buildings-katalog.js?v=289"></script>
+  <script src="js/city/city-data.js?v=289"></script>
+  <script src="js/city/city-import.js?v=289"></script>
+  <script src="js/city/city-tools.js?v=289"></script>
+  <script src="js/city/city-simulator.js?v=289"></script>
+  <script src="js/city/city-ui.js?v=289"></script>
 
   <!-- Huvudstyrning -->
-  <script src="js/core/app.js?v=288"></script>
+  <script src="js/core/app.js?v=289"></script>
 </body>
 </html>
 
 
     
+
 
 
 
