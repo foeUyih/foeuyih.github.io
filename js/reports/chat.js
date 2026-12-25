@@ -34,7 +34,7 @@ async function laddaMeddelanden() {
       const tidStr = m.skapad_tid
         ? new Date(m.skapad_tid).toLocaleString("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
         : "";
-      const tagg = arKamp && m.varld_id ? ` [${escapeHtml(m.varld_id.toUpperCase())}]` : ""; const supIkon = typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(supMap.get(String(m.namn || "").trim().toLowerCase())) : "";
+      const tagg = arKamp && m.varld_id ? ` [${escapeHtml(m.varld_id.toUpperCase())}]` : ""; const spObj = supMap.get(String(m.namn || "").trim().toLowerCase()); const supIkon = (spObj && typeof hamtaSupporterBadge === "function") ? hamtaSupporterBadge(spObj.supporter_niva ?? spObj, true, spObj.supporter_till || null) : "";
       return `
         <div class="chat-msg">
           <div class="chat-meta"><strong>${escapeHtml(m.namn)}${supIkon}${tagg}</strong> • <span>${escapeHtml(tidStr)}</span></div>
@@ -96,6 +96,7 @@ window.addEventListener("DOMContentLoaded", () => {
   laddaMeddelanden();
 });
 // SLUT PÅ CHAT.JS
+
 
 
 
