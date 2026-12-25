@@ -23,56 +23,6 @@ function matcharStadTyp(r, kat, typ) {
   if (typ === "bosattning") return arBos;
   return !arMb && !arBos;
 }
-let stadTypFilter = "alla";
-let stadSokFilter = "";
-
-function bytStadTypFilter(typ) {
-  stadTypFilter = typ;
-  ritaMinStad();
-}
-
-function andraStadSokFilter(val) {
-  stadSokFilter = val;
-  ritaMinStad();
-  const el = document.getElementById("minStadSokInput");
-  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-}
-
-function matcharStadTyp(r, kat, typ) {
-  if (!typ || typ === "alla") return true;
-  const era = String(r?.era || kat?.era || "").toLowerCase();
-  const eid = String(kat?.foe_entity_id || "").toLowerCase();
-  const arMb = era.includes("mäktig") || eid.startsWith("x_");
-  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
-  if (typ === "mb") return arMb;
-  if (typ === "bosattning") return arBos;
-  return !arMb && !arBos;
-}
-let stadTypFilter = "alla";
-let stadSokFilter = "";
-
-function bytStadTypFilter(typ) {
-  stadTypFilter = typ;
-  ritaMinStad();
-}
-
-function andraStadSokFilter(val) {
-  stadSokFilter = val;
-  ritaMinStad();
-  const el = document.getElementById("minStadSokInput");
-  if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); }
-}
-
-function matcharStadTyp(r, kat, typ) {
-  if (!typ || typ === "alla") return true;
-  const era = String(r?.era || kat?.era || "").toLowerCase();
-  const eid = String(kat?.foe_entity_id || "").toLowerCase();
-  const arMb = era.includes("mäktig") || eid.startsWith("x_");
-  const arBos = era.includes("bosättning") || eid.includes("settlement") || eid.includes("cultural");
-  if (typ === "mb") return arMb;
-  if (typ === "bosattning") return arBos;
-  return !arMb && !arBos;
-}
 function ritaMinStad() {
   const listaEl = document.getElementById("stadLista");
   if (!listaEl) return;
@@ -469,6 +419,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 

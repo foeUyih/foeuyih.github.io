@@ -97,7 +97,7 @@ async function laddaByggnaderVy() {
         headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` }
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      allaByggnader = await res.json();
+      const vyRader = await res.json(); try { const rKom = await fetch(`${SUPABASE_URL}/rest/v1/byggnader?select=id,kommentar&kommentar=not.is.null`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); if (rKom.ok) { const kMap = new Map((await rKom.json()).map(x => [x.id, x.kommentar])); vyRader.forEach(b => { if (kMap.has(b.id)) b.kommentar = kMap.get(b.id); }); } } catch {} allaByggnader = vyRader;
     } catch (err) {
       if (container) container.innerHTML = `<p style='color:#ef4444;'>❌ Kunde inte ladda byggnader: ${err.message}</p>`;
       return;
@@ -302,5 +302,6 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
