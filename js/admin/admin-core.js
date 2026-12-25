@@ -270,3 +270,36 @@ async function importeraCsvData() {
 }
 
 window.addEventListener("DOMContentLoaded", kontrolleraAdminSession);
+
+async function laddaAdminSupporters() {
+  const box = document.getElementById("supporterListaAdmin");
+  if (!box) return;
+  const session = hamtaSparadSession();
+  try {
+    const rader = await supabaseFetch("/rest/v1/user_profiler?select=user_id,visningsnamn,vald_varld,supporter_niva&order=supporter_niva.desc,visningsnamn.asc", {}, session?.access_token);
+    box.innerHTML = (rader || []).map(p => `
+      <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
+        <span><b>${p.visningsnamn || "Anonym"}</b> (${(p.vald_varld || "se5").toUpperCase()})</span>
+        <select onchange="andraAdminSupporter('${p.user_id}', this.value)" style="padding:3px 6px; font-size:0.8rem;">
+          <option value="0" ${(Number(p.supporter_niva)||0)===0?"selected":""}>Ingen</option>
+          <option value="1" ${Number(p.supporter_niva)===1?"selected":""}>☕ Supporter (1+)</option>
+          <option value="3" ${Number(p.supporter_niva)===3?"selected":""}>🏆☕ Trogen (3+)</option>
+          <option value="5" ${Number(p.supporter_niva)===5?"selected":""}>👑 Hederssupporter (5+)</option>
+        </select>
+      </div>`).join("") || "Inga användarprofiler ännu.";
+  } catch (err) {
+    box.textContent = "Fel: " + err.message;
+  }
+}
+
+async function andraAdminSupporter(userId, nyNiva) {
+  const session = hamtaSparadSession();
+  try {
+    await supabaseFetch(`/rest/v1/user_profiler?user_id=eq.${userId}`, {
+      method: "PATCH",
+      body: JSON.stringify({ supporter_niva: Number(nyNiva) || 0 })
+    }, session?.access_token);
+  } catch (err) {
+    alert("Kunde inte uppdatera supporternivå: " + err.message);
+  }
+}
