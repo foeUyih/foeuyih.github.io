@@ -1,13 +1,13 @@
-/**
+﻿/**
  * ============================================================================
  * MODUL: js/admin/admin-katalog.js
- * ANSVAR: Hantering, granskning (godkänn ⚠️), redigering och bulk-import av
- *         byggnadskatalogen i admin.html.
+ * ANSVAR: Hantering, granskning (godkänn ⚠️), redigering, sökning och
+ *         bulk-import av byggnadskatalogen i admin.html.
  * BEROENDEN: supabaseFetch(), hamtaSparadSession() (admin-core.js)
- * PUBLIKA FUNKTIONER: laddaAdminByggnader(), godkannAdminByggnad(),
- *                     redigeraAdminByggnad(), taBortAdminByggnad(),
- *                     sparaByggnad(), importeraByggnaderBulk(),
- *                     raknaByggnadPreview()
+ * PUBLIKA FUNKTIONER: laddaAdminByggnader(), ritaAdminByggnadLista(),
+ *                     godkannAdminByggnad(), redigeraAdminByggnad(),
+ *                     taBortAdminByggnad(), sparaByggnad(),
+ *                     importeraByggnaderBulk(), raknaByggnadPreview()
  * ============================================================================
  */
 let adminByggnader = [];
@@ -28,11 +28,11 @@ function raknaByggnadPreview() {
     (n("rAttStad") + n("rAttIsf")) + (n("rForStad") + n("rForIsf")) +
     (n("bAttStad") + n("bAttIsf")) + (n("bForStad") + n("bForIsf"));
 
-  const totKv = n("kvRodAtt") + n("kvRodFor") + n("kvBlaAtt") + n("kvBlaFor");
+  const totKv = (n("kvRodAtt") + n("kvRodFor") + n("kvBlaAtt") + n("kvBlaFor")) * 1.5;
 
   const prevEl = document.getElementById("bygPreview");
   if (prevEl) {
-    prevEl.textContent = `Eff/ruta: ${(totAlla / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
+    prevEl.textContent = `Eff/ruta: ${((totAlla + totKv) / yta).toFixed(1).replace(".", ",")} • ISF E/R: ${(totIsf / yta).toFixed(1).replace(".", ",")} • Kvantum E/R: ${(totKv / yta).toFixed(1).replace(".", ",")}`;
   }
 }
 
@@ -48,25 +48,40 @@ async function laddaAdminByggnader() {
       const unikaNamn = [...new Set(adminByggnader.map(b => b.namn))];
       dl.innerHTML = unikaNamn.map(n => `<option value="${n.replace(/"/g, "&quot;")}"></option>`).join("");
     }
-
-    box.innerHTML = adminByggnader.map(b => {
-      const varning = b.verifierad === false ? "⚠️ " : "";
-      const godkannBtn = b.verifierad === false
-        ? `<button type="button" class="btn-mini" style="width:auto; border-color:#10b981; color:#6ee7b7;" onclick="godkannAdminByggnad(${b.id})">✅ Godkänn</button>`
-        : "";
-      return `
-        <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-          <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${varning}<b>${b.namn}</b> (${b.era})</span>
-          <div style="display:flex; gap:6px; flex-shrink:0;">
-            ${godkannBtn}
-            <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
-            <button type="button" class="btn-mini" style="width:auto; border-color:#ef4444; color:#fca5a5;" onclick="taBortAdminByggnad(${b.id})">🗑️</button>
-          </div>
-        </div>`;
-    }).join("") || "Inga byggnader ännu.";
+    ritaAdminByggnadLista();
   } catch (err) {
     box.textContent = `Fel: ${err.message}`;
   }
+}
+
+function ritaAdminByggnadLista() {
+  const box = document.getElementById("byggnadListaAdmin");
+  if (!box) return;
+  const q = (document.getElementById("adminBygSok")?.value || "").trim().toLowerCase();
+  const visade = q
+    ? adminByggnader.filter(b =>
+        (b.namn || "").toLowerCase().includes(q) ||
+        (b.era || "").toLowerCase().includes(q) ||
+        (b.kommentar || "").toLowerCase().includes(q)
+      )
+    : adminByggnader;
+
+  box.innerHTML = visade.map(b => {
+    const varning = b.verifierad === false ? "⚠️ " : "";
+    const infoIkon = b.kommentar ? ` <span title="${b.kommentar.replace(/"/g, "&quot;")}">ℹ️</span>` : "";
+    const godkannBtn = b.verifierad === false
+      ? `<button type="button" class="btn-mini" style="width:auto; border-color:#10b981; color:#6ee7b7;" onclick="godkannAdminByggnad(${b.id})">✅ Godkänn</button>`
+      : "";
+    return `
+      <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
+        <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${varning}<b>${b.namn}</b> (${b.era})${infoIkon}</span>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          ${godkannBtn}
+          <button type="button" class="btn-mini" style="width:auto;" onclick="redigeraAdminByggnad(${b.id})">✏️ Redigera</button>
+          <button type="button" class="btn-mini" style="width:auto; border-color:#ef4444; color:#fca5a5;" onclick="taBortAdminByggnad(${b.id})">🗑️</button>
+        </div>
+      </div>`;
+  }).join("") || "Inga byggnader matchar sökningen.";
 }
 
 async function godkannAdminByggnad(id) {
@@ -97,6 +112,8 @@ function redigeraAdminByggnad(id) {
   set("bygVag", b.vag);
   set("bygFp", b.fp);
   set("bygSkattis", b.skattis);
+  set("bygQiAtg", b.qi_atgarder);
+  set("bygKommentar", b.kommentar || "");
   set("rAttStad", b.rod_att_stad);   set("rAttIsf", b.rod_att_isf);   set("rAttIe", b.rod_att_ie);
   set("rForStad", b.rod_forsv_stad); set("rForIsf", b.rod_forsv_isf); set("rForIe", b.rod_forsv_ie);
   set("bAttStad", b.bla_att_stad);   set("bAttIsf", b.bla_att_isf);   set("bAttIe", b.bla_att_ie);
@@ -125,6 +142,7 @@ async function sparaByggnad(e) {
   e.preventDefault();
   const session = hamtaSparadSession();
   const n = id => Number(document.getElementById(id)?.value) || 0;
+  const kommentarVal = (document.getElementById("bygKommentar")?.value || "").trim();
   const rad = {
     namn: document.getElementById("bygNamn").value.trim(),
     era: document.getElementById("bygEra").value,
@@ -132,6 +150,9 @@ async function sparaByggnad(e) {
     vag: n("bygVag"),
     fp: n("bygFp"),
     skattis: n("bygSkattis"),
+    qi_atgarder: n("bygQiAtg"),
+    kommentar: kommentarVal || null,
+    verifierad: true,
     rod_att_stad: n("rAttStad"), rod_att_isf: n("rAttIsf"), rod_att_ie: n("rAttIe"),
     rod_forsv_stad: n("rForStad"), rod_forsv_isf: n("rForIsf"), rod_forsv_ie: n("rForIe"),
     bla_att_stad: n("bAttStad"), bla_att_isf: n("bAttIsf"), bla_att_ie: n("bAttIe"),
@@ -205,6 +226,7 @@ async function importeraByggnaderBulk() {
       storlek: tal(c[3]) || 1,
       vag: c[4] !== undefined && String(c[4]).trim() !== "" ? (tal(c[4]) > 0 ? 1 : 0) : 1,
       allierad: String(c[5] || "").trim() || null,
+      verifierad: true,
       rod_att_stad: tal(c[7]), rod_att_isf: tal(c[8]), rod_att_ie: tal(c[10]),
       rod_forsv_stad: tal(c[12]), rod_forsv_isf: tal(c[13]), rod_forsv_ie: tal(c[15]),
       bla_att_stad: tal(c[17]), bla_att_isf: tal(c[18]), bla_att_ie: tal(c[20]),
