@@ -1,4 +1,4 @@
-function escapeHtml(str) {
+﻿function escapeHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -23,7 +23,7 @@ async function laddaMeddelanden() {
       }
     });
     if (!svar.ok) throw new Error(`HTTP ${svar.status}`);
-    const meddelanden = await svar.json();
+    const meddelanden = await svar.json(); let supMap = new Map(); try { const sRes = await fetch(`${SUPABASE_URL}/rest/v1/user_profiler?supporter_niva=gt.0&select=visningsnamn,supporter_niva`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); if (sRes.ok) { (await sRes.json()).forEach(p => { if (p.visningsnamn) supMap.set(p.visningsnamn.trim().toLowerCase(), p.supporter_niva); }); } } catch {}
 
     if (meddelanden.length === 0) {
       listaEl.innerHTML = `<p style='color:#94a3b8;'>Inga meddelanden för ${arKamp ? "Sverige" : varldId.toUpperCase()} ännu. Bli först med att skriva!</p>`;
@@ -34,10 +34,10 @@ async function laddaMeddelanden() {
       const tidStr = m.skapad_tid
         ? new Date(m.skapad_tid).toLocaleString("sv-SE", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" })
         : "";
-      const tagg = arKamp && m.varld_id ? ` [${escapeHtml(m.varld_id.toUpperCase())}]` : "";
+      const tagg = arKamp && m.varld_id ? ` [${escapeHtml(m.varld_id.toUpperCase())}]` : ""; const supIkon = typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(supMap.get(String(m.namn || "").trim().toLowerCase())) : "";
       return `
         <div class="chat-msg">
-          <div class="chat-meta"><strong>${escapeHtml(m.namn)}${tagg}</strong> • <span>${escapeHtml(tidStr)}</span></div>
+          <div class="chat-meta"><strong>${escapeHtml(m.namn)}${supIkon}${tagg}</strong> • <span>${escapeHtml(tidStr)}</span></div>
           <div class="chat-body">${escapeHtml(m.meddelande)}</div>
         </div>`;
     }).join("");
@@ -96,3 +96,4 @@ window.addEventListener("DOMContentLoaded", () => {
   laddaMeddelanden();
 });
 // SLUT PÅ CHAT.JS
+
