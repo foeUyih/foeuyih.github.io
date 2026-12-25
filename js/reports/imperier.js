@@ -43,7 +43,7 @@ function skapaImperieRapport(info) {
     });
   }
 
-  return text + skapaRapportFotnot("Topp 200 spelare/dag");
+  return text + RAPPORT_FOTNOT;
 }
 
 function skapaKvantumRapport(info) {
@@ -126,3 +126,4 @@ function skapaKvantumRapport(info) {
 
   return text + skapaRapportFotnot("Kvantum (QI) rankning");
 }
+

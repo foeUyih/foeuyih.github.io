@@ -14,7 +14,7 @@ function skapaEffektivitetsRapport(info) {
 
   const filtrerade = valdaImpIds.length > 0 ? sorterade.filter(s => valdaImpIds.includes(s.impId)) : sorterade;
   const topp = filtrerade.slice(0, antalTopp);
-  const underRubrik = arEnskild ? `(Viktat stridsindex • Enskild dag)` : `(Viktat stridsindex • Antal dagar i topp 200 under ${franDatum} – ${tillDatum})`;
+  const underRubrik = arEnskild ? `(Viktat stridsindex • Enskild dag)` : `(Viktat stridsindex • ${franDatum} – ${tillDatum})`;
 
   let text = skapaRapportHeader("⚖️", `STRIDSINDEX TOPP ${topp.length}`, rubrikPeriod, underRubrik);
   text += topp.map(sp => {
@@ -22,5 +22,6 @@ function skapaEffektivitetsRapport(info) {
     return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚡ ${formateraDecimal(sp.index)} (${sp.antalDagar} dgr)`;
   }).join("\n\n");
 
-  return text + skapaRapportFotnot("Topp 200 spelare/dag");
+  return text + RAPPORT_FOTNOT;
 }
+

@@ -18,7 +18,7 @@ function skapaSpelarRapport(info) {
   const sortLabel = sortLage === "sekundar" ? " • Sorterat på senaste dagen" : "";
   const underRubrik = arEnskild
     ? `(Strider ${franDatum})`
-    : `(${tillDatum} • Totalt ${franDatum} – ${tillDatum} (dagar i topp 200)${sortLabel})`;
+    : `(${tillDatum} • Totalt ${franDatum} – ${tillDatum} (aktiva dagar)${sortLabel})`;
 
   let text = skapaRapportHeader("📊", `SPELARSTATISTIK TOPP ${topp.length}`, rubrikPeriod, underRubrik);
   text += topp.map(sp => {
@@ -26,5 +26,6 @@ function skapaSpelarRapport(info) {
     return `${prefix}${sp.plac}. ${sp.namn} [${sp.impNamn}] • ⚔️ ${formateraTal(sp.dagStrider)} • ⚔️ ${formateraTal(sp.totStrider)} (${sp.antalDagar} dgr)`;
   }).join("\n\n");
 
-  return text + skapaRapportFotnot("Topp 200 spelare/dag");
+  return text + RAPPORT_FOTNOT;
 }
+
