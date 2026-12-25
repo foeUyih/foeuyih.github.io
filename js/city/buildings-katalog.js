@@ -1,4 +1,23 @@
-﻿let allaByggnader = [];
+﻿function visaByggnadInfo(btn) {
+  const bef = document.getElementById("foeInfoBubbla");
+  const samma = bef && bef.dataset.kalla === btn.dataset.info;
+  if (bef) bef.remove();
+  if (samma) return;
+
+  const box = document.createElement("div");
+  box.id = "foeInfoBubbla";
+  box.dataset.kalla = btn.dataset.info || "";
+  box.style.cssText = "position:fixed;z-index:9999;max-width:300px;background:#0f172a;border:1px solid #38bdf8;color:#e2e8f0;padding:10px 12px;border-radius:8px;font-size:0.82rem;line-height:1.45;box-shadow:0 10px 25px rgba(0,0,0,0.65);";
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;"><strong style="color:#38bdf8;">ℹ️ Specialbonus / Info</strong><button type="button" class="btn-mini" style="padding:0 5px;font-size:0.72rem;" onclick="this.closest('#foeInfoBubbla').remove()">✖</button></div><div>${btn.dataset.info || ""}</div>`;
+  document.body.appendChild(box);
+
+  const r = btn.getBoundingClientRect();
+  const top = Math.min(window.innerHeight - box.offsetHeight - 12, r.bottom + 6);
+  const left = Math.min(window.innerWidth - box.offsetWidth - 12, Math.max(12, r.left - 40));
+  box.style.top = `${Math.max(12, top)}px`;
+  box.style.left = `${left}px`;
+}
+let allaByggnader = [];
 let byggnadSortering = "eff_per_ruta";
 let byggnadSortRiktning = "desc";
 let valdaByggnadIds = [];
@@ -227,7 +246,7 @@ function ritaByggnadTabell() {
       <td style="padding:6px 4px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})"></td>
       <td style="padding:6px 4px;color:#94a3b8;">${idx + 1}.</td>
       <td style="padding:6px 4px;">
-        <b>${b.namn}</b>${b.kommentar ? ` <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" title="${b.kommentar.replace(/"/g, "&quot;")}" onclick="alert(this.title)">ℹ️</button>` : ""}
+        <b>${b.namn}</b>${b.kommentar ? ` <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" data-info="${b.kommentar.replace(/"/g, "&quot;")}" title="${b.kommentar.replace(/"/g, "&quot;")}" onclick="visaByggnadInfo(this)">ℹ️</button>` : ""}
         <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Använd som mall för ny variant i Min stad" onclick="klonaByggnadFranKatalog(${b.id})">📋</button>
         <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
       </td>
@@ -302,6 +321,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
