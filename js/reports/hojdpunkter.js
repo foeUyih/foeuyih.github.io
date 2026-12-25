@@ -1,6 +1,14 @@
-﻿function skapaHojdpunkterRapport(info) {
+﻿/**
+ * ============================================================================
+ * MODUL: js/reports/hojdpunkter.js
+ * ANSVAR: Snärtig, chattvänlig sammanfattning av periodens höjdpunkter.
+ * BEROENDEN: beraknaMedian(), hamtaKvantumDag(), formatters.js
+ * PUBLIKA FUNKTIONER: skapaHojdpunkterRapport()
+ * ============================================================================
+ */
+function skapaHojdpunkterRapport(info) {
   const { sasongLogg, periodData, dagData, tillDatum, periodDagar, rubrikPeriod, stjarnLag } = info;
-  const tagga = (str) => arStjarnLag(str, stjarnLag) ? `⭐ ${str}` : str;
+  const taggaLag = (lagNamn, text) => arStjarnLag(lagNamn, stjarnLag) ? `⭐ ${text}` : text;
 
   const impKarta = {};
   periodData.forEach(rad => {
@@ -47,98 +55,53 @@
 
   if (forraDatum) {
     const forraKarta = {};
-    sasongLogg.filter(r => r.datum === forraDatum).forEach(r => { forraKarta[r.spelareId] = r.strider; });
+    sasongLogg.filter(r => r.datum === forraDatum).forEach(r => {
+      const spNamn = (db.spelare[r.spelareId]?.namn || r.spelareId).toLowerCase();
+      forraKarta[r.spelareId] = r.strider;
+      forraKarta[spNamn] = r.strider;
+    });
 
     const raketer = dagData
-      .filter(r => forraKarta[r.spelareId] !== undefined)
-      .map(r => ({
-        namn: db.spelare[r.spelareId]?.namn || r.spelareId,
-        impNamn: db.imperier[r.impId]?.namn || r.impId,
-        diff: r.strider - forraKarta[r.spelareId],
-        idag: r.strider,
-        igar: forraKarta[r.spelareId]
-      }))
-      .filter(x => x.diff > 0)
+      .map(r => {
+        const namn = db.spelare[r.spelareId]?.namn || r.spelareId;
+        const igar = forraKarta[r.spelareId] ?? forraKarta[namn.toLowerCase()];
+        if (igar === undefined) return null;
+        return {
+          namn,
+          impNamn: db.imperier[r.impId]?.namn || r.impId,
+          diff: r.strider - igar,
+          idag: r.strider,
+          igar
+        };
+      })
+      .filter(x => x && x.diff > 0)
       .sort((a, b) => b.diff - a.diff);
 
     if (raketer.length > 0) {
       const r1 = raketer.at(0);
-      klattrareText = tagga(`${r1.namn} [${r1.impNamn}]: +${formateraTal(r1.diff)} strider (${formateraTal(r1.igar)} → ${formateraTal(r1.idag)})`);
+      klattrareText = taggaLag(r1.impNamn, `${r1.namn} [${r1.impNamn}]: +${formateraTal(r1.diff)} strider (${formateraTal(r1.igar)} → ${formateraTal(r1.idag)})`);
     } else {
       klattrareText = `Ingen spelare ökade sina strider jämfört med ${forraDatum}.`;
     }
   }
 
   const kv = typeof hamtaKvantumDag === "function" ? hamtaKvantumDag(tillDatum) : { datum: null, rader: [] };
-  let kvBlock = "";
+  let kvRad = "";
   if (kv.datum && kv.rader.length > 0) {
-    const namnAv = r => db.imperier[r.impId]?.namn || r.impNamn || r.impId;
-    const varldTagg = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
-    const qiSorterad = [...kv.rader]
-      .sort((a, b) => (Number(b.qiPoints) || 0) - (Number(a.qiPoints) || 0))
-      .map((r, idx) => ({ ...r, plac: idx + 1, lagNamn: namnAv(r) }));
-
-    const allaQiDagar = [...new Set((db.kvantum || []).filter(k => k.datum < kv.datum).map(k => k.datum))].sort();
-    const forraQiDatum = allaQiDagar.at(-1);
-    const forraPlacKarta = {};
-    if (forraQiDatum) {
-      (db.kvantum || [])
-        .filter(k => k.datum === forraQiDatum)
-        .sort((a, b) => (Number(b.qiPoints) || 0) - (Number(a.qiPoints) || 0))
-        .forEach((r, idx) => { forraPlacKarta[r.impId] = idx + 1; });
-    }
-
-    const rankPil = (impId, nuPlac) => {
-      const gammal = forraPlacKarta[impId];
-      if (!gammal) return "🆕";
-      if (nuPlac < gammal) return `▲${gammal - nuPlac}`;
-      if (nuPlac > gammal) return `▼${nuPlac - gammal}`;
-      return "➖";
-    };
-
-    const kvDom = qiSorterad[0];
-    const kvRaket = [...qiSorterad].sort((a, b) => (Number(b.deltaStrider) || 0) - (Number(a.deltaStrider) || 0))[0];
-    const delta = (Number(kvRaket.deltaStrider) || 0) >= 0 ? `+${formateraTal(kvRaket.deltaStrider)}` : formateraTal(kvRaket.deltaStrider);
-
-    kvBlock =
-      `\n\n🌀 Kvantum-dominant (${kv.datum}):\n   ↳ ${tagga(`${kvDom.lagNamn} – ${formateraTal(kvDom.qiStrider)} str (${formateraTal(kvDom.qiPoints)} p)`)}` +
-      `\n\n🌀 Dagens Kvantum-raket (${kv.datum}):\n   ↳ ${tagga(`${kvRaket.lagNamn} – ${delta} str`)}`;
-
-    if (stjarnLag) {
-      const egetIdx = qiSorterad.findIndex(r => r.lagNamn.toLowerCase().includes(stjarnLag));
-      if (egetIdx !== -1) {
-        const start = Math.max(0, egetIdx - 3);
-        const slut = Math.min(qiSorterad.length, egetIdx + 4);
-        const rivaler = qiSorterad.slice(start, slut);
-        const egetObj = qiSorterad[egetIdx];
-
-        kvBlock += `\n════════════════════════════\n\n══ 🎯 JÄMBÖRDIGA QI-RIVALER (±3 RUNT ⭐ EGET LAG • ${varldTagg}) ══\n`;
-        kvBlock += rivaler.map(r => {
-          const arEget = r.impId === egetObj.impId;
-          const diffP = (Number(r.qiPoints) || 0) - (Number(egetObj.qiPoints) || 0);
-          const diffTxt = arEget ? "⭐ Ditt lag" : `${diffP >= 0 ? "+" : ""}${formateraTal(diffP)} p`;
-          return `${arEget ? "⭐" : "  "} ${r.plac}. (${rankPil(r.impId, r.plac)}) ${r.lagNamn} (${varldTagg}) — 🌀 ${formateraTal(r.qiStrider)} str • ${formateraTal(r.qiPoints)} p (${diffTxt})`;
-        }).join("\n");
-      }
-    }
-
-    const topp5Qi = qiSorterad.slice(0, 5).map(r =>
-      `${r.plac}. (${rankPil(r.impId, r.plac)}) ${r.lagNamn}: ${formateraTal(r.qiStrider)} str (${formateraTal(r.qiPoints)} p)`
-    ).join("\n");
-    kvBlock += `\n\n📋 QI Topp 5 (${kv.datum}):\n${topp5Qi}`;
+    const kvDom = [...kv.rader].sort((a, b) => (Number(b.qiPoints) || 0) - (Number(a.qiPoints) || 0))[0];
+    const kvNamn = db.imperier[kvDom.impId]?.namn || kvDom.impNamn || kvDom.impId;
+    kvRad = `\n\n🌀 Kvantum-etta (${kv.datum}):\n   ↳ ${taggaLag(kvNamn, `${kvNamn} – ${formateraTal(kvDom.qiPoints)} p`)}`;
   }
 
   return `══ ✨ HÖJDPUNKTER (${rubrikPeriod}) ══\n\n` +
-    `🏆 Periodens dominant:\n   ↳ ${tagga(`${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (+${formateraTal(ettaImp.tot - tvaaImp.tot)} före ${tvaaImp.namn})`)}\n\n` +
-    `👥 Bredaste laguppställningen:\n   ↳ ${tagga(`${bredastImp.namn} – ${bredastImp.sp.size} aktiva krigare`)}\n\n` +
-    `🎯 Högsta lagsnitt (minst 5 krigare):\n   ↳ ${tagga(`${snittImp.namn} – ${formateraTal(snittImp.snitt)} strider/spelare/dag`)}\n\n` +
-    `👑 Periodens stridskung:\n   ↳ ${tagga(`${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr} dgr)`)}\n\n` +
-    `⚡ Högsta stridsindex:\n   ↳ ${tagga(`${bastEffSp.namn} [${bastEffSp.impNamn}] – ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr} dgr)`)}\n\n` +
-    `💥 Vassaste dagstopp (${tillDatum}):\n   ↳ ${tagga(`${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider`)}\n\n` +
+    `🏆 Periodens dominant:\n   ↳ ${taggaLag(ettaImp.namn, `${ettaImp.namn} – ${formateraTal(ettaImp.tot)} strider (+${formateraTal(ettaImp.tot - tvaaImp.tot)} före ${tvaaImp.namn})`)}\n\n` +
+    `👥 Bredaste laguppställningen:\n   ↳ ${taggaLag(bredastImp.namn, `${bredastImp.namn} – ${bredastImp.sp.size} aktiva krigare`)}\n\n` +
+    `🎯 Högsta lagsnitt (minst 5 krigare):\n   ↳ ${taggaLag(snittImp.namn, `${snittImp.namn} – ${formateraTal(snittImp.snitt)} strider/spelare/dag`)}\n\n` +
+    `👑 Periodens stridskung:\n   ↳ ${taggaLag(bastPerSp.impNamn, `${bastPerSp.namn} [${bastPerSp.impNamn}] – ${formateraTal(bastPerSp.tot)} strider (${bastPerSp.dgr} dgr)`)}\n\n` +
+    `⚡ Högsta stridsindex:\n   ↳ ${taggaLag(bastEffSp.impNamn, `${bastEffSp.namn} [${bastEffSp.impNamn}] – ${formateraDecimal(bastEffSp.index)} (${bastEffSp.dgr} dgr)`)}\n\n` +
+    `💥 Vassaste dagstopp (${tillDatum}):\n   ↳ ${taggaLag(bastDagSp.impNamn, `${bastDagSp.namn} [${bastDagSp.impNamn}] – ${formateraTal(bastDagSp.strider)} strider`)}\n\n` +
     `🚀 Dagens raket (${tillDatum} vs ${forraDatum || "-"}):\n   ↳ ${klattrareText}\n\n` +
     `🌐 Serverns totala strider (${tillDatum}):\n   ↳ ${formateraTal(serverTot)} strider (${dagData.length} aktiva krigare)` +
-    kvBlock +
+    kvRad +
     RAPPORT_FOTNOT;
 }
-
-
