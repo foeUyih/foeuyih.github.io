@@ -1,13 +1,33 @@
-﻿const FLIK_FORKLARINGAR = {
-  total: "<b>🏆 ISF Topplista:</b> Visar imperiernas totala strider i vald period (samt senaste dagens strider). Skriv in ditt lag under <b>Eget lag (⭐)</b> för att se dina <b>±3 närmaste rivaler</b>.",
-  lagsnitt: "<b>⚖️ Lag-effektivitet:</b> Mäter hur hårt varje aktiv medlem strider i genomsnitt per dag (minst 3 aktiva spelare), oavsett om laget har 10 eller 80 medlemmar.",
-  kvantum_alla: "<b>🌀 Kvantum (Hela Sverige):</b> Jämför alla svenska imperier (SE1–SE5) utifrån Kvantumpoäng (QI). Varje 10 QI-poäng motsvarar 1 Kvantum-strid.",
-  kvantum_varld: "<b>🌀 Kvantum (Vald server):</b> Visar QI-ställningen och ±3 rivaler enbart på din valda värld.",
-  spelare: "<b>⚔️ Spelartopplista:</b> Rankar enskilda spelare efter totalstrider eller senaste dagen. Fyll i <b>Mitt spelarnamn (🎯)</b> för att se dina ±3 närmaste rivaler.",
-  effektivitet: "<b>⚡ Stridsindex:</b> Mäter stridsprestation i förhållande till spelarens storlek (stadspoäng). Gör att en aktiv spelare i lägre tidsålder kan slå en jätte i Rymdhubben!",
-  hojdpunkter: "<b>🔥 Höjdpunkter:</b> Sammanfattar periodens utropstecken (dominant, stridskung, bästa stridsindex och dagens raket) i ett format redo att klistra in i chatten.",
-  duellen: "<b>⚔️ Imperieduellen:</b> Jämför två valfria imperier rakt av (totalstrider, antal aktiva spelare, lagsnitt och starkaste dag).",
-  formkurva: "<b>📈 Formkurvan:</b> Jämför spelarens snitt under de senaste 3 dagarna mot resten av perioden (🔥 Het, 📈 På gång, ❄️ Sval)."
+﻿const DATUM_GUIDE_RAD = "<div style='margin-top:6px;padding-top:6px;border-top:1px solid rgba(56,189,248,0.25);color:#bae6fd;'>📅 <b>Så styr du perioden:</b> Siffrorna utgår från <b>Säsong</b>, <b>Från datum</b> och <b>Till datum</b> högst upp på sidan. Vill du jämföra ett helt valfritt datumintervall över flera säsonger väljer du <b>🌐 Alla säsonger (Totalhistorik)</b> i säsongsmenyn!</div>";
+
+const FLIK_FORKLARINGAR = {
+  total: "<b>🏆 ISF Topplista:</b> Visar imperiernas totala strider i vald period samt senaste dagens strider. Fyll i ditt imperium under <b>Eget lag (⭐)</b> för att se era <b>±3 närmaste rivaler</b>." + DATUM_GUIDE_RAD,
+  lagsnitt: "<b>⚖️ Lag-effektivitet:</b> Mäter hur hårt varje aktiv medlem strider i genomsnitt per dag (kräver minst 3 aktiva spelare). Gör det rättvist att jämföra ett litet elitlag med ett stort imperium." + DATUM_GUIDE_RAD,
+  kvantum_alla: "<b>🌀 Kvantum (Hela Sverige SE1–SE5):</b> Jämför samtliga svenska imperier utifrån Kvantumpoäng (QI). Varje 10 QI-poäng motsvarar 1 Kvantum-strid." + DATUM_GUIDE_RAD,
+  kvantum_varld: "<b>🌀 Kvantum (Vald server):</b> Visar QI-ställningen och era ±3 närmaste rivaler på den valda servern." + DATUM_GUIDE_RAD,
+  spelare: "<b>⚔️ Spelartopplista:</b> Rankar enskilda krigare efter totalstrider i perioden eller senaste dagen. Fyll i <b>Mitt spelarnamn (🎯)</b> för att se dina ±3 närmaste rivaler." + DATUM_GUIDE_RAD,
+  effektivitet: "<b>⚡ Stridsindex:</b> Mäter stridsprestation i förhållande till spelarens storlek (stadspoäng). Gör att en flitig spelare i lägre tidsålder kan slå en jätte i Rymdhubben!" + DATUM_GUIDE_RAD,
+  hojdpunkter: "<b>🔥 Höjdpunkter:</b> Sammanfattar periodens utropstecken (dominant, stridskung, bästa stridsindex och dagens raket) i ett färdigt format att klistra in i spelets chatt." + DATUM_GUIDE_RAD,
+  duellen: "<b>⚔️ Imperieduellen:</b> Välj två imperier (t.ex. ert eget lag och en huvudrival) för att jämföra totalstrider, antal aktiva krigare, lagsnitt och starkaste enskilda dag." + DATUM_GUIDE_RAD,
+  formkurva: "<b>📈 Formkurvan:</b> Jämför spelarnas dagssnitt under de senaste 3 dagarna mot resten av perioden (🔥 Het = uppåt, 📈 På gång, ❄️ Sval = lugnare tempo)." + DATUM_GUIDE_RAD,
+  kurvor_imp: "<b>📈 Stridskurvor – Imperier:</b> Följ imperiernas utveckling dag för dag, ackumulerat eller som <b>Långtidstrend över säsonger</b>. Välj <b>🎯 Mina rivaler (±3)</b> för att isolera ert lag mot närmaste konkurrenter." + DATUM_GUIDE_RAD,
+  kurvor_qi: "<b>🌀 Kvantumkurvor (QI):</b> Visar hur Kvantumpoängen utvecklas över tid per imperium. Klicka på valfritt lagnamn ovanför grafen för att tända eller släcka dess linje." + DATUM_GUIDE_RAD,
+  kurvor_sp: "<b>⚔️ Stridskurvor – Spelare:</b> Jämför toppkrigare eller dina egna <b>±3 spelarrivaler</b> dag för dag eller säsong för säsong." + DATUM_GUIDE_RAD,
+  serverpuls: "<b>💓 Serverpuls:</b> Visar hur aktiv hela servern är över tid (totalstrider, antal aktiva krigare, snitt/median per spelare samt jämförelse mellan SE1–SE5)." + DATUM_GUIDE_RAD
+};
+
+function vaxlaRapportForklaring(targetBoxId = "rapportKontextHjalp", anchorEl = null) {
+  let box = document.getElementById(targetBoxId);
+  if (!box) {
+    box = document.createElement("div");
+    box.id = targetBoxId;
+    box.style.cssText = "display:none;background:rgba(56,189,248,0.08);border:1px solid #38bdf8;border-radius:8px;padding:10px 12px;margin-bottom:10px;font-size:0.82rem;color:#e2e8f0;line-height:1.45;";
+    const ref = anchorEl || document.getElementById("utskrift");
+    if (ref) ref.before(box);
+  }
+  const skaVisas = box.style.display === "none";
+  box.innerHTML = FLIK_FORKLARINGAR[aktivFlik] || "Välj en flik ovan för att se statistik och kopiera färdiga rapporter till spelets chatt.";
+  box.style.display = skaVisas ? "block" : "none";
 };
 
 function vaxlaRapportForklaring() {
@@ -445,6 +465,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
