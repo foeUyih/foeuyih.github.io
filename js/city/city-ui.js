@@ -344,10 +344,10 @@ function ritaMinStad() {
         '<td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">' + Number(r.effektiv_yta || 0).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">' + (Number(r.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">' + (Number(r.er_isf_tot || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef)))) + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef)))) + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>',
+        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
+        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef))) + '</td>',
+        (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>'),
+        (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>'),
         (stadKompaktLage ? '' : '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>'),
         '<td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (r.fp || 0) + ' <span style="font-size:0.73rem;color:#94a3b8;">(' + fpPerRuta + '/r)</span></td>',
         (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">' + (r.skattis ?? kat?.skattis ?? 0) + '</td>'),
@@ -427,6 +427,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 
