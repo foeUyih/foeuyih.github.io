@@ -284,7 +284,7 @@ async function laddaAdminSupporters() {
         const kvar = Math.ceil((new Date(p.supporter_till + "T23:59:59") - new Date()) / 86400000);
         tillTxt = kvar > 0 ? ` • ${kvar} dgr kvar (${p.supporter_till})` : ` • <span style="color:#ef4444;">Utgången (${p.supporter_till})</span>`;
       }
-      const badge = niva >= 5 ? "☕ Stor" : niva >= 3 ? "☕ Mellan" : niva >= 1 ? "☕ Liten" : "Ingen";
+      const badge = niva >= 5 ? "☕ Guld" : niva >= 3 ? "☕ Silver" : niva >= 1 ? "☕ Brons" : "Ingen";
       return `
       <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
         <span><b>${p.visningsnamn || "Anonym"}</b> (${(p.vald_varld || "se5").toUpperCase()}) <span style="font-size:0.76rem;color:#94a3b8;">[${badge}: ${niva} st${tillTxt}]</span></span>
@@ -313,3 +313,4 @@ async function andraAdminSupporter(userId, nyNiva) {
     alert("Kunde inte uppdatera supporternivå: " + err.message);
   }
 }
+
