@@ -7,14 +7,27 @@
  * ============================================================================
  */
 function skapaEffektivitetsRapport(info) {
-  const { periodData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, antalTopp, stjarnLag, stjarnSpelare } = info;
-  const sorterade = aggregeraSpelare(periodData, tillDatum, periodDagar)
+  const { periodData, franDatum, tillDatum, periodDagar, arEnskild, rubrikPeriod, valdaImpIds, antalTopp, stjarnLag, stjarnSpelare, sortLage } = info;
+
+  let aktivData = periodData;
+  let aktivDagar = periodDagar;
+  let spanText = arEnskild ? "Enskild dag" : `${franDatum} – ${tillDatum}`;
+
+  if (sortLage === "sekundar" && periodData.length > 0) {
+    const dagar = [...new Set(periodData.map(l => l.datum))].sort();
+    const senaste3 = dagar.slice(-3);
+    aktivData = periodData.filter(l => senaste3.includes(l.datum));
+    aktivDagar = Math.max(1, senaste3.length);
+    spanText = senaste3.length === 1 ? `Senaste dagen (${senaste3[0]})` : `Senaste ${senaste3.length} dgr (${senaste3[0]} – ${senaste3.at(-1)})`;
+  }
+
+  const sorterade = aggregeraSpelare(aktivData, tillDatum, aktivDagar)
     .sort((a, b) => b.index - a.index)
     .map((sp, idx) => ({ ...sp, plac: idx + 1 }));
 
   const filtrerade = valdaImpIds.length > 0 ? sorterade.filter(s => valdaImpIds.includes(s.impId)) : sorterade;
   const topp = filtrerade.slice(0, antalTopp);
-  const underRubrik = arEnskild ? `(Viktat stridsindex • Enskild dag)` : `(Viktat stridsindex • ${franDatum} – ${tillDatum})`;
+  const underRubrik = `(Viktat stridsindex • ${spanText})`;
 
   let text = skapaRapportHeader("⚖️", `STRIDSINDEX TOPP ${topp.length}`, rubrikPeriod, underRubrik);
   text += topp.map(sp => {
