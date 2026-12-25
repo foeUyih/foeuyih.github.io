@@ -312,7 +312,7 @@ function ritaMinStad() {
     const basKat = katKarta.get(r.byggnad_id);
     const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : basKat;
     const ef = hamtaStadEraFaktor(r.era);
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
+    const m = beraknaStadNyckeltal(kat || r);
     const overifierad = kat?.verifierad === false;
     const kanRedigera = overifierad && kat?.skapad_av === aktivAnvandare?.id;
     const varningTag = overifierad ? '<span title="Ej granskad av admin ännu">⚠️ </span>' : "";
