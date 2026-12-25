@@ -276,17 +276,24 @@ async function laddaAdminSupporters() {
   if (!box) return;
   const session = hamtaSparadSession();
   try {
-    const rader = await supabaseFetch("/rest/v1/user_profiler?select=user_id,visningsnamn,vald_varld,supporter_niva&order=supporter_niva.desc,visningsnamn.asc", {}, session?.access_token);
-    box.innerHTML = (rader || []).map(p => `
+    const rader = await supabaseFetch("/rest/v1/user_profiler?select=user_id,visningsnamn,vald_varld,supporter_niva,supporter_till&order=supporter_niva.desc,visningsnamn.asc", {}, session?.access_token);
+    box.innerHTML = (rader || []).map(p => {
+      const niva = Number(p.supporter_niva) || 0;
+      let tillTxt = "";
+      if (niva > 0 && p.supporter_till) {
+        const kvar = Math.ceil((new Date(p.supporter_till + "T23:59:59") - new Date()) / 86400000);
+        tillTxt = kvar > 0 ? ` • ${kvar} dgr kvar (${p.supporter_till})` : ` • <span style="color:#ef4444;">Utgången (${p.supporter_till})</span>`;
+      }
+      const badge = niva >= 5 ? "☕ Stor" : niva >= 3 ? "☕ Mellan" : niva >= 1 ? "☕ Liten" : "Ingen";
+      return `
       <div class="imp-rad" style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:4px 0;">
-        <span><b>${p.visningsnamn || "Anonym"}</b> (${(p.vald_varld || "se5").toUpperCase()})</span>
-        <select onchange="andraAdminSupporter('${p.user_id}', this.value)" style="padding:3px 6px; font-size:0.8rem;">
-          <option value="0" ${(Number(p.supporter_niva)||0)===0?"selected":""}>Ingen</option>
-          <option value="1" ${Number(p.supporter_niva)===1?"selected":""}>☕ Supporter (1+)</option>
-          <option value="3" ${Number(p.supporter_niva)===3?"selected":""}>🏆☕ Trogen (3+)</option>
-          <option value="5" ${Number(p.supporter_niva)===5?"selected":""}>👑 Hederssupporter (5+)</option>
-        </select>
-      </div>`).join("") || "Inga användarprofiler ännu.";
+        <span><b>${p.visningsnamn || "Anonym"}</b> (${(p.vald_varld || "se5").toUpperCase()}) <span style="font-size:0.76rem;color:#94a3b8;">[${badge}: ${niva} st${tillTxt}]</span></span>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="btn-mini" style="width:auto;" onclick="andraAdminSupporter('${p.user_id}', ${niva + 1})">➕ +1 ☕</button>
+          ${niva > 0 ? `<button type="button" class="btn-mini" style="width:auto;border-color:#ef4444;color:#fca5a5;" onclick="andraAdminSupporter('${p.user_id}', 0)">✖</button>` : ""}
+        </div>
+      </div>`;
+    }).join("") || "Inga användarprofiler ännu.";
   } catch (err) {
     box.textContent = "Fel: " + err.message;
   }
@@ -294,11 +301,14 @@ async function laddaAdminSupporters() {
 
 async function andraAdminSupporter(userId, nyNiva) {
   const session = hamtaSparadSession();
+  const n = Math.max(0, Number(nyNiva) || 0);
+  const om90Dgr = n > 0 ? new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10) : null;
   try {
     await supabaseFetch(`/rest/v1/user_profiler?user_id=eq.${userId}`, {
       method: "PATCH",
-      body: JSON.stringify({ supporter_niva: Number(nyNiva) || 0 })
+      body: JSON.stringify({ supporter_niva: n, supporter_till: om90Dgr })
     }, session?.access_token);
+    await laddaAdminSupporters();
   } catch (err) {
     alert("Kunde inte uppdatera supporternivå: " + err.message);
   }
