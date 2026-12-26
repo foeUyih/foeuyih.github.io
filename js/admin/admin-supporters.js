@@ -62,7 +62,7 @@ async function laddaAdminFeedback() {
   if (!el) return;
   el.innerHTML = "⏳ Hämtar feedback...";
   try {
-    const rader = await supabaseFetch("portal_feedback?select=*&order=skapad.desc&limit=50");
+    const rader = await supabaseFetch("/rest/v1/portal_feedback?select=*&order=skapad.desc&limit=50");
     if (!rader || !rader.length) { el.innerHTML = "<span style='color:#94a3b8;'>Inga inskickade förslag ännu.</span>"; return; }
     el.innerHTML = rader.map(r => {
       const dat = String(r.skapad || "").slice(0, 10);
@@ -82,12 +82,13 @@ async function laddaAdminFeedback() {
 }
 
 async function markeraFeedbackKlar(id, nyStatus) {
-  await supabaseFetch(`portal_feedback?id=eq.${id}`, "PATCH", { status: nyStatus });
+  await supabaseFetch(`/rest/v1/portal_feedback?id=eq.${id}`, "PATCH", { status: nyStatus });
   laddaAdminFeedback();
 }
 
 async function raderaFeedback(id) {
-  await supabaseFetch(`portal_feedback?id=eq.${id}`, "DELETE");
+  await supabaseFetch(`/rest/v1/portal_feedback?id=eq.${id}`, "DELETE");
   laddaAdminFeedback();
 }
+
 
