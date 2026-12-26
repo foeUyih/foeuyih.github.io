@@ -1,4 +1,12 @@
-﻿let deladStadInfo = null;
+﻿/**
+ * MODUL: js/city/city-data.js
+ * ANSVAR: Tillstånd, 23-erors skalning, nyckeltal, datahämtning & delad stad.
+ * SUPABASE / DATA: Läser vy_user_stad_analys, vy_byggnader & vy_delad_stad.
+ * BEROENDEN: supabaseGet() (api.js), ritaMinStad() (city-ui.js).
+ * ANVÄNDS AV: Samtliga moduler under js/city/*.js.
+ */
+
+let deladStadInfo = null;
 
 function kopieraStadDelningsLank() {
   if (!aktivAnvandare) return;
@@ -351,6 +359,7 @@ async function taBortStadByggnad(radId) {
   visaStadKvitto(`🗑️ Borttagen: ${namn}`, "ok", 5000);
   await laddaMinStad();
 }
+
 
 
 
