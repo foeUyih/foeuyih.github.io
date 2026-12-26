@@ -104,7 +104,7 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
         '<div style="background:rgba(15,23,42,0.7);border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;margin-bottom:6px;">',
           '<div style="font-weight:600;color:#7dd3fc;margin-bottom:5px;">🪄 Automatisk rivningsrådgivare: <i>"Jag vann en ny byggnad – vad ska jag riva?"</i></div>',
           '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
-            '<select id="autoRivInVal" onchange="korAutoRivningsRadgivare()" style="flex:1;min-width:190px;"><option value="">-- Välj din nya byggnad --</option>' + radgivareOptions + '</select>',
+            '<input type="text" id="autoRivSokInput" placeholder="🔍 Sök ny byggnad..." oninput="filtreraAutoRivDropdown(this.value)" style="width:155px;"><select id="autoRivInVal" onchange="korAutoRivningsRadgivare()" style="flex:1;min-width:180px;"><option value="">-- Välj din nya byggnad --</option>' + radgivareOptions + '</select>',
             '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="autoRivLedigt" value="0" min="0" max="200" oninput="korAutoRivningsRadgivare()" style="width:50px;"></label>',
           '</div>',
           '<div id="autoRivResultat" style="margin-top:6px;"></div>',
@@ -246,3 +246,4 @@ function bytCoachMal(nyttMal) {
   stadSortRiktning = "desc";
   ritaMinStad();
 }
+
