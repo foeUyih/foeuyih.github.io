@@ -6,6 +6,9 @@
  * ANVÄNDS AV: index.html (fliken Byggnader).
  */
 
+let byggnadKompaktLage = window.innerWidth < 820;
+function vaxlaByggnadKompakt() { byggnadKompaktLage = !byggnadKompaktLage; if (typeof ritaByggnadTabell === 'function') ritaByggnadTabell(); }
+
 function visaByggnadInfo(btn) {
   const bef = document.getElementById("foeInfoBubbla");
   const samma = bef && bef.dataset.kalla === btn.dataset.info;
@@ -329,6 +332,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
