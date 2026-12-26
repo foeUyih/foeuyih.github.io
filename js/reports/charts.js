@@ -241,3 +241,36 @@ function ritaServerpuls() {
 }
 
 
+
+// 1-klicks snabbfrågor i 📈 Kurvor för nybörjarvänlig analys
+function snabbKurvFraga(typ) {
+  const underBtns = [...document.querySelectorAll(".under-tab-btn")];
+  const urvalBtns = [...document.querySelectorAll(".chart-urval")];
+  const skalaBtns = [...document.querySelectorAll(".chart-skala")];
+
+  if (typ === "rivaler") {
+    const eget = (document.getElementById("stjarnLag")?.value || "").trim();
+    if (!eget) {
+      alert("Fyll i ditt imperiums namn i rutan Eget lag (⭐) högst upp först så isolerar vi era ±3 närmaste rivaler!");
+      document.getElementById("stjarnLag")?.focus();
+      return;
+    }
+    if (underBtns[0]) bytUnderFlik("kurvor_imp", underBtns[0]);
+    if (urvalBtns[1]) bytKurvUrval("rivaler", urvalBtns[1]);
+    if (skalaBtns[1]) bytKurvSkala("ack", skalaBtns[1]);
+  } else if (typ === "sasonger") {
+    const sasEl = document.getElementById("sasongVal");
+    if (sasEl && sasEl.value !== "ALLA") {
+      sasEl.value = "ALLA";
+      if (typeof uppdateraDatumMenyer === "function") uppdateraDatumMenyer();
+      if (typeof byggImperieLista === "function") byggImperieLista();
+    }
+    if (underBtns[0]) bytUnderFlik("kurvor_imp", underBtns[0]);
+    if (urvalBtns[0]) bytKurvUrval("topp", urvalBtns[0]);
+    if (skalaBtns[2]) bytKurvSkala("sasong", skalaBtns[2]);
+  } else if (typ === "serverpuls") {
+    if (underBtns[3]) bytUnderFlik("serverpuls", underBtns[3]);
+    const pulsBtns = [...document.querySelectorAll(".puls-mode")];
+    if (pulsBtns[2] && typeof bytPulsKurva === "function") bytPulsKurva("snitt_krigare", pulsBtns[2]);
+  }
+}
