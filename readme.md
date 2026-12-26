@@ -1,4 +1,4 @@
-﻿# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.3)
+﻿# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.4)
 
 Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (SE1–SE5)**. Byggd i ren **HTML5, CSS3 och Vanilla JavaScript (ES6+)** med **Supabase (PostgreSQL + REST API + Row Level Security)** som backend – 100 % reklamfri och 0 kr/mån i driftkostnad.
 
@@ -8,7 +8,7 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
 
 ---
 
-## 🚀 Funktioner i v3.3
+## 🚀 Funktioner i v3.4
 
 ### 1. Stridsstatistik & Kvantum (ISF & QI)
 * **Samtliga 5 svenska världar (`SE1`–`SE5`) + `🌍 Världskampen`:** Jämför imperier och spelare både per server och sammanslaget över hela Sverige.
@@ -17,26 +17,22 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
   * **🏆 Imperier & Lag-snitt:** Daglig och total stridsstatistik, snitt per aktiv krigare samt **🎯 Jämbördiga rivaler (±3 runt `⭐ Eget lag`)** med valfri delkopiering (*Kopiera allt* | *Topplista* | *Rivaler*).
   * **🌀 Kvantum (SE1–SE5 & Server):** Hela Sveriges QI-rankning, omvandling (`10 QI = 1 strid`), ±3 rivaler och Topp 5-chattkvitto.
   * **⚔️ Spelare, Stridsindex, Höjdpunkter, Duellen & Formkurvan:** Viktat stridsindex relativt stadspoäng, rullande 3-dagars formkurva samt periodens höjdpunkter.
-* **📈 Interaktiva Kurvor (`chart-engine.js` + `charts.js`):**
+* **📈 Interaktiva Kurvor (`chart-engine.js` + `charts.js`) & 💡 1-klicks snabbfrågor:**
   * Underflikar för **🏆 Imperier**, **🌀 Kvantum**, **⚔️ Spelare** och **💓 Serverpuls** (totalstrider, aktiva krigare, medel/median per krigare, serverjämförelse och Kvantum/dag).
-  * Växla mellan **Topp-lista** och **Mina rivaler (±3)**, **Dag för dag**, **Ackumulerat** eller **Långtidstrend över säsonger** med klickbara legend-brickor och snabba hovringsrutor.
+  * **3 nybörjarvänliga snabbfrågor** direkt ovanför grafen (*Hur ligger mitt lag till mot rivalerna?*, *Vilket lag är starkast över säsonger?*, *Är servern piggare eller lugnare än vanligt?*).
 
-### 2. Byggnadsanalys & Min stad
-* **3 sätt att komma igång:**
-  * **💻 PC (`FoE Helper`):** Direktimport av hela staden och personliga MB-nivåer (`egen_niva` / `egen_bonus`) via JSON-fil.
-  * **📱 Mobil (`⚡ Snabbbyggare`):** Enkel `+ / −`-lista för att snabbt lägga in dina svagaste byggnader.
-  * **🏗️ 3 färdiga startmallar:** *Slagfält & Strid*, *Allround* och *Utvecklingsstad*.
-* **Full bonusberäkning & Kompakt vy:**
-  * Automatisk tidsåldersmultiplikator över 23 eror (med **Rymdhubben = 100 %** som referens).
-  * ISF (Röd/Blå Attack & Försvar), IE, Kvantum (QI Röd/Blå + `⚡ QI-åtg/h`), FP, FP/ruta, Skattis samt `⏳`-markering för tidsbegränsade byggnader och klickbara `ℹ️`-bubblor för specialbonusar.
-  * **📱 Kompakt tabell / 🖥️ Alla kolumner:** Döljer detaljkolumner och slår ihop Röd/Blå totaler på smal skärm.
-* **🔄 Byt-simulator & 🔗 Delningslänk:**
-  * Räkna ut exakt yta- och bonusförändring vid byte av byggnader med 1-klicks **`✅ Genomför bytet`**.
-  * **🔗 Dela min stad (`?stad=<user_id>`):** Kopiera en skrivskyddad publik länk till din stad (`vy_delad_stad`).
-* **Kvalitetssäkrad katalog:** Tvådelad byggnadsinmatning (*Grundnamn + Nivå/Variant*) med automatisk förifyllning av befintliga byggnadsvärden.
+### 2. Nybörjarvänlig Stadsanalys & Min stad
+* **`🌱 Enkel vy` vs `🔬 Proffsvy` & Ihopfälld byggnadslista:**
+  * Startar avskalat med **Summeringskort** (inkl. separat vägyte-uppdelning) och **Optimeringsanalys & Coach**, medan hela tabellen ligger hopfälld bakom **`📋 Visa hela min stad (X byggnader)`**.
+  * **`🔬 Proffsvy`** låser upp *🔄 Byt-simulator*, *🖥️ Alla 13 kolumner* och *🔗 Dela min stad (`?stad=<user_id>`)*.
+* **🪄 Automatisk rivningsrådgivare & `🎯 Optimeringsmål`:**
+  * Byt optimeringsmål direkt i Coachen (*Eff/r*, *ISF Röd*, *ISF Blå*, *QI Röd*, *QI Blå*, *QI-åtg/h*, *FP/r*, *Skattis*).
+  * Välj valfri ny byggnad (*"Jag vann byggnad X – vad ska jag riva?"*) så föreslår rådgivaren de **3 smartaste rivningsalternativen** med färgkodad nettovinst, tie-breaker-skydd för `Eff/r`, `QI-åtg/h` och `⏳ Upphöjd` samt 1-klicks **`✅ Genomför`**.
+* **Säkra stadshantering-verktyg (`⚙️ Hantera byggnader`):**
+  * **💻 FoE Helper JSON-import**, **📱 ⚡ Snabbbyggare**, **➕ Ny byggnad** (tvådelad inmatning med förifyllning), **🏗️ 3 startmallar** (med tvåstegs-bekräftelse) samt **🗑️ Rensa hela staden** (med tvåstegs-bekräftelse).
 
-### 3. Community, Hjälptexter & Ko-fi Supporter-system
-* **Kontextuella `❓ Förklaring`-rutor (`ui-help.js`):** Inbäddade utfällbara förklaringar (inkl. guide för *Säsong* + *Från/Till datum* + *🌐 Alla säsonger*) direkt på varje flik, plus 10 fristående handbokssidor under `pages/`.
+### 3. Community, Inline-hjälp & Ko-fi Supporter-system
+* **Kontextuella `❓ Förklaring`-rutor (`ui-help.js`):** Inbäddade utfällbara förklaringar direkt på varje flik, plus 10 fristående handbokssidor under `pages/`.
 * **☕ Ko-fi Supporter-kaffekoppar:** Tre nivåer (**Brons 1–2**, **Silver 3–4**, **Guld 5+**) som lyser i **90 dagar** med nedräkning och namnskydd.
 
 ---
@@ -45,16 +41,13 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
 
 All administration sköts i webbläsaren via **`admin.html`** (kräver `roll = 'admin'` i `user_profiler`):
 
-1. **Löpande import (1–2 ggr/vecka, ~3 min):**
-   * Använd **1-klicksbokmärkena** direkt på *foestats.com* för Strider och Kvantum (`SE1`–`SE5`). Båda bokmärkena har **automatisk dubblettspärr** mot `import_logg` och skapar säsonger automatiskt enligt 11+3-dagarsregeln.
-2. **Nya eventbyggnader (~10 min efter eventstart):**
-   * Granska spelarnas `⚠️`-förslag under *Admin → Byggnader*, använd **🔄 Skala till Rymdhubben (100%)** eller **🔗 Koppla ID** (`foe_entity_id`) vid JSON-dubbletter och klicka **✅ Godkänn**.
-3. **Ko-fi Supporters (`admin-supporters.js`):**
-   * Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler* för att räkna upp kaffekoppar och förlänga med 90 dagar.
+1. **Löpande import (1–2 ggr/vecka, ~3 min):** Använd **1-klicksbokmärkena** på *foestats.com* för Strider och Kvantum (`SE1`–`SE5`) med automatisk dubblettspärr mot `import_logg`.
+2. **Nya eventbyggnader (~10 min efter eventstart):** Granska `⚠️`-förslag under *Admin → Byggnader*, använd **🔄 Skala till Rymdhubben (100%)** eller **🔗 Koppla ID** (`foe_entity_id`) och klicka **✅ Godkänn**.
+3. **Ko-fi Supporters (`admin-supporters.js`):** Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler*.
 
 ---
 
-## 💻 Filstruktur & Arkitektur (v3.4 Pass A – Slanka moduler)
+## 💻 Filstruktur & Arkitektur (v3.4)
 
 ```text
 foeuyih.github.io/
@@ -66,7 +59,7 @@ foeuyih.github.io/
 ├── js/
 │   ├── core/                   # config, api, auth, data (2h cache), utils, formatters, stats-engine, rivals-engine, ui-help, app
 │   ├── reports/                # imperier, lagsnitt, spelare, stridsindex, hojdpunkter, medlemmar, duell, formkurva, varldskamp, chart-engine, charts, chat
-│   ├── city/                   # city-data, city-import, city-tools, city-simulator, city-coach, city-ui, buildings-katalog
+│   ├── city/                   # city-data, city-import, city-tools, city-simulator, city-forms, city-coach, city-ui, buildings-katalog
 │   └── admin/                  # admin-core, admin-supporters, admin-katalog
 ├── pages/                      # historik.html, byggnader-info.html, hjalp.html, om.html + 7 handboksavsnitt
 └── assets/                     # uyih.jpg
@@ -74,22 +67,18 @@ foeuyih.github.io/
 
 ---
 
-## 🗺️ Nästa etapp: Färdplan v3.4+ (Fokus: UX & Enkelhet)
+## 🗺️ Att göra – Puts, Kodstädning & Framtida v3.5+
 
-Grunden i databasen är färdig och skalbar (inkl. 3NF-stöd för framtida flerspel/flerspråk). Nästa utvecklingspass fokuserar på **enkelhet för vanliga spelare**:
+Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga användare testar flödena i vardagen medan vi städar koden och putsar på skavanker:
 
-### Etapp 1 – v3.4: UX-lyft & Automatisk Rivningsrådgivare (~2,5–3 tim)
-- [x] **Pass A – Kapa de 3 tunga filerna:** Uppdelat i `ui-help.js`, `admin-supporters.js` och `city-coach.js` med 5-punkts kommentarsmall.
-- [ ] **Pass B – Nybörjarvänligt `🏙️ Min stad` (~1,5 tim):**
-  - [ ] **`🌱 Enkel vy` / `🔬 Proffsvy`:** Göm avancerade verktygsknappar och detaljkolumner som standard så att en ny spelare bara ser **Coachen** och den kompakta tabellen.
-  - [ ] **🪄 Automatisk rivningsrådgivare:** *"Jag har vunnit byggnad X – vad ska jag riva?"* (skannar staden och föreslår de 3 bästa rivningskombinationerna med 1-klicks byte).
-  - [ ] **Separat ytbokföring** för vägar och tomma rutor i summeringskortet.
-- [ ] **Pass C – Nybörjarvänliga `📈 Kurvor` (~45 min):**
-  - [ ] **3 tydliga 1-klicks snabbfrågor** ovanför grafen (*"Hur ligger mitt lag till mot rivalerna?"*, *"Vilket lag är starkast över säsonger?"*, *"Hur aktiv är servern just nu?"*).
+### Etapp 1 – Puts & Kodstädning (v3.4.1)
+- [ ] **💡 Snabbfrågeraden kvar på `💓 Serverpuls`:** Se till att de 3 snabbfrågorna inte försvinner när man klickar på *"Är servern piggare eller lugnare än vanligt?"* (speglas även överst i `#serverpulsVy`).
+- [ ] **🔍 Fritextsökning i Rivningsrådgivaren:** Lägg till ett litet sökfält ovanför `-- Välj din nya byggnad --` så man slipper skrolla i en lång lista när katalogen växer.
+- [ ] **📝 Enhetliga 5-punkts kommentarshuvuden:** Lägg till `MODUL:`-kommentarshuvuden i de kvarvarande 11 JS-filerna (`auth.js`, `data.js`, `formatters.js`, `api.js`, `config.js`, `chat.js`, `varldskamp.js`, `duell.js`, `medlemmar.js`, `formkurva.js`, `admin-katalog.js`) samt kapa `app.js` (454 rader).
+- [ ] **🎨 CSS-refaktorering:** Flytta inline-stilar ur `js/city/*.js` till `css/style.css` för smidigare mobiljustering och renare JS-kod.
 
-### Etapp 2 – v3.5+: Finsmakarfunktioner & Internationell expansion
+### Etapp 2 – Framtida finsmakarfunktioner (v3.5+)
 - [ ] **🏛️ Avancerad Stadsanalys 2.0:** Multiplikativa Prestige-MB-bonusar (*Blå galax*, *Arken* m.fl.) samt egen varuproduktion/dygn i *Min stad*.
 - [ ] **🏛️ Mäktiga Byggnader (MB):** Separat jämförelsevy per nyckelnivå.
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
-- [ ] **🎨 CSS-refaktorering:** Flytta kvarvarande inline-stilar i `js/city/*.js` till `css/style.css`.
