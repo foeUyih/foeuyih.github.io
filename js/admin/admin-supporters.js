@@ -55,3 +55,39 @@ async function andraAdminSupporter(userId, nyNiva) {
     alert("Kunde inte uppdatera supporternivå: " + err.message);
   }
 }
+
+// Hämtar och hanterar inskickad feedback i admin.html
+async function laddaAdminFeedback() {
+  const el = document.getElementById("adminFeedbackLista");
+  if (!el) return;
+  el.innerHTML = "⏳ Hämtar feedback...";
+  try {
+    const rader = await supabaseFetch("portal_feedback?select=*&order=skapad.desc&limit=50");
+    if (!rader || !rader.length) { el.innerHTML = "<span style='color:#94a3b8;'>Inga inskickade förslag ännu.</span>"; return; }
+    el.innerHTML = rader.map(r => {
+      const dat = String(r.skapad || "").slice(0, 10);
+      const mdRad = `| ${dat} | ${r.flik} | ${r.typ} | ${String(r.meddelande || "").replace(/\|/g, "/")} (${r.avsandare}) | ${r.status} |`;
+      return `<div style="padding:6px 8px;border-bottom:1px solid #334155;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div><b>${r.typ}</b> [${r.flik}] <span style="color:#94a3b8;">(${dat} • ${r.avsandare})</span>: ${r.meddelande} <b>${r.status}</b></div>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn-mini" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(mdRad)}'));this.textContent='✅ Kopierad!'">📋 MD</button>
+          <button type="button" class="btn-mini" onclick="markeraFeedbackKlar(${r.id}, '${r.status === "✅ Klar" ? "⏳ Kvar" : "✅ Klar"}')">${r.status === "✅ Klar" ? "↩️ Öppna" : "✅ Klar"}</button>
+          <button type="button" class="btn-mini" style="border-color:#ef4444;color:#fca5a5;" onclick="raderaFeedback(${r.id})">🗑️</button>
+        </div>
+      </div>`;
+    }).join("");
+  } catch (err) {
+    el.innerHTML = `<span style="color:#f87171;">Fel: ${err.message}</span>`;
+  }
+}
+
+async function markeraFeedbackKlar(id, nyStatus) {
+  await supabaseFetch(`portal_feedback?id=eq.${id}`, "PATCH", { status: nyStatus });
+  laddaAdminFeedback();
+}
+
+async function raderaFeedback(id) {
+  await supabaseFetch(`portal_feedback?id=eq.${id}`, "DELETE");
+  laddaAdminFeedback();
+}
+
