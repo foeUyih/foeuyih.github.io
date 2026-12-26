@@ -1,6 +1,6 @@
 ﻿/**
  * MODUL: js/reports/chat.js
- * ANSVAR: Hämtar och skickar meddelanden i portalens lag- och serverchatt.
+ * ANSVAR: Hämtar och skickar meddelanden i Lagchatten samt skickar spelarfeedback till portal_feedback.
  * SUPABASE / DATA: Läser och skriver till tabellen chatt (med SQL spam-trigger).
  * BEROENDEN: supabaseGet(), supabaseUpsert() (api.js), hamtaSupporterBadge() (auth.js).
  * ANVÄNDS AV: index.html (Lagchatt-panelen).
@@ -108,4 +108,37 @@ window.addEventListener("DOMContentLoaded", () => {
 
 
 
+
+
+// Skickar buggrapport eller förbättringsförslag till portal_feedback i Supabase
+async function skickaPortalFeedback() {
+  const txtEl = document.getElementById("fbTextInput");
+  const statusEl = document.getElementById("fbStatusMsg");
+  const btn = document.getElementById("fbSkickaBtn");
+  const msg = (txtEl?.value || "").trim();
+  if (msg.length < 3) {
+    if (statusEl) statusEl.innerHTML = '<span style="color:#fbbf24;">⚠️ Skriv minst 3 tecken innan du skickar.</span>';
+    return;
+  }
+  const sist = Number(localStorage.getItem("foe_fb_ts") || 0);
+  if (Date.now() - sist < 30000) {
+    if (statusEl) statusEl.innerHTML = '<span style="color:#fbbf24;">⏳ Vänta 30 sekunder mellan två förslag.</span>';
+    return;
+  }
+  const typ = document.getElementById("fbTypVal")?.value || "💡 Idé";
+  const flik = document.getElementById("fbFlikVal")?.value || "Allmänt";
+  const namn = (document.getElementById("fbNamnInput")?.value || "").trim() ||
+               (typeof aktivProfil !== "undefined" && aktivProfil?.visningsnamn) || "Anonym";
+  if (btn) btn.disabled = true;
+  try {
+    await supabaseUpsert("portal_feedback", { avsandare: namn, flik, typ, meddelande: msg });
+    localStorage.setItem("foe_fb_ts", String(Date.now()));
+    if (txtEl) txtEl.value = "";
+    if (statusEl) statusEl.innerHTML = '<span style="color:#34d399;">✅ Tack! Ditt förslag är sparat i utvecklingsloggen.</span>';
+  } catch (err) {
+    if (statusEl) statusEl.innerHTML = '<span style="color:#f87171;">❌ Kunde inte skicka: ' + escapeHtml(err.message) + '</span>';
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
 
