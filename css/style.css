@@ -499,3 +499,97 @@ pre {
     flex: 1 1 100%;
   }
 }
+
+/* ============================================================================
+   STAD, COACH & BYGGNADSKATALOG – Återanvändbara klasser (v3.4.1)
+   ============================================================================ */
+.stad-box {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+}
+.stad-box-cyan   { border-color: #38bdf8; }
+.stad-box-teal   { border-color: var(--accent-primary); }
+.stad-box-purple { border-color: var(--accent-secondary); }
+
+.stad-box-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.stad-kort-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+}
+.stad-start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.stad-kort {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.stad-flex-rad {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.stad-tabell-wrap { overflow-x: auto; }
+.stad-tabell {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.81rem;
+}
+.stad-tabell thead tr {
+  border-bottom: 1px solid #334155;
+  color: #94a3b8;
+}
+.stad-tabell tbody tr {
+  border-bottom: 1px solid var(--border-subtle);
+}
+.stad-th {
+  padding: 6px 4px;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.stad-td { padding: 6px 4px; }
+.stad-td-r {
+  padding: 6px 4px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.stad-td-l {
+  padding: 6px 4px;
+  text-align: left;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.stad-hint {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+.w-full { width: 100%; box-sizing: border-box; }
