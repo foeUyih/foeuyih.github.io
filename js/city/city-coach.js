@@ -1,13 +1,13 @@
 ﻿/**
  * ============================================================================
  * MODUL: js/city/city-coach.js
- * ANSVAR: Tomtillstånd (3 startkort) samt Optimeringsanalys & Coach i Min stad
- *         (beräknar de 5 svagaste bytbara byggnaderna och topp 5 saknade).
+ * ANSVAR: Tomtillstånd (3 startkort), Optimeringsanalys & Coach samt
+ *         Automatisk Rivningsrådgivare ("Jag vann byggnad X – vad ska ut?").
  * SUPABASE / DATA: Läser från globala `stadRader`, `stadByggnadLista` och `stadValdEra`.
- * BEROENDEN: hamtaStadEraFaktor(), arMaktigByggnad(), escapeHtml() (city-data.js / utils.js).
+ * BEROENDEN: hamtaStadEraFaktor(), arMaktigByggnad(), taBortStadByggnad(),
+ *            andraStadAntal(), laggTillStadByggnad(), escapeHtml().
  * ANVÄNDS AV: ritaMinStad() i js/city/city-ui.js.
- * VIKTIGA REGLER: Exkluderar alltid Mäktiga Byggnader (MB) ur rivningsförslagen
- *                 och dubblettfiltrerar saknade byggnader på basnamn.
+ * VIKTIGA REGLER: Exkluderar alltid Mäktiga Byggnader (MB) ur rivningsförslagen.
  * ============================================================================
  */
 
@@ -38,7 +38,7 @@ function byggStadStartKortHtml() {
   ].join("");
 }
 
-// Beräknar och ritar ut den utfällbara Optimeringsanalys- & Coach-panelen
+// Beräknar och ritar ut Optimeringsanalys & Coach + Automatisk Rivningsrådgivare
 function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad) {
   const coachKol = ["namn", "antal", "total_yta", "effektiv_yta"].includes(stadSortering) ? "eff_per_ruta" : stadSortering;
   const coachEtiketter = {
@@ -58,18 +58,9 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
     .slice(0, 5);
 
   const agdaIds = new Set(stadRader.map(r => r.byggnad_id));
-  const agdaEntityIds = new Set(
-    stadRader.map(r => katKarta.get(r.byggnad_id)?.foe_entity_id).filter(Boolean)
-  );
-  const normaliseraNamn = s => String(s || "")
-    .replace(/[-–,]?\s*nivå\s*\d+.*$/i, "")
-    .replace(/\([^)]*\)/g, "")
-    .trim()
-    .toLowerCase();
-
-  const agdaBasnamn = new Set(
-    stadRader.map(r => normaliseraNamn(r.namn)).filter(Boolean)
-  );
+  const agdaEntityIds = new Set(stadRader.map(r => katKarta.get(r.byggnad_id)?.foe_entity_id).filter(Boolean));
+  const normaliseraNamn = s => String(s || "").replace(/[-–,]?\s*nivå\s*\d+.*$/i, "").replace(/\([^)]*\)/g, "").trim().toLowerCase();
+  const agdaBasnamn = new Set(stadRader.map(r => normaliseraNamn(r.namn)).filter(Boolean));
 
   const toppKatalog = stadByggnadLista
     .filter(b => {
@@ -86,8 +77,15 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
   const formateraCoachVarde = v => coachKol === "fp_per_ruta" ? v.toFixed(2).replace(".", ",") : v.toFixed(1).replace(".", ",");
   const malEtikett = coachEtiketter[coachKol] || "Eff/r";
 
+  const radgivareOptions = stadByggnadLista
+    .filter(b => !arMaktigByggnad(b.era))
+    .slice()
+    .sort((a, b) => a.namn.localeCompare(b.namn, "sv"))
+    .map(b => '<option value="' + b.id + '">' + escapeHtml(b.namn) + ' (' + (Number(b.storlek) + (b.kraver_vag ? 1 : 0)) + ' rutor)</option>')
+    .join("");
+
   return [
-    '<details style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
+    '<details open style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
       '<summary style="cursor:pointer;font-weight:700;color:var(--accent-primary);user-select:none;display:flex;justify-content:space-between;align-items:center;"><span>💡 Optimeringsanalys &amp; Coach (Mål: ' + malEtikett + ' • ' + escapeHtml(stadValdEra) + ')</span><button type="button" class="btn-mini" style="padding:1px 6px;" onclick="event.preventDefault();this.closest(\'details\').open=false">✖</button></summary>',
       '<div style="margin-top:8px;">',
         '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">5 svagaste att överväga riva:</strong> ' +
@@ -100,11 +98,99 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
           }).join(" • ") : "Alla byggnader är Mäktiga Byggnader") +
         '</div>',
         toppKatalog.length
-          ? '<div style="margin-bottom:5px;"><strong style="color:var(--accent-secondary);">🚀 Topp 5 i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + (arTidsbegransad(b) ? ' ⏳' : '') + ' (' + formateraCoachVarde(skalatSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
+          ? '<div style="margin-bottom:8px;"><strong style="color:var(--accent-secondary);">🚀 Topp 5 i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + (arTidsbegransad(b) ? ' ⏳' : '') + ' (' + formateraCoachVarde(skalatSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
           : "",
-        '<div style="font-size:0.75rem;color:#fbbf24;">⚠️ <i>OBS: Rankningen utgår enbart från valt mål (' + malEtikett + '). En byggnad på rivningslistan kan ge andra värdefulla bonusar (t.ex. ⚡ QI-åtgärder/h, specialenheter, fragment eller varor) – och ⏳ markerar tidsbegränsade byggnader som återgår efter utgångstid.</i></div>',
+        '<div style="background:rgba(15,23,42,0.7);border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;margin-bottom:6px;">',
+          '<div style="font-weight:600;color:#7dd3fc;margin-bottom:5px;">🪄 Automatisk rivningsrådgivare: <i>"Jag vann en ny byggnad – vad ska jag riva?"</i></div>',
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
+            '<select id="autoRivInVal" onchange="korAutoRivningsRadgivare()" style="flex:1;min-width:190px;"><option value="">-- Välj din nya byggnad --</option>' + radgivareOptions + '</select>',
+            '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="autoRivLedigt" value="0" min="0" max="200" oninput="korAutoRivningsRadgivare()" style="width:50px;"></label>',
+          '</div>',
+          '<div id="autoRivResultat" style="margin-top:6px;"></div>',
+        '</div>',
+        '<div style="font-size:0.75rem;color:#fbbf24;">⚠️ <i>OBS: Rankningen utgår enbart från valt mål (' + malEtikett + '). En byggnad på rivningslistan kan ge andra värdefulla bonusar (t.ex. ⚡ QI-åtgärder/h, specialenheter, fragment eller varor) – och ⏳ markerar tidsbegränsade byggnader.</i></div>',
       '</div>',
     '</details>'
   ].join("");
 }
+// Räknar ut de 3 smartaste rivningsförslagen för vald ny byggnad
+function korAutoRivningsRadgivare() {
+  const resEl = document.getElementById("autoRivResultat");
+  const nyId = Number(document.getElementById("autoRivInVal")?.value);
+  const ledigt = Math.max(0, Number(document.getElementById("autoRivLedigt")?.value) || 0);
+  if (!resEl) return;
+  if (!nyId) { resEl.innerHTML = ""; return; }
 
+  const nyBygg = stadByggnadLista.find(b => b.id === nyId);
+  if (!nyBygg) return;
+
+  const ef = hamtaStadEraFaktor(stadValdEra);
+  const nyYta = Number(nyBygg.storlek || 0) + (nyBygg.kraver_vag ? 1 : 0);
+  const behoeverYta = Math.max(0, nyYta - ledigt);
+  const nyEffTot = (Number(nyBygg.eff_per_ruta) || 0) * ef * nyYta;
+
+  if (behoeverYta === 0) {
+    resEl.innerHTML = `<div style="color:#10b981;font-size:0.8rem;">✅ <b>Du har redan ${ledigt} lediga rutor!</b> Du behöver inte riva någonting för att ställa ut <b>${escapeHtml(nyBygg.namn)}</b> (${nyYta} rutor).</div>`;
+    return;
+  }
+
+  const katKarta = new Map(stadByggnadLista.map(b => [b.id, b]));
+  const kandidater = stadRader
+    .filter(r => !arMaktigByggnad(r.era) && Number(r.antal) > 0 && Number(r.effektiv_yta) > 0)
+    .map(r => {
+      const kat = katKarta.get(r.byggnad_id);
+      const ytaPerSt = Number(r.effektiv_yta) || 1;
+      const effPerRuta = (Number(r.eff_per_ruta) || 0) * hamtaStadEraFaktor(r.era);
+      return { r, kat, ytaPerSt, effPerRuta };
+    })
+    .sort((a, b) => a.effPerRuta - b.effPerRuta);
+
+  const forslag = [];
+  for (const k of kandidater) {
+    const antalUt = Math.min(Number(k.r.antal), Math.ceil(behoeverYta / k.ytaPerSt));
+    const frigjordYta = antalUt * k.ytaPerSt;
+    if (frigjordYta >= behoeverYta) {
+      const forloradEff = k.effPerRuta * frigjordYta;
+      const nettoEff = nyEffTot - forloradEff;
+      const ytaOver = frigjordYta - behoeverYta;
+      forslag.push({
+        text: `Riv <b>${antalUt}× ${escapeHtml(k.r.namn)}</b> (${frigjordYta.toFixed(1).replace(".", ",")} rutor${ytaOver > 0 ? `, +${ytaOver.toFixed(1).replace(".", ",")} rutor över` : ""})`,
+        nettoEff,
+        radId: k.r.id,
+        antalUt
+      });
+    }
+    if (forslag.length >= 3) break;
+  }
+
+  if (!forslag.length) {
+    resEl.innerHTML = `<div style="color:#fbbf24;font-size:0.79rem;">Hittade ingen enskild byggnadstyp som frigör ${behoeverYta} rutor ensam – testa att kombinera flera små byggnader i <b>🔄 Byt-simulatorn</b>.</div>`;
+    return;
+  }
+
+  resEl.innerHTML = forslag.map((f, idx) => {
+    const farg = f.nettoEff >= 0 ? "#10b981" : "#f87171";
+    const tecken = f.nettoEff >= 0 ? "+" : "";
+    const kanByta = typeof deladStadInfo === "undefined" || !deladStadInfo;
+    const btn = kanByta
+      ? ` <button type="button" class="btn-mini" style="padding:1px 6px;margin-left:6px;" onclick="utforAutoRivByte(${nyId}, ${f.radId}, ${f.antalUt})">✅ Genomför</button>`
+      : "";
+    return `<div style="padding:3px 0;font-size:0.79rem;border-top:1px solid rgba(51,65,85,0.5);">💡 <b>Alt ${idx + 1}:</b> ${f.text} → <span style="color:${farg};font-weight:700;">${tecken}${f.nettoEff.toFixed(1).replace(".", ",")} tot Eff</span>${btn}</div>`;
+  }).join("");
+}
+
+// Utför det valda rivningsförslaget direkt i Min stad
+async function utforAutoRivByte(nyByggnadId, utRadId, utAntal) {
+  const utRad = stadRader.find(r => r.id === utRadId);
+  if (!utRad) return;
+  if (Number(utRad.antal) <= utAntal) {
+    await taBortStadByggnad(utRadId, true);
+  } else {
+    await andraStadAntal(utRadId, -utAntal);
+  }
+  const elVal = document.getElementById("stadByggnadVal");
+  const elAnt = document.getElementById("stadAntalInput");
+  if (elVal) elVal.value = String(nyByggnadId);
+  if (elAnt) elAnt.value = "1";
+  if (typeof laggTillStadByggnad === "function") await laggTillStadByggnad();
+}
