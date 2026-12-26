@@ -247,3 +247,20 @@ function bytCoachMal(nyttMal) {
   ritaMinStad();
 }
 
+
+// Filtrerar rullistan med nya byggnader i Automatiska rivningsrådgivaren
+function filtreraAutoRivDropdown(sokTerm) {
+  const sel = document.getElementById("autoRivInVal");
+  if (!sel) return;
+  const q = String(sokTerm || "").trim().toLowerCase();
+  const matchade = stadByggnadLista
+    .filter(b => !arMaktigByggnad(b.era) && (!q || (b.namn || "").toLowerCase().includes(q)))
+    .slice()
+    .sort((a, b) => a.namn.localeCompare(b.namn, "sv"));
+  sel.innerHTML = '<option value="">-- Välj ny byggnad (' + matchade.length + ' st) --</option>' +
+    matchade.map(b => '<option value="' + b.id + '">' + escapeHtml(b.namn) + ' (' + (Number(b.storlek) + (b.kraver_vag ? 1 : 0)) + ' rutor)</option>').join("");
+  if (q && matchade.length === 1) {
+    sel.value = String(matchade[0].id);
+    korAutoRivningsRadgivare();
+  }
+}
