@@ -131,7 +131,7 @@ async function skickaPortalFeedback() {
                (typeof aktivProfil !== "undefined" && aktivProfil?.visningsnamn) || "Anonym";
   if (btn) btn.disabled = true;
   try {
-    await supabaseUpsert("portal_feedback", { avsandare: namn, flik, typ, meddelande: msg });
+    await supabaseUpsert("portal_feedback", "id", [{ avsandare: namn, flik, typ, meddelande: msg }]);
     localStorage.setItem("foe_fb_ts", String(Date.now()));
     if (txtEl) txtEl.value = "";
     if (statusEl) statusEl.innerHTML = '<span style="color:#34d399;">✅ Tack! Ditt förslag är sparat i utvecklingsloggen.</span>';
@@ -141,4 +141,6 @@ async function skickaPortalFeedback() {
     if (btn) btn.disabled = false;
   }
 }
+
+
 
