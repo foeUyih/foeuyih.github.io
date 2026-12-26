@@ -88,7 +88,7 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
 
   return [
     '<details style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
-      '<summary style="cursor:pointer;font-weight:700;color:var(--accent-primary);user-select:none;">💡 Optimeringsanalys &amp; Coach (Mål: ' + malEtikett + ' • ' + escapeHtml(stadValdEra) + ')</summary>',
+      '<summary style="cursor:pointer;font-weight:700;color:var(--accent-primary);user-select:none;display:flex;justify-content:space-between;align-items:center;"><span>💡 Optimeringsanalys &amp; Coach (Mål: ' + malEtikett + ' • ' + escapeHtml(stadValdEra) + ')</span><button type="button" class="btn-mini" style="padding:1px 6px;" onclick="event.preventDefault();this.closest('details').open=false">✖</button></summary>',
       '<div style="margin-top:8px;">',
         '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">5 svagaste att överväga riva:</strong> ' +
           (svagaste.length ? svagaste.map(s => {
@@ -107,3 +107,4 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
     '</details>'
   ].join("");
 }
+
