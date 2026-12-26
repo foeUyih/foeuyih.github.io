@@ -72,6 +72,7 @@ foeuyih.github.io/
 Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga användare testar flödena i vardagen medan vi städar koden och putsar på skavanker:
 
 ### Etapp 1 – Puts & Kodstädning (v3.4.1)
+- [ ] **💬 Publik statuslista i 💡 Feedback:** Visa de senaste inskickade förslagen och deras status (⏳ Kvar / ✅ Klar) direkt i feedback-rutan på portalen så att spelare ser vad som redan rapporterats.
 - [ ] **💡 Snabbfrågeraden kvar på `💓 Serverpuls`:** Se till att de 3 snabbfrågorna inte försvinner när man klickar på *"Är servern piggare eller lugnare än vanligt?"* (speglas även överst i `#serverpulsVy`).
 - [ ] **🔍 Fritextsökning i Rivningsrådgivaren:** Lägg till ett litet sökfält ovanför `-- Välj din nya byggnad --` så man slipper skrolla i en lång lista när katalogen växer.
 - [ ] **📝 Enhetliga 5-punkts kommentarshuvuden:** Lägg till `MODUL:`-kommentarshuvuden i de kvarvarande 11 JS-filerna (`auth.js`, `data.js`, `formatters.js`, `api.js`, `config.js`, `chat.js`, `varldskamp.js`, `duell.js`, `medlemmar.js`, `formkurva.js`, `admin-katalog.js`) samt kapa `app.js` (454 rader).
@@ -82,3 +83,4 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🏛️ Mäktiga Byggnader (MB):** Separat jämförelsevy per nyckelnivå.
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
+
