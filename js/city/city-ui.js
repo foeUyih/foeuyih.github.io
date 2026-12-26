@@ -69,7 +69,7 @@ function ritaMinStad() {
 
     const verktygHtml = [
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;width:100%;">',
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
+      '<div class="stad-flex-rad">',
         (stadProffsLage && !tomStad ? '<button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button>' : ''),
         '<select onchange="andraStadValdEra(this.value)" title="Välj din tidsålder (skalar stridsvärden utifrån Rymdhubben 100%)" style="padding:3px 6px;font-size:0.78rem;border-radius:6px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-subtle);">' + eraOptions + '</select>',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadProffsLage()">' + (stadProffsLage ? '🌱 Enkel vy' : '🔬 Proffsvy') + '</button>',
@@ -177,7 +177,7 @@ function ritaMinStad() {
       : '<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(' + r.byggnad_id + ', true)">📋</button> ';
 
         return [
-      '<tr style="border-bottom:1px solid var(--border-subtle);">',
+      '<tr >',
         '<td style="padding:6px 4px;white-space:nowrap;">',
           '<div style="display:inline-flex;align-items:center;gap:4px;">',
             '<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="andraStadAntal(' + r.id + ', -1)">−</button>',
@@ -185,16 +185,16 @@ function ritaMinStad() {
             plusBtn,
           '</div>',
         '</td>',
-        '<td style="padding:6px 4px;">' + varningTag + '<b>' + escapeHtml(r.namn) + '</b>' + (kat?.kommentar ? ' <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" data-info="' + escapeHtml(kat.kommentar) + '" title="' + escapeHtml(kat.kommentar) + '" onclick="visaByggnadInfo(this)">ℹ️</button>' : '') + tempTag + '<span style="font-size:0.74rem;color:#94a3b8;">' + eraTag + '</span></td>',
+        '<td class="stad-td">' + varningTag + '<b>' + escapeHtml(r.namn) + '</b>' + (kat?.kommentar ? ' <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" data-info="' + escapeHtml(kat.kommentar) + '" title="' + escapeHtml(kat.kommentar) + '" onclick="visaByggnadInfo(this)">ℹ️</button>' : '') + tempTag + '<span style="font-size:0.74rem;color:#94a3b8;">' + eraTag + '</span></td>',
         '<td style="padding:6px 4px;text-align:right;color:#94a3b8;font-variant-numeric:tabular-nums;">' + Number(r.effektiv_yta || 0).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">' + (Number(r.eff_per_ruta || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
         '<td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">' + (Number(r.er_isf_tot || 0) * ef).toFixed(1).replace(".", ",") + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
-        '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;">' + (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef))) + '</td>',
+        '<td class="stad-td-l">' + (stadKompaktLage ? `🔴 ${Math.round((m.isfAttRod + m.isfForsvRod) * ef)}%` : formateraStadFargPar("🔴", Math.round(m.isfAttRod * ef), Math.round(m.isfForsvRod * ef))) + '</td>',
+        '<td class="stad-td-l">' + (stadKompaktLage ? `🔵 ${Math.round((m.isfAttBla + m.isfForsvBla) * ef)}%` : formateraStadFargPar("🔵", Math.round(m.isfAttBla * ef), Math.round(m.isfForsvBla * ef))) + '</td>',
         (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔴", Math.round(m.kvAttRod * ef), Math.round(m.kvForsvRod * ef)) + '</td>'),
         (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:left;font-size:0.78rem;white-space:nowrap;width:1%;">' + formateraStadFargPar("🔵", Math.round(m.kvAttBla * ef), Math.round(m.kvForsvBla * ef)) + '</td>'),
         (stadKompaktLage ? '' : '<td style="padding:6px 6px 6px 4px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (qAtg > 0 ? '+' + qAtg + '/h' : '0') + '</td>'),
-        '<td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">' + (r.fp || 0) + ' <span style="font-size:0.73rem;color:#94a3b8;">(' + fpPerRuta + '/r)</span></td>',
+        '<td class="stad-td-r">' + (r.fp || 0) + ' <span style="font-size:0.73rem;color:#94a3b8;">(' + fpPerRuta + '/r)</span></td>',
         (stadKompaktLage ? '' : '<td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">' + (r.skattis ?? kat?.skattis ?? 0) + '</td>'),
         '<td style="padding:6px 4px;text-align:right;white-space:nowrap;">',
           editBtn,
@@ -205,24 +205,24 @@ function ritaMinStad() {
   }).join("");
 
   const summeringHtml = [
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:8px;margin-bottom:10px;font-size:0.82rem;">',
-      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+    '<div class="stad-kort-grid">',
+      '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">📐 Yta &amp; Snitt (' + escapeHtml(stadValdEra) + ')</div>',
         '<div><b>' + totYta.toFixed(1).replace(".", ",") + '</b> rutor' + (totVagYta > 0 ? ' <span style="font-size:0.74rem;color:#94a3b8;">(varav ' + Math.round(totVagYta) + ' väg)</span>' : '') + ' • <b style="color:#2dd4bf;">' + snittEff.toFixed(1).replace(".", ",") + ' Eff/r</b></div>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+      '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">🛡️ ISF (Attack + Försv)</div>',
         '<div><b style="color:#f87171;">🔴 ' + Math.round(totIsfRod).toLocaleString("sv-SE") + '%</b> &nbsp;|&nbsp; <b style="color:#38bdf8;">🔵 ' + Math.round(totIsfBla).toLocaleString("sv-SE") + '%</b></div>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+      '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">🌀 Kvantum (QI)</div>',
         '<div><b style="color:#f87171;">🔴 ' + Math.round(totKvRod).toLocaleString("sv-SE") + '%</b> | <b style="color:#38bdf8;">🔵 ' + Math.round(totKvBla).toLocaleString("sv-SE") + '%</b> • <b style="color:#fbbf24;">⚡ +' + totQiAtgarder.toLocaleString("sv-SE") + '/h</b></div>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+      '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">🗺️ Imperieexpedition (IE)</div>',
         '<div><b style="color:#f87171;">🔴 ' + Math.round(totIeRod).toLocaleString("sv-SE") + '%</b> &nbsp;|&nbsp; <b style="color:#38bdf8;">🔵 ' + Math.round(totIeBla).toLocaleString("sv-SE") + '%</b></div>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.65);border:1px solid #334155;border-radius:8px;padding:8px 10px;">',
+      '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">📚 Produktion / dygn</div>',
         '<div><b>' + totFp.toLocaleString("sv-SE") + ' FP</b> &nbsp;|&nbsp; <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + ' Skattis</b></div>',
       '</div>',
@@ -243,10 +243,10 @@ function ritaMinStad() {
   ].join("");
 
   const tabellHtml = stadFilterHtml + [
-    '<div style="overflow-x:auto;">',
-      '<table style="width:100%;border-collapse:collapse;font-size:0.81rem;">',
+    '<div class="stad-tabell-wrap">',
+      '<table class="stad-tabell">',
         '<thead>',
-          '<tr style="border-bottom:1px solid #334155;color:#94a3b8;">',
+          '<tr >',
             th("antal", "Antal", "left"),
             th("namn", "Byggnad", "left"),
             th("effektiv_yta", "Yta"),
@@ -272,6 +272,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 

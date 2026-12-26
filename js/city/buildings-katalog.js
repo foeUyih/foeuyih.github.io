@@ -251,9 +251,9 @@ function ritaByggnadTabell() {
     const arVald = valdaByggnadIds.includes(b.id);
     const fpPerRuta = Number(b.fp_per_ruta || 0).toFixed(2).replace(".", ",");
     return `<tr style="border-bottom:1px solid var(--border-subtle);background:${arVald ? "rgba(56,189,248,0.12)" : "transparent"};">
-      <td style="padding:6px 4px;"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})"></td>
+      <td class="stad-td"><input type="checkbox" ${arVald ? "checked" : ""} onchange="vaxlaByggnadDuell(${b.id})"></td>
       <td style="padding:6px 4px;color:#94a3b8;">${idx + 1}.</td>
-      <td style="padding:6px 4px;">
+      <td class="stad-td">
         <b>${b.namn}</b>${b.kommentar ? ` <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" data-info="${b.kommentar.replace(/"/g, "&quot;")}" title="${b.kommentar.replace(/"/g, "&quot;")}" onclick="visaByggnadInfo(this)">ℹ️</button>` : ""}
         <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Använd som mall för ny variant i Min stad" onclick="klonaByggnadFranKatalog(${b.id})">📋</button>
         <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
@@ -264,13 +264,13 @@ function ritaByggnadTabell() {
       <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${byggnadKompaktLage ? `🔵 ${m.isfBlaSum}%` : formateraFargPar("🔵", m.isfAttBla, m.isfForsvBla)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔴", m.kvAttRod, m.kvForsvRod)}</td>
       <td style="padding:6px 4px;text-align:left;font-size:0.79rem;white-space:nowrap;">${formateraFargPar("🔵", m.kvAttBla, m.kvForsvBla)}</td>
-      <td style="padding:6px 4px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;">${b.fp || 0} <span style="font-size:0.74rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
+      <td class="stad-td-r">${b.fp || 0} <span style="font-size:0.74rem;color:#94a3b8;">(${fpPerRuta}/r)</span></td>
       <td style="padding:6px 4px;text-align:right;font-variant-numeric:tabular-nums;">${b.skattis || 0}</td>
     </tr>`;
   }).join("");
 
 
-  container.innerHTML = `${BYGG_REF_ETIKETT}${duellHtml}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.81rem;color:var(--text-main);">
+  container.innerHTML = `${BYGG_REF_ETIKETT}${duellHtml}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.81rem;color:var(--text-main);">
     <thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
       <th style="padding:6px 4px;width:26px;">⚔️</th>
       <th style="padding:6px 4px;text-align:left;">#</th>
@@ -325,10 +325,11 @@ function ritaFristaendeByggDuell() {
     ["🔵 QI Blå (Att/Försv)", formateraFargPar("🔵", m1.kvAttBla, m1.kvForsvBla), formateraFargPar("🔵", m2.kvAttBla, m2.kvForsvBla)],
     ["📚 FP / dygn", `<b>${b1.fp || 0}</b> (${b1.fp_per_ruta || 0}/r)`, `<b>${b2.fp || 0}</b> (${b2.fp_per_ruta || 0}/r)`],
     ["🏛️ Skattisvaror", `${b1.skattis || 0}`, `${b2.skattis || 0}`]
-  ].map(([e, v1, v2]) => `<tr style="border-bottom:1px solid var(--border-subtle);"><td style="padding:8px;">${e}</td><td style="padding:8px;text-align:right;">${v1}</td><td style="padding:8px;text-align:right;">${v2}</td></tr>`).join("");
+  ].map(([e, v1, v2]) => `<tr ><td style="padding:8px;">${e}</td><td style="padding:8px;text-align:right;">${v1}</td><td style="padding:8px;text-align:right;">${v2}</td></tr>`).join("");
 
-  resEl.innerHTML = `${BYGG_REF_ETIKETT}<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
+  resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 

@@ -14,21 +14,21 @@
 // Ritar ut de 3 tydliga startkorten när spelarens stad ännu är helt tom
 function byggStadStartKortHtml() {
   return [
-    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-bottom:12px;">',
-      '<div style="background:rgba(15,23,42,0.8);border:1px solid #38bdf8;border-radius:10px;padding:12px;">',
+    '<div class="stad-start-grid">',
+      '<div class="stad-kort stad-box-cyan">',
         '<div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">1. 💻 PC med FoE Helper</div>',
         '<p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Ladda ner JSON-filen i FoE Helper så läses hela din stad och dina MB in på några sekunder.</p>',
         '<button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.8);border:1px solid #2dd4bf;border-radius:10px;padding:12px;">',
+      '<div class="stad-kort stad-box-teal">',
         '<div style="font-weight:700;color:#2dd4bf;margin-bottom:4px;">2. 📱 Mobil: Rivningsbänken</div>',
         '<p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 10px 0;">Lägg bara in de 10–15 svagaste byggnaderna du funderar på att riva — inte hela staden.</p>',
         '<button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Öppna Snabbbyggare</button>',
       '</div>',
-      '<div style="background:rgba(15,23,42,0.8);border:1px solid #a855f7;border-radius:10px;padding:12px;">',
+      '<div class="stad-kort stad-box-purple">',
         '<div style="font-weight:700;color:#c084fc;margin-bottom:4px;">3. 🏗️ Snabbstart med färdig mall</div>',
         '<p style="font-size:0.8rem;color:#cbd5e1;margin:0 0 8px 0;">Välj den stadstyp som liknar din egen mest (10–12 MB + ~20 eventbyggnader) och finjustera antal med +/−:</p>',
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;">',
+        '<div class="stad-flex-rad">',
           '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Slagfält &amp; Strid</button>',
           '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'allround\')">⚖️ Allround</button>',
           '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'utveckling\')">🌱 Utveckling</button>',
@@ -103,7 +103,7 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
           : "",
         '<div style="background:rgba(15,23,42,0.7);border:1px solid rgba(56,189,248,0.4);border-radius:6px;padding:8px;margin-bottom:6px;">',
           '<div style="font-weight:600;color:#7dd3fc;margin-bottom:5px;">🪄 Automatisk rivningsrådgivare: <i>"Jag vann en ny byggnad – vad ska jag riva?"</i></div>',
-          '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
+          '<div class="stad-flex-rad">',
             '<input type="text" id="autoRivSokInput" placeholder="🔍 Sök ny byggnad..." oninput="filtreraAutoRivDropdown(this.value)" style="width:155px;"><select id="autoRivInVal" onchange="korAutoRivningsRadgivare()" style="flex:1;min-width:180px;"><option value="">-- Välj din nya byggnad --</option>' + radgivareOptions + '</select>',
             '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="autoRivLedigt" value="0" min="0" max="200" oninput="korAutoRivningsRadgivare()" style="width:50px;"></label>',
           '</div>',
@@ -264,3 +264,4 @@ function filtreraAutoRivDropdown(sokTerm) {
     korAutoRivningsRadgivare();
   }
 }
+
