@@ -15,7 +15,7 @@ let aktivtBytForslag = null;
 function vaxlaBytSimulator() {
   const box = document.getElementById("stadBytSimBox");
   if (!box) return;
-  const skaVisas = box.style.display === "none";
+  const skaVisas = window.getComputedStyle(box).display === "none";
   if (skaVisas) {
     stangOvrigaStadPaneler("stadBytSimBox");
     fyllBytSimDropdown("");
@@ -241,6 +241,11 @@ async function genomforBytSimulator() {
     alert("Kunde inte genomföra bytet: " + fel.message);
   }
 }
+
+
+
+
+
 
 
 

@@ -23,7 +23,7 @@ function stangOvrigaStadPaneler(behallId) {
 function vaxlaStadVerktyg() {
   const box = document.getElementById("stadVerktygPanel");
   if (!box) return;
-  const skaVisas = box.style.display === "none";
+  const skaVisas = window.getComputedStyle(box).display === "none";
   if (!skaVisas) stangOvrigaStadPaneler(null);
   box.style.display = skaVisas ? "block" : "none";
 }
@@ -33,7 +33,7 @@ function vaxlaJsonImport() {
   if (vPanel) vPanel.style.display = "block";
   const box = document.getElementById("stadJsonImportBox");
   if (!box) return;
-  const skaVisas = box.style.display === "none";
+  const skaVisas = window.getComputedStyle(box).display === "none";
   if (skaVisas) stangOvrigaStadPaneler("stadJsonImportBox");
   box.style.display = skaVisas ? "block" : "none";
 }
@@ -43,7 +43,7 @@ function vaxlaSnabbByggare() {
   if (vPanel) vPanel.style.display = "block";
   const box = document.getElementById("stadSnabbByggBox");
   if (!box) return;
-  const skaVisas = box.style.display === "none";
+  const skaVisas = window.getComputedStyle(box).display === "none";
   if (skaVisas) {
     stangOvrigaStadPaneler("stadSnabbByggBox");
     ritaSnabbByggLista("");
@@ -54,7 +54,7 @@ function vaxlaSnabbByggare() {
 async function vaxlaStadHjalp() {
   const box = document.getElementById("stadHjalpBox");
   if (!box) return;
-  const skaVisas = box.style.display === "none";
+  const skaVisas = window.getComputedStyle(box).display === "none";
   if (skaVisas) stangOvrigaStadPaneler("stadHjalpBox");
   box.style.display = skaVisas ? "block" : "none";
   if (skaVisas && !box.dataset.laddad) {
@@ -363,6 +363,12 @@ async function sparaStadEgenByggnad() {
     alert("Kunde inte spara byggnad: " + fel.message);
   }
 }
+
+
+
+
+
+
 
 
 
