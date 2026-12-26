@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Utvecklingshistorik – FoE Stridsstatistik & Stadsanalys SE</title>
-  <link rel="stylesheet" href="../css/style.css?v=294">
+  <link rel="stylesheet" href="../css/style.css?v=320">
 </head>
 <body style="max-width:920px;margin:0 auto;padding:16px;">
   <header style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
@@ -19,6 +19,19 @@
   </header>
 
   <main style="display:flex;flex-direction:column;gap:14px;">
+    <section class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+        <h2 class="info-rubrik" style="margin:0;color:#34d399;">✨ v3.4 – UX-lyft, Automatisk Rivningsrådgivare, Enkel vy &amp; Modulkapning</h2>
+        <span style="font-size:0.78rem;color:#94a3b8;">26 december 2026</span>
+      </div>
+      <ul style="margin:6px 0 0 0;padding-left:20px;color:#e2e8f0;font-size:0.88rem;line-height:1.55;">
+        <li><b>Nybörjarvänligt 🏙️ Min stad:</b> Ny <b>🌱 Enkel vy / 🔬 Proffsvy</b>-växlare, ihopfälld byggnadstabell som standard (<b>📋 Visa hela min stad</b>), separat <b>vägyte-bokföring</b> i summeringskortet, tvåstegs-bekräftelse på startmallar samt <b>🗑️ Rensa hela staden</b>.</li>
+        <li><b>🪄 Automatisk rivningsrådgivare &amp; Målväljare:</b> Byt optimeringsmål direkt i Coachen (<b>🎯 Optimeringsmål</b>) och välj valfri ny byggnad så föreslås de 3 smartaste rivningsalternativen med färgkodad nettovinst, tie-breaker-skydd för <code>Eff/r</code>, <code>⚡ QI-åtg/h</code> och <code>⏳ Upphöjd</code> samt 1-klicks <b>✅ Genomför</b>.</li>
+        <li><b>💡 1-klicks snabbfrågor i 📈 Kurvor:</b> Tre tydliga snabbfrågor direkt ovanför grafen för rivaljämförelse, långtidstrend över säsonger och serverpuls.</li>
+        <li><b>Kodkapning &amp; struktur:</b> Delade upp tunga filer i <code>js/core/ui-help.js</code>, <code>js/admin/admin-supporters.js</code>, <code>js/city/city-coach.js</code> och <code>js/city/city-forms.js</code> med enhetliga 5-punkts kommentarshuvuden.</li>
+      </ul>
+    </section>
+
     <section class="panel">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
         <h2 class="info-rubrik" style="margin:0;color:#2dd4bf;">🚀 v3.3 – Supporter-kaffekoppar, Katalogskydd &amp; Kontextuell hjälp</h2>
@@ -53,59 +66,3 @@
         <li><b>Navigation &amp; Stadsfinesser:</b> Renodlad 7-flikars meny, typfilter (<i>MB</i> / <i>Bosättningar</i> / <i>Event</i>), automatisk MB-ersättning vid uppgradering i <i>Min stad</i>, klickbara <b>ℹ️-bubblor</b> för specialbonusar, 23-erors normaliserad skalning samt Ko-fi-stöd och besöksstatistik.</li>
       </ul>
     </section>
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <h2 class="info-rubrik" style="margin:0;color:#c084fc;">🏙️ v2.5 – v2.9 – Min stad, FoE Helper JSON-import &amp; 4-mappsstruktur</h2>
-        <span style="font-size:0.78rem;color:#94a3b8;">11 – 16 december 2026</span>
-      </div>
-      <ul style="margin:6px 0 0 0;padding-left:20px;color:#e2e8f0;font-size:0.88rem;line-height:1.55;">
-        <li><b>16 december 2026:</b> Byggde <code>import_logg</code> + trigger för admin-importtid, <code>📋</code>-mallknapp i <i>Byggnader</i> samt <b>1-klicks FoE Helper JSON-import</b> med personliga MB-nivåer (<code>egen_niva</code> / <code>egen_bonus</code>).</li>
-        <li><b>14 – 15 december 2026:</b> Låste 11+3-dagars säsongsschema (<code>M02_1</code>–<code>S02_2</code>), dolde framtida säsonger i menyn, kopplade <i>Serverpuls</i> till vald säsong/datum, lade in svävande toast-kvitto + tvåstegs-radering samt spärrade MB till max <code>1×</code>.</li>
-        <li><b>11 – 12 december 2026:</b> Verifierade hela community-kedjan (<code>⚠️</code> förslag, <code>📋</code> mall, <code>✅</code> godkännande, <b>⚡ Snabbbyggare</b>) samt refaktorerade hela koden till 4-mappsstrukturen (<code>js/core/</code>, <code>js/reports/</code>, <code>js/city/</code>, <code>js/admin/</code>).</li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <h2 class="info-rubrik" style="margin:0;color:#60a5fa;">🗄️ v2.0 – Normaliserad byggnadsdatabas, Servervyer &amp; 1-klicks Sverige-synk</h2>
-        <span style="font-size:0.78rem;color:#94a3b8;">3 – 7 december 2026</span>
-      </div>
-      <ul style="margin:6px 0 0 0;padding-left:20px;color:#e2e8f0;font-size:0.88rem;line-height:1.55;">
-        <li><b>7 december 2026:</b> Normaliserad byggnadsdatabas (103+ byggnader), serverberäknade PostgreSQL-vyer (<code>vy_byggnader</code>, <code>vy_serverpuls_dag</code>, <code>vy_imperie_dag</code>, <code>vy_spelare_sasong</code>), <b>Global Byggnadsanalys &amp; Byggnadsduell</b>, spam-skyddad chatt-trigger samt <b>1-klicks synk för hela Sverige (SE1–SE5)</b>.</li>
-        <li><b>3 – 4 december 2026:</b> Migrering från Google Sheets till <b>Supabase PostgreSQL</b> med Row Level Security (RLS), 2-timmars lokal cachespärr, <b>💓 Serverpuls</b> (medelvärde + median), enskilda rapportmoduler i <code>js/reports/*</code>, <code>admin.html</code> samt 9 fristående handboks- och hjälpsidor under <code>pages/</code>.</li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <h2 class="info-rubrik" style="margin:0;color:#94a3b8;">🌐 v1.0 – Första webbportalen för SE5 (Google Apps Script)</h2>
-        <span style="font-size:0.78rem;color:#94a3b8;">27 – 30 november 2026</span>
-      </div>
-      <ul style="margin:6px 0 0 0;padding-left:20px;color:#e2e8f0;font-size:0.88rem;line-height:1.55;">
-        <li><b>Steget ut på webben:</b> Kopplade ihop kalkylarksdatabasen via <b>Google Apps Script</b> till en fristående webbportal för <b>SE5 (East-Nagach)</b> med chattvänliga rapporter, egen SVG-grafmotor (<i>"Serverdöden"</i>), Lagchatt och spelhandbok i <code>pages/</code>.</li>
-      </ul>
-    </section>
-
-    <section class="panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-        <h2 class="info-rubrik" style="margin:0;color:#64748b;">📊 v0.1 – Där allt började: Google Kalkylark &amp; manuella flikar</h2>
-        <span style="font-size:0.78rem;color:#94a3b8;">19 – 26 november 2026</span>
-      </div>
-      <ul style="margin:6px 0 0 0;padding-left:20px;color:#cbd5e1;font-size:0.88rem;line-height:1.55;">
-        <li><b>Gnistan (19 nov 2026):</b> Efter en fråga från en lagmedlem föddes idén att skapa automatiserade chattrapporter i ett befintligt <b>Google Kalkylark</b> (med manuell inklistring i flikarna). Insikten om hur modern <b>klientsides-JavaScript</b> kan driva hela portalen i webbläsaren utan tunga servrar som för 15 år sedan öppnade vägen vidare.</li>
-      </ul>
-    </section>
-
-    <section class="panel" style="border-color:rgba(56,189,248,0.4);">
-      <h2 class="info-rubrik" style="margin:0 0 6px 0;color:#7dd3fc;">🔭 Nästa etapp: v3.4 – UX-lyft, Rivningsrådgivare &amp; Filkapning (~3–4 tim)</h2>
-      <ul style="margin:0;padding-left:20px;color:#cbd5e1;font-size:0.86rem;line-height:1.55;">
-        <li><b>Pass A – Kapa de 3 tunga filerna (~45 min):</b> Dela upp <code>city-ui.js</code> (<code>+ city-coach.js</code>), <code>app.js</code> (<code>+ help-popups.js</code>) och <code>admin-core.js</code> (<code>+ admin-supporters.js</code>) så att varje fil har ett enda tydligt ansvar.</li>
-        <li><b>Pass B – Nybörjarvänligt 🏙️ Min stad (~1,5 tim):</b> <b>🌱 Enkel vy / 🔬 Proffsvy</b> (gömmer avancerade knappar/kolumner som standard), <b>3 tydliga startkort</b> när staden är tom, <b>🪄 Automatisk rivningsrådgivare</b> (<i>"Jag vann byggnad X – vad ska jag riva?"</i>) samt ytbokföring för vägar och lediga rutor.</li>
-        <li><b>Pass C – Nybörjarvänliga 📈 Kurvor (~45 min):</b> 3 tydliga 1-klicks snabbfrågor ovanför grafen (<i>"Hur ligger mitt lag till mot rivalerna?"</i>, <i>"Vilket lag är starkast över säsonger?"</i>, <i>"Hur aktiv är servern just nu?"</i>).</li>
-        <li><b>Framtida v3.5+:</b> Multiplikativa Prestige-MB-bonusar (<i>Blå galax</i>, <i>Arken</i>), MB-jämförelse per nyckelnivå, Kvantum-mästerskapsvy (<code>championships</code>) samt <b>🇸🇪 SV / 🇬🇧 EN-språkväxlare</b> (0 min extra DB-drift tack vare <code>foe_entity_id</code>).</li>
-      </ul>
-    </section>
-  </main>
-</body>
-</html>
-
