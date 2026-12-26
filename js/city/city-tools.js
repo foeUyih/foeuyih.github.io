@@ -137,7 +137,7 @@ async function sparaSnabbByggare() {
     alert("Fel vid massparande: " + fel.message);
   }
 }
-async function laddaStadStartMall(typ = "allround") {
+async function laddaStadStartMall(typ = "allround") { if (stadRader.length > 0 && !confirm("Du har redan " + stadRader.length + " byggnadstyper i din stad. Vill du ersätta hela din stad med denna startmall?")) return;
   if (!aktivAnvandare) return;
 
   const godkanda = stadByggnadLista.filter(b => b.verifierad !== false);
@@ -396,3 +396,5 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
+
