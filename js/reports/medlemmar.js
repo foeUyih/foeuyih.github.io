@@ -1,3 +1,11 @@
+﻿/**
+ * MODUL: js/reports/medlemmar.js
+ * ANSVAR: Skapar laguppställnings- och medlemsrapport per imperium (poäng & aktiva krigare).
+ * SUPABASE / DATA: Läser från globala db.spelare och filtrerad perioddata.
+ * BEROENDEN: stats-engine.js, formatters.js.
+ * ANVÄNDS AV: uppdateraRapport() i app.js (fliken Spelare -> Laguppställning).
+ */
+
 function skapaMedlemsRapport(info) {
   const { periodData, franDatum, tillDatum, arEnskild, rubrikPeriod, valdaImpIds, parentesImpIds, antalTopp, stjarnLag, sortLage } = info;
   const sorteraPaAktiva = sortLage === "sekundar";
@@ -65,3 +73,4 @@ function skapaMedlemsRapport(info) {
   linjer.push(RAPPORT_FOTNOT);
   return linjer.join("\n");
 }
+

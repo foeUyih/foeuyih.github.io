@@ -1,4 +1,12 @@
-﻿async function kopplaAdminEntityId(forslagId) {
+﻿/**
+ * MODUL: js/admin/admin-katalog.js
+ * ANSVAR: Granskning, redigering, era-skalning (100% Rymdhubben) och ID-koppling av byggnader.
+ * SUPABASE / DATA: Läser och uppdaterar tabellen byggnader (verifierad, foe_entity_id m.fl.).
+ * BEROENDEN: hamtaSparadSession() och supabaseFetch() från admin-core.js.
+ * ANVÄNDS AV: admin.html (fliken Byggnader).
+ */
+
+async function kopplaAdminEntityId(forslagId) {
   const forslag = adminByggnader.find(x => x.id === forslagId);
   if (!forslag || !forslag.foe_entity_id) return;
   const sokNamn = prompt(`Koppla ID "${forslag.foe_entity_id}" till befintlig godkänd byggnad.\nSkriv exakt namn på målbyggnaden i katalogen:`, forslag.namn);
@@ -315,5 +323,6 @@ async function importeraByggnaderBulk() {
     statusEl.textContent = `❌ Fel: ${err.message}`;
   }
 }
+
 
 

@@ -1,3 +1,11 @@
+﻿/**
+ * MODUL: js/reports/varldskamp.js
+ * ANSVAR: Sammanslagen statistik och ranking över samtliga svenska servrar (SE1–SE5).
+ * SUPABASE / DATA: Läser från globala db och allaKvantumPoster (data.js).
+ * BEROENDEN: stats-engine.js, formatters.js.
+ * ANVÄNDS AV: imperier.js och spelare.js när Världskampen är vald.
+ */
+
 const VARLD_NAMN = {
   se1: "SE1 – Arvahall",
   se2: "SE2 – Brisgard",
@@ -88,3 +96,4 @@ async function ritaVarldskampPuls(franDatum, tillDatum) {
   }
 }
 // SLUT PÅ VARLDSKAMP.JS
+

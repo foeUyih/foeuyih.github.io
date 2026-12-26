@@ -1,3 +1,11 @@
+﻿/**
+ * MODUL: js/reports/formkurva.js
+ * ANSVAR: Beräknar spelarnas formkurva (senaste 3 dagarna mot resten av perioden).
+ * SUPABASE / DATA: Läser från periodData via uppdateraRapport() i app.js.
+ * BEROENDEN: stats-engine.js, formatters.js.
+ * ANVÄNDS AV: uppdateraRapport() i app.js (fliken Höjdpunkter -> Formkurvan).
+ */
+
 function skapaFormRapport(info) {
   const { periodData, franDatum, tillDatum, arEnskild, valdaImpIds, antalTopp, stjarnLag } = info;
   if (arEnskild) return "Välj minst 2 olika datum (Från datum < Till datum) för att se formkurvan.";
@@ -37,3 +45,4 @@ function skapaFormRapport(info) {
 
   return text + RAPPORT_FOTNOT;
 }
+

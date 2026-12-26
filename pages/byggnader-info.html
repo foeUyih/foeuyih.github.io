@@ -1,4 +1,9 @@
-﻿<div style="background:rgba(15,23,42,0.88); border:1px solid var(--accent-primary); border-radius:10px; padding:12px 14px; font-size:0.83rem; color:#e2e8f0; line-height:1.5;">
+﻿<!--
+  FIL: pages/byggnader-info.html
+  ANSVAR: Utfällbar guide för hur byggnadsbetyg, Eff/r och tidsåldersskalning räknas ut.
+  ANVÄNDS AV: visaGuideSida() i js/core/app.js samt vaxlaStadHjalp() i js/city/city-tools.js.
+-->
+<div style="background:rgba(15,23,42,0.88); border:1px solid var(--accent-primary); border-radius:10px; padding:12px 14px; font-size:0.83rem; color:#e2e8f0; line-height:1.5;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
     <strong style="color:var(--accent-primary); font-size:0.92rem;">🏙️ Så använder du Min stad (Steg för steg)</strong>
     <button type="button" class="btn-mini" onclick="this.closest('#stadHjalpBox, #byggnadHjalpBox').style.display='none'">✖ Stäng</button>
@@ -13,3 +18,4 @@
     Alla stridsbonusar räknas om per ruta (inklusive 1 väg-ruta om byggnaden kräver väg) med viktningen: <b>Stad × 3</b> + <b>ISF × 1</b> + <b>IE × 1</b> + <b>Kvantum (QI) × 1,5</b>. Alla katalogbyggnader utgår från <b>Rymdhubben (100%)</b> och skalas automatiskt till din valda tidsålder!
   </div>
 </div>
+

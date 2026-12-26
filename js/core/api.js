@@ -1,3 +1,11 @@
+﻿/**
+ * MODUL: js/core/api.js
+ * ANSVAR: Generell REST-klient mot Supabase (GET, UPSERT, PATCH, DELETE) med auth-stöd.
+ * SUPABASE / DATA: Kommunicerar med samtliga tabeller och vyer via /rest/v1/.
+ * BEROENDEN: SUPABASE_URL, SUPABASE_ANON_KEY (config.js), hamtaGiltigAccessToken() (auth.js).
+ * ANVÄNDS AV: data.js, city-data.js, city-tools.js, city-import.js och chat.js.
+ */
+
 function hamtaApiToken() {
   return localStorage.getItem("foe_auth_token") || SUPABASE_ANON_KEY;
 }
@@ -47,3 +55,4 @@ function supabaseUpsert(tabell, onConflict, rader) {
 function supabaseDelete(tabellFilter) {
   return supabaseRequest(`/rest/v1/${tabellFilter}`, { method: "DELETE" });
 }
+

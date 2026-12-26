@@ -1,4 +1,12 @@
-﻿const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+﻿/**
+ * MODUL: js/core/data.js
+ * ANSVAR: Hämtar, slår ihop och cachar strids- och Kvantumdata (2h localStorage-cache).
+ * SUPABASE / DATA: Läser vy_spelare_sasong, kvantum_logg, sasonger och varldar.
+ * BEROENDEN: config.js, api.js, app.js.
+ * ANVÄNDS AV: startaApp() i app.js, charts.js och samtliga rapportmoduler.
+ */
+
+const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
 let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], supporters: {}, senasteImport: null };
 
@@ -259,3 +267,4 @@ async function uppdateraSupportersLive() {
     }
   } catch {}
 }
+

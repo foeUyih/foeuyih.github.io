@@ -1,3 +1,11 @@
+﻿/**
+ * MODUL: js/reports/duell.js
+ * ANSVAR: Skapar head-to-head jämförelserapport mellan två valda imperier.
+ * SUPABASE / DATA: Läser från filtrerad perioddata via uppdateraRapport() i app.js.
+ * BEROENDEN: stats-engine.js, formatters.js.
+ * ANVÄNDS AV: uppdateraRapport() i app.js (fliken Höjdpunkter -> Duellen).
+ */
+
 function skapaDuellRapport(info) {
   const { periodData, tillDatum, periodDagar, rubrikPeriod, valdaImpIds, stjarnLag } = info;
 
@@ -65,3 +73,4 @@ function skapaDuellRapport(info) {
     kvBlock +
     RAPPORT_FOTNOT;
 }
+

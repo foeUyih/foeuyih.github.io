@@ -1,4 +1,12 @@
-﻿function hamtaSupporterBadge(niva, somHtml = false, giltigTill = null) {
+﻿/**
+ * MODUL: js/core/formatters.js
+ * ANSVAR: Enhetlig formatering av siffror, stjärnmarkeringar, supporterkoppar och fotnötter.
+ * SUPABASE / DATA: Inga databas-anrop (rena formateringshjälpare).
+ * BEROENDEN: utils.js.
+ * ANVÄNDS AV: Samtliga rapportgeneratorer under js/reports/*.js.
+ */
+
+function hamtaSupporterBadge(niva, somHtml = false, giltigTill = null) {
   const n = Number(niva) || 0;
   if (n <= 0) return "";
   let expTxt = "";
@@ -67,6 +75,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
 
 
 

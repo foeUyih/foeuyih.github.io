@@ -1,4 +1,4 @@
-# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.4)
+﻿# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.4)
 
 Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (SE1–SE5)**. Byggd i ren **HTML5, CSS3 och Vanilla JavaScript (ES6+)** med **Supabase (PostgreSQL + REST API + Row Level Security)** som backend – 100 % reklamfri och 0 kr/mån i driftkostnad.
 
@@ -28,11 +28,11 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
 * **🪄 Automatisk rivningsrådgivare & `🎯 Optimeringsmål`:**
   * Byt optimeringsmål direkt i Coachen (*Eff/r*, *ISF Röd*, *ISF Blå*, *QI Röd*, *QI Blå*, *QI-åtg/h*, *FP/r*, *Skattis*).
   * Välj valfri ny byggnad (*"Jag vann byggnad X – vad ska jag riva?"*) så föreslår rådgivaren de **3 smartaste rivningsalternativen** med färgkodad nettovinst, tie-breaker-skydd för `Eff/r`, `QI-åtg/h` och `⏳ Upphöjd` samt 1-klicks **`✅ Genomför`**.
-* **Säkra stadshanterings-verktyg (`⚙️ Hantera byggnader`):**
-  * **💻 FoE Helper JSON-import** (inkl. personliga MB-nivåer), **📱 ⚡ Snabbbyggare**, **➕ Ny byggnad** (tvådelad inmatning med förifyllning), **🏗️ 3 startmallar** (med tvåstegs-bekräftelse) samt **🗑️ Rensa hela staden** (med tvåstegs-bekräftelse).
+* **Säkra stadshantering-verktyg (`⚙️ Hantera byggnader`):**
+  * **💻 FoE Helper JSON-import**, **📱 ⚡ Snabbbyggare**, **➕ Ny byggnad** (tvådelad inmatning med förifyllning), **🏗️ 3 startmallar** (med tvåstegs-bekräftelse) samt **🗑️ Rensa hela staden** (med tvåstegs-bekräftelse).
 
 ### 3. Community, Inline-hjälp & Ko-fi Supporter-system
-* **Kontextuella `❓ Förklaring`-rutor (`ui-help.js`):** Inbäddade utfällbara förklaringar (inkl. guide för *Säsong* + *Från/Till datum* + *🌐 Alla säsonger*) direkt på varje flik, plus 10 fristående handbokssidor under `pages/`.
+* **Kontextuella `❓ Förklaring`-rutor (`ui-help.js`):** Inbäddade utfällbara förklaringar direkt på varje flik, plus 10 fristående handbokssidor under `pages/`.
 * **☕ Ko-fi Supporter-kaffekoppar:** Tre nivåer (**Brons 1–2**, **Silver 3–4**, **Guld 5+**) som lyser i **90 dagar** med nedräkning och namnskydd.
 
 ---
@@ -43,13 +43,11 @@ All administration sköts i webbläsaren via **`admin.html`** (kräver `roll = '
 
 1. **Löpande import (1–2 ggr/vecka, ~3 min):** Använd **1-klicksbokmärkena** på *foestats.com* för Strider och Kvantum (`SE1`–`SE5`) med automatisk dubblettspärr mot `import_logg`.
 2. **Nya eventbyggnader (~10 min efter eventstart):** Granska `⚠️`-förslag under *Admin → Byggnader*, använd **🔄 Skala till Rymdhubben (100%)** eller **🔗 Koppla ID** (`foe_entity_id`) och klicka **✅ Godkänn**.
-3. **Ko-fi Supporters (`admin-supporters.js`):** Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler* för att räkna upp kaffekoppar och förlänga med 90 dagar.
+3. **Ko-fi Supporters (`admin-supporters.js`):** Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler*.
 
 ---
 
 ## 💻 Filstruktur & Arkitektur (v3.4)
-
-* **Serverberäknade SQL-vyer & RLS:** Tunga beräkningar (`effektiv_yta`, `eff_per_ruta`, `vy_user_stad_analys`, `vy_serverpuls_dag`) utförs direkt i PostgreSQL i Supabase med Row Level Security (RLS), vilket ger minimal klientbelastning och ~0 kr/mån i driftkostnad.
 
 ```text
 foeuyih.github.io/

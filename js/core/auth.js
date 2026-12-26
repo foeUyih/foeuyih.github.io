@@ -1,4 +1,12 @@
-﻿const AUTH_TOKEN_KEY = "foe_auth_token";
+﻿/**
+ * MODUL: js/core/auth.js
+ * ANSVAR: Användarkonton, Magic Link & lösenordsinloggning, token-förnyelse och profilsynk.
+ * SUPABASE / DATA: Auth API (/auth/v1/) samt tabellen user_profiler (inkl. supporterstatus).
+ * BEROENDEN: config.js, api.js.
+ * ANVÄNDS AV: index.html (Konto-panelen), city-data.js, city-tools.js och chat.js.
+ */
+
+const AUTH_TOKEN_KEY = "foe_auth_token";
 const AUTH_USER_KEY = "foe_auth_user";
 const AUTH_REFRESH_KEY = "foe_auth_refresh";
 
@@ -255,6 +263,7 @@ async function hanteraLosenordsInloggning() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 

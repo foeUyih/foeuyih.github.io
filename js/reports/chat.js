@@ -1,4 +1,12 @@
-﻿function escapeHtml(str) {
+﻿/**
+ * MODUL: js/reports/chat.js
+ * ANSVAR: Hämtar och skickar meddelanden i portalens lag- och serverchatt.
+ * SUPABASE / DATA: Läser och skriver till tabellen chatt (med SQL spam-trigger).
+ * BEROENDEN: supabaseGet(), supabaseUpsert() (api.js), hamtaSupporterBadge() (auth.js).
+ * ANVÄNDS AV: index.html (Lagchatt-panelen).
+ */
+
+function escapeHtml(str) {
   return String(str || "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -96,6 +104,7 @@ window.addEventListener("DOMContentLoaded", () => {
   laddaMeddelanden();
 });
 // SLUT PÅ CHAT.JS
+
 
 
 
