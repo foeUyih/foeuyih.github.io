@@ -82,13 +82,20 @@ async function laddaAdminFeedback() {
 }
 
 async function markeraFeedbackKlar(id, nyStatus) {
-  await supabaseFetch(`/rest/v1/portal_feedback?id=eq.${id}`, "PATCH", { status: nyStatus });
+  const sess = hamtaSparadSession();
+  await fetch(`${SUPABASE_URL}/rest/v1/portal_feedback?id=eq.${id}`, {
+    method: "PATCH",
+    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${sess?.access_token || SUPABASE_ANON_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ status: nyStatus })
+  });
   laddaAdminFeedback();
 }
 
 async function raderaFeedback(id) {
-  await supabaseFetch(`/rest/v1/portal_feedback?id=eq.${id}`, "DELETE");
+  const sess = hamtaSparadSession();
+  await fetch(`${SUPABASE_URL}/rest/v1/portal_feedback?id=eq.${id}`, {
+    method: "DELETE",
+    headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${sess?.access_token || SUPABASE_ANON_KEY}` }
+  });
   laddaAdminFeedback();
 }
-
-
