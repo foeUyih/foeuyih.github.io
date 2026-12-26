@@ -4,7 +4,7 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
 
 🌐 **Live-portal:** [https://github.io](https://github.io)  
 🛡️ **Adminpanel:** [https://github.io](https://github.io)  
-📜 **Utvecklingshistorik (19 nov – 25 dec 2026):** [`pages/historik.html`](pages/historik.html)
+📜 **Utvecklingshistorik (19 nov – 26 dec 2026):** [`pages/historik.html`](pages/historik.html)
 
 ---
 
@@ -36,7 +36,7 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
 * **Kvalitetssäkrad katalog:** Tvådelad byggnadsinmatning (*Grundnamn + Nivå/Variant*) med automatisk förifyllning av befintliga byggnadsvärden.
 
 ### 3. Community, Hjälptexter & Ko-fi Supporter-system
-* **Kontextuella `❓ Förklaring`-rutor:** Inbyggda hjälptexter (inkl. guide för *Säsong* + *Från/Till datum* + *🌐 Alla säsonger*) direkt på varje flik, plus 10 fristående handbokssidor under `pages/`.
+* **Kontextuella `❓ Förklaring`-rutor (`ui-help.js`):** Inbäddade utfällbara förklaringar (inkl. guide för *Säsong* + *Från/Till datum* + *🌐 Alla säsonger*) direkt på varje flik, plus 10 fristående handbokssidor under `pages/`.
 * **☕ Ko-fi Supporter-kaffekoppar:** Tre nivåer (**Brons 1–2**, **Silver 3–4**, **Guld 5+**) som lyser i **90 dagar** med nedräkning och namnskydd.
 
 ---
@@ -49,12 +49,12 @@ All administration sköts i webbläsaren via **`admin.html`** (kräver `roll = '
    * Använd **1-klicksbokmärkena** direkt på *foestats.com* för Strider och Kvantum (`SE1`–`SE5`). Båda bokmärkena har **automatisk dubblettspärr** mot `import_logg` och skapar säsonger automatiskt enligt 11+3-dagarsregeln.
 2. **Nya eventbyggnader (~10 min efter eventstart):**
    * Granska spelarnas `⚠️`-förslag under *Admin → Byggnader*, använd **🔄 Skala till Rymdhubben (100%)** eller **🔗 Koppla ID** (`foe_entity_id`) vid JSON-dubbletter och klicka **✅ Godkänn**.
-3. **Ko-fi Supporters:**
+3. **Ko-fi Supporters (`admin-supporters.js`):**
    * Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler* för att räkna upp kaffekoppar och förlänga med 90 dagar.
 
 ---
 
-## 💻 Filstruktur & Arkitektur (v3.3)
+## 💻 Filstruktur & Arkitektur (v3.4 Pass A – Slanka moduler)
 
 ```text
 foeuyih.github.io/
@@ -64,25 +64,24 @@ foeuyih.github.io/
 ├── css/
 │   └── style.css               # Responsiv mörk design
 ├── js/
-│   ├── core/                   # config, api, auth, data (2h cache), utils, formatters, stats-engine, rivals-engine, app
+│   ├── core/                   # config, api, auth, data (2h cache), utils, formatters, stats-engine, rivals-engine, ui-help, app
 │   ├── reports/                # imperier, lagsnitt, spelare, stridsindex, hojdpunkter, medlemmar, duell, formkurva, varldskamp, chart-engine, charts, chat
-│   ├── city/                   # city-data, city-import, city-tools, city-simulator, city-ui, buildings-katalog
-│   └── admin/                  # admin-core, admin-katalog
+│   ├── city/                   # city-data, city-import, city-tools, city-simulator, city-coach, city-ui, buildings-katalog
+│   └── admin/                  # admin-core, admin-supporters, admin-katalog
 ├── pages/                      # historik.html, byggnader-info.html, hjalp.html, om.html + 7 handboksavsnitt
 └── assets/                     # uyih.jpg
 ```
 
 ---
 
-## 🗺️ Nästa etapp: Färdplan v3.4+ (Fokus: UX & Kodkapning)
+## 🗺️ Nästa etapp: Färdplan v3.4+ (Fokus: UX & Enkelhet)
 
-Grunden i databasen är färdig och skalbar (inkl. 3NF-stöd för framtida flerspel/flerspråk). Nästa utvecklingspass fokuserar på **enkelhet för vanliga spelare** och **slankare JS-filer**:
+Grunden i databasen är färdig och skalbar (inkl. 3NF-stöd för framtida flerspel/flerspråk). Nästa utvecklingspass fokuserar på **enkelhet för vanliga spelare**:
 
-### Etapp 1 – v3.4: UX-lyft, Automatisk Rivningsrådgivare & Filkapning (~3–4 tim)
-- [ ] **Pass A – Kapa de 3 tunga filerna (~45 min):** Dela upp `city-ui.js` (`+ city-coach.js`), `app.js` (`+ help-popups.js`) och `admin-core.js` (`+ admin-supporters.js`) så att varje modul har ett enda tydligt ansvar.
+### Etapp 1 – v3.4: UX-lyft & Automatisk Rivningsrådgivare (~2,5–3 tim)
+- [x] **Pass A – Kapa de 3 tunga filerna:** Uppdelat i `ui-help.js`, `admin-supporters.js` och `city-coach.js` med 5-punkts kommentarsmall.
 - [ ] **Pass B – Nybörjarvänligt `🏙️ Min stad` (~1,5 tim):**
   - [ ] **`🌱 Enkel vy` / `🔬 Proffsvy`:** Göm avancerade verktygsknappar och detaljkolumner som standard så att en ny spelare bara ser **Coachen** och den kompakta tabellen.
-  - [ ] **3 tydliga startkort** när staden är tom (*💻 FoE Helper JSON* | *📱 Mobil Snabbbyggare* | *🏗️ Färdig startmall*).
   - [ ] **🪄 Automatisk rivningsrådgivare:** *"Jag har vunnit byggnad X – vad ska jag riva?"* (skannar staden och föreslår de 3 bästa rivningskombinationerna med 1-klicks byte).
   - [ ] **Separat ytbokföring** för vägar och tomma rutor i summeringskortet.
 - [ ] **Pass C – Nybörjarvänliga `📈 Kurvor` (~45 min):**
