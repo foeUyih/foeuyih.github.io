@@ -64,7 +64,7 @@ function ritaMinStad() {
     const verktygHtml = [
     '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:10px;width:100%;">',
       '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">',
-        tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button>',
+        (stadProffsLage && !tomStad ? '<button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button>' : ''),
         '<select onchange="andraStadValdEra(this.value)" title="Välj din tidsålder (skalar stridsvärden utifrån Rymdhubben 100%)" style="padding:3px 6px;font-size:0.78rem;border-radius:6px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-subtle);">' + eraOptions + '</select>',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadProffsLage()">' + (stadProffsLage ? '🌱 Enkel vy' : '🔬 Proffsvy') + '</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>',
@@ -266,6 +266,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 
