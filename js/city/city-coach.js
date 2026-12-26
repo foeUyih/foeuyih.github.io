@@ -114,7 +114,7 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
     '</details>'
   ].join("");
 }
-// Räknar ut de 3 smartaste rivningsförslagen för vald ny byggnad utifrån aktivt mål
+// Räknar ut de 3 smartaste rivningsförslagen med tie-breaker på Eff/r, QI-åtg/h & Upphöjd
 function korAutoRivningsRadgivare() {
   const resEl = document.getElementById("autoRivResultat");
   const nyId = Number(document.getElementById("autoRivInVal")?.value);
@@ -132,25 +132,25 @@ function korAutoRivningsRadgivare() {
     qi_atgarder: "QI-åtg/h", fp_per_ruta: "FP/dygn", skattis: "Skattis"
   };
 
-  // Hämtar totalt målvärde för 1 st byggnad i spelarens valda era
-  const hamtaByggnadTotalVarde = (obj, eraStr) => {
+  const hamtaByggnadTotalVarde = (obj, eraStr, kol) => {
     const ef = hamtaStadEraFaktor(eraStr);
     const yta = Number(obj.effektiv_yta ?? (Number(obj.storlek || 0) + (obj.kraver_vag ? 1 : 0))) || 1;
     const m = typeof beraknaStadNyckeltal === "function" ? beraknaStadNyckeltal(obj) : {};
-    if (malKol === "isf_rod") return Math.round((m.isfRodSum || 0) * ef);
-    if (malKol === "isf_bla") return Math.round((m.isfBlaSum || 0) * ef);
-    if (malKol === "kv_rod") return Math.round((m.kvRodSum || 0) * ef);
-    if (malKol === "kv_bla") return Math.round((m.kvBlaSum || 0) * ef);
-    if (malKol === "qi_atgarder") return Number(obj.qi_atgarder) || 0;
-    if (malKol === "fp_per_ruta") return Number(obj.fp) || 0;
-    if (malKol === "skattis") return Number(obj.skattis) || 0;
-    if (malKol === "er_isf_tot") return (Number(obj.er_isf_tot) || 0) * ef * yta;
+    if (kol === "isf_rod") return Math.round((m.isfRodSum || 0) * ef);
+    if (kol === "isf_bla") return Math.round((m.isfBlaSum || 0) * ef);
+    if (kol === "kv_rod") return Math.round((m.kvRodSum || 0) * ef);
+    if (kol === "kv_bla") return Math.round((m.kvBlaSum || 0) * ef);
+    if (kol === "qi_atgarder") return Number(obj.qi_atgarder) || 0;
+    if (kol === "fp_per_ruta") return Number(obj.fp) || 0;
+    if (kol === "skattis") return Number(obj.skattis) || 0;
+    if (kol === "er_isf_tot") return (Number(obj.er_isf_tot) || 0) * ef * yta;
     return (Number(obj.eff_per_ruta) || 0) * ef * yta;
   };
 
   const nyYta = Number(nyBygg.storlek || 0) + (nyBygg.kraver_vag ? 1 : 0);
   const behoeverYta = Math.max(0, nyYta - ledigt);
-  const nyVardeTot = hamtaByggnadTotalVarde(nyBygg, stadValdEra);
+  const nyVardeTot = hamtaByggnadTotalVarde(nyBygg, stadValdEra, malKol);
+  const nyEffTot = hamtaByggnadTotalVarde(nyBygg, stadValdEra, "eff_per_ruta");
 
   if (behoeverYta === 0) {
     resEl.innerHTML = `<div style="color:#10b981;font-size:0.8rem;">✅ <b>Du har redan ${ledigt} lediga rutor!</b> Du behöver inte riva någonting för att ställa ut <b>${escapeHtml(nyBygg.namn)}</b> (${nyYta} rutor).</div>`;
@@ -158,28 +158,41 @@ function korAutoRivningsRadgivare() {
   }
 
   const katKarta = new Map(stadByggnadLista.map(b => [b.id, b]));
+  const arTemp = b => /upphöjd|aktiv|ascended|active|limited|temp/i.test(String(b?.namn || "")) || /temp/i.test(String(b?.foe_entity_id || ""));
+
   const kandidater = stadRader
     .filter(r => !arMaktigByggnad(r.era) && Number(r.antal) > 0 && Number(r.effektiv_yta) > 0)
     .map(r => {
       const basKat = katKarta.get(r.byggnad_id);
       const kat = (basKat && r.egen_bonus) ? { ...basKat, ...r.egen_bonus } : (basKat || r);
       const ytaPerSt = Number(r.effektiv_yta) || 1;
-      const vardePerSt = hamtaByggnadTotalVarde(kat, r.era);
-      return { r, ytaPerSt, vardePerSt, vardePerRuta: vardePerSt / ytaPerSt };
+      const vardePerSt = hamtaByggnadTotalVarde(kat, r.era, malKol);
+      const effPerSt = hamtaByggnadTotalVarde(kat, r.era, "eff_per_ruta");
+      const qiPerSt = Number(r.qi_atgarder ?? kat?.qi_atgarder ?? 0);
+      const tempSkydd = arTemp(kat || r) ? 1 : 0;
+      return { r, ytaPerSt, vardePerSt, vardePerRuta: vardePerSt / ytaPerSt, effPerSt, effPerRuta: effPerSt / ytaPerSt, qiPerSt, tempSkydd };
     })
-    .sort((a, b) => a.vardePerRuta - b.vardePerRuta);
+    .sort((a, b) =>
+      (a.vardePerRuta - b.vardePerRuta) ||
+      (a.tempSkydd - b.tempSkydd) ||
+      ((a.qiPerSt > 0 ? 1 : 0) - (b.qiPerSt > 0 ? 1 : 0)) ||
+      (a.effPerRuta - b.effPerRuta)
+    );
 
   const forslag = [];
   for (const k of kandidater) {
     const antalUt = Math.min(Number(k.r.antal), Math.ceil(behoeverYta / k.ytaPerSt));
     const frigjordYta = antalUt * k.ytaPerSt;
     if (frigjordYta >= behoeverYta) {
-      const forloratVarde = k.vardePerSt * antalUt;
-      const netto = nyVardeTot - forloratVarde;
+      const netto = nyVardeTot - (k.vardePerSt * antalUt);
+      const nettoEff = nyEffTot - (k.effPerSt * antalUt);
+      const tappadQi = k.qiPerSt * antalUt;
       const ytaOver = frigjordYta - behoeverYta;
       forslag.push({
         text: `Riv <b>${antalUt}× ${escapeHtml(k.r.namn)}</b> (${frigjordYta.toFixed(1).replace(".", ",")} rutor${ytaOver > 0 ? `, +${ytaOver.toFixed(1).replace(".", ",")} rutor över` : ""})`,
         netto,
+        nettoEff,
+        tappadQi,
         radId: k.r.id,
         antalUt
       });
@@ -194,16 +207,20 @@ function korAutoRivningsRadgivare() {
 
   const enhet = enheter[malKol] || "tot Eff";
   const arHeltal = ["isf_rod", "isf_bla", "kv_rod", "kv_bla", "qi_atgarder", "fp_per_ruta", "skattis"].includes(malKol);
+  const malFarger = { isf_rod: "#f87171", kv_rod: "#f87171", isf_bla: "#38bdf8", kv_bla: "#38bdf8", qi_atgarder: "#fbbf24" };
 
   resEl.innerHTML = forslag.map((f, idx) => {
-    const malFarger = { isf_rod: "#f87171", kv_rod: "#f87171", isf_bla: "#38bdf8", kv_bla: "#38bdf8", qi_atgarder: "#fbbf24" }; const farg = f.netto < 0 ? "#f87171" : (malFarger[malKol] || "#10b981");
+    const farg = f.netto < 0 ? "#f87171" : (malFarger[malKol] || "#10b981");
     const tecken = f.netto >= 0 ? "+" : "";
     const fmtNetto = arHeltal ? Math.round(f.netto).toLocaleString("sv-SE") : f.netto.toFixed(1).replace(".", ",");
+    const effHint = malKol !== "eff_per_ruta"
+      ? ` <span style="font-size:0.74rem;color:${f.nettoEff >= 0 ? "#94a3b8" : "#fbbf24"};">(${f.nettoEff >= 0 ? "+" : ""}${f.nettoEff.toFixed(0)} tot Eff${f.tappadQi > 0 ? `, ⚡-${f.tappadQi}/h` : ""})</span>`
+      : "";
     const kanByta = typeof deladStadInfo === "undefined" || !deladStadInfo;
     const btn = kanByta
       ? ` <button type="button" class="btn-mini" style="padding:1px 6px;margin-left:6px;" onclick="utforAutoRivByte(${nyId}, ${f.radId}, ${f.antalUt})">✅ Genomför</button>`
       : "";
-    return `<div style="padding:3px 0;font-size:0.79rem;border-top:1px solid rgba(51,65,85,0.5);">💡 <b>Alt ${idx + 1}:</b> ${f.text} → <span style="color:${farg};font-weight:700;">${tecken}${fmtNetto} ${enhet}</span>${btn}</div>`;
+    return `<div style="padding:3px 0;font-size:0.79rem;border-top:1px solid rgba(51,65,85,0.5);">💡 <b>Alt ${idx + 1}:</b> ${f.text} → <span style="color:${farg};font-weight:700;">${tecken}${fmtNetto} ${enhet}</span>${effHint}${btn}</div>`;
   }).join("");
 }
 
@@ -221,11 +238,4 @@ async function utforAutoRivByte(nyByggnadId, utRadId, utAntal) {
   if (elVal) elVal.value = String(nyByggnadId);
   if (elAnt) elAnt.value = "1";
   if (typeof laggTillStadByggnad === "function") await laggTillStadByggnad();
-}
-
-// Byter optimeringsmål direkt från Coachen och ritar om analysen
-function bytCoachMal(nyttMal) {
-  stadSortering = nyttMal;
-  stadSortRiktning = "desc";
-  ritaMinStad();
 }

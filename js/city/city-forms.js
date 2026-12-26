@@ -45,7 +45,7 @@ function byggStadFormularHtml() {
         '<button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>',
         '<button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>',
-        '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Mall: Slagfält &amp; Strid</button>',
+        '</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #334155;"><span style="font-size:0.74rem;color:#94a3b8;">Startmallar (ersätter staden):</span><button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Slagfält &amp; Strid</button>',
         '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'allround\')">⚖️ Mall: Allround</button>',
         '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'utveckling\')">🌱 Mall: Utveckling</button>', '<button type="button" id="rensaStadBtn" class="btn-mini" style="border-color:#ef4444;color:#fca5a5;" onclick="rensaHelaMinStad()">🗑️ Rensa hela staden</button>',
       '</div>',
@@ -108,4 +108,6 @@ function byggStadFormularHtml() {
     '</div>'
   ].join("");
 }
+
+
 
