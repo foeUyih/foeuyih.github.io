@@ -10,6 +10,12 @@
  *                 (9 kolumner i Kompakt läge, 13 kolumner i Alla kolumner).
  * ============================================================================
  */
+let stadVisaLista = false;
+
+function vaxlaStadVisaLista() {
+  stadVisaLista = !stadVisaLista;
+  ritaMinStad();
+}
 let stadProffsLage = false;
 
 function vaxlaStadProffsLage() {
@@ -68,7 +74,7 @@ function ritaMinStad() {
         '<select onchange="andraStadValdEra(this.value)" title="Välj din tidsålder (skalar stridsvärden utifrån Rymdhubben 100%)" style="padding:3px 6px;font-size:0.78rem;border-radius:6px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-subtle);">' + eraOptions + '</select>',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadProffsLage()">' + (stadProffsLage ? '🌱 Enkel vy' : '🔬 Proffsvy') + '</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>',
-        (stadProffsLage && !tomStad ? '<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>' : ''),
+        (tomStad ? '' : '<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>'),
         (stadProffsLage ? '<button type="button" class="btn-mini" onclick="vaxlaStadKompakt()">' + (stadKompaktLage ? '🖥️ Alla kolumner' : '📱 Kompakt tabell') + '</button>' : ''),
         (stadProffsLage && (typeof deladStadInfo === "undefined" || !deladStadInfo) ? '<button type="button" class="btn-mini" onclick="kopieraStadDelningsLank()" title="Kopiera skrivskyddad länk till din stad">🔗 Dela min stad</button>' : ''),
       '</div>',
@@ -260,12 +266,13 @@ function ritaMinStad() {
       '</table>',
     '</div>'
   ].join("");
-  const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : ""; listaEl.innerHTML = deladBanner + coachHtml + verktygHtml + summeringHtml + tabellHtml;
+  const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : ""; const visaListaKnapp = '<div style="margin:8px 0;"><button type="button" class="btn-mini" style="width:100%;padding:8px;font-weight:600;border-color:#38bdf8;color:#7dd3fc;" onclick="vaxlaStadVisaLista()">' + (stadVisaLista ? '🔼 Dölj byggnadslistan (' + sorterade.length + ' byggnader)' : '📋 Visa hela min stad (' + sorterade.length + ' byggnader) ▼') + '</button></div>'; listaEl.innerHTML = deladBanner + verktygHtml + summeringHtml + coachHtml + visaListaKnapp + (stadVisaLista ? tabellHtml : "");
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 

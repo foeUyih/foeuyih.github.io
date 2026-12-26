@@ -374,3 +374,25 @@ async function sparaStadEgenByggnad() {
 
 
 
+
+// Rensar samtliga byggnader i användarens stad efter tvåstegs-bekräftelse
+async function rensaHelaMinStad() {
+  if (!aktivAnvandare) return;
+  const btn = document.getElementById("rensaStadBtn");
+  if (btn && btn.dataset.bekrafta !== "1") {
+    btn.dataset.bekrafta = "1";
+    btn.textContent = "⚠️ Bekräfta: Töm hela staden?";
+    setTimeout(() => {
+      if (btn) { btn.dataset.bekrafta = ""; btn.textContent = "🗑️ Rensa hela staden"; }
+    }, 4500);
+    return;
+  }
+  try {
+    await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
+    stadRader = [];
+    if (typeof visaStadToast === "function") visaStadToast("🗑️ Hela staden är rensad – välj startmall eller importera JSON!");
+    ritaMinStad();
+  } catch (err) {
+    alert("Kunde inte rensa staden: " + err.message);
+  }
+}

@@ -223,3 +223,10 @@ async function utforAutoRivByte(nyByggnadId, utRadId, utAntal) {
   if (elAnt) elAnt.value = "1";
   if (typeof laggTillStadByggnad === "function") await laggTillStadByggnad();
 }
+
+// Byter optimeringsmål direkt från Coachen och ritar om analysen
+function bytCoachMal(nyttMal) {
+  stadSortering = nyttMal;
+  stadSortRiktning = "desc";
+  ritaMinStad();
+}
