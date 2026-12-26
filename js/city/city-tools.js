@@ -137,7 +137,7 @@ async function sparaSnabbByggare() {
     alert("Fel vid massparande: " + fel.message);
   }
 }
-async function laddaStadStartMall(typ, btnEl = null) { const b = btnEl || window.event?.currentTarget || window.event?.target; if (stadRader.length > 0 && b && b.dataset.bekrafta !== "1") { const orig = b.innerHTML; b.dataset.bekrafta = "1"; b.style.borderColor = "#f59e0b"; b.style.color = "#fde68a"; b.innerHTML = "⚠️ Bekräfta: Ersätt " + stadRader.length + " st?"; setTimeout(() => { if (b) { b.dataset.bekrafta = ""; b.style.borderColor = ""; b.style.color = ""; b.innerHTML = orig; } }, 4500); return; }
+async function laddaStadStartMall(typ, btnEl = null) { const b = btnEl || window.event?.currentTarget || window.event?.target; if (stadRader.length > 0 && b && b.dataset.bekrafta !== "1") { const orig = b.innerHTML; b.dataset.bekrafta = "1"; b.style.borderColor = "#f59e0b"; b.style.color = "#fde68a"; b.innerHTML = "⚠️ Bekräfta: Fyll på med mallen?"; setTimeout(() => { if (b) { b.dataset.bekrafta = ""; b.style.borderColor = ""; b.style.color = ""; b.innerHTML = orig; } }, 4500); return; }
   if (!aktivAnvandare) return;
 
   const godkanda = stadByggnadLista.filter(b => b.verifierad !== false);
@@ -203,7 +203,7 @@ async function laddaStadStartMall(typ, btnEl = null) { const b = btnEl || window
   if (rader.length === 0) return;
 
   await supabaseUpsert("user_stad", "user_id,byggnad_id", rader);
-  await laddaMinStad();
+  await laddaMinStad(); if (typeof visaStadToast === "function") visaStadToast("✅ Startmall tillagd i staden!");
   visaStadKvitto(`${rubrik} inlagd (${rader.length} byggnadstyper) – justera antal med +/−!`);
 }
 
@@ -396,6 +396,12 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
+
+
+
+
+
 
 
 
