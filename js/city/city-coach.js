@@ -85,9 +85,11 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
     .join("");
 
   return [
-    '<details open style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
+    '<details ' + (typeof stadProffsLage !== "undefined" && stadProffsLage ? "" : "open ") + 'style="background:rgba(45,212,191,0.08);border:1px solid var(--accent-primary);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.81rem;">',
       '<summary style="cursor:pointer;font-weight:700;color:var(--accent-primary);user-select:none;display:flex;justify-content:space-between;align-items:center;"><span>💡 Optimeringsanalys &amp; Coach (Mål: ' + malEtikett + ' • ' + escapeHtml(stadValdEra) + ')</span><button type="button" class="btn-mini" style="padding:1px 6px;" onclick="event.preventDefault();this.closest(\'details\').open=false">✖</button></summary>',
       '<div style="margin-top:8px;">',
+        '<div style="font-size:0.76rem;color:#94a3b8;margin-bottom:6px;">🎯 <i>Tips: Byt optimeringsmål genom att klicka på valfri kolumnrubrik (t.ex. <b>Eff/r</b>, <b>🔴 ISF Röd</b>, <b>🔵 ISF Blå</b> eller <b>FP</b>) i tabellen nedan.</i></div>',
+        '<div style="font-size:0.76rem;color:#94a3b8;margin-bottom:6px;">🎯 <i>Tips: Byt optimeringsmål genom att klicka på valfri kolumnrubrik (t.ex. <b>Eff/r</b>, <b>🔴 ISF Röd</b>, <b>🔵 ISF Blå</b> eller <b>FP</b>) i tabellen nedan.</i></div>',
         '<div style="margin-bottom:4px;"><strong style="color:var(--accent-primary);">5 svagaste att överväga riva:</strong> ' +
           (svagaste.length ? svagaste.map(s => {
             const kat = katKarta.get(s.byggnad_id);
@@ -195,7 +197,7 @@ function korAutoRivningsRadgivare() {
   const arHeltal = ["isf_rod", "isf_bla", "kv_rod", "kv_bla", "qi_atgarder", "fp_per_ruta", "skattis"].includes(malKol);
 
   resEl.innerHTML = forslag.map((f, idx) => {
-    const farg = f.netto >= 0 ? "#10b981" : "#f87171";
+    const malFarger = { isf_rod: "#f87171", kv_rod: "#f87171", isf_bla: "#38bdf8", kv_bla: "#38bdf8", qi_atgarder: "#fbbf24" }; const farg = f.netto < 0 ? "#f87171" : (malFarger[malKol] || "#10b981");
     const tecken = f.netto >= 0 ? "+" : "";
     const fmtNetto = arHeltal ? Math.round(f.netto).toLocaleString("sv-SE") : f.netto.toFixed(1).replace(".", ",");
     const kanByta = typeof deladStadInfo === "undefined" || !deladStadInfo;
