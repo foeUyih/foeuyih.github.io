@@ -238,7 +238,7 @@ function bytUnderFlik(flik, btn) {
 }
 // Aktiverar vald rapport-, kurv- eller stadsvy och döljer övriga paneler
 function bytFlik(flik, btn) {
-  aktivFlik = flik; if (typeof stangAllaForklaringsRutor === "function") stangAllaForklaringsRutor(); if (el) el.style.display = "none"; });
+  aktivFlik = flik; if (typeof stangAllaForklaringsRutor === "function") stangAllaForklaringsRutor();
   rapportSortLage = "primar";
   if (btn && btn.classList.contains("tab-btn")) { document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); }
   if (btn) btn.classList.add("active");
