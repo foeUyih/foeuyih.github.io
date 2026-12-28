@@ -43,7 +43,8 @@ All administration sköts i webbläsaren via **`admin.html`** (kräver `roll = '
 
 1. **Löpande import (1–2 ggr/vecka, ~3 min):** Använd **1-klicksbokmärkena** på *foestats.com* för Strider och Kvantum (`SE1`–`SE5`) med automatisk dubblettspärr mot `import_logg`.
 2. **Nya eventbyggnader (~10 min efter eventstart):** Granska `⚠️`-förslag under *Admin → Byggnader*, använd **🔄 Skala till Rymdhubben (100%)** eller **🔗 Koppla ID** (`foe_entity_id`) och klicka **✅ Godkänn**.
-3. **Ko-fi Supporters (`admin-supporters.js`):** Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler*.
+3. **Spelarfeedback (portal_feedback & dmin-supporters.js):** Granska inskickade buggar/idéer i dmin.html (✅ Klar, 🗑️ eller 📋 MD-kopiering till ANTECKNINGAR.md).
+4. **Ko-fi Supporters (dmin-supporters.js):** Klicka på **`➕ +1 ☕`** under *Admin → Chattmoderering → Ladda profiler*.
 
 ---
 
@@ -54,6 +55,7 @@ foeuyih.github.io/
 ├── index.html                  # Huvudportal (7-flikars navigation, rapporter, kurvor, stad & chatt)
 ├── admin.html                  # Administrationspanel (säsonger, byggnader, supporters, loggar)
 ├── README.md                   # Projektdokumentation & färdplan
+├── ANTECKNINGAR.md             # Publik test- & förbättringslogg (5-kolumnstabell)
 ├── css/
 │   └── style.css               # Responsiv mörk design
 ├── js/
@@ -83,4 +85,5 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🏛️ Mäktiga Byggnader (MB):** Separat jämförelsevy per nyckelnivå.
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
+
 
