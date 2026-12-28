@@ -133,7 +133,7 @@ async function skickaPortalFeedback() {
   try {
     await supabaseUpsert("portal_feedback", "id", [{ avsandare: namn, flik, typ, meddelande: msg }]);
     localStorage.setItem("foe_fb_ts", String(Date.now()));
-    if (txtEl) txtEl.value = "";
+    if (txtEl) txtEl.value = ""; laddaPublikFeedbackLista();
     if (statusEl) statusEl.innerHTML = '<span style="color:#34d399;">✅ Tack! Ditt förslag är sparat i utvecklingsloggen.</span>';
   } catch (err) {
     if (statusEl) statusEl.innerHTML = '<span style="color:#f87171;">❌ Kunde inte skicka: ' + escapeHtml(err.message) + '</span>';
@@ -144,3 +144,23 @@ async function skickaPortalFeedback() {
 
 
 
+
+// Hämtar de 10 senaste inskickade förslagen så spelare ser vad som redan rapporterats
+async function laddaPublikFeedbackLista() {
+  const el = document.getElementById("fbPublikLista");
+  if (!el) return;
+  el.innerHTML = '<span style="color:#94a3b8;">⏳ Laddar rapporterade förslag...</span>';
+  try {
+    const rader = await supabaseGet("portal_feedback?select=skapad,avsandare,flik,typ,meddelande,status&order=skapad.desc&limit=10");
+    if (!rader || !rader.length) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div style="font-weight:600;color:#94a3b8;margin-bottom:4px;">📋 Senaste inskickade förslag &amp; status:</div>' +
+      rader.map(r => {
+        const dat = String(r.skapad || "").slice(0, 10);
+        const farg = r.status === "✅ Klar" ? "#34d399" : "#fbbf24";
+        return `<div style="padding:3px 0;border-bottom:1px solid rgba(51,65,85,0.45);display:flex;justify-content:space-between;gap:8px;">
+          <span><b>${escapeHtml(r.typ)}</b> [${escapeHtml(r.flik)}] ${escapeHtml(r.meddelande)} <span style="color:#64748b;">(${dat})</span></span>
+          <span style="color:${farg};white-space:nowrap;font-weight:600;">${escapeHtml(r.status)}</span>
+        </div>`;
+      }).join("");
+  } catch (_) { el.innerHTML = ""; }
+}
