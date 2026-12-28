@@ -1,4 +1,4 @@
-﻿# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.4)
+﻿# ⚔️ FoE Stridsstatistik & Stadsanalys SE (v3.4.1)
 
 Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (SE1–SE5)**. Byggd i ren **HTML5, CSS3 och Vanilla JavaScript (ES6+)** med **Supabase (PostgreSQL + REST API + Row Level Security)** som backend – 100 % reklamfri och 0 kr/mån i driftkostnad.
 
@@ -48,7 +48,7 @@ All administration sköts i webbläsaren via **`admin.html`** (kräver `roll = '
 
 ---
 
-## 💻 Filstruktur & Arkitektur (v3.4)
+## 💻 Filstruktur & Arkitektur (v3.4.1)
 
 ```text
 foeuyih.github.io/
@@ -85,6 +85,7 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🏛️ Mäktiga Byggnader (MB):** Separat jämförelsevy per nyckelnivå.
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
+
 
 
 
