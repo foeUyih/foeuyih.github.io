@@ -32,7 +32,7 @@ function startaApp() {
   });
 
   const sorteradeSasonger = [...(aktivaSasonger.length > 0 ? aktivaSasonger : unikaSasonger)].reverse();
-  const aktivaSasongIds = new Set([
+  const aktivaSasongIds = new Set(db.logg.map(l => String(l.sasongId || "")).filter(Boolean)); const _gammalSet = new Set([
     ...(typeof allaPoster !== "undefined" ? allaPoster : []).map(p => String(p.sasong_id ?? p.sasong ?? "")),
     // Kvantum saknar egen sasong_id; styr synliga sasonger enbart via faktiska rader i db.logg
   ].filter(Boolean));
@@ -276,6 +276,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
