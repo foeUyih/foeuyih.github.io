@@ -40,7 +40,7 @@ function matcharByggnadTyp(b, typ) {
     const namn = String(b?.namn || "").toLowerCase();
     const arMb = era.includes("mäktig") || era === "mb";
     const arBosatt = era.includes("bosätt") || /yggdrasil|shinto|kungliga bad|soltemplet|mogul|hut|polynes/i.test(namn);
-    const arKvantum = !arMb && (/^neo\b|\bneo\s|kvantum|quantum/i.test(namn) || era.includes("kvantum"));
+    const arKvantum = !arMb && (namn.startsWith("neo") || /\bneo|kvantum|quantum/i.test(namn) || era.includes("kvantum"));
     if (typ === "mb") return arMb;
     if (typ === "bosattning") return !arMb && arBosatt;
     if (typ === "kvantum") return arKvantum;
@@ -335,6 +335,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 

@@ -50,7 +50,7 @@ function byggStadFormularHtml() {
         '<button type="button" class="btn-mini" onclick="laddaStadStartMall(\'utveckling\')">🌱 Mall: Utveckling</button>', '<button type="button" id="rensaStadBtn" class="btn-mini" style="border-color:#ef4444;color:#fca5a5;" onclick="rensaHelaMinStad()">🗑️ Rensa hela staden</button>',
       '</div>',
     '</div>',
-    '<div id="stadJsonImportBox" class="stad-box stad-box-cyan" style="display:none;">',
+    '<div id="stadJsonImportBox" class="stad-box stad-box-cyan" style="display:none;"><div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.35);border-radius:6px;padding:6px 8px;margin-bottom:8px;font-size:0.76rem;color:#cbd5e1;"><b>💡 Så hämtar du JSON-filen i FoE Helper (PC):</b> 1) Öppna spelet &amp; klicka på <i>Byggmenyn</i> en sekund → 2) Öppna <i>Stadsöversikt (City Map)</i> i FoE Helper → 3) Klicka på <i>Export / Download JSON</i> → 4) Välj filen nedan.</div>',
       '<div class="stad-box-header">',
         '<strong style="color:#38bdf8;">📂 Importera hel stad från FoE Helper (.json)</strong>',
         '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadJsonImportBox\').style.display=\'none\'">✖</button>',
@@ -108,6 +108,7 @@ function byggStadFormularHtml() {
     '</div>'
   ].join("");
 }
+
 
 
 
