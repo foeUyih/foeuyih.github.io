@@ -20,11 +20,18 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 | 2026-12-27 | Byggnader | 🐛 Bugg | Filtret **🏰 Event** i *Byggnader* visar även Mäktiga Byggnader (MB) – exkludera MB ur Event-filtret. (Uyih) | ✅ Klar |
 
 
-| 2026-12-28 | Startsida / Flöde | 💡 Idé (v3.5) | **📰 Automatisk nyhetsfeed:** Visa automatiska rubriker efter varje import (rekord, omkörningar i toppen, QI-ledare). | ⏳ Kvar |
-| 2026-12-28 | Min stad / Arena | 💡 Idé (v3.5) | **🏆 Stadstopplista (Opt-in), ⚔️ Stadsduell & 👍 Gilla-knapp:** Jämför städer sida vid sida och ge klapp på axeln på delade städer. | ⏳ Kvar |
-| 2026-12-28 | Spelare / Chatt | 💡 Idé (v3.5) | **🏅 Automatiska badges + 📊 Snabbomröstningar & 🎯 Säsongsmål:** Prestationsikoner samt klickbara omröstningar och målbar för ⭐ Eget lag. | ⏳ Kvar |
+
+| 2026-12-28 | Global SE / Startsida | 💡 Idé (v3.5) | **Pass 1 (~2 tim):** 📰 Global SE-ticker (rekord & omkörningar), 🏅 Automatiska Prestige-badges & 📊 Veckans 1-klicks fråga. | ⏳ Kvar |
+| 2026-12-28 | Profil / Visitkort | 💡 Idé (v3.5) | **Pass 2 (~2–2,5 tim):** 🪪 Levande Spelarprofil där spelaren väljer Skyltfönster-badge, Kronjuvel, Personligt säsongsmål & ⭐ Bevaka rivaler. | ⏳ Kvar |
+| 2026-12-28 | Historik / Kurvor | 💡 Idé (v3.5) | **Pass 3 (~1,5–2 tim):** 📈 Stadens Tidskapsel (stad_historik), spelarhistorik över säsonger & 🎉 Nytt Personbästa! | ⏳ Kvar |
+| 2026-12-28 | Stadsarena / Byggnader | 💡 Idé (v3.5) | **Pass 4 (~2–2,5 tim):** 🏙️ Stadstopplista, ⚔️ VS-duell med chattkvitto, 👍 Respekt-röster (3/v), *"👁️ Vem har denna byggnad?"* & 🛡️ imp_id. | ⏳ Kvar |
 
 **Typer att välja på:** `🐛 Bugg` • `✨ UX-puts` • `📱 Mobil` • `💡 Idé (v3.5)` • `💬 Spelarfeedback`
+
+
+
+
+
 
 
 

@@ -74,7 +74,7 @@ foeuyih.github.io/
 Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga användare testar flödena i vardagen medan vi städar koden och putsar på skavanker:
 
 ### Etapp 1 – Puts & Kodstädning (v3.4.1)
-- [x] **💬 Publik statuslista i 💡 Feedback:** Visa de senaste inskickade förslagen och deras status (⏳ Kvar / ✅ Klar) direkt i feedback-rutan på portalen så att spelare ser vad som redan rapporterats.
+- [ ] **💬 Publik statuslista i 💡 Feedback:** Visa de senaste inskickade förslagen och deras status (⏳ Kvar / ✅ Klar) direkt i feedback-rutan på portalen så att spelare ser vad som redan rapporterats.
 - [x] **💡 Snabbfrågeraden kvar på `💓 Serverpuls`:** Se till att de 3 snabbfrågorna inte försvinner när man klickar på *"Är servern piggare eller lugnare än vanligt?"* (speglas även överst i `#serverpulsVy`).
 - [x] **🔍 Fritextsökning i Rivningsrådgivaren:** Lägg till ett litet sökfält ovanför `-- Välj din nya byggnad --` så man slipper skrolla i en lång lista när katalogen växer.
 - [x] **📝 Enhetliga 5-punkts kommentarshuvuden:** Lägg till `MODUL:`-kommentarshuvuden i de kvarvarande 11 JS-filerna (`auth.js`, `data.js`, `formatters.js`, `api.js`, `config.js`, `chat.js`, `varldskamp.js`, `duell.js`, `medlemmar.js`, `formkurva.js`, `admin-katalog.js`) samt kapa `app.js` (454 rader).
@@ -86,8 +86,9 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
 
-### Etapp 3 – Interaktivitet & Levande Community (v3.5+)
-- [ ] **📰 Automatisk nyhetsfeed ("Senaste nytt på servern"):** Genererar automatiskt korta händelserubriker vid varje import (t.ex. personliga säsongsrekord, omkörningar i toppen och Kvantum-ledare) utan manuellt adminjobb.
-- [ ] **🏆 Stadstopplista (Opt-in), ⚔️ Stadsduell & 👍 Gilla-knapp:** Låt spelare dela sin stad publikt i en topplista (Eff/ruta, ISF, QI-åtg/h), duellera stad mot stad och ge en "klapp på axeln" (👍) på varandras stadsbyggen.
-- [ ] **🏅 Automatiska prestations-badges:** Små ikoner vid spelarnamnet i tabeller och chatt baserat på prestation (t.ex. 🔥 obruten stridssvit, ⚡ QI-topp 10, 🏛️ hög Eff/ruta).
-- [ ] **📊 Snabbomröstningar & 🎯 Säsongsmål i Lagchatten:** 1-radiga klickbara omröstningar i chatten samt en gemensam progressbar för imperiets säsongsmål när `⭐ Eget lag` är valt.
+### Etapp 3 – Levande Siffror, Spelarprofil, Interaktivitet & Stadsarena (v3.5 • ~7,5–9,5 tim)
+Huvudarena är **🇸🇪 Global SE (`SE1`–`SE5` sammanslaget)** med smarta filter för **Server** och **Imperium (`user_profiler.imp_id`)**:
+- [ ] **Pass 1 (~2 tim) – 📰 Global SE-ticker, 🏅 Prestige-badges & 📊 Veckans fråga:** Automatiska rekord- och omkörningsrubriker över hela Sverige, prestations-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt interaktiv 1-klicks omröstningsbox.
+- [ ] **Pass 2 (~2–2,5 tim) – 🪪 Levande Spelarprofil ("Mitt Visitkort"):** Klickbart spelarkort i hela portalen där spelaren själv väljer *Skyltfönster-badge*, *Kronjuvel (favoritbyggnad)*, *Personligt säsongsmål* (levande målbar), *⭐ Bevaka rivaler* samt synlighetsinställningar.
+- [ ] **Pass 3 (~1,5–2 tim) – 📈 Historik, Trender & Personliga Rekord:** Månadsvisa ögonblicksbilder vid JSON-import (`stad_historik`) med tillväxtkurva för din stad, spelarhistorik över säsonger i *Kurvor* samt "🎉 NYTT PERSONBÄSTA!"-markeringar.
+- [ ] **Pass 4 (~2–2,5 tim) – 🏙️ Stadsarena, ⚔️ VS-duell & Korsutforskare:** Publik Stadstopplista (Opt-in), interaktiv VS-duell mellan två spelares städer (med chattkvitto), begränsade 👍 Respekt-röster (3/vecka) samt *"👁️ Vem har denna byggnad?"* i Byggnadskatalogen.
