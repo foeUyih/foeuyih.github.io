@@ -86,9 +86,9 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
 
-### Etapp 3 – Levande Siffror, Spelarprofil, Interaktivitet & Stadsarena (v3.5 • ~7,5–9,5 tim)
+### Etapp 3 – Levande Community, Spelarprofil & Vardagsverktyg (v3.5+ Idékatalog)
 Huvudarena är **🇸🇪 Global SE (`SE1`–`SE5` sammanslaget)** med smarta filter för **Server** och **Imperium (`user_profiler.imp_id`)**:
-- [ ] **Pass 1 (~2 tim) – 📰 Global SE-ticker, 🏅 Prestige-badges & 📊 Veckans fråga:** Automatiska rekord- och omkörningsrubriker över hela Sverige, prestations-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt interaktiv 1-klicks omröstningsbox.
-- [ ] **Pass 2 (~2–2,5 tim) – 🪪 Levande Spelarprofil ("Mitt Visitkort"):** Klickbart spelarkort i hela portalen där spelaren själv väljer *Skyltfönster-badge*, *Kronjuvel (favoritbyggnad)*, *Personligt säsongsmål* (levande målbar), *⭐ Bevaka rivaler* samt synlighetsinställningar.
-- [ ] **Pass 3 (~1,5–2 tim) – 📈 Historik, Trender & Personliga Rekord:** Månadsvisa ögonblicksbilder vid JSON-import (`stad_historik`) med tillväxtkurva för din stad, spelarhistorik över säsonger i *Kurvor* samt "🎉 NYTT PERSONBÄSTA!"-markeringar.
-- [ ] **Pass 4 (~2–2,5 tim) – 🏙️ Stadsarena, ⚔️ VS-duell & Korsutforskare:** Publik Stadstopplista (Opt-in), interaktiv VS-duell mellan två spelares städer (med chattkvitto), begränsade 👍 Respekt-röster (3/vecka) samt *"👁️ Vem har denna byggnad?"* i Byggnadskatalogen.
+- [ ] **🪪 Levande Spelarprofil & Prestige:** Klickbart Visitkort i hela portalen (välj *Skyltfönster-badge*, *Kronjuvel*, *Personligt säsongsmål*), automatiska Prestige-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt **📰 Automatisk Server-ticker**.
+- [ ] **🧮 Vardagsverktyg & Spänning (utan FoE Helper):** **1,9-kalkylator** för MB (insatser & låsning mot snajp), **⭐ Rival-radarn** (bevaka 3–5 spelare/lag), **🔮 Säsongstippet** (1-klickstips inför ISF-start), **📊 Veckans fråga**, **⚖️ Snabb-jämföraren (A vs B)** samt **⭐ Önskelista** (*"Jagar denna"*).
+- [ ] **🏙️ Stadsarena, Tidskapsel & JSON-hälsokoll:** Publik Stadstopplista (Opt-in), **⚔️ VS-duell** med chattkvitto, **👍 Respekt-röster** (3/vecka), **📸 Stadens Tidskapsel (`stad_historik`)** med tillväxtkurva samt automatisk JSON-koll av utgångna `⏳`-byggnader & Renoveringskit-tips.
+- [ ] **🛡️ Imperienivå (`user_profiler.imp_id`):** Koppla användarkonton till specifikt imperium för intern lagranking och framtida imperiefunktioner.

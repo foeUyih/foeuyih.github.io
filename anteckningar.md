@@ -21,12 +21,14 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 
 
 
-| 2026-12-28 | Global SE / Startsida | 💡 Idé (v3.5) | **Pass 1 (~2 tim):** 📰 Global SE-ticker (rekord & omkörningar), 🏅 Automatiska Prestige-badges & 📊 Veckans 1-klicks fråga. | ⏳ Kvar |
-| 2026-12-28 | Profil / Visitkort | 💡 Idé (v3.5) | **Pass 2 (~2–2,5 tim):** 🪪 Levande Spelarprofil där spelaren väljer Skyltfönster-badge, Kronjuvel, Personligt säsongsmål & ⭐ Bevaka rivaler. | ⏳ Kvar |
-| 2026-12-28 | Historik / Kurvor | 💡 Idé (v3.5) | **Pass 3 (~1,5–2 tim):** 📈 Stadens Tidskapsel (stad_historik), spelarhistorik över säsonger & 🎉 Nytt Personbästa! | ⏳ Kvar |
-| 2026-12-28 | Stadsarena / Byggnader | 💡 Idé (v3.5) | **Pass 4 (~2–2,5 tim):** 🏙️ Stadstopplista, ⚔️ VS-duell med chattkvitto, 👍 Respekt-röster (3/v), *"👁️ Vem har denna byggnad?"* & 🛡️ imp_id. | ⏳ Kvar |
+
+| 2026-12-28 | Profil / Global SE | 💡 Idé (v3.5) | **🪪 Levande Spelarprofil & Prestige:** Klickbart Visitkort (Skyltfönster-badge, Kronjuvel, Säsongsmål), automatiska Prestige-badges & 📰 Global SE-ticker. | ⏳ Kvar |
+| 2026-12-28 | Vardagsverktyg / Spel | 💡 Idé (v3.5) | **🧮 1,9-kalkylator, ⭐ Rival-radarn, 🔮 Säsongstippet & ⚖️ Snabb-jämföraren:** Lågtröskel-verktyg för alla spelare (även utan FoE Helper) + ⭐ Önskelista. | ⏳ Kvar |
+| 2026-12-28 | Stadsarena / Historik | 💡 Idé (v3.5) | **🏙️ Stadstopplista, ⚔️ VS-duell, 👍 Respekt-röster, 📸 Tidskapsel (stad_historik) & JSON-hälsokoll** (utgångna ⏳-byggnader & Renoveringskit-tips). | ⏳ Kvar |
+| 2026-12-28 | Databas / Imperium | 💡 Idé (v3.5) | **🛡️ Imperienivå (user_profiler.imp_id):** Koppla spelarkonton till specifikt imperium för intern lagranking och imperiefunktioner. | ⏳ Kvar |
 
 **Typer att välja på:** `🐛 Bugg` • `✨ UX-puts` • `📱 Mobil` • `💡 Idé (v3.5)` • `💬 Spelarfeedback`
+
 
 
 
