@@ -8,15 +8,17 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 
 | 2026-12-26 | Min stad | ✨ UX-puts | Lägg till tydlig 4-stegshjälp i JSON-importrutan för hur man exporterar .json i FoE Helper (Öppna Byggmenyn -> City Map -> Export / Download JSON) | ⏳ Kvar |
 | 2026-12-26 | Min stad / Import | 🐛 Bugg | Se till att ⚡ QI-åtgärder/h (qi_atgarder) även läses in från FoE Helper JSON när nya okända byggnader föreslås i city-import.js | ⏳ Kvar |
-| | | | | ⏳ Kvar |
-
 | 2026-12-26 | Min stad | ✨ UX-puts | Lägg till tydlig 4-stegshjälp i JSON-importrutan för hur man exporterar .json i FoE Helper (Öppna Byggmenyn -> City Map -> Export / Download JSON) | ⏳ Kvar |
 | 2026-12-26 | Min stad / Import | 🐛 Bugg | Se till att ⚡ QI-åtgärder/h (qi_atgarder) även läses in från FoE Helper JSON när nya okända byggnader föreslås i city-import.js | ⏳ Kvar |
-| | 2026-12-26 | Min stad | 🐛 Bugg | testar123 (test) | ⏳ Kvar || | | | ⏳ Kvar |
-
 | 2026-12-26 | Min stad | ✨ UX-puts | Lägg till tydlig 4-stegshjälp i JSON-importrutan för hur man exporterar .json i FoE Helper (Öppna Byggmenyn -> City Map -> Export / Download JSON) | ⏳ Kvar |
 | 2026-12-26 | Min stad / Import | 🐛 Bugg | Se till att ⚡ QI-åtgärder/h (qi_atgarder) även läses in från FoE Helper JSON när nya okända byggnader föreslås i city-import.js | ⏳ Kvar |
-| | | | | ⏳ Kvar |
+
+| 2026-12-28 | Min stad / Handbok | 💡 Idé | Lägg till i Kvantumtipset (pages/kvantum.html) att hoppa över trebuchet och gå direkt på kanonläger. Avvakta så länge som möjligt att slå upp (mål tisdag). (Uyih) | ⏳ Kvar |
+| 2026-12-27 | Allmänt / Säsong | 🐛 Bugg | Portalen gick in i mellansäsong 2-2 en dag för tidigt (2026-12-27 i stället för 2026-12-28). Kontrollera startdatum/tidszon i sasonger / pp.js. (Uyih) | ⏳ Kvar |
+| 2026-12-27 | Admin | ✨ UX-puts | dmin.html visar rutan *Inskickad spelarfeedback* under alla flikar – flytta in den enbart under fliken **💬 Chattmoderering**. (Uyih) | ⏳ Kvar |
+| 2026-12-27 | Byggnader | 💡 Idé | Lägg till filter/sortering även för Kvantumbyggnader (Neo-byggnader) under *Byggnader*. (Uyih) | ⏳ Kvar |
+| 2026-12-27 | Byggnader | 🐛 Bugg | Filtret **🏰 Event** i *Byggnader* visar även Mäktiga Byggnader (MB) – exkludera MB ur Event-filtret. (Uyih) | ⏳ Kvar |
 
 **Typer att välja på:** `🐛 Bugg` • `✨ UX-puts` • `📱 Mobil` • `💡 Idé (v3.5)` • `💬 Spelarfeedback`
+
 
