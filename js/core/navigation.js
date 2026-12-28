@@ -166,3 +166,4 @@ async function visaGuideSida(sida, btn, malEl) {
 }
 
 // Kopierar hela rapporten, enbart topplistan eller enbart rivalerna
+
