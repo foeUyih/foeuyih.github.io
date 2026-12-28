@@ -19,7 +19,13 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 | 2026-12-27 | Byggnader | 💡 Idé | Lägg till filter/sortering även för Kvantumbyggnader (Neo-byggnader) under *Byggnader*. (Uyih) | ✅ Klar |
 | 2026-12-27 | Byggnader | 🐛 Bugg | Filtret **🏰 Event** i *Byggnader* visar även Mäktiga Byggnader (MB) – exkludera MB ur Event-filtret. (Uyih) | ✅ Klar |
 
+
+| 2026-12-28 | Startsida / Flöde | 💡 Idé (v3.5) | **📰 Automatisk nyhetsfeed:** Visa automatiska rubriker efter varje import (rekord, omkörningar i toppen, QI-ledare). | ⏳ Kvar |
+| 2026-12-28 | Min stad / Arena | 💡 Idé (v3.5) | **🏆 Stadstopplista (Opt-in), ⚔️ Stadsduell & 👍 Gilla-knapp:** Jämför städer sida vid sida och ge klapp på axeln på delade städer. | ⏳ Kvar |
+| 2026-12-28 | Spelare / Chatt | 💡 Idé (v3.5) | **🏅 Automatiska badges + 📊 Snabbomröstningar & 🎯 Säsongsmål:** Prestationsikoner samt klickbara omröstningar och målbar för ⭐ Eget lag. | ⏳ Kvar |
+
 **Typer att välja på:** `🐛 Bugg` • `✨ UX-puts` • `📱 Mobil` • `💡 Idé (v3.5)` • `💬 Spelarfeedback`
+
 
 
 

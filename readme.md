@@ -86,6 +86,8 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
 
-
-
-
+### Etapp 3 – Interaktivitet & Levande Community (v3.5+)
+- [ ] **📰 Automatisk nyhetsfeed ("Senaste nytt på servern"):** Genererar automatiskt korta händelserubriker vid varje import (t.ex. personliga säsongsrekord, omkörningar i toppen och Kvantum-ledare) utan manuellt adminjobb.
+- [ ] **🏆 Stadstopplista (Opt-in), ⚔️ Stadsduell & 👍 Gilla-knapp:** Låt spelare dela sin stad publikt i en topplista (Eff/ruta, ISF, QI-åtg/h), duellera stad mot stad och ge en "klapp på axeln" (👍) på varandras stadsbyggen.
+- [ ] **🏅 Automatiska prestations-badges:** Små ikoner vid spelarnamnet i tabeller och chatt baserat på prestation (t.ex. 🔥 obruten stridssvit, ⚡ QI-topp 10, 🏛️ hög Eff/ruta).
+- [ ] **📊 Snabbomröstningar & 🎯 Säsongsmål i Lagchatten:** 1-radiga klickbara omröstningar i chatten samt en gemensam progressbar för imperiets säsongsmål när `⭐ Eget lag` är valt.
