@@ -18,7 +18,7 @@ function hamtaAuthRedirectUrl() {
 }
 
 function sparaSession(token, user, refreshToken) {
-  if (token) localStorage.setItem(AUTH_TOKEN_KEY, token);
+  if (token) { localStorage.setItem(AUTH_TOKEN_KEY, token); localStorage.setItem("foe_har_haft_konto", "1"); }
   else localStorage.removeItem(AUTH_TOKEN_KEY);
 
   if (refreshToken !== undefined) {
@@ -170,7 +170,7 @@ function ritaAuthStatus() {
   if (!btn || !ut || !inl) return;
 
   if (!aktivAnvandare) {
-    btn.textContent = "🕵️ Skapa anonymt konto";
+    btn.textContent = localStorage.getItem("foe_har_haft_konto") ? "🔑 Logga in" : "🕵️ Kom igång anonymt";
     ut.style.display = "none"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "flex"; const tw = document.getElementById("authEpostToggleWrap"); if (tw) tw.style.display = "block";
     inl.style.display = "none";
     return;
@@ -178,7 +178,7 @@ function ritaAuthStatus() {
 
   const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Anonym spelare"; const verifBadge = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? " ✅" : "";
   btn.innerHTML = `👤 ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`; const fkEl = document.getElementById("profilFlyttkodText"); if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—"; const vb = document.getElementById("profilVerifieraBox"); if (vb) vb.style.display = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? "none" : "flex";
-  ut.style.display = "none"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "none"; const fb = document.getElementById("flyttkodInloggBox"); if (fb) fb.style.display = "none"; const tw = document.getElementById("authEpostToggleWrap"); if (tw) tw.style.display = "none";
+  ut.style.display = "none"; const ug = document.getElementById("authUtloggadGrid"); if (ug) ug.style.display = "none";
   inl.style.display = "block";
   document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
   document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
@@ -194,7 +194,7 @@ async function hanteraSkickaMagicLink() {
     await skickaMagicLink(epost);
     msg.textContent = "Kolla inkorgen (och skräppost) och klicka på länken.";
   } catch (fel) {
-    msg.textContent = `Fel: ${fel.message}`;
+    msg.textContent = String(fel.message || "").includes("idx_user_profiler_unikt_namn") ? "❌ Det visningsnamnet är redan upptaget av en annan spelare. Välj ett annat namn!" : `Fel: ${fel.message}`;
   }
 }
 
@@ -224,7 +224,7 @@ async function sparaAnvandarProfil() {
     ritaAuthStatus();
     msg.textContent = "Profil sparad.";
   } catch (fel) {
-    msg.textContent = `Fel: ${fel.message}`;
+    msg.textContent = String(fel.message || "").includes("idx_user_profiler_unikt_namn") ? "❌ Det visningsnamnet är redan upptaget av en annan spelare. Välj ett annat namn!" : `Fel: ${fel.message}`;
   }
 }
 async function loggaInMedLosenord(epost, losenord) {
@@ -240,7 +240,7 @@ async function loggaInMedLosenord(epost, losenord) {
   if (!res.ok || !data.access_token) {
     throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
   }
-  sparaSession(data.access_token, data.user, data.refresh_token);
+  localStorage.setItem("foe_anon_skapad", String(Date.now())); localStorage.setItem("foe_anon_skapad", String(Date.now())); sparaSession(data.access_token, data.user, data.refresh_token);
   await synkaAnvandarProfil();
   if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
@@ -258,13 +258,13 @@ async function hanteraLosenordsInloggning() {
     await loggaInMedLosenord(epost, losen);
     msg.textContent = "Inloggad.";
   } catch (fel) {
-    msg.textContent = `Fel: ${fel.message}`;
+    msg.textContent = String(fel.message || "").includes("idx_user_profiler_unikt_namn") ? "❌ Det visningsnamnet är redan upptaget av en annan spelare. Välj ett annat namn!" : `Fel: ${fel.message}`;
   }
 }
 
 
 // Skapar ett 100 % anonymt konto med 1 klick (0 e-post) via Supabase Anonymous Sign-Ins
-async function hanteraSkapaAnonymtKonto() {
+async function hanteraSkapaAnonymtKonto() { const sistAnon = Number(localStorage.getItem("foe_anon_skapad") || 0); if (Date.now() - sistAnon < 86400000) { const m = document.getElementById("authStatusMsg"); if (m) m.innerHTML = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din <b>🔑 flyttkod</b> för att hämta kontot — eller koppla din <b>✅ e-postadress</b> i profilen för att verifiera ditt konto!"; return; } const sistAnon = Number(localStorage.getItem("foe_anon_skapad") || 0); if (Date.now() - sistAnon < 86400000) { const m = document.getElementById("authStatusMsg"); if (m) m.textContent = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din flyttkod om du loggat ut."; return; }
   const msg = document.getElementById("authStatusMsg");
   if (msg) msg.textContent = "⏳ Skapar anonymt konto...";
   try {
@@ -277,7 +277,7 @@ async function hanteraSkapaAnonymtKonto() {
     if (!res.ok || !data.access_token) {
       throw new Error(data.error_description || data.msg || "Kunde inte skapa anonymt konto (kontrollera att Anonymous Sign-Ins är aktiverat i Supabase).");
     }
-    sparaSession(data.access_token, data.user, data.refresh_token);
+    localStorage.setItem("foe_anon_skapad", String(Date.now())); localStorage.setItem("foe_anon_skapad", String(Date.now())); sparaSession(data.access_token, data.user, data.refresh_token);
     await synkaAnvandarProfil();
     if (typeof ritaAuthStatus === "function") ritaAuthStatus();
     if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Anonymt konto skapat! Spara gärna din hemliga flyttkod om du vill öppna kontot på mobilen.</span>';
@@ -304,7 +304,7 @@ async function hanteraAterstallFlyttkod() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.access_token) throw new Error(data.msg || "Kunde inte starta session.");
-      sparaSession(data.access_token, data.user, data.refresh_token);
+      localStorage.setItem("foe_anon_skapad", String(Date.now())); localStorage.setItem("foe_anon_skapad", String(Date.now())); sparaSession(data.access_token, data.user, data.refresh_token);
     }
     const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/koppla_via_flyttkod`, {
       method: "POST",
@@ -353,6 +353,9 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
+
+
 
 
 
