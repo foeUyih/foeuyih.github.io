@@ -170,15 +170,15 @@ function ritaAuthStatus() {
   if (!btn || !ut || !inl) return;
 
   if (!aktivAnvandare) {
-    btn.textContent = "🕵️ Skapa konto / Logga in";
-    ut.style.display = "flex"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "flex";
+    btn.textContent = "🕵️ Skapa anonymt konto";
+    ut.style.display = "none"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "flex"; const tw = document.getElementById("authEpostToggleWrap"); if (tw) tw.style.display = "block";
     inl.style.display = "none";
     return;
   }
 
   const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Anonym spelare"; const verifBadge = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? " ✅" : "";
   btn.innerHTML = `👤 ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`; const fkEl = document.getElementById("profilFlyttkodText"); if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—"; const vb = document.getElementById("profilVerifieraBox"); if (vb) vb.style.display = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? "none" : "flex";
-  ut.style.display = "none"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "none"; const fb = document.getElementById("flyttkodInloggBox"); if (fb) fb.style.display = "none";
+  ut.style.display = "none"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "none"; const fb = document.getElementById("flyttkodInloggBox"); if (fb) fb.style.display = "none"; const tw = document.getElementById("authEpostToggleWrap"); if (tw) tw.style.display = "none";
   inl.style.display = "block";
   document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
   document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
@@ -353,6 +353,7 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
