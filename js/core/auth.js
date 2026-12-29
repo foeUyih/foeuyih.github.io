@@ -342,12 +342,11 @@ async function hanteraKopplaEpost() {
   }
   if (msg) msg.textContent = "⏳ Skickar bekräftelselänk till din e-post...";
   try {
-    let tok = localStorage.getItem(AUTH_TOKEN_KEY);
-    if ((!tok || tok.split(".").length !== 3) && typeof fornyaAuthToken === "function") {
-      tok = await fornyaAuthToken();
-    }
-    if (!tok || tok.split(".").length !== 3) {
-      throw new Error("Din session hade gått ut – ladda om sidan (F5) och försök igen.");
+    const tok = typeof hamtaGiltigAccessToken === "function"
+      ? await hamtaGiltigAccessToken()
+      : localStorage.getItem(AUTH_TOKEN_KEY);
+    if (!tok || tok === SUPABASE_ANON_KEY || tok.split(".").length !== 3) {
+      throw new Error("Kunde inte verifiera din aktiva session – testa att logga ut och hämta kontot med din flyttkod.");
     }
     const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       method: "PUT",
@@ -356,7 +355,7 @@ async function hanteraKopplaEpost() {
         Authorization: `Bearer ${tok}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ email: epost, data: { redirect_to: hamtaAuthRedirectUrl() } })
+      body: JSON.stringify({ email: epost })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
@@ -367,6 +366,7 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
