@@ -264,7 +264,13 @@ async function hanteraLosenordsInloggning() {
 
 
 // Skapar ett 100 % anonymt konto med 1 klick (0 e-post) via Supabase Anonymous Sign-Ins
-async function hanteraSkapaAnonymtKonto() { const sistAnon = Number(localStorage.getItem("foe_anon_skapad") || 0); if (Date.now() - sistAnon < 86400000) { const m = document.getElementById("authStatusMsg"); if (m) m.innerHTML = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din <b>🔑 flyttkod</b> för att hämta kontot — eller koppla din <b>✅ e-postadress</b> i profilen för att verifiera ditt konto!"; return; } const sistAnon = Number(localStorage.getItem("foe_anon_skapad") || 0); if (Date.now() - sistAnon < 86400000) { const m = document.getElementById("authStatusMsg"); if (m) m.textContent = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din flyttkod om du loggat ut."; return; }
+async function hanteraSkapaAnonymtKonto() {
+  const sistAnon = Number(localStorage.getItem("foe_anon_skapad") || 0);
+  if (Date.now() - sistAnon < 86400000) {
+    const m = document.getElementById("authStatusMsg");
+    if (m) m.innerHTML = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din <b>🔑 flyttkod</b> för att hämta kontot — eller koppla din <b>✅ e-postadress</b> i profilen för att verifiera ditt konto!";
+    return;
+  }
   const msg = document.getElementById("authStatusMsg");
   if (msg) msg.textContent = "⏳ Skapar anonymt konto...";
   try {
@@ -353,6 +359,7 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
