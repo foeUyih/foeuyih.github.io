@@ -170,7 +170,7 @@ function ritaAuthStatus() {
   if (!btn || !ut || !inl) return;
 
   if (!aktivAnvandare) {
-    btn.textContent = "👤 Logga in";
+    btn.textContent = "🕵️ Skapa konto / Logga in";
     ut.style.display = "flex"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "flex";
     inl.style.display = "none";
     return;
@@ -218,9 +218,9 @@ async function sparaAnvandarProfil() {
       vald_varld: document.getElementById("profilVarldVal").value || "se5",
       vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben"
     };
-    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
+    if (aktivAnvandare?.email) rad.ar_verifierad = true; const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
     aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
-    if (aktivAnvandare?.email) rad.ar_verifierad = true; localStorage.setItem("foe_vald_varld", rad.vald_varld);
+    localStorage.setItem("foe_vald_varld", rad.vald_varld);
     ritaAuthStatus();
     msg.textContent = "Profil sparad.";
   } catch (fel) {
@@ -353,6 +353,7 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
