@@ -86,9 +86,9 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 - [ ] **🌀 Kvantum Mästerskapsvy:** Visa `championships` från `kvantum_logg`.
 - [ ] **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Engelsk språkväxlare på *Byggnader*, *Min stad* och *Byt-simulatorn* (0 min extra databasdrift tack vare `foe_entity_id`).
 
-### Etapp 3 – Levande Community, Spelarprofil & Vardagsverktyg (v3.5+ Idékatalog)
+### Etapp 3 – Levande Community, Spelarprofil & Anonymt Konto (v3.5 • Prioriterad ordning)
 Huvudarena är **🇸🇪 Global SE (`SE1`–`SE5` sammanslaget)** med smarta filter för **Server** och **Imperium (`user_profiler.imp_id`)**:
-- [ ] **🪪 Levande Spelarprofil & Prestige:** Klickbart Visitkort i hela portalen (välj *Skyltfönster-badge*, *Kronjuvel*, *Personligt säsongsmål*), automatiska Prestige-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt **📰 Automatisk Server-ticker**.
-- [ ] **🧮 Vardagsverktyg & Spänning (utan FoE Helper):** **1,9-kalkylator** för MB (insatser & låsning mot snajp), **⭐ Rival-radarn** (bevaka 3–5 spelare/lag), **🔮 Säsongstippet** (1-klickstips inför ISF-start), **📊 Veckans fråga**, **⚖️ Snabb-jämföraren (A vs B)** samt **⭐ Önskelista** (*"Jagar denna"*).
-- [ ] **🏙️ Stadsarena, Tidskapsel & JSON-hälsokoll:** Publik Stadstopplista (Opt-in), **⚔️ VS-duell** med chattkvitto, **👍 Respekt-röster** (3/vecka), **📸 Stadens Tidskapsel (`stad_historik`)** med tillväxtkurva samt automatisk JSON-koll av utgångna `⏳`-byggnader & Renoveringskit-tips.
-- [ ] **🛡️ Imperienivå (`user_profiler.imp_id`):** Koppla användarkonton till specifikt imperium för intern lagranking och framtida imperiefunktioner.
+- [ ] **🥇 Prio 1 (~1,5–2 tim) – 🕵️ Anonymt 1-klickskonto (`✅ Verifierad` vid e-post):** Skapa konto med 1 klick helt utan e-post/lösenord (med personlig 8-teckens flyttkod mellan mobil och dator). Valfri e-postkoppling ger en separat **✅ Verifierad-badge** (kaffekopparna förblir exklusiva för Ko-fi-supportrar).
+- [ ] **🥈 Prio 2 (~2 tim) – 🪪 Levande Spelarprofil & Globalt Skyltfönster:** Spelaren styr själv i sin profil vad som visas publikt vid sitt namn i tabellerna (*Skyltfönster-badge*, *Imperiebricka*, *Kronjuvel-byggnad*, *Stadstopplista*), plus klickbart Visitkort i hela portalen.
+- [ ] **🥉 Prio 3 (~2 tim) – 📰 Global SE-ticker, 🏅 Automatiska Badges & Smart JSON-berikning:** Rullande nyhetsrubriker vid varje import, automatiska prestations-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt smart JSON-berikning (`city-import.js`) av `⚡ QI-åtg/h` och saknade katalogdetaljer.
+- [ ] **4:a (~2 tim) – 📸 Stadens Tidskapsel, 🎉 Personbästa & 🏙️ Stadsarena:** Månadsvisa ögonblicksbilder vid JSON-import (`stad_historik`) med tillväxtkurva, *🎉 Nytt Personbästa!*, publik Stadstopplista (Opt-in) samt interaktiv VS-duell med chattkvitto.

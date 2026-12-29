@@ -22,12 +22,19 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 
 
 
-| 2026-12-28 | Profil / Global SE | 💡 Idé (v3.5) | **🪪 Levande Spelarprofil & Prestige:** Klickbart Visitkort (Skyltfönster-badge, Kronjuvel, Säsongsmål), automatiska Prestige-badges & 📰 Global SE-ticker. | ⏳ Kvar |
-| 2026-12-28 | Vardagsverktyg / Spel | 💡 Idé (v3.5) | **🧮 1,9-kalkylator, ⭐ Rival-radarn, 🔮 Säsongstippet & ⚖️ Snabb-jämföraren:** Lågtröskel-verktyg för alla spelare (även utan FoE Helper) + ⭐ Önskelista. | ⏳ Kvar |
-| 2026-12-28 | Stadsarena / Historik | 💡 Idé (v3.5) | **🏙️ Stadstopplista, ⚔️ VS-duell, 👍 Respekt-röster, 📸 Tidskapsel (stad_historik) & JSON-hälsokoll** (utgångna ⏳-byggnader & Renoveringskit-tips). | ⏳ Kvar |
-| 2026-12-28 | Databas / Imperium | 💡 Idé (v3.5) | **🛡️ Imperienivå (user_profiler.imp_id):** Koppla spelarkonton till specifikt imperium för intern lagranking och imperiefunktioner. | ⏳ Kvar |
+
+
+| 2026-12-29 | Konto / Auth | 💡 Idé (v3.5) | **🥇 Prio 1 (~1,5–2 tim) – 🕵️ Anonymt 1-klickskonto:** Skapa konto utan e-post med 8-teckens flyttkod + valfri e-post ger ✅ Verifierad-badge. | ⏳ Kvar |
+| 2026-12-29 | Profil / Tabeller | 💡 Idé (v3.5) | **🥈 Prio 2 (~2 tim) – 🪪 Levande Spelarprofil & Globalt Skyltfönster:** Styr själv vad som visas publikt vid ditt namn i tabellerna + klickbart Visitkort. | ⏳ Kvar |
+| 2026-12-29 | Startsida / Import | 💡 Idé (v3.5) | **🥉 Prio 3 (~2 tim) – 📰 Global SE-ticker, 🏅 Badges & Smart JSON-berikning:** Nyhetsrubriker vid import, prestations-badges samt automatisk JSON-påfyllning av ⚡ QI-åtg/h. | ⏳ Kvar |
+| 2026-12-29 | Historik / Arena | 💡 Idé (v3.5) | **4:a (~2 tim) – 📸 Tidskapsel (stad_historik), 🎉 Personbästa & 🏙️ Stadsarena** (publik Stadstopplista + VS-duell). | ⏳ Kvar |
 
 **Typer att välja på:** `🐛 Bugg` • `✨ UX-puts` • `📱 Mobil` • `💡 Idé (v3.5)` • `💬 Spelarfeedback`
+
+
+
+
+
 
 
 
