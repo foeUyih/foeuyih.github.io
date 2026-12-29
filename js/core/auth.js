@@ -283,7 +283,8 @@ async function hanteraSkapaAnonymtKonto() {
     if (!res.ok || !data.access_token) {
       throw new Error(data.error_description || data.msg || "Kunde inte skapa anonymt konto (kontrollera att Anonymous Sign-Ins är aktiverat i Supabase).");
     }
-    localStorage.setItem("foe_anon_skapad", String(Date.now())); localStorage.setItem("foe_anon_skapad", String(Date.now())); sparaSession(data.access_token, data.user, data.refresh_token);
+    localStorage.setItem("foe_anon_skapad", String(Date.now()));
+    sparaSession(data.access_token, data.user, data.refresh_token);
     await synkaAnvandarProfil();
     if (typeof ritaAuthStatus === "function") ritaAuthStatus();
     if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Anonymt konto skapat! Spara gärna din hemliga flyttkod om du vill öppna kontot på mobilen.</span>';
@@ -359,6 +360,7 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
