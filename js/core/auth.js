@@ -170,15 +170,15 @@ function ritaAuthStatus() {
   if (!btn || !ut || !inl) return;
 
   if (!aktivAnvandare) {
-    btn.textContent = "👤 Logga in";
-    ut.style.display = "flex";
+    btn.textContent = "🕵️ Skapa konto / Logga in";
+    ut.style.display = "flex"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "flex";
     inl.style.display = "none";
     return;
   }
 
-  const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Konto";
-  btn.innerHTML = `👤 ${escapeHtml(namn)}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`;
-  ut.style.display = "none";
+  const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Anonym spelare"; const verifBadge = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? " ✅" : "";
+  btn.innerHTML = `👤 ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`; const fkEl = document.getElementById("profilFlyttkodText"); if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—"; const vb = document.getElementById("profilVerifieraBox"); if (vb) vb.style.display = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? "none" : "flex";
+  ut.style.display = "none"; const as = document.getElementById("authAnonymStart"); if (as) as.style.display = "none"; const fb = document.getElementById("flyttkodInloggBox"); if (fb) fb.style.display = "none";
   inl.style.display = "block";
   document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
   document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
@@ -218,7 +218,7 @@ async function sparaAnvandarProfil() {
       vald_varld: document.getElementById("profilVarldVal").value || "se5",
       vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben"
     };
-    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
+    if (aktivAnvandare?.email) rad.ar_verifierad = true; const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
     aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
     localStorage.setItem("foe_vald_varld", rad.vald_varld);
     ritaAuthStatus();
@@ -262,7 +262,99 @@ async function hanteraLosenordsInloggning() {
   }
 }
 
+
+// Skapar ett 100 % anonymt konto med 1 klick (0 e-post) via Supabase Anonymous Sign-Ins
+async function hanteraSkapaAnonymtKonto() {
+  const msg = document.getElementById("authStatusMsg");
+  if (msg) msg.textContent = "⏳ Skapar anonymt konto...";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({})
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) {
+      throw new Error(data.error_description || data.msg || "Kunde inte skapa anonymt konto (kontrollera att Anonymous Sign-Ins är aktiverat i Supabase).");
+    }
+    sparaSession(data.access_token, data.user, data.refresh_token);
+    await synkaAnvandarProfil();
+    if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+    if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Anonymt konto skapat! Spara gärna din hemliga flyttkod om du vill öppna kontot på mobilen.</span>';
+  } catch (fel) {
+    if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
+  }
+}
+
+// Flyttar en anonym profil och dess stad till denna enhet med hjälp av 8-teckens flyttkod
+async function hanteraAterstallFlyttkod() {
+  const msg = document.getElementById("authStatusMsg");
+  const kod = (document.getElementById("authFlyttkodInput")?.value || "").trim().toUpperCase();
+  if (!kod || kod.length < 6) {
+    if (msg) msg.textContent = "⚠️ Ange din 8-teckens flyttkod (t.ex. FOE-8K2P-9X).";
+    return;
+  }
+  if (msg) msg.textContent = "⏳ Hämtar konto med flyttkod...";
+  try {
+    if (!aktivAnvandare) {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.access_token) throw new Error(data.msg || "Kunde inte starta session.");
+      sparaSession(data.access_token, data.user, data.refresh_token);
+    }
+    const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/koppla_via_flyttkod`, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${localStorage.getItem(AUTH_TOKEN_KEY)}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ p_flyttkod: kod })
+    });
+    const svar = await rpcRes.json().catch(() => ({}));
+    if (!rpcRes.ok || !svar.ok) throw new Error(svar.fel || "Ogiltig flyttkod.");
+    await synkaAnvandarProfil();
+    if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+    if (msg) msg.innerHTML = `<span style="color:#34d399;">✅ ${escapeHtml(svar.info || "Kontot är flyttat!")}</span>`;
+  } catch (fel) {
+    if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
+  }
+}
+
+// Kopplar en valfri e-postadress till ett anonymt konto för Magic Link och ✅ Verifierad-badge
+async function hanteraKopplaEpost() {
+  const msg = document.getElementById("authStatusMsg");
+  const epost = (document.getElementById("profilKopplaEpostInput")?.value || "").trim().toLowerCase();
+  if (!epost || !epost.includes("@")) {
+    if (msg) msg.textContent = "⚠️ Ange en giltig e-postadress.";
+    return;
+  }
+  if (msg) msg.textContent = "⏳ Skickar bekräftelselänk till din e-post...";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${localStorage.getItem(AUTH_TOKEN_KEY)}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email: epost })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
+    if (msg) msg.innerHTML = '<span style="color:#34d399;">✉️ Bekräftelselänk skickad! Klicka på länken i din mejl så aktiveras din <b>✅ Verifierad</b>-badge.</span>';
+  } catch (fel) {
+    if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
+  }
+}
+
 window.addEventListener("DOMContentLoaded", initAuth);
+
+
 
 
 
