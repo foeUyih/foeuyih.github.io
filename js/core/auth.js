@@ -139,7 +139,7 @@ async function synkaAnvandarProfil() {
 function loggaUtAnvandare() {
   sparaSession(null, null, null);
   aktivProfil = null;
-  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+  if (aktivAnvandare?.email && aktivProfil && !aktivProfil.ar_verifierad) { supabaseUpsert("user_profiler", "user_id", [{ user_id: aktivAnvandare.id, ar_verifierad: true }]).catch(() => {}); aktivProfil.ar_verifierad = true; } if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
 
 async function initAuth() {
@@ -148,7 +148,7 @@ async function initAuth() {
   if (user) {
     try { await synkaAnvandarProfil(); } catch {}
   }
-  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+  if (aktivAnvandare?.email && aktivProfil && !aktivProfil.ar_verifierad) { supabaseUpsert("user_profiler", "user_id", [{ user_id: aktivAnvandare.id, ar_verifierad: true }]).catch(() => {}); aktivProfil.ar_verifierad = true; } if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
 
 function vaxlaAuthPanel() {
@@ -242,7 +242,7 @@ async function loggaInMedLosenord(epost, losenord) {
   }
   localStorage.setItem("foe_anon_skapad", String(Date.now())); localStorage.setItem("foe_anon_skapad", String(Date.now())); sparaSession(data.access_token, data.user, data.refresh_token);
   await synkaAnvandarProfil();
-  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+  if (aktivAnvandare?.email && aktivProfil && !aktivProfil.ar_verifierad) { supabaseUpsert("user_profiler", "user_id", [{ user_id: aktivAnvandare.id, ar_verifierad: true }]).catch(() => {}); aktivProfil.ar_verifierad = true; } if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
 
 async function hanteraLosenordsInloggning() {
@@ -286,7 +286,7 @@ async function hanteraSkapaAnonymtKonto() {
     localStorage.setItem("foe_anon_skapad", String(Date.now()));
     sparaSession(data.access_token, data.user, data.refresh_token);
     await synkaAnvandarProfil();
-    if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+    if (aktivAnvandare?.email && aktivProfil && !aktivProfil.ar_verifierad) { supabaseUpsert("user_profiler", "user_id", [{ user_id: aktivAnvandare.id, ar_verifierad: true }]).catch(() => {}); aktivProfil.ar_verifierad = true; } if (typeof ritaAuthStatus === "function") ritaAuthStatus();
     if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Anonymt konto skapat! Spara gärna din hemliga flyttkod om du vill öppna kontot på mobilen.</span>';
   } catch (fel) {
     if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
@@ -325,7 +325,7 @@ async function hanteraAterstallFlyttkod() {
     const svar = await rpcRes.json().catch(() => ({}));
     if (!rpcRes.ok || !svar.ok) throw new Error(svar.fel || "Ogiltig flyttkod.");
     await synkaAnvandarProfil();
-    if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+    if (aktivAnvandare?.email && aktivProfil && !aktivProfil.ar_verifierad) { supabaseUpsert("user_profiler", "user_id", [{ user_id: aktivAnvandare.id, ar_verifierad: true }]).catch(() => {}); aktivProfil.ar_verifierad = true; } if (typeof ritaAuthStatus === "function") ritaAuthStatus();
     if (msg) msg.innerHTML = `<span style="color:#34d399;">✅ ${escapeHtml(svar.info || "Kontot är flyttat!")}</span>`;
   } catch (fel) {
     if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
@@ -342,24 +342,32 @@ async function hanteraKopplaEpost() {
   }
   if (msg) msg.textContent = "⏳ Skickar bekräftelselänk till din e-post...";
   try {
+    let tok = localStorage.getItem(AUTH_TOKEN_KEY);
+    if ((!tok || tok.split(".").length !== 3) && typeof fornyaAuthToken === "function") {
+      tok = await fornyaAuthToken();
+    }
+    if (!tok || tok.split(".").length !== 3) {
+      throw new Error("Din session hade gått ut – ladda om sidan (F5) och försök igen.");
+    }
     const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       method: "PUT",
       headers: {
         apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${localStorage.getItem(AUTH_TOKEN_KEY)}`,
+        Authorization: `Bearer ${tok}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ email: epost })
+      body: JSON.stringify({ email: epost, data: { redirect_to: hamtaAuthRedirectUrl() } })
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
-    if (msg) msg.innerHTML = '<span style="color:#34d399;">✉️ Bekräftelselänk skickad! Klicka på länken i din mejl så aktiveras din <b>✅ Verifierad</b>-badge.</span>';
+    if (msg) msg.innerHTML = '<span style="color:#34d399;">✉️ Bekräftelselänk skickad! Klicka på länken i din mejl så aktiveras din <b>✅ Verifierad</b>-badge automatiskt.</span>';
   } catch (fel) {
     if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
   }
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
