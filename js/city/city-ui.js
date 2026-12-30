@@ -74,9 +74,10 @@ function ritaMinStad() {
         '<select onchange="andraStadValdEra(this.value)" title="Välj din tidsålder (skalar stridsvärden utifrån Rymdhubben 100%)" style="padding:3px 6px;font-size:0.78rem;border-radius:6px;background:var(--bg-input);color:var(--text-main);border:1px solid var(--border-subtle);">' + eraOptions + '</select>',
         tomStad ? "" : '<button type="button" class="btn-mini" onclick="vaxlaStadProffsLage()">' + (stadProffsLage ? '🌱 Enkel vy' : '🔬 Proffsvy') + '</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>',
+        (tomStad ? "" : '<button type="button" class="btn-mini" onclick="oppnaStadHistorikModal()" title="Visa din stads utveckling över tid">📈 Stadshistorik</button>'),
         (tomStad ? '' : '<button type="button" class="btn-mini" onclick="vaxlaStadVerktyg()">⚙️ Hantera byggnader</button>'),
         (stadProffsLage ? '<button type="button" class="btn-mini" onclick="vaxlaStadKompakt()">' + (stadKompaktLage ? '🖥️ Alla kolumner' : '📱 Kompakt tabell') + '</button>' : ''),
-        (stadProffsLage && (typeof deladStadInfo === "undefined" || !deladStadInfo) ? '<button type="button" class="btn-mini" onclick="kopieraStadDelningsLank()" title="Kopiera skrivskyddad länk till din stad">🔗 Dela min stad</button> <button type="button" class="btn-mini" onclick="if(typeof oppnaStadHistorikModal==='function')oppnaStadHistorikModal()" title="Visa din stads utveckling över tid">📈 Stadshistorik</button>' : ''),
+        (stadProffsLage && (typeof deladStadInfo === "undefined" || !deladStadInfo) ? '<button type="button" class="btn-mini" onclick="kopieraStadDelningsLank()" title="Kopiera skrivskyddad länk till din stad">🔗 Dela min stad</button>' : ''),
       '</div>',
     '</div>',
     tomStad ? startKortHtml : "",
@@ -272,6 +273,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
   
+
 
 
 
