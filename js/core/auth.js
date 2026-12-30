@@ -172,8 +172,8 @@ function ritaAuthStatus() {
   // --- Fyller i imperium, skyltfönster-ikon, Kronjuvel & publik synlighet ---
   const impSel = document.getElementById("profilImpVal");
   if (impSel && typeof db !== "undefined" && db.imperier) {
-    const sorteradeLag = Object.entries(db.imperier).sort((a, b) => String(a[1]).localeCompare(String(b[1]), "sv"));
-    impSel.innerHTML = '<option value="">— Välj imperium —</option>' + sorteradeLag.map(([id, n]) => `<option value="${escapeHtml(id)}">${escapeHtml(n)}</option>`).join("");
+    const lagLista = Object.entries(db.imperier).map(([id, v]) => [id, typeof v === "object" && v !== null ? (v.namn || id) : String(v)]).sort((a, b) => a[1].localeCompare(b[1], "sv"));
+    impSel.innerHTML = '<option value="">— Välj imperium —</option>' + lagLista.map(([id, n]) => `<option value="${escapeHtml(id)}">${escapeHtml(n)}</option>`).join("");
     impSel.value = aktivProfil?.imp_id || "";
   }
   const skyltEl = document.getElementById("profilSkyltVal");
@@ -351,5 +351,7 @@ async function hanteraSakraMedLosenord() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
+
 
 

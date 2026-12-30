@@ -67,14 +67,17 @@ function oppnaVisitkort(userId) {
   }
 
   let stridHtml = "";
-  if (typeof db !== "undefined" && db.spelare && db.logg) {
+  if (typeof db !== "undefined" && db.spelare && Array.isArray(db.logg)) {
     const sok = String(p.visningsnamn || "").trim().toLowerCase();
-    const spEntry = Object.entries(db.spelare).find(([, val]) => String(val?.namn || "").trim().toLowerCase() === sok);
+    const spEntry = Object.entries(db.spelare).find(([, val]) => {
+      const spNamn = typeof val === "object" && val !== null ? (val.namn || "") : String(val || "");
+      return spNamn.trim().toLowerCase() === sok;
+    });
     if (spEntry) {
       const spId = spEntry[0];
       const spRader = db.logg.filter(r => String(r.spelare_id) === String(spId));
-      const tot = spRader.reduce((s, r) => s + (Number(r.strider) || 0), 0);
-      const bast = spRader.reduce((m, r) => Math.max(m, Number(r.strider) || 0), 0);
+      const tot = spRader.reduce((s, r) => s + (Number(r.strider ?? r.vunna_strider) || 0), 0);
+      const bast = spRader.reduce((m, r) => Math.max(m, Number(r.strider ?? r.vunna_strider) || 0), 0);
       if (tot > 0) {
         stridHtml = `<div style="margin-top:10px;padding:8px 10px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;font-size:0.82rem;">
           <div style="color:#94a3b8;font-size:0.75rem;margin-bottom:3px;">⚔️ Stridsstatistik på ${(p.vald_varld || "SE").toUpperCase()} (vald säsong)</div>
@@ -115,4 +118,6 @@ function oppnaVisitkort(userId) {
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(laddaPublikaProfiler, 600);
 });
+
+
 
