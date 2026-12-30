@@ -138,8 +138,8 @@ function visaStadDiffForhandsgranskning(diff, nyaRader, saknadeLista, gamlaRader
 }
 
 // --- Verkställer sparningen i Supabase när användaren bekräftat Diffen ---
-// --- Sparar kompakt ögonblicksbild i stad_historik för framtida Tidskapsel / förändring över tid ---
-async function sparaStadHistorikSnapshot(nyaRader = null, sammanfattning = "Manuell uppdatering") {
+// --- Sparar kompakt ögonblicksbild i stad_historik + visar tydligt kvitto ---
+async function sparaStadHistorikSnapshot(nyaRader = null, sammanfattning = "Manuell uppdatering", visaKvitto = false) {
   const lista = Array.isArray(nyaRader) && nyaRader.length > 0 ? nyaRader : (typeof stadRader !== "undefined" && Array.isArray(stadRader) ? stadRader : []);
   if (!aktivAnvandare || lista.length === 0) return;
   try {
@@ -173,10 +173,78 @@ async function sparaStadHistorikSnapshot(nyaRader = null, sammanfattning = "Manu
       bla_forsv: Math.round(s.blaFor),
       sammanfattning: String(sammanfattning || "").slice(0, 250)
     }]);
+    if (visaKvitto && typeof visaStadKvitto === "function") {
+      visaStadKvitto(`📸 ${sammanfattning} • Totalt nu: ${formateraTal(s.fp)} FP/dag, ${formateraTal(s.rodAtt)}% Röd Att, ${formateraTal(s.blaAtt)}% Blå Att`, "ok", 6500);
+    }
   } catch (e) {
     console.warn("Kunde inte spara stad_historik:", e);
   }
 }
+
+// --- Visar spelarens sparade stadshistorik över tid (modal) ---
+async function oppnaStadHistorikModal() {
+  if (!aktivAnvandare) return;
+  let modal = document.getElementById("stadHistorikModal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "stadHistorikModal";
+    modal.style.cssText = "position:fixed;inset:0;background:rgba(2,6,23,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px;";
+    modal.onclick = e => { if (e.target === modal) modal.style.display = "none"; };
+    document.body.appendChild(modal);
+  }
+  modal.style.display = "flex";
+  modal.innerHTML = '<div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;max-width:620px;width:100%;padding:16px;color:#e2e8f0;">⏳ Hämtar stadshistorik...</div>';
+
+  try {
+    const rader = await supabaseGet(`stad_historik?user_id=eq.${aktivAnvandare.id}&order=datum.desc&limit=30`);
+    const bodyHtml = (!rader || rader.length === 0)
+      ? '<p style="color:#94a3b8;font-size:0.84rem;">Ingen historik sparad ännu. Gör en JSON-uppdatering eller lägg till/ta bort en byggnad så sparas dagens ögonblicksbild automatiskt!</p>'
+      : `<div style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+          ${rader.map((r, i) => {
+            const forra = rader[i + 1];
+            const fpDiff = forra ? (Number(r.fp) - Number(forra.fp)) : 0;
+            const fpBadge = fpDiff !== 0 ? ` <span style="color:${fpDiff > 0 ? "#34d399" : "#f87171"};">(${fpDiff > 0 ? "+" : ""}${formateraTal(fpDiff)})</span>` : "";
+            return `<div style="padding:8px 10px;background:rgba(15,23,42,0.85);border:1px solid #334155;border-radius:8px;font-size:0.8rem;">
+              <div style="display:flex;justify-content:space-between;color:#38bdf8;font-weight:700;">
+                <span>📅 ${escapeHtml(r.datum)}</span>
+                <span style="color:#94a3b8;font-weight:400;">${escapeHtml(r.sammanfattning || "")}</span>
+              </div>
+              <div style="margin-top:4px;color:#e2e8f0;">
+                📈 <b>${formateraTal(r.fp)}</b> FP/dag${fpBadge} • 🏛️ <b>${formateraTal(r.skattis)}</b> Skattis • 🔴 <b>${formateraTal(r.rod_att)}%</b> Att / <b>${formateraTal(r.rod_forsv)}%</b> Försv • 🔵 <b>${formateraTal(r.bla_att)}%</b> Att / <b>${formateraTal(r.bla_forsv)}%</b> Försv • ⚡ <b>${formateraTal(r.qi_atgarder)}</b> QI/h
+              </div>
+            </div>`;
+          }).join("")}
+        </div>`;
+
+    modal.innerHTML = `
+      <div style="background:#0f172a;border:1px solid #38bdf8;border-radius:12px;max-width:640px;width:100%;padding:16px;box-shadow:0 20px 45px rgba(0,0,0,0.65);">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding-bottom:8px;">
+          <div style="font-weight:700;color:#38bdf8;font-size:1rem;">📈 Min stad – Utveckling över tid (${rader?.length || 0} mätpunkter)</div>
+          <button type="button" class="btn-mini" onclick="document.getElementById('stadHistorikModal').style.display='none'">✖ Stäng</button>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  } catch (fel) {
+    modal.innerHTML = `<div style="background:#0f172a;border:1px solid #ef4444;border-radius:12px;max-width:500px;width:100%;padding:16px;color:#fca5a5;">❌ Kunde inte hämta historik: ${escapeHtml(fel.message)}</div>`;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    const delBtn = document.querySelector('button[onclick*="kopieraStadDelningsLank"]');
+    if (delBtn && !document.getElementById("btnVisaStadHistorik")) {
+      const hBtn = document.createElement("button");
+      hBtn.id = "btnVisaStadHistorik";
+      hBtn.type = "button";
+      hBtn.className = "btn-mini";
+      hBtn.textContent = "📈 Stadshistorik";
+      hBtn.onclick = oppnaStadHistorikModal;
+      delBtn.after(hBtn);
+    }
+  }, 800);
+});
+
 async function verkstallStadJsonUppdatering() {
   if (!vantandeStadDiff || !aktivAnvandare) return;
   const { nyaRader, saknadeLista } = vantandeStadDiff;
@@ -199,6 +267,7 @@ async function verkstallStadJsonUppdatering() {
     if (resEl) resEl.innerHTML = `<p style="color:#ef4444;margin:6px 0;">❌ ${escapeHtml(fel.message)}</p>`;
   }
 }
+
 
 
 
