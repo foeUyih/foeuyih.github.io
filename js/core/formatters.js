@@ -1,6 +1,6 @@
 ﻿/**
  * MODUL: js/core/formatters.js
- * ANSVAR: Enhetlig formatering av siffror, stjärnmarkeringar, supporterkoppar och fotnötter.
+ * ANSVAR: Enhetlig formatering av siffror, stjärnmarkeringar, skyltfönster-ikoner, supporterkoppar och fotnötter.
  * SUPABASE / DATA: Inga databas-anrop (rena formateringshjälpare).
  * BEROENDEN: utils.js.
  * ANVÄNDS AV: Samtliga rapportgeneratorer under js/reports/*.js.
@@ -22,7 +22,7 @@ function hamtaSupporterBadge(niva, somHtml = false, giltigTill = null) {
 }
 
 function taggaSupporter(namn) {
-  if (!namn || typeof db === "undefined" || !db.supporters) return namn;
+  if (!namn || typeof db === "undefined") return namn; const sokProf = String(namn).trim().toLowerCase(); const pInfo = db.profiler?.[sokProf]; const skyltTagg = pInfo?.skylt_ikon ? ` ${pInfo.skylt_ikon}` : ""; if (!db.supporters) return `${namn}${skyltTagg}`;
   if (/☕/.test(namn)) return namn;
   const sok = String(namn).trim().toLowerCase();
   let info = db.supporters[sok];
@@ -32,9 +32,9 @@ function taggaSupporter(namn) {
   }
   const niva = typeof info === "object" ? info?.niva : info;
   const till = typeof info === "object" ? info?.till : null;
-  if (!niva) return namn;
-  if (till && String(till) < new Date().toISOString().slice(0, 10)) return namn;
-  return `${namn}${hamtaSupporterBadge(niva, false, till)}`;
+  if (!niva) return `${namn}${skyltTagg}`;
+  if (till && String(till) < new Date().toISOString().slice(0, 10)) return `${namn}${skyltTagg}`;
+  return `${namn}${skyltTagg}${hamtaSupporterBadge(niva, false, till)}`;
 }
 /**
  * ============================================================================
@@ -75,6 +75,8 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
+
 
 
 

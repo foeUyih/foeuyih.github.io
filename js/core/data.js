@@ -3,12 +3,12 @@
  * ANSVAR: Hämtar, slår ihop och cachar strids- och Kvantumdata (2h localStorage-cache).
  * SUPABASE / DATA: Läser vy_spelare_sasong, kvantum_logg, sasonger och varldar.
  * BEROENDEN: config.js, api.js, app.js.
- * ANVÄNDS AV: startaApp() i app.js, charts.js och samtliga rapportmoduler.
+ * ANVÄNDS AV: startaApp() i app.js, profile-card.js, charts.js och samtliga rapportmoduler.
  */
 
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
 
-let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], supporters: {}, senasteImport: null };
+let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], supporters: {}, profiler: {}, senasteImport: null };
 
 function hamtaValdVarld() {
   return document.getElementById("varldVal")?.value || localStorage.getItem("foe_vald_varld") || "se5";
@@ -18,7 +18,7 @@ function bytVarld() {
   const varldId = hamtaValdVarld();
   localStorage.setItem("foe_vald_varld", varldId);
   if (typeof laddaMeddelanden === "function") laddaMeddelanden();
-  laddaData(false);
+  laddaData(false); if (typeof ritaPublikaSpelarBrickor === "function") ritaPublikaSpelarBrickor();
 }
 
 function formateraAdminImportTid(isoStr) {
@@ -267,4 +267,6 @@ async function uppdateraSupportersLive() {
     }
   } catch {}
 }
+
+
 

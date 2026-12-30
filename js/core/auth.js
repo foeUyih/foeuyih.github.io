@@ -1,9 +1,9 @@
 ﻿/**
  * MODUL: js/core/auth.js
  * ANSVAR: Spelarkonton i FoE-stil (direkt anonymt konto med spelarnamn, flyttkod samt valfri E-post + Lösenord).
- * SUPABASE / DATA: Auth API (/auth/v1/) samt tabellen user_profiler (flyttkod, ar_verifierad & supporterstatus).
+ * SUPABASE / DATA: Auth API (/auth/v1/) samt tabellen user_profiler (flyttkod, ar_verifierad, imp_id, skylt_ikon, kronjuvel, publik_profil & supporterstatus).
  * BEROENDEN: config.js, api.js.
- * ANVÄNDS AV: index.html (Konto-panelen), city-data.js, city-tools.js och chat.js.
+ * ANVÄNDS AV: index.html (Konto-panelen), profile-card.js, city-data.js, city-tools.js och chat.js.
  */
 
 const AUTH_TOKEN_KEY = "foe_auth_token";
@@ -169,6 +169,19 @@ function ritaAuthStatus() {
   document.getElementById("profilNamnInput").value = aktivProfil?.visningsnamn || "";
   document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
   document.getElementById("profilEraInput").value = aktivProfil?.vald_era || "Rymdhubben";
+  // --- Fyller i imperium, skyltfönster-ikon, Kronjuvel & publik synlighet ---
+  const impSel = document.getElementById("profilImpVal");
+  if (impSel && typeof db !== "undefined" && db.imperier) {
+    const sorteradeLag = Object.entries(db.imperier).sort((a, b) => String(a[1]).localeCompare(String(b[1]), "sv"));
+    impSel.innerHTML = '<option value="">— Välj imperium —</option>' + sorteradeLag.map(([id, n]) => `<option value="${escapeHtml(id)}">${escapeHtml(n)}</option>`).join("");
+    impSel.value = aktivProfil?.imp_id || "";
+  }
+  const skyltEl = document.getElementById("profilSkyltVal");
+  if (skyltEl) skyltEl.value = aktivProfil?.skylt_ikon || "";
+  const kronEl = document.getElementById("profilKronjuvelInput");
+  if (kronEl) kronEl.value = aktivProfil?.kronjuvel || "";
+  const pubEl = document.getElementById("profilPublikCheck");
+  if (pubEl) pubEl.checked = Boolean(aktivProfil?.publik_profil);
   if (typeof laddaMinStad === "function") laddaMinStad();
 }
 async function sparaAnvandarProfil() {
@@ -189,13 +202,9 @@ async function sparaAnvandarProfil() {
       user_id: aktivAnvandare.id,
       visningsnamn: nyttNamn,
       vald_varld: document.getElementById("profilVarldVal").value || "se5",
-      vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben",
-      ar_verifierad: Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email)
+      vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben", ar_verifierad: Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email), imp_id: document.getElementById("profilImpVal")?.value || null, imp_namn: document.getElementById("profilImpVal")?.selectedOptions?.[0]?.value ? document.getElementById("profilImpVal").selectedOptions[0].textContent : null, skylt_ikon: document.getElementById("profilSkyltVal")?.value || "", kronjuvel: (document.getElementById("profilKronjuvelInput")?.value || "").trim().slice(0, 60), publik_profil: Boolean(document.getElementById("profilPublikCheck")?.checked)
     };
-    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]);
-    aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
-    localStorage.setItem("foe_vald_varld", rad.vald_varld);
-    ritaAuthStatus();
+    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]); aktivProfil = Array.isArray(sparad) ? sparad[0] : rad; localStorage.setItem("foe_vald_varld", rad.vald_varld); ritaAuthStatus(); if (typeof laddaPublikaProfiler === "function") laddaPublikaProfiler();
     const pa = document.getElementById("panelAuth");
     if (pa) pa.style.display = "none";
   } catch (fel) {
@@ -342,3 +351,5 @@ async function hanteraSakraMedLosenord() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
+
