@@ -97,6 +97,10 @@ function oppnaVisitkort(userId) {
   const eraBadge = p.vald_era
     ? `<span style="padding:2px 8px;border-radius:999px;background:rgba(168,85,247,0.15);border:1px solid rgba(168,85,247,0.4);color:#d8b4fe;font-size:0.78rem;">🏛️ ${escapeHtml(p.vald_era)}</span>`
     : "";
+  const badgesLista = typeof beraknaSpelarBadges === "function" ? beraknaSpelarBadges(p.visningsnamn, p.imp_id) : [];
+  const badgesHtml = badgesLista.length > 0
+    ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">${badgesLista.map(b => `<span title="${escapeHtml(b.desc)}" style="padding:2px 8px;border-radius:999px;background:rgba(45,212,191,0.14);border:1px solid rgba(45,212,191,0.4);color:#2dd4bf;font-size:0.76rem;">${b.ikon} <b>${escapeHtml(b.namn)}</b></span>`).join("")}</div>`
+    : "";
   const kronjuvelHtml = p.kronjuvel
     ? `<div style="margin-top:10px;padding:8px 10px;background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.35);border-radius:8px;font-size:0.83rem;color:#fef08a;">💎 <b>Kronjuvel:</b> ${escapeHtml(p.kronjuvel)}</div>`
     : "";
@@ -108,7 +112,7 @@ function oppnaVisitkort(userId) {
         <button type="button" class="btn-mini" onclick="document.getElementById('visitkortModal').style.display='none'">✖ Stäng</button>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">${varldBadge}${impBadge}${eraBadge}</div>
-      ${kronjuvelHtml}
+      ${badgesHtml}${kronjuvelHtml}
       ${stridHtml}
     </div>
   `;
@@ -116,4 +120,5 @@ function oppnaVisitkort(userId) {
 }
 
 window.addEventListener("DOMContentLoaded", () => { setTimeout(laddaPublikaProfiler, 400); });
+
 

@@ -18,7 +18,7 @@ function bytVarld() {
   const varldId = hamtaValdVarld();
   localStorage.setItem("foe_vald_varld", varldId);
   if (typeof laddaMeddelanden === "function") laddaMeddelanden();
-  laddaData(false); if (typeof ritaPublikaSpelarBrickor === "function") ritaPublikaSpelarBrickor();
+  laddaData(false); if (typeof ritaPublikaSpelarBrickor === "function") ritaPublikaSpelarBrickor(); if (typeof uppdateraGlobalTicker === "function") setTimeout(uppdateraGlobalTicker, 500);
 }
 
 function formateraAdminImportTid(isoStr) {
@@ -263,10 +263,11 @@ async function uppdateraSupportersLive() {
           { niva: Number(s.supporter_niva) || 0, till: s.supporter_till || null }
         ])
       );
-      if (typeof uppdateraRapport === "function") uppdateraRapport(); if (typeof uppdateraSupportersLive === "function") uppdateraSupportersLive();
+      if (typeof uppdateraRapport === "function") uppdateraRapport(); if (typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
     }
   } catch {}
 }
+
 
 
 
