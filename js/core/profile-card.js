@@ -123,17 +123,12 @@ function lankaVisitkortIUtskrift() {
   let andrad = false;
   publikaProfilerLista.forEach(p => {
     const namn = escapeHtml(p.visningsnamn || "");
-    if (!namn || namn.length < 2) return;
-    const escReg = namn.replace(/[.*+?^${}()|[\]\\]/g, "\\window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(laddaPublikaProfiler, 600);
-});
-
-
-
-");
-    const re = new RegExp(`(?<![\\w>])${escReg}(?![\\w<])`, "g");
-    if (re.test(html)) {
-      html = html.replace(re, `${namn} <button type="button" onclick="oppnaVisitkort('${escapeHtml(p.user_id)}')" title="Öppna Visitkort för ${namn}" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:4px;padding:0 4px;font-size:0.78em;cursor:pointer;vertical-align:middle;">🪪</button>`);
+    const uid = escapeHtml(p.user_id || "");
+    if (!namn || namn.length < 2 || !uid) return;
+    const markor = "oppnaVisitkort('" + uid + "')";
+    if (html.includes(namn) && !html.includes(markor)) {
+      const btn = ' <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + namn + '" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:4px;padding:0 4px;font-size:0.78em;cursor:pointer;vertical-align:middle;">🪪</button>';
+      html = html.split(namn).join(namn + btn);
       andrad = true;
     }
   });
@@ -154,4 +149,3 @@ window.addEventListener("DOMContentLoaded", () => {
     obs.observe(utEl, { childList: true });
   }
 });
-
