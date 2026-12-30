@@ -42,7 +42,7 @@ function byggStadFormularHtml() {
         '<button type="button" class="btn-mini" onclick="laggTillStadByggnad()">➕ Spara</button>',
       '</div>',
       '<div class="stad-flex-rad">',
-        '<button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera JSON</button>',
+        '<button type="button" class="btn-mini" onclick="vaxlaJsonImport()">📂 Importera / 🔄 Uppdatera JSON</button>',
         '<button type="button" class="btn-mini" onclick="vaxlaSnabbByggare()">⚡ Snabbbyggare</button>',
         '<button type="button" class="btn-mini" onclick="oppnaStadByggnadForm()">➕ Ny byggnad</button>',
         '</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid #334155;"><span style="font-size:0.74rem;color:#94a3b8;">Startmallar (ersätter staden):</span><button type="button" class="btn-mini" onclick="laddaStadStartMall(\'endgame\')">⚔️ Slagfält &amp; Strid</button>',
@@ -52,10 +52,10 @@ function byggStadFormularHtml() {
     '</div>',
     '<div id="stadJsonImportBox" class="stad-box stad-box-cyan" style="display:none;"><div style="background:rgba(56,189,248,0.08);border:1px solid rgba(56,189,248,0.35);border-radius:6px;padding:6px 8px;margin-bottom:8px;font-size:0.76rem;color:#cbd5e1;"><b>💡 Så hämtar du JSON-filen i FoE Helper (PC):</b> 1) Öppna spelet &amp; klicka på <i>Byggmenyn</i> en sekund → 2) Öppna <i>Stadsöversikt (City Map)</i> i FoE Helper → 3) Klicka på <i>Export / Download JSON</i> → 4) Välj filen nedan.</div>',
       '<div class="stad-box-header">',
-        '<strong style="color:#38bdf8;">📂 Importera hel stad från FoE Helper (.json)</strong>',
+        '<strong style="color:#38bdf8;">📂 Importera / 🔄 Uppdatera stad från FoE Helper (.json)</strong>',
         '<button type="button" class="btn-mini" onclick="document.getElementById(\'stadJsonImportBox\').style.display=\'none\'">✖</button>',
       '</div>',
-      '<p style="color:#cbd5e1;margin:0 0 8px 0;">Exportera din stad som JSON i FoE Helper och välj filen nedan. Nuvarande lista ersätts automatiskt (dubbletter slås ihop).</p>',
+      '<p style="color:#cbd5e1;margin:0 0 8px 0;">Exportera din stad som JSON i FoE Helper och välj filen nedan. Har du redan en stad visas en Smart Diff över alla ändringar innan staden uppdateras.</p>',
       '<input type="file" accept=".json,application/json" onchange="hanteraFoeHelperJson(this)" style="font-size:0.8rem;color:#cbd5e1;">',
       '<div id="stadJsonResultat"></div>',
     '</div>',
@@ -108,6 +108,7 @@ function byggStadFormularHtml() {
     '</div>'
   ].join("");
 }
+
 
 
 
