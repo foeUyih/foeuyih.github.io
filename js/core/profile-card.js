@@ -118,17 +118,20 @@ function oppnaVisitkort(userId) {
 // --- Lägger till klickbar 🪪-knapp bredvid publika spelarnamn i rapporterna (#utskrift) ---
 function lankaVisitkortIUtskrift() {
   const utEl = document.getElementById("utskrift");
-  if (!utEl || !publikaProfilerLista.length || utEl.dataset.vkLankad === "1") return;
+  if (!utEl || !publikaProfilerLista.length) return;
   let html = utEl.innerHTML;
   let andrad = false;
   publikaProfilerLista.forEach(p => {
-    const namn = escapeHtml(p.visningsnamn || "");
+    const namn = escapeHtml(p.visningsnamn || "").trim();
     const uid = escapeHtml(p.user_id || "");
     if (!namn || namn.length < 2 || !uid) return;
     const markor = "oppnaVisitkort('" + uid + "')";
-    if (html.includes(namn) && !html.includes(markor)) {
-      const btn = ' <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + namn + '" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:4px;padding:0 4px;font-size:0.78em;cursor:pointer;vertical-align:middle;">🪪</button>';
-      html = html.split(namn).join(namn + btn);
+    if (html.includes(markor)) return;
+    const esc = namn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp("(" + esc + ")(?![^<]*>)", "gi");
+    if (re.test(html)) {
+      const btn = '$1 <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + namn + '" style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.5);color:#38bdf8;border-radius:4px;padding:0 4px;font-size:0.78em;cursor:pointer;vertical-align:middle;">🪪</button>';
+      html = html.replace(re, btn);
       andrad = true;
     }
   });
@@ -139,13 +142,6 @@ function lankaVisitkortIUtskrift() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(laddaPublikaProfiler, 600);
-  const utEl = document.getElementById("utskrift");
-  if (utEl && typeof MutationObserver !== "undefined") {
-    const obs = new MutationObserver(() => {
-      if (utEl.dataset.vkLankad === "1") { utEl.dataset.vkLankad = ""; return; }
-      lankaVisitkortIUtskrift();
-    });
-    obs.observe(utEl, { childList: true });
-  }
+  setTimeout(laddaPublikaProfiler, 400);
+  setInterval(lankaVisitkortIUtskrift, 900);
 });
