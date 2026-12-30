@@ -338,7 +338,7 @@ async function hanteraFoeHelperJson(inputEl) {
 
     if (stadObjKarta.size === 0) throw new Error("Kunde inte matcha någon byggnad mot katalogen.");
 
-    if (typeof beraknaStadDiff === "function" && typeof visaStadDiffForhandsgranskning === "function") { const befRader = await supabaseGet(`user_stad?user_id=eq.${aktivAnvandare.id}&select=byggnad_id,antal,egen_niva,egen_bonus`).catch(() => []); if (Array.isArray(befRader) && befRader.length > 0) { const nyaR = [...stadObjKarta.values()]; const saknS = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal); visaStadDiffForhandsgranskning(beraknaStadDiff(befRader, nyaR), nyaR, saknS, befRader); return; } } await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
+    if (typeof beraknaStadDiff === "function" && typeof visaStadDiffForhandsgranskning === "function") { const befRader = (typeof stadRader !== "undefined" && Array.isArray(stadRader)) ? stadRader : []; if (Array.isArray(befRader) && befRader.length > 0) { const nyaR = [...stadObjKarta.values()]; const saknS = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal); visaStadDiffForhandsgranskning(beraknaStadDiff(befRader, nyaR), nyaR, saknS, befRader); return; } } await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
     const nyaRader = [...stadObjKarta.values()];
     await supabaseUpsert("user_stad", "user_id,byggnad_id", nyaRader);
 
@@ -354,6 +354,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
