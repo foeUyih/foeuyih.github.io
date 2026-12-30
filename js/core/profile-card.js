@@ -75,9 +75,9 @@ function oppnaVisitkort(userId) {
     });
     if (spEntry) {
       const spId = spEntry[0];
-      const spRader = db.logg.filter(r => String(r.spelare_id) === String(spId));
-      const tot = spRader.reduce((s, r) => s + (Number(r.strider ?? r.vunna_strider) || 0), 0);
-      const bast = spRader.reduce((m, r) => Math.max(m, Number(r.strider ?? r.vunna_strider) || 0), 0);
+      const spRader = db.logg.filter(r => String(r.spelareId ?? r.spelare_id) === String(spId));
+      const tot = spRader.reduce((s, r) => s + (Number(r.strider) || 0), 0);
+      const bast = spRader.reduce((m, r) => Math.max(m, Number(r.strider) || 0), 0);
       if (tot > 0) {
         stridHtml = `<div style="margin-top:10px;padding:8px 10px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;font-size:0.82rem;">
           <div style="color:#94a3b8;font-size:0.75rem;margin-bottom:3px;">⚔️ Stridsstatistik på ${(p.vald_varld || "SE").toUpperCase()} (vald säsong)</div>
@@ -115,9 +115,43 @@ function oppnaVisitkort(userId) {
   modal.style.display = "flex";
 }
 
-window.addEventListener("DOMContentLoaded", () => {
+// --- Lägger till klickbar 🪪-knapp bredvid publika spelarnamn i rapporterna (#utskrift) ---
+function lankaVisitkortIUtskrift() {
+  const utEl = document.getElementById("utskrift");
+  if (!utEl || !publikaProfilerLista.length || utEl.dataset.vkLankad === "1") return;
+  let html = utEl.innerHTML;
+  let andrad = false;
+  publikaProfilerLista.forEach(p => {
+    const namn = escapeHtml(p.visningsnamn || "");
+    if (!namn || namn.length < 2) return;
+    const escReg = namn.replace(/[.*+?^${}()|[\]\\]/g, "\\window.addEventListener("DOMContentLoaded", () => {
   setTimeout(laddaPublikaProfiler, 600);
 });
 
 
+
+");
+    const re = new RegExp(`(?<![\\w>])${escReg}(?![\\w<])`, "g");
+    if (re.test(html)) {
+      html = html.replace(re, `${namn} <button type="button" onclick="oppnaVisitkort('${escapeHtml(p.user_id)}')" title="Öppna Visitkort för ${namn}" style="background:rgba(56,189,248,0.16);border:1px solid rgba(56,189,248,0.45);color:#38bdf8;border-radius:4px;padding:0 4px;font-size:0.78em;cursor:pointer;vertical-align:middle;">🪪</button>`);
+      andrad = true;
+    }
+  });
+  if (andrad) {
+    utEl.dataset.vkLankad = "1";
+    utEl.innerHTML = html;
+  }
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(laddaPublikaProfiler, 600);
+  const utEl = document.getElementById("utskrift");
+  if (utEl && typeof MutationObserver !== "undefined") {
+    const obs = new MutationObserver(() => {
+      if (utEl.dataset.vkLankad === "1") { utEl.dataset.vkLankad = ""; return; }
+      lankaVisitkortIUtskrift();
+    });
+    obs.observe(utEl, { childList: true });
+  }
+});
 

@@ -172,9 +172,7 @@ function ritaAuthStatus() {
   // --- Fyller i imperium, skyltfönster-ikon, Kronjuvel & publik synlighet ---
   const impSel = document.getElementById("profilImpVal");
   if (impSel && typeof db !== "undefined" && db.imperier) {
-    const lagLista = Object.entries(db.imperier).map(([id, v]) => [id, typeof v === "object" && v !== null ? (v.namn || id) : String(v)]).sort((a, b) => a[1].localeCompare(b[1], "sv"));
-    impSel.innerHTML = '<option value="">— Välj imperium —</option>' + lagLista.map(([id, n]) => `<option value="${escapeHtml(id)}">${escapeHtml(n)}</option>`).join("");
-    impSel.value = aktivProfil?.imp_id || "";
+    filtreraProfilImperier(""); if (aktivProfil?.imp_id) impSel.value = aktivProfil.imp_id;
   }
   const skyltEl = document.getElementById("profilSkyltVal");
   if (skyltEl) skyltEl.value = aktivProfil?.skylt_ikon || "";
@@ -355,3 +353,16 @@ window.addEventListener("DOMContentLoaded", initAuth);
 
 
 
+
+function filtreraProfilImperier(sokTerm = "") {
+  const impSel = document.getElementById("profilImpVal");
+  if (!impSel || typeof db === "undefined" || !db.imperier) return;
+  const q = String(sokTerm || "").trim().toLowerCase();
+  const nuVal = impSel.value || aktivProfil?.imp_id || "";
+  const lagLista = Object.entries(db.imperier)
+    .map(([id, v]) => [id, typeof v === "object" && v !== null ? (v.namn || id) : String(v)])
+    .filter(([id, n]) => !q || n.toLowerCase().includes(q) || String(id) === String(nuVal))
+    .sort((a, b) => a[1].localeCompare(b[1], "sv"));
+  impSel.innerHTML = '<option value="">— Välj imperium —</option>' + lagLista.map(([id, n]) => `<option value="${escapeHtml(id)}">${escapeHtml(n)}</option>`).join("");
+  if (nuVal) impSel.value = nuVal;
+}
