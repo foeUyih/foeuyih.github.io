@@ -22,7 +22,7 @@ function hamtaSupporterBadge(niva, somHtml = false, giltigTill = null) {
 }
 
 function taggaSupporter(namn) {
-  if (!namn || typeof db === "undefined") return namn; const sokProf = String(namn).trim().toLowerCase(); const pInfo = db.profiler?.[sokProf]; const vkBtn = pInfo?.user_id ? ` <button type="button" onclick="oppnaVisitkort('${pInfo.user_id}')" title="Öppna Visitkort" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>` : ""; const skyltTagg = (pInfo?.skylt_ikon ? ` ${pInfo.skylt_ikon}` : "") + vkBtn; if (!db.supporters) return `${namn}${skyltTagg}`;
+  if (!namn || typeof db === "undefined") return namn; const sokProf = String(namn).trim().toLowerCase(); const pInfo = db.profiler?.[sokProf]; const vkBtn = pInfo?.user_id ? ` [[VK:${pInfo.user_id}]]` : ""; const skyltTagg = (pInfo?.skylt_ikon ? ` ${pInfo.skylt_ikon}` : "") + vkBtn; if (!db.supporters) return `${namn}${skyltTagg}`;
   if (/☕/.test(namn)) return namn;
   const sok = String(namn).trim().toLowerCase();
   let info = db.supporters[sok];
@@ -75,6 +75,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
 
 
 
