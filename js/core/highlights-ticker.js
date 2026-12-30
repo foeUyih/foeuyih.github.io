@@ -8,6 +8,25 @@
  * ANVÄNDS AV: index.html, data.js, profile-card.js.
  */
 
+let importNyaSpelareKarta = {};
+
+async function laddaImportNyaSpelare() {
+  try {
+    const rader = await supabaseGet("import_logg?typ=eq.strider&select=varld_id,strids_datum,nya_spelare&order=strids_datum.desc&limit=100");
+    const karta = {};
+    (rader || []).forEach(r => {
+      const d = r.strids_datum;
+      const v = (r.varld_id || "").toLowerCase();
+      const n = Number(r.nya_spelare) || 0;
+      if (!d || n <= 0) return;
+      if (!karta[d]) karta[d] = { tot: 0 };
+      karta[d][v] = (karta[d][v] || 0) + n;
+      karta[d].tot += n;
+    });
+    importNyaSpelareKarta = karta;
+    if (typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
+  } catch {}
+}
 let tickerPoster = [];
 let tickerIndex = 0;
 let tickerTimer = null;
@@ -88,6 +107,15 @@ function byggTickerPoster() {
     // 1. Serverpuls-notis
     poster.push(`🌱 <b>Serverpuls (${varldEtikett} • ${maxDatum}):</b> ${formateraTal(dagTotStrider)} strider av ${formateraTal(aktivaSp)} aktiva krigare!`);
 
+        // 1b. Nya aktiva spelare från import_logg (Global SE + vald värld)
+    const nyInfo = importNyaSpelareKarta[maxDatum];
+    if (nyInfo && nyInfo.tot > 0) {
+      const vNy = valdV !== "KAMP" ? (nyInfo[valdV.toLowerCase()] || 0) : nyInfo.tot;
+      const extraSe = (valdV !== "KAMP" && nyInfo.tot > vNy) ? ` (+${formateraTal(nyInfo.tot)} i hela Sverige)` : "";
+      if (vNy > 0) {
+        poster.push(`🌱 <b>Nya krigare (${maxDatum}):</b> +${formateraTal(vNy)} nya aktiva spelare på ${varldEtikett}${extraSe}!`);
+      }
+    }
     // 2. Dagens Stridsmaskin
     const bastaSpRad = [...dagRader].sort((a, b) => b.strider - a.strider)[0];
     if (bastaSpRad && bastaSpRad.strider > 0) {
@@ -176,6 +204,7 @@ function uppdateraGlobalTicker() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(uppdateraGlobalTicker, 1200);
+  setTimeout(() => { laddaImportNyaSpelare(); uppdateraGlobalTicker(); }, 900);
 });
+
 
