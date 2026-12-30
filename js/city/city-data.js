@@ -312,6 +312,7 @@ async function laggTillStadByggnad() {
   }]);
   visaStadKvitto(`✅ Sparat: ${antal}× ${kat?.namn || "byggnad"}`);
   await laddaMinStad();
+  if (typeof sparaStadHistorikSnapshot === "function") sparaStadHistorikSnapshot(null, `Manuellt tillagd: ${antal}× ${kat?.namn || "byggnad"}`);
 
   const antalEl = document.getElementById("stadAntalInput");
   if (antalEl) antalEl.value = 1;
@@ -358,7 +359,9 @@ async function taBortStadByggnad(radId) {
   await supabaseDelete(`user_stad?id=eq.${radId}&user_id=eq.${aktivAnvandare.id}`);
   visaStadKvitto(`🗑️ Borttagen: ${namn}`, "ok", 5000);
   await laddaMinStad();
+  if (typeof sparaStadHistorikSnapshot === "function") sparaStadHistorikSnapshot(null, `Manuellt borttagen: ${namn}`);
 }
+
 
 
 
