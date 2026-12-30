@@ -79,7 +79,7 @@ function extraheraKatalogDefaultsFranDef(def) {
     const target = b.targetedFeature || "all";
     const t = b.type || "";
 
-    if (t === "guild_raids_action_points_collection" || t.includes("action_points")) {
+    if (t === "guild_raids_action_points_collection" || t.includes("action_points") || t.includes("quantum_action")) {
       res.qi_atgarder += val;
       continue;
     }
@@ -354,4 +354,5 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
