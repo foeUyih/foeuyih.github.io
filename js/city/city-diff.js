@@ -103,7 +103,7 @@ function visaStadDiffForhandsgranskning(diff, nyaRader, saknadeLista, gamlaRader
   box.style.display = "block";
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-  const totAndringar = diff.tillagda.length + diff.andrade.length + diff.borttagna.length; const nettoHtml = beraknaStadBonusDiff(gamlaRader, nyaRader);
+  const totAndringar = diff.tillagda.length + diff.andrade.length + diff.borttagna.length + (saknadeLista?.length || 0); const nettoHtml = beraknaStadBonusDiff(gamlaRader, nyaRader);
   if (totAndringar === 0) {
     stadJsonSaknade = saknadeLista || [];
     const totEx = nyaRader.reduce((s, r) => s + r.antal, 0);
@@ -267,6 +267,7 @@ async function verkstallStadJsonUppdatering() {
     if (resEl) resEl.innerHTML = `<p style="color:#ef4444;margin:6px 0;">❌ ${escapeHtml(fel.message)}</p>`;
   }
 }
+
 
 
 
