@@ -75,12 +75,12 @@ function oppnaVisitkort(userId) {
     });
     if (spEntry) {
       const spId = spEntry[0];
-      const spRader = db.logg.filter(r => String(r.spelareId ?? r.spelare_id) === String(spId));
+      const fDat = document.getElementById("franDatum")?.value || ""; const tDat = document.getElementById("tillDatum")?.value || ""; const spRader = db.logg.filter(r => String(r.spelareId ?? r.spelare_id) === String(spId) && (!fDat || r.datum >= fDat) && (!tDat || r.datum <= tDat));
       const tot = spRader.reduce((s, r) => s + (Number(r.strider) || 0), 0);
       const bast = spRader.reduce((m, r) => Math.max(m, Number(r.strider) || 0), 0);
       if (tot > 0) {
         stridHtml = `<div style="margin-top:10px;padding:8px 10px;background:rgba(15,23,42,0.8);border:1px solid #334155;border-radius:8px;font-size:0.82rem;">
-          <div style="color:#94a3b8;font-size:0.75rem;margin-bottom:3px;">⚔️ Stridsstatistik på ${(p.vald_varld || "SE").toUpperCase()} (vald säsong)</div>
+          <div style="color:#94a3b8;font-size:0.75rem;margin-bottom:3px;">⚔️ Stridsstatistik på ${(p.vald_varld || "SE").toUpperCase()} (vald period)</div>
           <div><b>${formateraTal(tot)}</b> strider totalt (${spRader.length} aktiva dgr) • Bästa dag: <b>${formateraTal(bast)}</b></div>
         </div>`;
       }
@@ -119,25 +119,32 @@ function oppnaVisitkort(userId) {
 function lankaVisitkortIUtskrift() {
   const utEl = document.getElementById("utskrift");
   if (!utEl || !publikaProfilerLista.length) return;
-  let html = utEl.innerHTML;
+  let rader = utEl.innerHTML.split("\n");
   let andrad = false;
-  publikaProfilerLista.forEach(p => {
-    const namn = escapeHtml(p.visningsnamn || "").trim();
-    const uid = escapeHtml(p.user_id || "");
-    if (!namn || namn.length < 2 || !uid) return;
-    const markor = "oppnaVisitkort('" + uid + "')";
-    if (html.includes(markor)) return;
-    const esc = namn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    const re = new RegExp("(" + esc + ")(?![^<]*>)", "gi");
-    if (re.test(html)) {
-      const btn = '$1 <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + namn + '" style="background:rgba(56,189,248,0.18);border:1px solid rgba(56,189,248,0.5);color:#38bdf8;border-radius:4px;padding:0 4px;font-size:0.78em;cursor:pointer;vertical-align:middle;">🪪</button>';
-      html = html.replace(re, btn);
-      andrad = true;
-    }
+
+  rader = rader.map(rad => {
+    if (rad.includes("══") || rad.includes("────") || rad.includes(".github.io")) return rad;
+    let nyRad = rad;
+    publikaProfilerLista.forEach(p => {
+      const namn = escapeHtml(p.visningsnamn || "").trim();
+      const uid = escapeHtml(p.user_id || "");
+      if (!namn || namn.length < 2 || !uid) return;
+      const markor = "oppnaVisitkort('" + uid + "')";
+      if (nyRad.includes(markor)) return;
+      const esc = namn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const re = new RegExp("(^|[^A-Za-zÅÄÖåäö0-9_-])(" + esc + ")(?![A-Za-zÅÄÖåäö0-9_-]|[^<]*>)", "gi");
+      if (re.test(nyRad)) {
+        const btn = '$1$2 <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + namn + '" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>';
+        nyRad = nyRad.replace(re, btn);
+        andrad = true;
+      }
+    });
+    return nyRad;
   });
+
   if (andrad) {
     utEl.dataset.vkLankad = "1";
-    utEl.innerHTML = html;
+    utEl.innerHTML = rader.join("\n");
   }
 }
 
