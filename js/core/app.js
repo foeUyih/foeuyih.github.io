@@ -246,7 +246,7 @@ function uppdateraRapport() {
   else if (aktivFlik === "medlemmar" && typeof skapaMedlemsRapport === "function") resultat = skapaMedlemsRapport(info);
   else if (aktivFlik === "duell" && typeof skapaDuellRapport === "function") resultat = skapaDuellRapport(info);
   else if (aktivFlik === "form" && typeof skapaFormRapport === "function") resultat = skapaFormRapport(info);
-  const utEl = document.getElementById("utskrift"); const radTxt = resultat || "Välj alternativ i menyn ovan."; if (radTxt.includes("[[VK:")) { utEl.style.whiteSpace = "pre-wrap"; utEl.innerHTML = escapeHtml(radTxt).replace(/\[\[VK:([a-f0-9-]+)\]\]/gi, '<button type="button" onclick="oppnaVisitkort(\'$1\')" title="Öppna Visitkort" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>'); } else { utEl.innerText = radTxt; } let supLegend = document.getElementById("utskriftSupLegend"); if (!supLegend) { supLegend = document.createElement("div"); supLegend.id = "utskriftSupLegend"; supLegend.style.cssText = "font-size:0.76rem;color:#94a3b8;margin-top:6px;"; document.getElementById("utskrift")?.after(supLegend); } supLegend.innerHTML = (resultat || "").includes("☕") ? "☕ <i>Supporter som bjudit portalen på kaffe via Ko-fi (Brons / Silver / Guld).</i>" : ""; const harRivaler = (resultat || "").includes("════════════════════════════\n\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none";
+  const utEl = document.getElementById("utskrift"); const radTxt = resultat || "Välj alternativ i menyn ovan."; if (radTxt.includes("[[VK:")) { utEl.style.whiteSpace = "pre-wrap"; utEl.innerHTML = escapeHtml(radTxt).replace(/\[\[VK:([a-f0-9-]+)\]\]/gi, '<button type="button" onclick="oppnaVisitkort(\'$1\')" title="Öppna Visitkort" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>'); } else { utEl.innerText = radTxt; } let supLegend = document.getElementById("utskriftSupLegend"); if (!supLegend) { supLegend = document.createElement("div"); supLegend.id = "utskriftSupLegend"; supLegend.style.cssText = "font-size:0.76rem;color:#94a3b8;margin-top:6px;"; document.getElementById("utskrift")?.after(supLegend); } supLegend.innerHTML = (resultat || "").includes("☕") ? "☕ <i>Supporter som bjudit portalen på kaffe via Ko-fi (Brons / Silver / Guld).</i>" : ""; const harRivaler = (resultat || "").includes("════════════════════════════\n\n══ 🎯"); const rk = document.getElementById("kopieraDelGrupp"); if (rk) rk.style.display = harRivaler ? "inline-flex" : "none"; if (typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
 }
 window.addEventListener("DOMContentLoaded", () => {
   const varldEl = document.getElementById("varldVal");
@@ -276,6 +276,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 

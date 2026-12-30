@@ -78,7 +78,7 @@ function byggTickerPoster() {
 
   const valdV = (typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5").toUpperCase();
   const varldEtikett = valdV === "KAMP" ? "Sverige (SE1–SE5)" : valdV;
-  const maxDatum = db.logg.reduce((m, r) => (r.datum > m ? r.datum : m), "");
+  const valtTill = document.getElementById("tillDatum")?.value || ""; const maxDatum = valtTill || db.logg.reduce((m, r) => (r.datum > m ? r.datum : m), "");
 
   if (maxDatum) {
     const dagRader = db.logg.filter(r => r.datum === maxDatum);
@@ -178,3 +178,4 @@ function uppdateraGlobalTicker() {
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(uppdateraGlobalTicker, 1200);
 });
+
