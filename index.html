@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FoE Stridsstatistik &amp; Stadsanalys SE</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://w3.org viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=361">
+  <link rel="stylesheet" href="css/style.css?v=363">
 </head>
 <body>
   <div class="container">
@@ -142,6 +142,35 @@
             </select>
           </div>
         </div>
+<div style="margin-top:10px;padding:10px;background:rgba(56,189,248,0.06);border:1px solid rgba(56,189,248,0.28);border-radius:8px;display:flex;flex-direction:column;gap:8px;">
+          <!-- Visitkort & Globalt Skyltfönster (imperium, ikon i topplistor, Kronjuvel & publik synlighet) -->
+          <div style="font-weight:700;color:#38bdf8;font-size:0.84rem;">🪪 Mitt Visitkort &amp; Globalt Skyltfönster</div>
+          <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;">
+            <div style="flex:1;min-width:150px;">
+              <label for="profilImpVal">Mitt imperium:</label>
+              <select id="profilImpVal" style="width:100%;"><option value="">— Välj imperium —</option></select>
+            </div>
+            <div style="flex:1;min-width:140px;">
+              <label for="profilSkyltVal">Ikon i topplistor:</label>
+              <select id="profilSkyltVal" style="width:100%;">
+                <option value="">— Ingen ikon —</option>
+                <option value="⚔️">⚔️ Krigare</option>
+                <option value="🏛️">🏛️ Stadsarkitekt</option>
+                <option value="⚡">⚡ Kvantum-motor</option>
+                <option value="🔥">🔥 Eldsjäl</option>
+                <option value="💎">💎 Samlare</option>
+              </select>
+            </div>
+            <div style="flex:1.4;min-width:180px;">
+              <label for="profilKronjuvelInput">💎 Min Kronjuvel (favoritbyggnad):</label>
+              <input type="text" id="profilKronjuvelInput" placeholder="T.ex. Neo Koloss nivå 10!" maxlength="60" style="width:100%;">
+            </div>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:#cbd5e1;cursor:pointer;">
+            <input type="checkbox" id="profilPublikCheck">
+            <span>Visa mitt Visitkort publikt och visa min ikon i topplistorna</span>
+          </label>
+        </div>
         <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-mini" onclick="sparaAnvandarProfil()">💾 Spara profil</button>
           <button type="button" class="btn-mini" onclick="loggaUtAnvandare()">🚪 Logga ut</button>
@@ -208,7 +237,9 @@
           
         </div>
       </div>
-      <div id="utskrift" class="output" style="width:100%; clear:both;"></div>
+      <!-- Klickbara spelarbrickor för publika Visitkort (profile-card.js) -->
+        <div id="publikProfilBar" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;padding:6px 10px;background:rgba(15,23,42,0.65);border:1px solid #1e293b;border-radius:8px;"></div>
+        <div id="utskrift" class="output" style="width:100%; clear:both;"></div>
     </div>
 
     <div id="kurvorVy" class="panel flik-innehall" style="display:none;">
@@ -317,48 +348,51 @@
   </div>
 
   <!-- Kärna & Infrastruktur -->
-  <script src="js/core/config.js?v=361"></script>
-  <script src="js/core/utils.js?v=361"></script>
-  <script src="js/core/formatters.js?v=361"></script>
-  <script src="js/core/stats-engine.js?v=361"></script>
-  <script src="js/core/rivals-engine.js?v=361"></script>
-  <script src="js/core/api.js?v=361"></script>
-  <script src="js/core/auth.js?v=361"></script>
-  <script src="js/core/data.js?v=361"></script>
+  <script src="js/core/config.js?v=363"></script>
+  <script src="js/core/utils.js?v=363"></script>
+  <script src="js/core/formatters.js?v=363"></script>
+  <script src="js/core/stats-engine.js?v=363"></script>
+  <script src="js/core/rivals-engine.js?v=363"></script>
+  <script src="js/core/api.js?v=363"></script>
+  <script src="js/core/auth.js?v=363"></script>
+  <script src="js/core/profile-card.js?v=363"></script>
+    <script src="js/core/data.js?v=363"></script>
 
   <!-- Rapporter, Diagram & Chatt -->
-  <script src="js/reports/chat.js?v=361"></script>
-  <script src="js/reports/imperier.js?v=361"></script>
-  <script src="js/reports/lagsnitt.js?v=361"></script>
-  <script src="js/reports/spelare.js?v=361"></script>
-  <script src="js/reports/stridsindex.js?v=361"></script>
-  <script src="js/reports/hojdpunkter.js?v=361"></script>
-  <script src="js/reports/medlemmar.js?v=361"></script>
-  <script src="js/reports/duell.js?v=361"></script>
-  <script src="js/reports/formkurva.js?v=361"></script>
-  <script src="js/reports/varldskamp.js?v=361"></script>
-  <script src="js/reports/chart-engine.js?v=361"></script>
-  <script src="js/reports/charts.js?v=361"></script>
+  <script src="js/reports/chat.js?v=363"></script>
+  <script src="js/reports/imperier.js?v=363"></script>
+  <script src="js/reports/lagsnitt.js?v=363"></script>
+  <script src="js/reports/spelare.js?v=363"></script>
+  <script src="js/reports/stridsindex.js?v=363"></script>
+  <script src="js/reports/hojdpunkter.js?v=363"></script>
+  <script src="js/reports/medlemmar.js?v=363"></script>
+  <script src="js/reports/duell.js?v=363"></script>
+  <script src="js/reports/formkurva.js?v=363"></script>
+  <script src="js/reports/varldskamp.js?v=363"></script>
+  <script src="js/reports/chart-engine.js?v=363"></script>
+  <script src="js/reports/charts.js?v=363"></script>
 
   <!-- Stadsanalys & Byggnader -->
-  <script src="js/city/buildings-katalog.js?v=361"></script>
-  <script src="js/city/city-data.js?v=361"></script>
-  <script src="js/city/city-import.js?v=361"></script>
-  <script src="js/city/city-tools.js?v=361"></script>
-  <script src="js/city/city-simulator.js?v=361"></script>
-  <script src="js/city/city-forms.js?v=361"></script>
-  <script src="js/city/city-coach.js?v=361"></script>
-  <script src="js/city/city-ui.js?v=361"></script>
+  <script src="js/city/buildings-katalog.js?v=363"></script>
+  <script src="js/city/city-data.js?v=363"></script>
+  <script src="js/city/city-import.js?v=363"></script>
+  <script src="js/city/city-tools.js?v=363"></script>
+  <script src="js/city/city-simulator.js?v=363"></script>
+  <script src="js/city/city-forms.js?v=363"></script>
+  <script src="js/city/city-coach.js?v=363"></script>
+  <script src="js/city/city-ui.js?v=363"></script>
 
   <!-- Huvudstyrning -->
-  <script src="js/core/ui-help.js?v=361"></script>
-  <script src="js/core/navigation.js?v=361"></script>
-  <script src="js/core/app.js?v=361"></script>
+  <script src="js/core/ui-help.js?v=363"></script>
+  <script src="js/core/navigation.js?v=363"></script>
+  <script src="js/core/app.js?v=363"></script>
 </body>
 </html>
 
 
     
+
+
 
 
 
