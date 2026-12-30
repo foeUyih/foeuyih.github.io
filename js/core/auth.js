@@ -162,7 +162,7 @@ function ritaAuthStatus() {
   if (!aktivAnvandare) {
     btn.textContent = localStorage.getItem("foe_har_haft_konto") ? "🔑 Logga in" : "🕵️ Skapa anonymt konto";
     if (ut) ut.style.display = "flex";
-    if (ug) ug.style.display = "grid"; const fkInp = document.getElementById("authFlyttkodInput"); if (fkInp && !fkInp.value && localStorage.getItem("foe_senaste_flyttkod")) fkInp.value = localStorage.getItem("foe_senaste_flyttkod"); const fkInp = document.getElementById("authFlyttkodInput"); if (fkInp && !fkInp.value && localStorage.getItem("foe_senaste_flyttkod")) fkInp.value = localStorage.getItem("foe_senaste_flyttkod");
+    if (ug) ug.style.display = "grid"; const fkInp = document.getElementById("authFlyttkodInput"); if (fkInp && !fkInp.value && localStorage.getItem("foe_senaste_flyttkod")) fkInp.value = localStorage.getItem("foe_senaste_flyttkod");
     inl.style.display = "none";
     return;
   }
@@ -354,5 +354,6 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
