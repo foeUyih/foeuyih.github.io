@@ -172,7 +172,7 @@ function ritaAuthStatus() {
   btn.innerHTML = `👤 ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`;
 
   const fkEl = document.getElementById("profilFlyttkodText");
-  if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—"; if (aktivProfil?.flyttkod) localStorage.setItem("foe_senaste_flyttkod", aktivProfil.flyttkod); if (aktivProfil?.flyttkod) localStorage.setItem("foe_senaste_flyttkod", aktivProfil.flyttkod);
+  if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—"; if (aktivProfil?.flyttkod) localStorage.setItem("foe_senaste_flyttkod", aktivProfil.flyttkod);
 
   const vb = document.getElementById("profilVerifieraBox");
   if (vb) vb.style.display = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? "none" : "flex";
@@ -252,7 +252,7 @@ async function hanteraLosenordsInloggning() {
   }
   msg.textContent = "⏳ Loggar in...";
   try {
-    await loggaInMedLosenord(epost, losen); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none"; const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
+    await loggaInMedLosenord(epost, losen); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
     msg.innerHTML = '<span style="color:#34d399;">✅ Inloggad!</span>';
   } catch (fel) {
     msg.textContent = `❌ Fel: ${fel.message}`;
@@ -354,6 +354,7 @@ async function hanteraKopplaEpost() {
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
 
 
 
