@@ -128,7 +128,7 @@ async function synkaAnvandarProfil() {
 }
 
 function loggaUtAnvandare() {
-  sparaSession(null, null, null);
+  sparaSession(null, null, null); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
   aktivProfil = null;
   if (typeof ritaAuthStatus === "function") ritaAuthStatus();
 }
@@ -154,28 +154,47 @@ function vaxlaAuthPanel() {
 
 function ritaAuthStatus() {
   const btn = document.getElementById("authHeaderBtn");
-  const ut = document.getElementById("authUtloggad");
   const ug = document.getElementById("authUtloggadGrid");
   const inl = document.getElementById("authInloggad");
   if (!btn || !inl) return;
 
   if (!aktivAnvandare) {
-    btn.textContent = localStorage.getItem("foe_har_haft_konto") ? "🔑 Logga in" : "🕵️ Skapa anonymt konto";
-    if (ut) ut.style.display = "flex";
-    if (ug) ug.style.display = "grid"; const fkInp = document.getElementById("authFlyttkodInput"); if (fkInp && !fkInp.value && localStorage.getItem("foe_senaste_flyttkod")) fkInp.value = localStorage.getItem("foe_senaste_flyttkod");
+    const harHaft = Boolean(localStorage.getItem("foe_har_haft_konto"));
+    btn.textContent = harHaft ? "🔑 Logga in" : "🕵️ Skapa anonymt konto";
+    if (ug) ug.style.display = "flex";
     inl.style.display = "none";
+
+    const nyBox = document.getElementById("authNyBesokareBox");
+    const lankBox = document.getElementById("authVisaLoggaInLank");
+    const aterBox = document.getElementById("authAterkommandeBox");
+    if (nyBox && lankBox && aterBox) {
+      nyBox.style.display = harHaft ? "none" : "flex";
+      lankBox.style.display = harHaft ? "none" : "block";
+      aterBox.style.display = harHaft ? "flex" : "none";
+    }
+
+    const fkInp = document.getElementById("authFlyttkodInput");
+    if (fkInp && !fkInp.value && localStorage.getItem("foe_senaste_flyttkod")) {
+      fkInp.value = localStorage.getItem("foe_senaste_flyttkod");
+    }
     return;
   }
 
+  const arVerifierad = Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email);
   const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Anonym spelare";
-  const verifBadge = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? " ✅" : "";
+  const verifBadge = arVerifierad ? " ✅" : "";
   btn.innerHTML = `👤 ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`;
 
+  // Scenario 3 (anonym) vs Scenario 4 (verifierad): dölj flyttkod & verifieringsfält helt för redan verifierade e-postkonton!
+  const infoBox = document.getElementById("authAnonymInfoBox");
+  if (infoBox) infoBox.style.display = arVerifierad ? "none" : "flex";
+
   const fkEl = document.getElementById("profilFlyttkodText");
-  if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—"; if (aktivProfil?.flyttkod) localStorage.setItem("foe_senaste_flyttkod", aktivProfil.flyttkod);
+  if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—";
+  if (aktivProfil?.flyttkod) localStorage.setItem("foe_senaste_flyttkod", aktivProfil.flyttkod);
 
   const vb = document.getElementById("profilVerifieraBox");
-  if (vb) vb.style.display = (aktivProfil?.ar_verifierad || aktivAnvandare.email) ? "none" : "flex";
+  if (vb) vb.style.display = arVerifierad ? "none" : "flex";
 
   if (ug) ug.style.display = "none";
   inl.style.display = "block";
@@ -311,7 +330,7 @@ async function hanteraAterstallFlyttkod() {
       body: JSON.stringify({ p_flyttkod: kod })
     });
     const svar = await rpcRes.json().catch(() => ({}));
-    if (!rpcRes.ok || !svar.ok) throw new Error(svar.fel || "Ogiltig flyttkod.");
+    if (!rpcRes.ok || !svar.ok) throw new Error(svar.fel || "Ogiltig flyttkod."); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
     await synkaAnvandarProfil();
     ritaAuthStatus();
     if (msg) msg.innerHTML = `<span style="color:#34d399;">✅ ${escapeHtml(svar.info || "Kontot är flyttat!")}</span>`;
@@ -347,13 +366,15 @@ async function hanteraKopplaEpost() {
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
-    if (msg) msg.innerHTML = '<span style="color:#34d399;">✉️ Bekräftelselänk skickad! Klicka på länken i din mejl så aktiveras din <b>✅ Verifierad</b>-badge automatiskt.</span>';
+    if (msg) msg.innerHTML = '<span style="color:#34d399;">✉️ Bekräftelselänk skickad! Klicka på länken i din mejl så aktiveras din <b>✅ Verifierad</b>-badge automatiskt.</span>'; setTimeout(() => { const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none"; }, 2500);
   } catch (fel) {
     if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
   }
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
+
+
 
 
 
