@@ -230,20 +230,7 @@ async function oppnaStadHistorikModal() {
   }
 }
 
-window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => {
-    const delBtn = document.querySelector('button[onclick*="kopieraStadDelningsLank"]');
-    if (delBtn && !document.getElementById("btnVisaStadHistorik")) {
-      const hBtn = document.createElement("button");
-      hBtn.id = "btnVisaStadHistorik";
-      hBtn.type = "button";
-      hBtn.className = "btn-mini";
-      hBtn.textContent = "📈 Stadshistorik";
-      hBtn.onclick = oppnaStadHistorikModal;
-      delBtn.after(hBtn);
-    }
-  }, 800);
-});
+
 
 async function verkstallStadJsonUppdatering() {
   if (!vantandeStadDiff || !aktivAnvandare) return;
@@ -267,6 +254,7 @@ async function verkstallStadJsonUppdatering() {
     if (resEl) resEl.innerHTML = `<p style="color:#ef4444;margin:6px 0;">❌ ${escapeHtml(fel.message)}</p>`;
   }
 }
+
 
 
 
