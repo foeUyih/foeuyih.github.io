@@ -1,7 +1,7 @@
 ﻿/**
  * MODUL: js/core/auth.js
- * ANSVAR: Användarkonton (anonymt 1-klickskonto, flyttkod, Magic Link & lösenord), token-förnyelse och profilsynk.
- * SUPABASE / DATA: Auth API (/auth/v1/) samt tabellen user_profiler (inkl. flyttkod, ar_verifierad & supporterstatus).
+ * ANSVAR: Spelarkonton i FoE-stil (direkt anonymt konto med spelarnamn, flyttkod samt valfri E-post + Lösenord).
+ * SUPABASE / DATA: Auth API (/auth/v1/) samt tabellen user_profiler (flyttkod, ar_verifierad & supporterstatus).
  * BEROENDEN: config.js, api.js.
  * ANVÄNDS AV: index.html (Konto-panelen), city-data.js, city-tools.js och chat.js.
  */
@@ -12,10 +12,6 @@ const AUTH_REFRESH_KEY = "foe_auth_refresh";
 
 let aktivAnvandare = null;
 let aktivProfil = null;
-
-function hamtaAuthRedirectUrl() {
-  return `${location.origin}${location.pathname}`;
-}
 
 function sparaSession(token, user, refreshToken) {
   if (token) {
@@ -31,34 +27,6 @@ function sparaSession(token, user, refreshToken) {
   if (user) localStorage.setItem(AUTH_USER_KEY, JSON.stringify(user));
   else localStorage.removeItem(AUTH_USER_KEY);
   aktivAnvandare = user || null;
-}
-
-async function skickaMagicLink(epost) {
-  const ren = String(epost || "").trim().toLowerCase();
-  if (!ren || !ren.includes("@")) throw new Error("Ange en giltig e-postadress.");
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/otp`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ email: ren, create_user: true, options: { emailRedirectTo: hamtaAuthRedirectUrl() } })
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({}));
-    throw new Error(err.msg || err.error_description || `HTTP ${res.status}`);
-  }
-}
-
-async function lasSessionFranUrl() {
-  const hash = location.hash.startsWith("#") ? location.hash.slice(1) : "";
-  if (!hash.includes("access_token=")) return false;
-  const params = new URLSearchParams(hash);
-  const token = params.get("access_token");
-  const refresh = params.get("refresh_token");
-  if (!token) return false;
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
-  localStorage.setItem("foe_har_haft_konto", "1");
-  if (refresh) localStorage.setItem(AUTH_REFRESH_KEY, refresh);
-  history.replaceState(null, "", `${location.pathname}${location.search}`);
-  return true;
 }
 
 async function fornyaSession() {
@@ -83,6 +51,7 @@ async function hamtaGiltigAccessToken() {
   }
   return token;
 }
+
 async function hamtaInloggadAnvandare() {
   let token = await hamtaGiltigAccessToken();
   if (!token) return null;
@@ -102,16 +71,16 @@ async function hamtaInloggadAnvandare() {
   return user;
 }
 
-async function synkaAnvandarProfil() {
+async function synkaAnvandarProfil(onskatNamn = "") {
   if (!aktivAnvandare) { aktivProfil = null; return null; }
   const rader = await supabaseGet(`user_profiler?user_id=eq.${aktivAnvandare.id}&select=*`);
   if (rader && rader.length > 0) {
     aktivProfil = rader[0];
   } else {
-    const standardNamn = (aktivAnvandare.email || "Spelare").split("@")[0].slice(0, 30);
+    const basNamn = (onskatNamn || (aktivAnvandare.email || "Spelare").split("@")[0]).trim().slice(0, 30) || "Spelare";
     const skapad = await supabaseUpsert("user_profiler", "user_id", [{
       user_id: aktivAnvandare.id,
-      visningsnamn: standardNamn,
+      visningsnamn: basNamn,
       vald_varld: typeof hamtaValdVarld === "function" && hamtaValdVarld() !== "kamp" ? hamtaValdVarld() : "se5",
       ar_verifierad: Boolean(aktivAnvandare.email)
     }]);
@@ -128,16 +97,19 @@ async function synkaAnvandarProfil() {
 }
 
 function loggaUtAnvandare() {
-  sparaSession(null, null, null); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
+  sparaSession(null, null, null);
   aktivProfil = null;
-  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+  const pa = document.getElementById("panelAuth");
+  if (pa) pa.style.display = "none";
+  ritaAuthStatus();
 }
 
 async function initAuth() {
-  await lasSessionFranUrl();
   const user = await hamtaInloggadAnvandare();
-  if (user) { try { await synkaAnvandarProfil(); } catch {} }
-  if (typeof ritaAuthStatus === "function") ritaAuthStatus();
+  if (user) {
+    try { await synkaAnvandarProfil(); } catch {}
+  }
+  ritaAuthStatus();
 }
 
 function vaxlaAuthPanel() {
@@ -181,20 +153,16 @@ function ritaAuthStatus() {
   }
 
   const arVerifierad = Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email);
-  const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Anonym spelare";
+  const namn = aktivProfil?.visningsnamn || aktivAnvandare.email || "Spelare";
   const verifBadge = arVerifierad ? " ✅" : "";
-  btn.innerHTML = `👤 ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`;
+  btn.innerHTML = `⚔️ ${escapeHtml(namn)}${verifBadge}${hamtaSupporterBadge(aktivProfil?.supporter_niva, true, aktivProfil?.supporter_till)}`;
 
-  // Scenario 3 (anonym) vs Scenario 4 (verifierad): dölj flyttkod & verifieringsfält helt för redan verifierade e-postkonton!
   const infoBox = document.getElementById("authAnonymInfoBox");
   if (infoBox) infoBox.style.display = arVerifierad ? "none" : "flex";
 
   const fkEl = document.getElementById("profilFlyttkodText");
   if (fkEl) fkEl.textContent = aktivProfil?.flyttkod || "—";
   if (aktivProfil?.flyttkod) localStorage.setItem("foe_senaste_flyttkod", aktivProfil.flyttkod);
-
-  const vb = document.getElementById("profilVerifieraBox");
-  if (vb) vb.style.display = arVerifierad ? "none" : "flex";
 
   if (ug) ug.style.display = "none";
   inl.style.display = "block";
@@ -203,18 +171,6 @@ function ritaAuthStatus() {
   document.getElementById("profilEraInput").value = aktivProfil?.vald_era || "Rymdhubben";
   if (typeof laddaMinStad === "function") laddaMinStad();
 }
-async function hanteraSkickaMagicLink() {
-  const msg = document.getElementById("authStatusMsg");
-  const epost = document.getElementById("authEpostInput")?.value || "";
-  msg.textContent = "⏳ Skickar inloggningslänk...";
-  try {
-    await skickaMagicLink(epost);
-    msg.innerHTML = '<span style="color:#34d399;">✉️ Länk skickad! Kolla inkorgen (och skräppost) och klicka på länken.</span>';
-  } catch (fel) {
-    msg.textContent = `❌ Fel: ${fel.message}`;
-  }
-}
-
 async function sparaAnvandarProfil() {
   if (!aktivAnvandare) return;
   const msg = document.getElementById("authStatusMsg");
@@ -240,41 +196,12 @@ async function sparaAnvandarProfil() {
     aktivProfil = Array.isArray(sparad) ? sparad[0] : rad;
     localStorage.setItem("foe_vald_varld", rad.vald_varld);
     ritaAuthStatus();
-    msg.innerHTML = '<span style="color:#34d399;">✅ Profil sparad!</span>';
+    const pa = document.getElementById("panelAuth");
+    if (pa) pa.style.display = "none";
   } catch (fel) {
     msg.textContent = String(fel.message || "").includes("idx_user_profiler_unikt_namn")
-      ? "❌ Det visningsnamnet är redan upptaget av en annan spelare. Välj ett annat namn!"
+      ? "❌ Det spelarnamnet är redan upptaget. Välj ett annat namn!"
       : `❌ Fel: ${fel.message}`;
-  }
-}
-
-async function loggaInMedLosenord(epost, losenord) {
-  const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-    method: "POST",
-    headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-    body: JSON.stringify({ email: String(epost || "").trim().toLowerCase(), password: String(losenord || "") })
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || `HTTP ${res.status}`);
-  sparaSession(data.access_token, data.user, data.refresh_token);
-  await synkaAnvandarProfil();
-  ritaAuthStatus();
-}
-
-async function hanteraLosenordsInloggning() {
-  const msg = document.getElementById("authStatusMsg");
-  const epost = document.getElementById("authEpostInput")?.value || "";
-  const losen = document.getElementById("authLosenInput")?.value || "";
-  if (!epost || !losen) {
-    msg.textContent = "⚠️ Fyll i både e-post och lösenord (eller klicka Skicka länk).";
-    return;
-  }
-  msg.textContent = "⏳ Loggar in...";
-  try {
-    await loggaInMedLosenord(epost, losen); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
-    msg.innerHTML = '<span style="color:#34d399;">✅ Inloggad!</span>';
-  } catch (fel) {
-    msg.textContent = `❌ Fel: ${fel.message}`;
   }
 }
 
@@ -282,11 +209,12 @@ async function hanteraSkapaAnonymtKonto() {
   const sistAnon = Number(localStorage.getItem("foe_anon_skapad") || 0);
   if (Date.now() - sistAnon < 86400000) {
     const m = document.getElementById("authStatusMsg");
-    if (m) m.innerHTML = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din <b>🔑 flyttkod</b> för att hämta kontot — eller koppla din <b>✅ e-postadress</b> i profilen för att verifiera ditt konto!";
+    if (m) m.innerHTML = "⏳ Du har redan skapat ett anonymt konto på denna enhet. Använd din <b>🔑 flyttkod</b> eller säkra kontot med <b>e-post + lösenord</b>!";
     return;
   }
   const msg = document.getElementById("authStatusMsg");
-  if (msg) msg.textContent = "⏳ Skapar anonymt konto...";
+  const onskatNamn = (document.getElementById("authNyttNamnInput")?.value || "").trim().slice(0, 30);
+  if (msg) msg.textContent = "⏳ Skapar anonymt spelarkonto...";
   try {
     const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
       method: "POST",
@@ -297,13 +225,16 @@ async function hanteraSkapaAnonymtKonto() {
     if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Kunde inte skapa anonymt konto.");
     localStorage.setItem("foe_anon_skapad", String(Date.now()));
     sparaSession(data.access_token, data.user, data.refresh_token);
-    await synkaAnvandarProfil();
+    await synkaAnvandarProfil(onskatNamn);
     ritaAuthStatus();
-    if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Anonymt konto skapat! Spara gärna din hemliga flyttkod om du vill öppna kontot på mobilen.</span>';
+    if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Välkommen! Kopiera din hemliga flyttkod nedan (eller säkra med e-post + lösenord) innan du stänger rutan.</span>';
   } catch (fel) {
-    if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
+    if (msg) msg.textContent = String(fel.message || "").includes("idx_user_profiler_unikt_namn")
+      ? "❌ Det spelarnamnet är redan upptaget – prova ett annat namn!"
+      : `❌ Fel: ${fel.message}`;
   }
 }
+
 async function hanteraAterstallFlyttkod() {
   const msg = document.getElementById("authStatusMsg");
   const kod = (document.getElementById("authFlyttkodInput")?.value || "").trim().toUpperCase();
@@ -330,29 +261,62 @@ async function hanteraAterstallFlyttkod() {
       body: JSON.stringify({ p_flyttkod: kod })
     });
     const svar = await rpcRes.json().catch(() => ({}));
-    if (!rpcRes.ok || !svar.ok) throw new Error(svar.fel || "Ogiltig flyttkod."); const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none";
+    if (!rpcRes.ok || !svar.ok) throw new Error(svar.fel || "Ogiltig flyttkod.");
     await synkaAnvandarProfil();
     ritaAuthStatus();
-    if (msg) msg.innerHTML = `<span style="color:#34d399;">✅ ${escapeHtml(svar.info || "Kontot är flyttat!")}</span>`;
+    const pa = document.getElementById("panelAuth");
+    if (pa) pa.style.display = "none";
   } catch (fel) {
     if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
   }
 }
 
-async function hanteraKopplaEpost() {
+async function hanteraLosenordsInloggning() {
+  const msg = document.getElementById("authStatusMsg");
+  const epost = (document.getElementById("authEpostInput")?.value || "").trim().toLowerCase();
+  const losen = document.getElementById("authLosenInput")?.value || "";
+  if (!epost || !losen) {
+    if (msg) msg.textContent = "⚠️ Fyll i både e-postadress och lösenord.";
+    return;
+  }
+  if (msg) msg.textContent = "⏳ Loggar in...";
+  try {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: epost, password: losen })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || "Fel e-post eller lösenord.");
+    sparaSession(data.access_token, data.user, data.refresh_token);
+    await synkaAnvandarProfil();
+    ritaAuthStatus();
+    const pa = document.getElementById("panelAuth");
+    if (pa) pa.style.display = "none";
+  } catch (fel) {
+    if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
+  }
+}
+
+async function hanteraSakraMedLosenord() {
   const msg = document.getElementById("authStatusMsg");
   const epost = (document.getElementById("profilKopplaEpostInput")?.value || "").trim().toLowerCase();
+  const losen = document.getElementById("profilKopplaLosenInput")?.value || "";
   if (!epost || !epost.includes("@")) {
     if (msg) msg.textContent = "⚠️ Ange en giltig e-postadress.";
     return;
   }
-  if (msg) msg.textContent = "⏳ Skickar bekräftelselänk till din e-post...";
+  if (losen.length < 6) {
+    if (msg) msg.textContent = "⚠️ Lösenordet måste vara minst 6 tecken.";
+    return;
+  }
+  if (msg) msg.textContent = "⏳ Säkrar kontot...";
   try {
     let tok = await hamtaGiltigAccessToken();
     let res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       method: "PUT",
       headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ email: epost })
+      body: JSON.stringify({ email: epost, password: losen })
     });
     if (res.status === 401 || res.status === 403) {
       tok = await fornyaSession();
@@ -360,22 +324,21 @@ async function hanteraKopplaEpost() {
         res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
           method: "PUT",
           headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${tok}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ email: epost })
+          body: JSON.stringify({ email: epost, password: losen })
         });
       }
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.msg || data.error_description || `HTTP ${res.status}`);
-    if (msg) msg.innerHTML = '<span style="color:#34d399;">✉️ Bekräftelselänk skickad! Klicka på länken i din mejl så aktiveras din <b>✅ Verifierad</b>-badge automatiskt.</span>'; setTimeout(() => { const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none"; }, 2500);
+    if (aktivAnvandare) aktivAnvandare.email = epost;
+    await supabaseUpsert("user_profiler", "user_id", [{ user_id: aktivAnvandare.id, ar_verifierad: true }]);
+    if (aktivProfil) aktivProfil.ar_verifierad = true;
+    ritaAuthStatus();
+    if (msg) msg.innerHTML = '<span style="color:#34d399;">✅ Kontot är nu säkrat med e-post &amp; lösenord och har fått din <b>✅ Verifierad</b>-badge!</span>';
+    setTimeout(() => { const pa = document.getElementById("panelAuth"); if (pa) pa.style.display = "none"; }, 2200);
   } catch (fel) {
     if (msg) msg.textContent = `❌ Fel: ${fel.message}`;
   }
 }
 
 window.addEventListener("DOMContentLoaded", initAuth);
-
-
-
-
-
-
