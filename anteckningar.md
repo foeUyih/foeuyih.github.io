@@ -24,12 +24,17 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 
 
 
-| 2026-12-29 | Konto / Auth | 💡 Idé (v3.5) | **🥇 Prio 1 (~1,5–2 tim) – 🕵️ Anonymt 1-klickskonto:** Skapa konto utan e-post med 8-teckens flyttkod + valfri e-post ger ✅ Verifierad-badge. | ⏳ Kvar |
+| 2026-12-29 | Konto / Auth | 💡 Idé (v3.5) | **🥇 Prio 1 – 🕵️ Anonymt 1-klickskonto, Flyttkod & FoE-modell:** Skapa konto utan e-post, flyttkod samt valfri e-post+lösenord (✅ Verifierad). *(Finputsa vid behov)* | ✅ Klar |
 | 2026-12-29 | Profil / Tabeller | 💡 Idé (v3.5) | **🥈 Prio 2 (~2 tim) – 🪪 Levande Spelarprofil & Globalt Skyltfönster:** Styr själv vad som visas publikt vid ditt namn i tabellerna + klickbart Visitkort. | ⏳ Kvar |
-| 2026-12-29 | Startsida / Import | 💡 Idé (v3.5) | **🥉 Prio 3 (~2 tim) – 📰 Global SE-ticker, 🏅 Badges & Smart JSON-berikning:** Nyhetsrubriker vid import, prestations-badges samt automatisk JSON-påfyllning av ⚡ QI-åtg/h. | ⏳ Kvar |
+| 2026-12-29 | Startsida / Import | 💡 Idé (v3.5) | **🥉 Prio 3 (~2 tim) – 📰 Global SE-ticker, 🏅 Badges & Smart JSON-berikning:** Nyhetsrubriker vid import (inkl. totalt antal nya spelare i Global SE), prestations-badges samt automatisk JSON-påfyllning av ⚡ QI-åtg/h. | ⏳ Kvar |
 | 2026-12-29 | Historik / Arena | 💡 Idé (v3.5) | **4:a (~2 tim) – 📸 Tidskapsel (stad_historik), 🎉 Personbästa & 🏙️ Stadsarena** (publik Stadstopplista + VS-duell). | ⏳ Kvar |
 
 **Typer att välja på:** `🐛 Bugg` • `✨ UX-puts` • `📱 Mobil` • `💡 Idé (v3.5)` • `💬 Spelarfeedback`
+
+
+
+
+
 
 
 
