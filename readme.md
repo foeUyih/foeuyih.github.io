@@ -90,8 +90,9 @@ Portalen går nu in i en **skarp test- och förvaltningsfas** där riktiga anvä
 Huvudarena är **🇸🇪 Global SE (`SE1`–`SE5` sammanslaget)** med smarta filter för **Server** och **Imperium (`user_profiler.imp_id`)**:
 - [x] **🥇 Prio 1 – 🕵️ Anonymt 1-klickskonto, Flyttkod & FoE-modell (`✅ Verifierad` vid e-post+lösenord):** *(Klar i drift – finputsas vid behov)* Skapa konto med 1 klick helt utan e-post/lösenord (med personlig 8-teckens flyttkod mellan mobil och dator). Valfri e-postkoppling ger en separat **✅ Verifierad-badge** (kaffekopparna förblir exklusiva för Ko-fi-supportrar).
 - [ ] **🥈 Prio 2 (~2 tim) – 🪪 Levande Spelarprofil & Globalt Skyltfönster:** Spelaren styr själv i sin profil vad som visas publikt vid sitt namn i tabellerna (*Skyltfönster-badge*, *Imperiebricka*, *Kronjuvel-byggnad*, *Stadstopplista*), plus klickbart Visitkort i hela portalen.
-- [ ] **🥉 Prio 3 (~2 tim) – 📰 Global SE-ticker, 🏅 Automatiska Badges & Smart JSON-berikning:** Rullande nyhetsrubriker vid varje import (inkl. **totalt antal nya spelare i Global SE** från importstatistiken), automatiska prestations-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt smart JSON-berikning (`city-import.js`) av `⚡ QI-åtg/h` och saknade katalogdetaljer.
+- [ ] **🥉 Prio 3 (~2 tim) – 📰 Global SE-ticker, 🏅 Automatiska Badges & Smart JSON-berikning:** Rullande nyhetsrubriker vid varje import (inkl. **totalt antal nya spelare i Global SE** från importstatistiken), automatiska prestations-badges (🔥 Eldsjäl, 🚀 Säsongsraket, ⚡ Kvantum-motor, 👑 Tungviktare, 🏛️ Stadsarkitekt) samt smart JSON-berikning (`city-import.js`, `city-diff.js``) av `⚡ QI-åtg/h` och saknade katalogdetaljer.
 - [ ] **4:a (~2 tim) – 📸 Stadens Tidskapsel, 🎉 Personbästa & 🏙️ Stadsarena:** Månadsvisa ögonblicksbilder vid JSON-import (`stad_historik`) med tillväxtkurva, *🎉 Nytt Personbästa!*, publik Stadstopplista (Opt-in) samt interaktiv VS-duell med chattkvitto.
+
 
 
 
