@@ -170,10 +170,7 @@ function ritaAuthStatus() {
   document.getElementById("profilVarldVal").value = aktivProfil?.vald_varld || "se5";
   document.getElementById("profilEraInput").value = aktivProfil?.vald_era || "Rymdhubben";
   // --- Fyller i imperium, skyltfönster-ikon, Kronjuvel & publik synlighet ---
-  const impSel = document.getElementById("profilImpVal");
-  if (impSel && typeof db !== "undefined" && db.imperier) {
-    filtreraProfilImperier(""); if (aktivProfil?.imp_id) impSel.value = aktivProfil.imp_id;
-  }
+  const impInp = document.getElementById("profilImpInput"); const impDl = document.getElementById("profilImpDatalist"); if (impInp && impDl && typeof db !== "undefined" && db.imperier) { const lagLista = Object.entries(db.imperier).map(([id, v]) => [id, typeof v === "object" && v !== null ? (v.namn || id) : String(v)]).sort((a, b) => a[1].localeCompare(b[1], "sv")); impDl.innerHTML = lagLista.map(([, n]) => `<option value="${escapeHtml(n)}"></option>`).join(""); impInp.value = aktivProfil?.imp_namn || ""; }
   const skyltEl = document.getElementById("profilSkyltVal");
   if (skyltEl) skyltEl.value = aktivProfil?.skylt_ikon || "";
   const kronEl = document.getElementById("profilKronjuvelInput");
@@ -200,7 +197,7 @@ async function sparaAnvandarProfil() {
       user_id: aktivAnvandare.id,
       visningsnamn: nyttNamn,
       vald_varld: document.getElementById("profilVarldVal").value || "se5",
-      vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben", ar_verifierad: Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email), imp_id: document.getElementById("profilImpVal")?.value || null, imp_namn: document.getElementById("profilImpVal")?.selectedOptions?.[0]?.value ? document.getElementById("profilImpVal").selectedOptions[0].textContent : null, skylt_ikon: document.getElementById("profilSkyltVal")?.value || "", kronjuvel: (document.getElementById("profilKronjuvelInput")?.value || "").trim().slice(0, 60), publik_profil: Boolean(document.getElementById("profilPublikCheck")?.checked)
+      vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben", ar_verifierad: Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email), imp_namn: (document.getElementById("profilImpInput")?.value || "").trim() || null, imp_id: (() => { const n = (document.getElementById("profilImpInput")?.value || "").trim().toLowerCase(); if (!n || typeof db === "undefined" || !db.imperier) return null; const m = Object.entries(db.imperier).find(([, v]) => (typeof v === "object" && v !== null ? (v.namn || "") : String(v)).trim().toLowerCase() === n); return m ? m[0] : null; })(), skylt_ikon: document.getElementById("profilSkyltVal")?.value || "", kronjuvel: (document.getElementById("profilKronjuvelInput")?.value || "").trim().slice(0, 60), publik_profil: Boolean(document.getElementById("profilPublikCheck")?.checked)
     };
     const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]); aktivProfil = Array.isArray(sparad) ? sparad[0] : rad; localStorage.setItem("foe_vald_varld", rad.vald_varld); ritaAuthStatus(); if (typeof laddaPublikaProfiler === "function") laddaPublikaProfiler();
     const pa = document.getElementById("panelAuth");
@@ -354,15 +351,3 @@ window.addEventListener("DOMContentLoaded", initAuth);
 
 
 
-function filtreraProfilImperier(sokTerm = "") {
-  const impSel = document.getElementById("profilImpVal");
-  if (!impSel || typeof db === "undefined" || !db.imperier) return;
-  const q = String(sokTerm || "").trim().toLowerCase();
-  const nuVal = impSel.value || aktivProfil?.imp_id || "";
-  const lagLista = Object.entries(db.imperier)
-    .map(([id, v]) => [id, typeof v === "object" && v !== null ? (v.namn || id) : String(v)])
-    .filter(([id, n]) => !q || n.toLowerCase().includes(q) || String(id) === String(nuVal))
-    .sort((a, b) => a[1].localeCompare(b[1], "sv"));
-  impSel.innerHTML = '<option value="">— Välj imperium —</option>' + lagLista.map(([id, n]) => `<option value="${escapeHtml(id)}">${escapeHtml(n)}</option>`).join("");
-  if (nuVal) impSel.value = nuVal;
-}
