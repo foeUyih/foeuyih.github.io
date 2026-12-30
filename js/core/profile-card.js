@@ -131,11 +131,16 @@ function lankaVisitkortIUtskrift() {
       if (!namn || namn.length < 2 || !uid) return;
       const markor = "oppnaVisitkort('" + uid + "')";
       if (nyRad.includes(markor)) return;
-      const esc = namn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const re = new RegExp("(^|[^A-Za-zÅÄÖåäö0-9_-])(" + esc + ")(?![A-Za-zÅÄÖåäö0-9_-]|[^<]*>)", "gi");
-      if (re.test(nyRad)) {
-        const btn = '$1$2 <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + namn + '" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>';
-        nyRad = nyRad.replace(re, btn);
+
+      const idxNamn = nyRad.toLowerCase().indexOf(namn.toLowerCase());
+      if (idxNamn === -1) return;
+      const fore = idxNamn > 0 ? nyRad[idxNamn - 1] : " ";
+      const efter = nyRad[idxNamn + namn.length] || " ";
+      const arOrdGrans = !/[A-Za-zÅÄÖåäö0-9_-]/.test(fore) && !/[A-Za-zÅÄÖåäö0-9_-]/.test(efter);
+      if (arOrdGrans) {
+        const exaktDel = nyRad.slice(idxNamn, idxNamn + namn.length);
+        const btn = ' <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + exaktDel + '" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>';
+        nyRad = nyRad.slice(0, idxNamn) + exaktDel + btn + nyRad.slice(idxNamn + namn.length);
         andrad = true;
       }
     });
