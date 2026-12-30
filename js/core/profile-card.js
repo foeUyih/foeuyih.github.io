@@ -115,45 +115,5 @@ function oppnaVisitkort(userId) {
   modal.style.display = "flex";
 }
 
-// --- Lägger till klickbar 🪪-knapp bredvid publika spelarnamn i rapporterna (#utskrift) ---
-function lankaVisitkortIUtskrift() {
-  const utEl = document.getElementById("utskrift");
-  if (!utEl || !publikaProfilerLista.length) return;
-  let rader = utEl.innerHTML.split("\n");
-  let andrad = false;
+window.addEventListener("DOMContentLoaded", () => { setTimeout(laddaPublikaProfiler, 400); });
 
-  rader = rader.map(rad => {
-    if (rad.includes("══") || rad.includes("────") || rad.includes(".github.io")) return rad;
-    let nyRad = rad;
-    publikaProfilerLista.forEach(p => {
-      const namn = escapeHtml(p.visningsnamn || "").trim();
-      const uid = escapeHtml(p.user_id || "");
-      if (!namn || namn.length < 2 || !uid) return;
-      const markor = "oppnaVisitkort('" + uid + "')";
-      if (nyRad.includes(markor)) return;
-
-      const idxNamn = nyRad.toLowerCase().indexOf(namn.toLowerCase());
-      if (idxNamn === -1) return;
-      const fore = idxNamn > 0 ? nyRad[idxNamn - 1] : " ";
-      const efter = nyRad[idxNamn + namn.length] || " ";
-      const arOrdGrans = !/[A-Za-zÅÄÖåäö0-9_-]/.test(fore) && !/[A-Za-zÅÄÖåäö0-9_-]/.test(efter);
-      if (arOrdGrans) {
-        const exaktDel = nyRad.slice(idxNamn, idxNamn + namn.length);
-        const btn = ' <button type="button" onclick="' + markor + '" title="Öppna Visitkort för ' + exaktDel + '" style="background:none;border:none;padding:0 2px;font-size:0.95em;cursor:pointer;vertical-align:baseline;">🪪</button>';
-        nyRad = nyRad.slice(0, idxNamn) + exaktDel + btn + nyRad.slice(idxNamn + namn.length);
-        andrad = true;
-      }
-    });
-    return nyRad;
-  });
-
-  if (andrad) {
-    utEl.dataset.vkLankad = "1";
-    utEl.innerHTML = rader.join("\n");
-  }
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(laddaPublikaProfiler, 400);
-  setInterval(lankaVisitkortIUtskrift, 900);
-});
