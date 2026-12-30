@@ -4,24 +4,30 @@
   ANVÄNDS AV: visaGuideSida() i js/core/app.js samt vaxlaStadHjalp() i js/city/city-tools.js.
 -->
 <div style="font-size:0.86rem; color:#cbd5e1; line-height:1.55;">
-  <p style="margin-top:0;"><b>Välkommen till FoE Stridsstatistik &amp; Stadsanalys SE!</b> Portalen samlar svensk stridsstatistik (SE1–SE5) och ett komplett optimeringsverktyg för din egen stad.</p>
+  <p style="margin-top:0;"><b>Välkommen till FoE Stridsstatistik &amp; Stadsanalys SE!</b> Portalen samlar svensk stridsstatistik (SE1–SE5), LIVE PULS-nyheter och ett komplett optimeringsverktyg för din egen stad.</p>
 
-  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:12px 0 6px;">⚔️ 1. Stridsstatistik &amp; Kvantum (ISF &amp; QI)</h3>
+  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:12px 0 6px;">🕵️ 1. Spelarkonto, Visitkort &amp; Globalt Skyltfönster</h3>
   <ul style="margin:0 0 10px 18px; padding:0;">
-    <li>Välj <b>Värld</b> (SE1–SE5), <b>Säsong</b> och <b>Datumintervall</b> i panelen överst.</li>
-    <li>Skriv in ditt imperiums namn i rutan <b>Eget lag (⭐)</b> för att markera dina lagkamrater och se dina <b>±3 jämbördiga rivaler</b> längst ner i rapporten <i>Imperier</i>.</li>
-    <li>Klicka på <b>📋 Kopiera text</b> för att klistra in rapporten direkt i FoE:s imperiechatt.</li>
+    <li><b>Kom igång utan e-post:</b> Klicka på <b>🕵️ Skapa anonymt konto</b> uppe till höger, välj ditt spelarnamn och börja direkt! Du får en personlig <b>flyttkod (<code>FOE-XXXX-XX</code>)</b> för att flytta kontot mellan mobil och dator, och kan när som helst säkra kontot med valfri <b>e-post + lösenord</b> (ger <b>✅ Verifierad</b>-badge).</li>
+    <li><b>Visitkort (<code>🪪</code>) &amp; Skyltfönster:</b> Öppna din profil för att välja ditt imperium, din <b>💎 Kronjuvel</b> (favoritbyggnad) och en ikon i topplistorna. Bockar du i publik visning får du en klickbar <b><code>🪪</code>-ikon</b> bredvid ditt namn i listorna som öppnar ditt Visitkort med periodens strider och automatiska prestations-badges (<code>👑 Tungviktare</code>, <code>🔥 Eldsjäl</code>, <code>🚀 Säsongsraket</code>, <code>⚡ Kvantum-motor</code>).</li>
   </ul>
 
-  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:12px 0 6px;">🏙️ 2. Min stad – Så importerar du din stad på 10 sekunder</h3>
-  <p style="margin:0 0 6px;"><b>Vad betyder "Importera JSON" (PC med FoE Helper)?</b><br>
-  En <i>JSON-fil</i> är en helt vanlig textfil som webbläsartillägget <b>FoE Helper</b> skapar med en lista över alla byggnader i din stad. Du behöver inte skriva in något själv:</p>
+  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:12px 0 6px;">⚔️ 2. Stridsstatistik, Kvantum &amp; LIVE PULS</h3>
+  <ul style="margin:0 0 10px 18px; padding:0;">
+    <li><b>LIVE PULS-tickern:</b> Rullar längst upp med färska höjdpunkter för vald server och period (serverpuls, dagens stridsmaskin, ISF/Kvantum-ledare och antal nya krigare).</li>
+    <li>Välj <b>Värld</b> (SE1–SE5 eller 🌍 Världskampen), <b>Säsong</b> och <b>Datumintervall</b> i panelen överst.</li>
+    <li>Skriv in ditt imperiums namn i rutan <b>Eget lag (⭐)</b> för att markera dina lagkamrater och se dina <b>±3 jämbördiga rivaler</b> längst ner i rapporten <i>Imperier</i>.</li>
+    <li>Klicka på <b>📋 Kopiera allt</b> för att klistra in rapporten chattklart direkt i FoE:s imperiechatt.</li>
+  </ul>
+
+  <h3 style="color:var(--accent-primary); font-size:0.95rem; margin:12px 0 6px;">🏙️ 3. Min stad – Smart JSON-Diff &amp; Stadshistorik</h3>
+  <p style="margin:0 0 6px;"><b>Importera &amp; uppdatera med FoE Helper (.json):</b><br>
+  En <i>JSON-fil</i> är en textfil som webbläsartillägget <b>FoE Helper</b> skapar med alla byggnader och MB-nivåer i din stad:</p>
   <ol style="margin:0 0 10px 20px; padding:0;">
-    <li>Öppna din stad i webbläsaren på PC med <b>FoE Helper</b> aktivt och exportera stadsdata som <b>JSON-fil</b>.</li>
-    <li>Logga in uppe till höger (<b>👤 Logga in</b>), gå till fliken <b>🏙️ Min stad</b> och klicka på <b>🛠️ Verktyg → 📥 Importera JSON</b>.</li>
-    <li>Välj filen från din dator – hela din stad och dina Mäktiga Byggnader räknas ut direkt!</li>
+    <li>Öppna din stad på PC med <b>FoE Helper</b> aktivt och exportera stadsdata som <b>JSON-fil</b>.</li>
+    <li>Gå till fliken <b>🏙️ Min stad</b> och klicka på <b>⚙️ Hantera byggnader → 📂 Importera / 🔄 Uppdatera JSON</b>.</li>
+    <li>Har du redan en sparad stad visas först en <b>🔄 Smart JSON-Diff</b> över tillagda byggnader, uppgraderade MB-nivåer, borttagna byggnader och nettoeffekt i FP/bonusar innan du bekräftar!</li>
+    <li>Klicka på <b>📈 Stadshistorik</b> i <i>Min stad</i> för att följa din stads utveckling över tid (sparas automatiskt vid både JSON- och manuella ändringar).</li>
   </ol>
   <p style="margin:0;"><b>Spelar du på mobil/surfplatta?</b> Använd <b>⚡ Snabbbyggare</b> eller utgå från en av de <b>3 färdiga stadsmallarna</b> och justera antal med <b>+ / −</b>.</p>
 </div>
-
-
