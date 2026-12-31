@@ -365,3 +365,29 @@ async function ritaServerpulsManadsOversikt(iContainer = false) {
     ${sasongLista.length > 0 ? `<h3 style="margin:0 0 8px 0;font-size:0.92rem;color:#38bdf8;">🏆 Slagfältsomgångar (ISF-cykler)</h3><div style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">${tabellHuvud}<tbody>${byggRader(sasongLista, true)}</tbody></table></div>` : ""}
     ${manadLista.length > 0 ? `<h3 style="margin:0 0 8px 0;font-size:0.92rem;color:#2dd4bf;">📅 Månadsöversikt &amp; Långtidstrend</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">${tabellHuvud}<tbody>${byggRader(manadLista, false)}</tbody></table></div>` : ""}`;
 }
+
+// --- Håll KPI-raden 100 % synkad vid varje ändring av filter, värld, säsong, datum eller flik ---
+window.addEventListener("DOMContentLoaded", () => {
+  const triggerSync = () => {
+    setTimeout(() => {
+      if (typeof uppdateraAnalysKpiRad === "function" && typeof aktivFlik === "string") {
+        uppdateraAnalysKpiRad(aktivFlik);
+      }
+    }, 120);
+  };
+
+  ["varldVal", "sasongVal", "franDatum", "tillDatum"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener("change", triggerSync);
+  });
+
+  const lagEl = document.getElementById("stjarnLag");
+  if (lagEl) {
+    lagEl.addEventListener("input", triggerSync);
+    lagEl.addEventListener("change", triggerSync);
+  }
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.addEventListener("click", triggerSync);
+  });
+});
