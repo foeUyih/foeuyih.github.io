@@ -364,26 +364,26 @@ async function uppdateraProfilStadMini() {
     inl.insertBefore(box, inl.firstChild);
   }
   try {
-    const rader = await supabaseGet(`stad_historik?user_id=eq.${aktivAnvandare.id}&order=datum.desc&limit=1`).catch(() => []);
-    let s = Array.isArray(rader) ? rader[0] : null;
-    if (!s) {
-      const nuStad = await supabaseGet(`vy_user_stad_analys?user_id=eq.${aktivAnvandare.id}`).catch(() => []);
-      if (Array.isArray(nuStad) && nuStad.length > 0) {
-        s = nuStad.reduce((acc, r) => {
-          const ant = Number(r.antal) || 1;
-          acc.fp += (Number(r.fp) || 0) * ant;
-          acc.rod_att += ((Number(r.rod_att_stad) || 0) + (Number(r.rod_att_isf) || 0)) * ant;
-          acc.bla_att += ((Number(r.bla_att_stad) || 0) + (Number(r.bla_att_isf) || 0)) * ant;
-          acc.qi_atgarder += (Number(r.qi_atgarder) || 0) * ant;
-          return acc;
-        }, { datum: "Aktuell", fp: 0, rod_att: 0, bla_att: 0, qi_atgarder: 0 });
-      }
-    }
-    if (!s) {
-      box.innerHTML = '<span>🏙️ <b>Min stad:</b> Ingen stad analyserad ännu.</span><button type="button" class="btn-mini" onclick="vaxlaAuthPanel();bytHuvudFlik(\'minstad\',document.getElementById(\'tabMinStadBtn\'))">Öppna Min stad →</button>';
+    const nuStad = await supabaseGet(`vy_user_stad_analys?user_id=eq.${aktivAnvandare.id}`).catch(() => []);
+    if (Array.isArray(nuStad) && nuStad.length > 0) {
+      const fak = typeof hamtaStadEraFaktor === "function" ? hamtaStadEraFaktor(aktivProfil?.vald_era || "Rymdhubben") : 1;
+      const s = nuStad.reduce((acc, r) => {
+        const ant = Number(r.antal) || 1;
+        acc.fp += (Number(r.fp) || 0) * ant;
+        const rAtt = Number(r.rod_att_tot ?? ((Number(r.rod_att_stad) || 0) + (Number(r.rod_att_isf) || 0))) || 0;
+        const bAtt = Number(r.bla_att_tot ?? ((Number(r.bla_att_stad) || 0) + (Number(r.bla_att_isf) || 0))) || 0;
+        const qiStrid = (Number(r.kvantum_rod_att) || 0) + (Number(r.kvantum_bla_att) || 0);
+        acc.rod_att += Math.round(rAtt * fak) * ant;
+        acc.bla_att += Math.round(bAtt * fak) * ant;
+        acc.qi_strid += qiStrid * ant;
+        acc.qi_atgarder += (Number(r.qi_atgarder) || 0) * ant;
+        return acc;
+      }, { fp: 0, rod_att: 0, bla_att: 0, qi_strid: 0, qi_atgarder: 0 });
+
+      box.innerHTML = `<span>🏙️ <b>Min stad:</b> 📈 <b>${formateraTal(s.fp)}</b> FP/dag • 🔴 <b>${formateraTal(s.rod_att)}%</b> Att • 🔵 <b>${formateraTal(s.bla_att)}%</b> Att • 🌀 <b>${formateraTal(s.qi_strid)}%</b> QI • ⚡ <b>${formateraTal(s.qi_atgarder)}</b> QI/h</span><button type="button" class="btn-mini" onclick="vaxlaAuthPanel();bytHuvudFlik('minstad',document.getElementById('tabMinStadBtn'))">Öppna Min stad →</button>`;
       return;
     }
-    box.innerHTML = `<span>🏙️ <b>Min stad (${escapeHtml(s.datum)}):</b> 📈 <b>${formateraTal(s.fp)}</b> FP/dag • 🔴 <b>${formateraTal(s.rod_att)}%</b> Att • 🔵 <b>${formateraTal(s.bla_att)}%</b> Att • ⚡ <b>${formateraTal(s.qi_atgarder)}</b> QI/h</span><button type="button" class="btn-mini" onclick="vaxlaAuthPanel();bytHuvudFlik('minstad',document.getElementById('tabMinStadBtn'))">Öppna Min stad →</button>`;
+    box.innerHTML = '<span>🏙️ <b>Min stad:</b> Ingen stad analyserad ännu.</span><button type="button" class="btn-mini" onclick="vaxlaAuthPanel();bytHuvudFlik(\'minstad\',document.getElementById(\'tabMinStadBtn\'))">Öppna Min stad →</button>';
   } catch {
     box.style.display = "none";
   }

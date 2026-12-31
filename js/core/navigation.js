@@ -180,7 +180,7 @@ function vaxlaLagChatt() {
   if (!chattPanel) return;
   const kropp = chattPanel.querySelectorAll(":scope > div:not(.imp-header)");
   const arDold = chattPanel.dataset.collapsed === "1";
-  kropp.forEach(el => { el.style.display = arDold ? "" : "none"; });
+  kropp.forEach(el => { el.style.display = arDold ? "" : "none"; }); const upBtn = chattPanel.querySelector("button[onclick*='laddaMeddelanden']"); if (upBtn) upBtn.style.display = arDold ? "inline-flex" : "none"; const upBtn = chattPanel.querySelector("button[onclick*='laddaMeddelanden']"); if (upBtn) upBtn.style.display = arDold ? "inline-flex" : "none"; const upBtn = chattPanel.querySelector("button[onclick*='laddaMeddelanden']"); if (upBtn) upBtn.style.display = arDold ? "inline-flex" : "none";
   chattPanel.dataset.collapsed = arDold ? "0" : "1";
   const btn = document.getElementById("btnVaxlaChatt");
   if (btn) btn.textContent = arDold ? "▾ Dölj chatt" : "▸ Öppna chatt";
@@ -199,9 +199,12 @@ window.addEventListener("DOMContentLoaded", () => {
       btn.textContent = "▸ Öppna chatt";
       btn.onclick = vaxlaLagChatt;
       hdr.appendChild(btn);
-      chattPanel.querySelectorAll(":scope > div:not(.imp-header)").forEach(el => { el.style.display = "none"; });
+      chattPanel.querySelectorAll(":scope > div:not(.imp-header)").forEach(el => { el.style.display = "none"; }); const upBtn = chattPanel.querySelector("button[onclick*='laddaMeddelanden']"); if (upBtn) upBtn.style.display = "none"; const upBtn = chattPanel.querySelector("button[onclick*='laddaMeddelanden']"); if (upBtn) upBtn.style.display = "none"; const upBtn = chattPanel.querySelector("button[onclick*='laddaMeddelanden']"); if (upBtn) upBtn.style.display = "none";
       chattPanel.dataset.collapsed = "1";
     }
   }, 500);
 });
+
+
+
 
