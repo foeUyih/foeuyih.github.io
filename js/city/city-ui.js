@@ -10,12 +10,12 @@
  *                 (9 kolumner i Kompakt läge, 13 kolumner i Alla kolumner).
  * ============================================================================
  */
-let stadSubFlik = "oversikt";
+let stadSubFlik = "";
 
 function bytStadSubFlik(flik) {
-  stadSubFlik = flik;
+  stadSubFlik = (stadSubFlik === flik) ? "" : flik;
   ritaMinStad();
-  if (flik === "uppdatera") {
+  if (stadSubFlik === "uppdatera") {
     const vp = document.getElementById("stadVerktygPanel");
     if (vp) vp.style.display = "block";
   }
@@ -331,4 +331,6 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
+
 
