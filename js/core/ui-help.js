@@ -17,10 +17,10 @@ const FLIK_FORKLARINGAR = {
   kvantum_alla: "<b>🌀 Kvantum (Hela Sverige SE1–SE5):</b> Jämför samtliga svenska imperier utifrån Kvantumpoäng (QI). Varje 10 QI-poäng motsvarar 1 Kvantum-strid." + DATUM_GUIDE_RAD,
   kvantum_vald: "<b>🌀 Kvantum (Vald server):</b> Visar QI-ställningen och era ±3 närmaste rivaler på den valda servern." + DATUM_GUIDE_RAD,
   spelare: "<b>⚔️ Spelartopplista:</b> Rankar enskilda krigare efter totalstrider i perioden eller senaste dagen. Fyll i <b>Mitt spelarnamn (🎯)</b> för att se dina ±3 närmaste rivaler." + DATUM_GUIDE_RAD,
-  medlemmar: "<b>📋 Laguppställning:</b> Visar total rankingpoäng, antal medlemmar, aktiva krigare samt hela spelarlistan när du filtrerar på 1–2 imperier." + DATUM_GUIDE_RAD,
+  medlemmar: "<b>📋 Laguppställning:</b> Bocka i 1–2 imperier i filterrutan <b>Välj imperier</b> ovanför rapporten för att visa total rankingpoäng, antal medlemmar, aktiva krigare samt hela laguppställningen spelare för spelare." + DATUM_GUIDE_RAD,
   effektivitet: "<b>⚡ Stridsindex:</b> Mäter stridsprestation i förhållande till spelarens storlek (stadspoäng). Gör att en flitig spelare i lägre tidsålder kan slå en jätte i Rymdhubben!" + DATUM_GUIDE_RAD,
   hojdpunkter: "<b>🔥 Höjdpunkter:</b> Sammanfattar periodens utropstecken (dominant, stridskung, bästa stridsindex och dagens raket) i ett färdigt format att klistra in i spelets chatt." + DATUM_GUIDE_RAD,
-  duell: "<b>🥊 Imperieduellen:</b> Välj två imperier (t.ex. ert eget lag och en huvudrival) för att jämföra totalstrider, antal aktiva krigare, lagsnitt och starkaste enskilda dag." + DATUM_GUIDE_RAD,
+  duell: "<b>🥊 Imperieduellen:</b> Bocka i exakt <b>två imperier</b> i filterrutan <b>Välj imperier</b> ovanför rapporten (t.ex. ert eget lag och en huvudrival) för att ställa totalstrider, antal aktiva krigare, lagsnitt och starkaste enskilda dag mot varandra." + DATUM_GUIDE_RAD,
   form: "<b>📈 Formkurvan:</b> Jämför spelarnas dagssnitt under de senaste 3 dagarna mot resten av perioden (🔥 Het = uppåt, 📈 På gång, ❄️ Sval = lugnare tempo)." + DATUM_GUIDE_RAD,
   kurvor_imp: "<b>📈 Stridskurvor – Imperier:</b> Följ imperiernas utveckling dag för dag, ackumulerat eller som <b>Långtidstrend över säsonger</b>. Välj <b>🎯 Mina rivaler (±3)</b> för att isolera ert lag mot närmaste konkurrenter." + DATUM_GUIDE_RAD,
   kurvor_qi: "<b>🌀 Kvantumkurvor (QI):</b> Visar hur Kvantumpoängen utvecklas över tid per imperium. Klicka på valfritt lagnamn ovanför grafen för att tända eller släcka dess linje." + DATUM_GUIDE_RAD,
@@ -51,3 +51,4 @@ function vaxlaRapportForklaring(targetBoxId = "rapportKontextHjalp", anchorEl = 
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div>${text}</div><button type="button" class="btn-mini" style="flex-shrink:0;" onclick="this.parentElement.parentElement.style.display='none'">✖</button></div>`;
   box.style.display = skaVisas ? "block" : "none";
 }
+
