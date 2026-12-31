@@ -107,9 +107,7 @@ function bytFlik(flik, btn) {
     const arStadsFlik = (flik === "byggnader" || flik === "minstad");
   const filterPanel = document.getElementById("varldVal")?.closest(".panel");
   if (filterPanel) filterPanel.style.display = arStadsFlik ? "none" : "block";
-  const tickerBar = document.getElementById("globalTickerBar");
-  if (tickerBar && arStadsFlik) tickerBar.style.display = "none";
-  if (!arStadsFlik && typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
+  if (typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
   document.getElementById("utskriftPanel").style.display =
     (flik.startsWith("kurvor") || flik === "serverpuls" || flik === "regler" || flik === "byggnader" || flik === "minstad") ? "none" : "block";
   document.getElementById("kurvorVy").style.display = flik.startsWith("kurvor") ? "block" : "none";
@@ -206,3 +204,4 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 500);
 });
+

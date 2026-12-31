@@ -158,8 +158,7 @@ function byggTickerPoster() {
 function ritaGlobalTicker() {
   let bar = document.getElementById("globalTickerBar");
   if (!bar) {
-    const varldSel = document.getElementById("varldVal");
-    const ankare = varldSel ? varldSel.closest(".panel") : null;
+    const tabsEl = document.querySelector(".tabs.sektion-avstand"); const varldSel = document.getElementById("varldVal"); const ankare = tabsEl || (varldSel ? varldSel.closest(".panel") : null);
     if (!ankare) return;
     bar = document.createElement("div");
     bar.id = "globalTickerBar";
@@ -206,5 +205,6 @@ function uppdateraGlobalTicker() {
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => { laddaImportNyaSpelare(); uppdateraGlobalTicker(); }, 900);
 });
+
 
 

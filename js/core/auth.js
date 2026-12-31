@@ -121,7 +121,7 @@ function vaxlaAuthPanel() {
     if (p) p.style.display = "none";
   });
   el.style.display = skaVisas ? "block" : "none";
-  if (skaVisas) ritaAuthStatus();
+  if (skaVisas) { ritaAuthStatus(); if (typeof uppdateraProfilStadMini === "function") uppdateraProfilStadMini(); }
 }
 
 function ritaAuthStatus() {
@@ -351,3 +351,27 @@ window.addEventListener("DOMContentLoaded", initAuth);
 
 
 
+
+// --- Visar kompakt 1-radssummering av spelarens stad inuti Profilen ---
+async function uppdateraProfilStadMini() {
+  const inl = document.getElementById("authInloggad");
+  if (!inl || !aktivAnvandare) return;
+  let box = document.getElementById("profilStadMiniBox");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "profilStadMiniBox";
+    box.style.cssText = "margin-top:10px;padding:8px 10px;background:rgba(45,212,191,0.07);border:1px solid rgba(45,212,191,0.3);border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#e2e8f0;";
+    inl.appendChild(box);
+  }
+  try {
+    const rader = await supabaseGet(`stad_historik?user_id=eq.${aktivAnvandare.id}&order=datum.desc&limit=1`).catch(() => []);
+    const s = Array.isArray(rader) ? rader[0] : null;
+    if (!s) {
+      box.innerHTML = '<span>🏙️ <b>Min stad:</b> Ingen stad analyserad ännu.</span><button type="button" class="btn-mini" onclick="vaxlaAuthPanel();bytHuvudFlik(\'minstad\',document.getElementById(\'tabMinStadBtn\'))">Öppna Min stad →</button>';
+      return;
+    }
+    box.innerHTML = `<span>🏙️ <b>Min stad (${escapeHtml(s.datum)}):</b> 📈 <b>${formateraTal(s.fp)}</b> FP/dag • 🔴 <b>${formateraTal(s.rod_att)}%</b> Att • 🔵 <b>${formateraTal(s.bla_att)}%</b> Att • ⚡ <b>${formateraTal(s.qi_atgarder)}</b> QI/h</span><button type="button" class="btn-mini" onclick="vaxlaAuthPanel();bytHuvudFlik('minstad',document.getElementById('tabMinStadBtn'))">Öppna Min stad →</button>`;
+  } catch {
+    box.style.display = "none";
+  }
+}
