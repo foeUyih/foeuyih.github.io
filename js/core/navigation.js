@@ -11,10 +11,6 @@ const HUVUD_GRUPPER = {
     { id: "imperier", label: "🏆 ISF Topplista" },
     { id: "lageff", label: "⚖️ Lag-snitt" }
   ],
-  grp_kvantum: [
-    { id: "kvantum_alla", label: "🌍 Hela Sverige (SE1–SE5)" },
-    { id: "kvantum_vald", label: "🎯 Vald server" }
-  ],
   grp_spelare: [
     { id: "spelare", label: "⚔️ Topplista" },
     { id: "medlemmar", label: "📋 Laguppställning" },
@@ -207,5 +203,6 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 500);
 });
+
 
 

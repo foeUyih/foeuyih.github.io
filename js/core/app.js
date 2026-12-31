@@ -236,8 +236,8 @@ function uppdateraRapport() { if (typeof uppdateraAnalysKpiRad === "function" &&
   };
 
   let resultat = "";
-  if ((aktivFlik === "kvantum_alla" || aktivFlik === "kvantum_vald") && typeof skapaKvantumRapport === "function") {
-    resultat = skapaKvantumRapport({ ...info, qiAllaServrar: aktivFlik === "kvantum_alla" });
+  if ((aktivFlik === "grp_kvantum" || aktivFlik === "kvantum_alla" || aktivFlik === "kvantum_vald") && typeof skapaKvantumRapport === "function") {
+    resultat = skapaKvantumRapport({ ...info, qiAllaServrar: (typeof hamtaValdVarld === "function" && hamtaValdVarld() === "kamp") });
   } else if (aktivFlik === "imperier" && typeof skapaImperieRapport === "function") resultat = skapaImperieRapport(info);
   else if (aktivFlik === "lageff" && typeof skapaLagEffektivitetRapport === "function") resultat = skapaLagEffektivitetRapport(info);
   else if (aktivFlik === "spelare" && typeof skapaSpelarRapport === "function") resultat = skapaSpelarRapport(info);
@@ -276,6 +276,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
