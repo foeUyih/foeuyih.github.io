@@ -13,7 +13,7 @@ let importLoggCache = null;
 async function hamtaImportLoggHistorik() {
   if (Array.isArray(importLoggCache)) return importLoggCache;
   try {
-    const rader = await supabaseGet("import_logg?typ=eq.strider&select=varld_id,strids_datum,antal_rader,nya_spelare&order=strids_datum.asc").catch(() => []);
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/import_logg?typ=eq.strider&select=varld_id,strids_datum,antal_rader,nya_spelare&order=strids_datum.asc`, { headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}` } }); const rader = res.ok ? await res.json() : [];
     importLoggCache = Array.isArray(rader) ? rader : [];
   } catch {
     importLoggCache = [];
@@ -72,7 +72,7 @@ function beraknaFlikNyckeltal() {
   const maxD = fran <= till ? till : fran;
   const egetLagSok = (document.getElementById("stjarnLag")?.value || "").trim().toLowerCase();
 
-  const logg = (Array.isArray(db?.logg) ? db.logg : []).filter(r =>
+  const periodData = (Array.isArray(db?.logg) ? db.logg : []).filter(r =>
     (sasong === "ALLA" || r.sasongId === sasong) &&
     (!minD || r.datum >= minD) &&
     (!maxD || r.datum <= maxD) &&
@@ -80,11 +80,10 @@ function beraknaFlikNyckeltal() {
   );
 
   const impMap = new Map();
-  const spMap = new Map();
   let totStrider = 0;
   let bastaDag = { namn: "–", strider: 0 };
 
-  for (const r of logg) {
+  for (const r of periodData) {
     const s = Number(r.strider) || 0;
     totStrider += s;
     const impObj = db?.imperier?.[r.impId];
@@ -94,12 +93,13 @@ function beraknaFlikNyckeltal() {
     }
     const spObj = db?.spelare?.[r.spelareId];
     const spNamn = typeof spObj === "object" && spObj !== null ? (spObj.namn || r.spelareId) : String(spObj || r.spelareId || "Okänd");
-    spMap.set(spNamn, (spMap.get(spNamn) || 0) + s);
     if (s > bastaDag.strider) bastaDag = { namn: spNamn, strider: s };
   }
 
   const impSorterad = [...impMap.entries()].sort((a, b) => b[1] - a[1]);
-  const spSorterad = [...spMap.entries()].sort((a, b) => b[1] - a[1]);
+  const spLista = typeof aggregeraSpelare === "function"
+    ? aggregeraSpelare(periodData, maxD || till)
+    : [];
 
   let egetLagInfo = { plats: null, namn: "", strider: 0 };
   if (egetLagSok) {
@@ -109,9 +109,38 @@ function beraknaFlikNyckeltal() {
     }
   }
 
-  return { totStrider, impSorterad, spSorterad, bastaDag, egetLagInfo };
+  return { totStrider, impSorterad, spLista, bastaDag, egetLagInfo };
 }
 
+function beraknaKvantumNyckeltal() {
+  const fran = document.getElementById("franDatum")?.value || "";
+  const till = document.getElementById("tillDatum")?.value || "";
+  const minD = fran <= till ? fran : till;
+  const maxD = fran <= till ? till : fran;
+  const egetLagSok = (document.getElementById("stjarnLag")?.value || "").trim().toLowerCase();
+
+  const kvLista = (Array.isArray(db?.kvantum) ? db.kvantum : []).filter(k =>
+    k.datum && (!minD || k.datum >= minD) && (!maxD || k.datum <= maxD)
+  );
+
+  const impMap = new Map();
+  let totQiStrider = 0;
+  for (const k of kvLista) {
+    const d = Math.max(0, Number(k.deltaStrider) || 0);
+    totQiStrider += d;
+    const namn = k.impNamn || db?.imperier?.[k.impId]?.namn || k.impId || "Okänt";
+    impMap.set(namn, (impMap.get(namn) || 0) + d);
+  }
+  const impSorterad = [...impMap.entries()].sort((a, b) => b[1] - a[1]);
+  let egetLagInfo = { plats: null, namn: "", strider: 0 };
+  if (egetLagSok) {
+    const idx = impSorterad.findIndex(([n]) => n.toLowerCase().includes(egetLagSok));
+    if (idx >= 0) {
+      egetLagInfo = { plats: idx + 1, namn: impSorterad[idx][0], strider: impSorterad[idx][1] };
+    }
+  }
+  return { totQiStrider, impSorterad, egetLagInfo };
+}
 async function uppdateraAnalysKpiRad(flik) {
   const rad = hamtaEllerSkapaAnalysKpiRad();
   if (!rad) return;
@@ -189,17 +218,44 @@ async function uppdateraAnalysKpiRad(flik) {
     return;
   }
 
+  if (flik === "kvantum" || flik === "kvantum_alla" || flik === "kvantum_vald" || flik === "kurvor_qi") {
+    const kv = beraknaKvantumNyckeltal();
+    const ettaKv = kv.impSorterad[0] || ["–", 0];
+    const snittKv = kv.impSorterad.length > 0 ? Math.round(kv.totQiStrider / kv.impSorterad.length) : 0;
+    const lagKvText = kv.egetLagInfo.plats
+      ? `#${kv.egetLagInfo.plats} ${escapeHtml(kv.egetLagInfo.namn)} (${kv.egetLagInfo.strider.toLocaleString("sv-SE")})`
+      : "Ange Eget lag (⭐) i filtret";
+
+    rad.innerHTML = `
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">🌀 Ledande Kvantum-lag (${serverEtikett})</div>
+        <div><b style="color:#c084fc;">${escapeHtml(ettaKv[0])}</b> (${ettaKv[1].toLocaleString("sv-SE")} strider)</div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">⭐ Ditt lags Kvantum-insats</div>
+        <div><b style="color:#fde68a;">${lagKvText}</b></div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">⚡ Total Kvantum-volym</div>
+        <div><b style="color:#a855f7;">${kv.totQiStrider.toLocaleString("sv-SE")}</b> QI-strider (${kv.impSorterad.length} lag)</div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">⚖️ Snitt per Kvantum-lag</div>
+        <div><b style="color:#2dd4bf;">${snittKv.toLocaleString("sv-SE")}</b> QI-strider/lag</div>
+      </div>`;
+    return;
+  }
   const nyckel = beraknaFlikNyckeltal();
   const ettaImp = nyckel.impSorterad[0] || ["–", 0];
-  const ettaSp = nyckel.spSorterad[0] || ["–", 0];
+  const ettaSp = nyckel.spLista[0] || { namn: "–", totStrider: 0 };
   const snittLag = nyckel.impSorterad.length > 0 ? Math.round(nyckel.totStrider / nyckel.impSorterad.length) : 0;
-  const snittSp = nyckel.spSorterad.length > 0 ? Math.round(nyckel.totStrider / nyckel.spSorterad.length) : 0;
+  const snittSp = nyckel.spLista.length > 0 ? Math.round(nyckel.totStrider / nyckel.spLista.length) : 0;
 
   if (flik === "spelare" || flik === "medlemmar" || flik === "effektivitet" || flik === "hojdpunkter" || flik === "duell" || flik === "form" || flik === "kurvor_sp") {
     rad.innerHTML = `
       <div class="stad-kort">
         <div style="color:#94a3b8;font-size:0.74rem;">👑 Periodens #1 (${serverEtikett})</div>
-        <div><b style="color:#fbbf24;">${escapeHtml(ettaSp[0])}</b> (${ettaSp[1].toLocaleString("sv-SE")})</div>
+        <div><b style="color:#fbbf24;">${escapeHtml(ettaSp.namn)}</b> (${(Number(ettaSp.totStrider) || 0).toLocaleString("sv-SE")})</div>
       </div>
       <div class="stad-kort">
         <div style="color:#94a3b8;font-size:0.74rem;">🔥 Högsta enskilda dag</div>
@@ -207,7 +263,7 @@ async function uppdateraAnalysKpiRad(flik) {
       </div>
       <div class="stad-kort">
         <div style="color:#94a3b8;font-size:0.74rem;">👥 Aktiva krigare &amp; Snitt</div>
-        <div><b style="color:#2dd4bf;">${nyckel.spSorterad.length.toLocaleString("sv-SE")} st</b> • <b>${snittSp.toLocaleString("sv-SE")}/sp</b></div>
+        <div><b style="color:#2dd4bf;">${nyckel.spLista.length.toLocaleString("sv-SE")} st</b> • <b>${snittSp.toLocaleString("sv-SE")}/sp</b></div>
       </div>
       <div class="stad-kort">
         <div style="color:#94a3b8;font-size:0.74rem;">⚔️ Total stridsvolym</div>
@@ -391,3 +447,5 @@ window.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", triggerSync);
   });
 });
+
+
