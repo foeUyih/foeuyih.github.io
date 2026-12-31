@@ -104,6 +104,12 @@ function bytFlik(flik, btn) {
     if (btn3) btn3.style.display = "none";
   }
 
+    const arStadsFlik = (flik === "byggnader" || flik === "minstad");
+  const filterPanel = document.getElementById("varldVal")?.closest(".panel");
+  if (filterPanel) filterPanel.style.display = arStadsFlik ? "none" : "block";
+  const tickerBar = document.getElementById("globalTickerBar");
+  if (tickerBar && arStadsFlik) tickerBar.style.display = "none";
+  if (!arStadsFlik && typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
   document.getElementById("utskriftPanel").style.display =
     (flik.startsWith("kurvor") || flik === "serverpuls" || flik === "regler" || flik === "byggnader" || flik === "minstad") ? "none" : "block";
   document.getElementById("kurvorVy").style.display = flik.startsWith("kurvor") ? "block" : "none";
@@ -167,3 +173,36 @@ async function visaGuideSida(sida, btn, malEl) {
 
 // Kopierar hela rapporten, enbart topplistan eller enbart rivalerna
 
+
+// --- Hopfällbar Lagchatt för lugnare startsida (PC & mobil) ---
+function vaxlaLagChatt() {
+  const chattPanel = document.querySelector("h2.info-rubrik")?.closest(".panel")
+    ? [...document.querySelectorAll(".panel")].find(p => p.textContent.includes("💬 Lagchatt"))
+    : null;
+  if (!chattPanel) return;
+  const kropp = chattPanel.querySelectorAll(":scope > div:not(.imp-header)");
+  const arDold = chattPanel.dataset.collapsed === "1";
+  kropp.forEach(el => { el.style.display = arDold ? "" : "none"; });
+  chattPanel.dataset.collapsed = arDold ? "0" : "1";
+  const btn = document.getElementById("btnVaxlaChatt");
+  if (btn) btn.textContent = arDold ? "▾ Dölj chatt" : "▸ Öppna chatt";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  setTimeout(() => {
+    const chattPanel = [...document.querySelectorAll(".panel")].find(p => p.querySelector("h2")?.textContent?.includes("💬 Lagchatt"));
+    if (!chattPanel) return;
+    const hdr = chattPanel.querySelector(".imp-header");
+    if (hdr && !document.getElementById("btnVaxlaChatt")) {
+      const btn = document.createElement("button");
+      btn.id = "btnVaxlaChatt";
+      btn.type = "button";
+      btn.className = "btn-mini";
+      btn.textContent = "▸ Öppna chatt";
+      btn.onclick = vaxlaLagChatt;
+      hdr.appendChild(btn);
+      chattPanel.querySelectorAll(":scope > div:not(.imp-header)").forEach(el => { el.style.display = "none"; });
+      chattPanel.dataset.collapsed = "1";
+    }
+  }, 500);
+});
