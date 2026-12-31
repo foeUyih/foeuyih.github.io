@@ -1,7 +1,7 @@
 ﻿/* ============================================================================
    STILMALL: css/ui-calm.css
-   ANSVAR: Visuellt lugn för PC & mobil (tredelad bakgrundshierarki, mjukare
-           inre ramar, enhetlig knapphöjd & kompakt mobilvy).
+   ANSVAR: Visuellt lugn för PC & mobil (tredelad bakgrundshierarki, svävande
+           topp-modaler, sammansmält filter + arbetsyta & kompakt mobilvy).
    ANVÄNDS AV: index.html (laddas direkt efter css/style.css).
    ============================================================================ */
 
@@ -25,27 +25,63 @@ body {
   border-top: 2px solid rgba(56, 189, 248, 0.32) !important;
 }
 
-/* 2. Mjukare inre boxar (mindre ram-brus) */
+/* 2. Sammansmält filter + resultatpanel (flyter ihop till en enhet) */
+.filter-panel-kopplad {
+  margin-bottom: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-bottom: 1px dashed rgba(56, 189, 248, 0.28) !important;
+  background: #0f172a !important;
+}
+
+.filter-panel-kopplad + #utskriftPanel,
+.filter-panel-kopplad + #utskriftPanel + #kurvorVy,
+.filter-panel-kopplad + #utskriftPanel + #kurvorVy + #serverpulsVy {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
+  border-top: none !important;
+}
+
+/* 3. Svävande modaler för Profil, Guide, Om & Feedback (släcker bruset bakom) */
+#panelAuth,
+#panelHjalp,
+#panelOm,
+#panelFeedback {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  z-index: 9500 !important;
+  width: min(94vw, 760px) !important;
+  max-height: 88vh !important;
+  overflow-y: auto !important;
+  margin: 0 !important;
+  background: #0f172a !important;
+  border: 1px solid rgba(56, 189, 248, 0.55) !important;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* 4. Mjukare inre boxar (mindre ram-brus) */
 .stad-box,
 .output {
   background: rgba(8, 13, 26, 0.55) !important;
   border-color: rgba(51, 65, 85, 0.55) !important;
 }
 
-/* 3. Enhetlig, lugnare knapphöjd i verktygsrader */
+/* 5. Enhetlig, lugnare knapphöjd i verktygsrader */
 .btn-mini {
   min-height: 28px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-mini:hover {
   border-color: rgba(56, 189, 248, 0.65);
 }
 
-/* 4. Extra luft och renare stapling på mobil */
+/* 6. Mobil-lugn (< 768px) */
 @media (max-width: 768px) {
   .panel {
     padding: 12px !important;
@@ -54,5 +90,8 @@ body {
   .tab-btn {
     padding: 7px 10px !important;
     font-size: 0.82rem !important;
+  }
+  .mobil-extra-filter-dold {
+    display: none !important;
   }
 }
