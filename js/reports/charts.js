@@ -195,7 +195,7 @@ function ritaKurvor() {
   ritaSvgDiagram(container, xEtiketter, serier, doldSerie, "vaxlaSerie", !arSasongTrend);
 }
 
-function ritaServerpuls() {
+function ritaServerpuls() { if (typeof ritaServerpulsManadsOversikt === "function") ritaServerpulsManadsOversikt(); if (typeof uppdateraAnalysKpiRad === "function" && aktivFlik === "serverpuls") uppdateraAnalysKpiRad("serverpuls");
   const container = document.getElementById("pulsContainer");
   const legendEl = document.getElementById("pulsLegend");
   if (!container) return;
@@ -204,7 +204,8 @@ function ritaServerpuls() {
   const tillDatum = document.getElementById("tillDatum")?.value || "";
   let datumLista = [], serier = [], sammanfattning = "";
 
-  if (aktivPulsKurva === "kvantum_dag") {
+  if (aktivPulsKurva === "nya_spelare") { if (typeof ritaNyaSpelarePulsKurva === "function") ritaNyaSpelarePulsKurva(); if (typeof ritaServerpulsManadsOversikt === "function") ritaServerpulsManadsOversikt(); return; }
+    if (aktivPulsKurva === "kvantum_dag") {
     const kvLista = (db.kvantum || []).filter(k => k.datum && (!franDatum || k.datum >= franDatum) && (!tillDatum || k.datum <= tillDatum));
     datumLista = [...new Set(kvLista.map(k => k.datum))].sort();
     if (datumLista.length === 0) { if (legendEl) legendEl.innerHTML = ""; container.innerHTML = "<p style='color:#94a3b8;'>Ingen Kvantumdata i valt datumintervall.</p>"; return; }
@@ -274,3 +275,4 @@ function snabbKurvFraga(typ) {
     if (pulsBtns[2] && typeof bytPulsKurva === "function") bytPulsKurva("snitt_krigare", pulsBtns[2]);
   }
 }
+
