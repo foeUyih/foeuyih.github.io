@@ -11,6 +11,10 @@ const HUVUD_GRUPPER = {
     { id: "imperier", label: "🏆 ISF Topplista" },
     { id: "lageff", label: "⚖️ Lag-snitt" }
   ],
+  grp_kvantum: [
+    { id: "kvantum_topp", label: "🌀 QI Topplista" },
+    { id: "kvantum_snitt", label: "⚡ QI per spelare" }
+  ],
   grp_spelare: [
     { id: "spelare", label: "⚔️ Topplista" },
     { id: "medlemmar", label: "📋 Laguppställning" },
@@ -203,6 +207,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 500);
 });
+
 
 
 

@@ -16,7 +16,8 @@ const FLIK_FORKLARINGAR = {
   lageff: "<b>⚖️ Lag-effektivitet:</b> Mäter hur hårt varje aktiv medlem strider i genomsnitt per dag (kräver minst 3 aktiva spelare). Gör det rättvist att jämföra ett litet elitlag med ett stort imperium." + DATUM_GUIDE_RAD,
   kvantum_alla: "<b>🌀 Kvantum (Hela Sverige SE1–SE5):</b> Jämför samtliga svenska imperier utifrån Kvantumpoäng (QI). Varje 10 QI-poäng motsvarar 1 Kvantum-strid." + DATUM_GUIDE_RAD,
   kvantum_vald: "<b>🌀 Kvantum (Vald server):</b> Visar QI-ställningen och era ±3 närmaste rivaler på den valda servern." + DATUM_GUIDE_RAD,
-  grp_kvantum: "<b>🌀 Kvantum (QI):</b> Visar QI-ställningen och era ±3 närmaste rivaler för den värld du valt i huvudfiltret ovan (välj <b>🌍 Världskampen</b> för hela Sverige SE1–SE5). Varje 10 QI-poäng motsvarar 1 Kvantum-strid." + DATUM_GUIDE_RAD,
+  kvantum_topp: "<b>🌀 QI Topplista:</b> Rankar imperiernas totala Kvantumpoäng (QI) för den värld du valt i huvudfiltret ovan (välj <b>🌍 Världskampen</b> för hela Sverige SE1–SE5). Varje 10 QI-poäng motsvarar 1 Kvantum-strid." + DATUM_GUIDE_RAD,
+  kvantum_snitt: "<b>⚡ QI per spelare:</b> Delar lagets Kvantumpoäng med antal aktiva krigare i laget (kräver minst 3 aktiva spelare). Gör det rättvist att jämföra mindre elitlag mot fulltaliga imperier." + DATUM_GUIDE_RAD,
   spelare: "<b>⚔️ Spelartopplista:</b> Rankar enskilda krigare efter totalstrider i perioden eller senaste dagen. Fyll i <b>Mitt spelarnamn (🎯)</b> för att se dina ±3 närmaste rivaler." + DATUM_GUIDE_RAD,
   medlemmar: "<b>📋 Laguppställning:</b> Bocka i 1–2 imperier i filterrutan <b>Välj imperier</b> ovanför rapporten för att visa total rankingpoäng, antal medlemmar, aktiva krigare samt hela laguppställningen spelare för spelare." + DATUM_GUIDE_RAD,
   effektivitet: "<b>⚡ Stridsindex:</b> Mäter stridsprestation i förhållande till spelarens storlek (stadspoäng). Gör att en flitig spelare i lägre tidsålder kan slå en jätte i Rymdhubben!" + DATUM_GUIDE_RAD,
@@ -52,5 +53,6 @@ function vaxlaRapportForklaring(targetBoxId = "rapportKontextHjalp", anchorEl = 
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div>${text}</div><button type="button" class="btn-mini" style="flex-shrink:0;" onclick="this.parentElement.parentElement.style.display='none'">✖</button></div>`;
   box.style.display = skaVisas ? "block" : "none";
 }
+
 
 
