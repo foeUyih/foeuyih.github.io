@@ -277,7 +277,9 @@ function ritaMinStad() {
       '</table>',
     '</div>'
   ].join("");
-  const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : "";   const subTabBtn = (id, label) => {
+  const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : "";
+
+  const subTabBtn = (id, label) => {
     const aktiv = stadSubFlik === id;
     const stil = aktiv
       ? "background:rgba(56,189,248,0.22);border-color:#38bdf8;color:#f8fafc;font-weight:700;"
@@ -295,7 +297,8 @@ function ritaMinStad() {
       <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
         <button type="button" class="btn-mini" onclick="vaxlaStadHjalp()">❓ Hjälp &amp; Mål</button>
       </div>
-    </div>`;
+    </div>
+    <div id="stadHjalpBox" style="display:none;width:100%;box-sizing:border-box;margin-bottom:10px;"></div>`;
 
   const subNavHtml = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px 0;padding:8px;background:rgba(8,13,26,0.5);border:1px solid rgba(51,65,85,0.65);border-radius:8px;">
@@ -328,37 +331,4 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
-  
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
