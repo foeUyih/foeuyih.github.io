@@ -73,7 +73,49 @@ function initMobilFilterOchSammansmaltning() {
   }
 }
 
+// --- Gemensam flikrad överst inuti de 4 svävande rutorna (Profil, Guide, Om, Feedback) ---
+function oppnaSvaevandeFlik(malId) {
+  const ids = ["panelAuth", "panelHjalp", "panelOm", "panelFeedback"];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (id === malId) ? "block" : "none";
+  });
+  if (malId === "panelAuth" && typeof ritaAuthStatus === "function") {
+    ritaAuthStatus();
+    if (typeof uppdateraProfilStadMini === "function") uppdateraProfilStadMini();
+  } else if (malId === "panelHjalp" && typeof visaGuideSida === "function") {
+    visaGuideSida("hjalp", null, document.getElementById("panelHjalpInnehall"));
+  } else if (malId === "panelOm" && typeof visaGuideSida === "function") {
+    visaGuideSida("om", null, document.getElementById("panelOmInnehall"));
+  }
+  synkaModalBackdrop();
+}
+
+function injiceraModalFlikRader() {
+  const flikar = [
+    { id: "panelAuth", label: "👤 Profil" },
+    { id: "panelHjalp", label: "📖 Guide" },
+    { id: "panelOm", label: "ℹ️ Om" },
+    { id: "panelFeedback", label: "💡 Feedback" }
+  ];
+  flikar.forEach(f => {
+    const panel = document.getElementById(f.id);
+    if (!panel || panel.querySelector(".modal-top-tabs")) return;
+    const rad = document.createElement("div");
+    rad.className = "modal-top-tabs";
+    rad.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #334155;";
+    rad.innerHTML = flikar.map(item => {
+      const aktiv = item.id === f.id;
+      const bg = aktiv ? "background:rgba(56,189,248,0.22);border-color:#38bdf8;color:#f8fafc;font-weight:700;" : "opacity:0.82;";
+      return `<button type="button" class="btn-mini" style="${bg}" onclick="oppnaSvaevandeFlik('${item.id}')">${item.label}</button>`;
+    }).join("");
+    const hdr = panel.querySelector(".imp-header");
+    if (hdr) hdr.after(rad);
+    else panel.insertBefore(rad, panel.firstChild);
+  });
+}
 window.addEventListener("DOMContentLoaded", () => {
+  injiceraModalFlikRader();
   initMobilFilterOchSammansmaltning();
   ["panelAuth", "panelHjalp", "panelOm", "panelFeedback"].forEach(id => {
     const el = document.getElementById(id);
@@ -88,3 +130,4 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
