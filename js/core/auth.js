@@ -352,7 +352,7 @@ window.addEventListener("DOMContentLoaded", initAuth);
 
 
 
-// --- Visar kompakt 1-radssummering av spelarens stad inuti Profilen ---
+// --- Visar kompakt 1-radssummering av spelarens stad högst upp i Profilen ---
 async function uppdateraProfilStadMini() {
   const inl = document.getElementById("authInloggad");
   if (!inl || !aktivAnvandare) return;
@@ -360,8 +360,8 @@ async function uppdateraProfilStadMini() {
   if (!box) {
     box = document.createElement("div");
     box.id = "profilStadMiniBox";
-    box.style.cssText = "margin-top:10px;padding:8px 10px;background:rgba(45,212,191,0.07);border:1px solid rgba(45,212,191,0.3);border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#e2e8f0;";
-    inl.appendChild(box);
+    box.style.cssText = "margin-bottom:10px;padding:8px 10px;background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.35);border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.8rem;color:#e2e8f0;";
+    inl.insertBefore(box, inl.firstChild);
   }
   try {
     const rader = await supabaseGet(`stad_historik?user_id=eq.${aktivAnvandare.id}&order=datum.desc&limit=1`).catch(() => []);
@@ -375,3 +375,4 @@ async function uppdateraProfilStadMini() {
     box.style.display = "none";
   }
 }
+
