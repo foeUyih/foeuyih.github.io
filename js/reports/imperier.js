@@ -47,7 +47,7 @@ function skapaImperieRapport(info) {
 }
 
 function skapaKvantumRapport(info) {
-  const { tillDatum, rubrikPeriod, antalTopp, stjarnLag, qiAllaServrar = true } = info;
+  const { periodData = [], tillDatum, rubrikPeriod, antalTopp, stjarnLag, qiAllaServrar = false, qiSnittLage = false } = info;
   const valdV = typeof hamtaValdVarld === "function" ? hamtaValdVarld() : "se5";
 
   if (qiAllaServrar && valdV !== "kamp" && !_qiAllaCache) {
@@ -85,7 +85,7 @@ function skapaKvantumRapport(info) {
       .forEach((r, idx) => { forraPlac[String(r.impId)] = idx + 1; });
   }
 
-  const sorterade = aktivLista.filter(k => k.datum === senaste)
+  const aktivaPerImp = {}; (periodData || []).forEach(l => { if (l.impId && (Number(l.strider) || 0) > 0) { if (!aktivaPerImp[l.impId]) aktivaPerImp[l.impId] = new Set(); aktivaPerImp[l.impId].add(l.spelareId); } }); const basQi = aktivLista.filter(k => k.datum === senaste)
     .sort((a, b) => (Number(b.qiPoints) || 0) - (Number(a.qiPoints) || 0))
     .map((r, idx) => {
       const plac = idx + 1;
@@ -96,23 +96,31 @@ function skapaKvantumRapport(info) {
       const vTagg = vRaw ? ` [${String(vRaw).toUpperCase()}]` : "";
       const basNamn = db.imperier[id]?.namn || r.impNamn || id;
       const visasMedTagg = basNamn.includes("[SE") ? basNamn : `${basNamn}${vTagg}`;
+      const antalSp = aktivaPerImp[id]?.size || 0;
+      const totQi = Number(r.qiPoints) || 0;
+      const snittQi = antalSp > 0 ? Math.round(totQi / antalSp) : 0;
       return {
         impId: id,
         namn: visasMedTagg,
         rawNamn: basNamn,
-        totStrider: Number(r.qiPoints) || 0,
+        totStrider: qiSnittLage ? snittQi : totQi,
+        totQi,
+        antalSp,
         plac,
         rankPil
       };
     });
+  const sorterade = (qiSnittLage
+    ? basQi.filter(x => x.antalSp >= 3).sort((a, b) => b.totStrider - a.totStrider).map((x, idx) => ({ ...x, plac: idx + 1 }))
+    : basQi);
 
   const topp = sorterade.slice(0, antalTopp);
   const rubrikOmrade = (qiAllaServrar || valdV === "kamp") ? "HELA SVERIGE (SE1–SE5)" : valdV.toUpperCase();
-  let text = skapaRapportHeader("🌀", `KVANTUM (QI) TOPP ${topp.length} – ${rubrikOmrade}`, rubrikPeriod, `(Mätning ${senaste}${forraDatum ? ` • Jämfört med ${forraDatum}` : ""})`);
+  const titelPrefix = qiSnittLage ? "KVANTUM (QI) PER SPELARE" : "KVANTUM (QI)"; let text = skapaRapportHeader("🌀", `${titelPrefix} TOPP ${topp.length} – ${rubrikOmrade}`, rubrikPeriod, `(Mätning ${senaste}${qiSnittLage ? " • Minst 3 aktiva krigare" : (forraDatum ? ` • Jämfört med ${forraDatum}` : "")})`);
 
   text += topp.map(r => {
     const prefix = arStjarnLag(r.rawNamn, stjarnLag) ? "⭐ " : "";
-    return `${prefix}${r.plac}. (${r.rankPil}) ${r.namn} — 🌀 ${formateraTal(r.totStrider)} p`;
+    return qiSnittLage ? `${prefix}${r.plac}. ${r.namn} — ⚡ ${formateraTal(r.totStrider)} p/spelare (🌀 ${formateraTal(r.totQi)} p • ${r.antalSp} krigare)` : `${prefix}${r.plac}. (${r.rankPil}) ${r.namn} — 🌀 ${formateraTal(r.totStrider)} p`;
   }).join("\n\n");
 
   if (stjarnLag) {
@@ -126,4 +134,5 @@ function skapaKvantumRapport(info) {
 
   return text + skapaRapportFotnot("Kvantum (QI) rankning");
 }
+
 
