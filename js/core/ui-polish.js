@@ -87,6 +87,8 @@ function oppnaSvaevandeFlik(malId) {
     visaGuideSida("hjalp", null, document.getElementById("panelHjalpInnehall"));
   } else if (malId === "panelOm" && typeof visaGuideSida === "function") {
     visaGuideSida("om", null, document.getElementById("panelOmInnehall"));
+  } else if (malId === "panelFeedback" && typeof laddaPublikFeedbackLista === "function") {
+    laddaPublikFeedbackLista();
   }
   synkaModalBackdrop();
 }
@@ -130,4 +132,5 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
 
