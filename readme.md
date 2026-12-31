@@ -100,3 +100,15 @@ Huvudarena är **🇸🇪 Global SE (`SE1`–`SE5` sammanslaget)** med smarta fi
 
 
 
+
+
+
+- [ ] **📰 14-nyheters LIVE PULS-pool (Dagsrotation & Nattsvep):** Utöka LIVE PULS med 14 datadrivna nyhetstyper (Dagens raket, Hetaste duellen, Skarpaste lag-snittet, Poängklättraren, Skyltfönster-spotlight m.fl.) där 3–4 rubriker roterar var 3:e timme kl. 07–23 och samtliga visas kl. 23–07.
+
+- [ ] **⚡ Säsongsbaserad laddning (Framtid – hösten 2027):** Hämta som standard de senaste 2–6 ISF-säsongerna (~90–180 dagar) för konstant sub-sekundladdning även vid 1+ miljon rader, och ladda äldre historik först när användaren väljer en äldre säsong eller äldre startdatum.
+
+- [x] **🌀 Nya Kvantum-underflikar (QI Topplista & QI per spelare):** Ersatt gamla serverunderflikar med `🌀 QI Topplista` och `⚡ QI per spelare` (styrt direkt av huvudfiltret Värld).
+- [x] **🔍 Samlad UI-polering av de 5 analysflikarna (enligt UI-genomgång 2026-12-31):** Rätta KPI-korten för Kvantum (db.kvantum), #1 Spelare (spelareId) och Nya krigare (import_logg), dynamisk etikett på kopieringsknappen, luftigare *Laguppställning*, tydligare instruktioner i *❓ Förklaring* (*Laguppställning* & *Duellen*) samt flytta *📅 ISF-omgångar & Månader* sist i *Serverpuls*.
+
+
+

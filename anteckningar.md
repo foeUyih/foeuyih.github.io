@@ -53,3 +53,51 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 
 
 
+
+
+
+- **📰 14-nyheters LIVE PULS-pool:** 14 automatiska nyhetstyper med 3-timmarsrotation dagtid (07–23) och fullständigt nyhetssvep nattetid (23–07). | ⏳ Kvar |
+
+- **⚡ Säsongsbaserad laddning (hösten 2027):** Standardladdning av senaste 90–180 dagarna (2–6 ISF-omgångar) + on-demand-hämtning för äldre säsonger när databasen passerar 500 000+ rader. | ⏳ Framtid |
+
+
+### 🔍 Pågående UI-genomgång av de 5 analysflikarna (2026-12-31)
+- **🏆 Imperier:**
+  - ✅ KPI-siffror, Topplista, Lag-snitt och luftig utskrift fungerar bra.
+  - 🐛 Undersortering (*Period* / *Dagsnitt*) fungerar för *Topplista* men inte för *Lag-snitt* (ta ställning till om den ska döljas på *Lag-snitt* eller styra total/dagssnitt även där).
+  - 🐛 Kopieringsknappen (📋 Topplista) byter inte etikett till 📋 Lag-snitt när man står på underfliken *Lag-snitt*.
+- **🌀 Kvantum:**
+  - 🐛 De 4 KPI-korten överst visar ISF-siffror (db.logg) i stället för Kvantum-siffror (db.kvantum).
+  - 💡 Underflikarna *Vald server* / *Alla servrar* känns överflödiga eftersom *Världskampen* redan finns i huvudfiltret — ersätt med t.ex. *QI Topplista* vs *QI Snitt per spelare* (eller ren en-fliksvy).
+  - ✅ Luftig utskrift och ren vy utan onödig undersortering fungerar fint.
+- **⚔️ Spelare:**
+  - 🐛 KPI-kortet *Periodens #1* visar fel namn/siffra (måste beräknas exakt per spelareId precis som topplistan).
+  - ✅ Underflikarna *Topplista*, *Laguppställning* och *Stridsindex* samt undersorteringarna fungerar bra.
+  - 💡 Lägg till i **❓ Förklaring** på *Laguppställning* att man markerar ett imperium i filterlistan ovan för att visa hela laguppställningen, samt ge utskriften för *Laguppställning* mer luft.
+  - 🐛 Kopieringsknappen (📋 Topplista) byter inte etikett efter vald underflik.
+- **⚔️ Spelare:**
+  - 🐛 KPI-kortet *Periodens #1* visar fel namn/siffra (måste beräknas exakt per spelareId precis som topplistan).
+  - ✅ Underflikarna *Topplista*, *Laguppställning* och *Stridsindex* samt undersorteringarna fungerar bra.
+  - 💡 Lägg till i **❓ Förklaring** på *Laguppställning* att man markerar ett imperium i filterlistan ovan för att visa hela laguppställningen, samt ge utskriften för *Laguppställning* mer luft.
+  - 🐛 Kopieringsknappen (📋 Topplista) byter inte etikett efter vald underflik.
+- **🔥 Höjdpunkter:**
+  - 🐛 Samma bugg i KPI-kortet *Periodens #1* (måste beräknas exakt per spelareId och impId som topplistan).
+  - ✅ Bra flikar och luftiga utskrifter (ingen onödig undersortering på *Formkurva* fungerar fint).
+  - 💡 Lägg till tydlig instruktion i **❓ Förklaring** på *Duellen* om hur man väljer två lag att jämföra.
+- **📈 Kurvor (inkl. 💓 Serverpuls):**
+  - 🐛 Underfliken **🌀 Kvantum** under *Kurvor* visar ISF-siffror i KPI-korten i stället för Kvantum-siffror (db.kvantum).
+  - 🐛 Under **💓 Serverpuls** visar KPI-kortet 🌱 Nya krigare +0 nya (måste hämta och sortera import_logg korrekt per arld_id & strids_datum).
+  - 💡 Flytta knappen **📅 ISF-omgångar & Månader** till sista plats i knappraden under *Serverpuls* så att alla graf-vyer ligger först och tabellvyn sist.
+- **📈 Kurvor (inkl. 💓 Serverpuls):**
+  - 🐛 Underfliken **🌀 Kvantum** under *Kurvor* visar ISF-siffror i KPI-korten i stället för Kvantum-siffror (db.kvantum).
+  - 🐛 Under **💓 Serverpuls** visar KPI-kortet 🌱 Nya krigare +0 nya (måste hämta och sortera import_logg korrekt per arld_id & strids_datum).
+  - 💡 Flytta knappen **📅 ISF-omgångar & Månader** till sista plats i knappraden under *Serverpuls* så att alla graf-vyer ligger först och tabellvyn sist.
+
+- ✅ **Samtliga punkter från UI-genomgången av de 5 analysflikarna är nu åtgärdade i ?v=407!**
+
+
+### 🏁 Dagsavslut 2026-12-31 (v3.6.3 / ?v=408)
+- ✅ **Kvantum-underflikar på plats:** 🌀 QI Topplista och ⚡ QI per spelare inlagda under **🌀 Kvantum** (följer huvudfiltret Värld).
+- ✅ **Hela dagens etapp (v3.6 – v3.6.3) i mål:** Fast toppnavigation, svävande modaler med fast storlek, 3-stegsstruktur i *Min stad*, enhetlig 4-korts instrumentpanel på alla 5 analysflikar, 14-dagars ISF-cykeltrend & Nya spelare-kurva i *Serverpuls* samt 5× snabbare IndexedDB-cache.
+- 🔜 **Kvar till morgondagens puts (2027-01-01):** Kontrollera 🌀 QI Topplista / ⚡ QI per spelare i ?v=408, renodla spelar-ikoner i topplistorna (🪪 som pokalskåp) och bygg 14-nyheters rotation i LIVE PULS.
+
