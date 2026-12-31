@@ -302,7 +302,7 @@ function ritaMinStad() {
 
   const subNavHtml = `
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 10px 0;padding:8px;background:rgba(8,13,26,0.5);border:1px solid rgba(51,65,85,0.65);border-radius:8px;">
-      ${subTabBtn("oversikt", "💡 Analys &amp; Nästa drag")}
+      ${subTabBtn("oversikt", "💡 Optimeringsanalys")}
       ${subTabBtn("uppdatera", "🔄 Uppdatera &amp; Verktyg")}
       ${subTabBtn("lista", `📋 Alla byggnader (${sorterade.length} st)`)}
     </div>`;
@@ -331,6 +331,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
