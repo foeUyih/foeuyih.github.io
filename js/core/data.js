@@ -50,32 +50,66 @@ async function hamtaSenasteImport(varldId) {
 }
 
 async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
-  let alla = [];
-  let start = 0;
-  const steg = 1000;
+  const selectMap = {
+    stridslogg: "varld_id,sasong_id,datum,spelare_id,imp_id,points,strider",
+    kvantum_logg: "varld_id,datum,imp_id,imp_namn,ranking,qi_points,points_change,championships,reward_tier",
+    spelar_varldar: "spelare_id,varld_id,imp_id,tidsalder,poang,status",
+    spelare: "id,varld_id,namn,imp_id,tidsalder,poang,status",
+    imperier: "id,varld_id,namn",
+    sasonger: "id,namn,start_datum"
+  };
+  const cols = selectMap[tabell] || "*";
   const standardOrdning = tabell === "stridslogg"
     ? "datum.asc,varld_id.asc,spelare_id.asc"
     : (ordning || "varld_id.asc,id.asc");
+  const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
+  const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=${cols}&order=${standardOrdning}`;
 
-  while (true) {
-    const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
-    const url = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=*&order=${standardOrdning}`;
-    const res = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_ANON_KEY,
-        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-        Range: `${start}-${start + steg - 1}`
-      }
-    });
-    if (!res.ok) throw new Error(`Kunde inte hämta ${tabell} (HTTP ${res.status})`);
-    const del = await res.json();
-    alla = alla.concat(del);
-    if (del.length < steg) break;
-    start += steg;
+  // 1. Hämta första sidan + totalantal rader (Content-Range) i ett enda anrop
+  const forstaRes = await fetch(basUrl, {
+    headers: {
+      apikey: SUPABASE_ANON_KEY,
+      Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      Prefer: "count=exact",
+      Range: "0-4999"
+    }
+  });
+  if (!forstaRes.ok) throw new Error(`Kunde inte hämta ${tabell} (HTTP ${forstaRes.status})`);
+  const forstaDel = await forstaRes.json();
+  const steg = forstaDel.length;
+  if (steg === 0) return [];
+
+  const rangeHeader = forstaRes.headers.get("Content-Range") || "";
+  const totalMatch = rangeHeader.match(/\/(\d+)$/);
+  const totalRader = totalMatch ? Number(totalMatch[1]) : steg;
+  if (steg >= totalRader) return forstaDel;
+
+  // 2. Hämta alla återstående sidor PARALLELLT i batcher om 6 samtidiga anrop
+  const intervall = [];
+  for (let s = steg; s < totalRader; s += steg) {
+    intervall.push([s, Math.min(s + steg - 1, totalRader - 1)]);
+  }
+
+  const alla = [...forstaDel];
+  for (let i = 0; i < intervall.length; i += 6) {
+    const batch = intervall.slice(i, i + 6);
+    const delar = await Promise.all(
+      batch.map(async ([fran, till]) => {
+        const res = await fetch(basUrl, {
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            Range: `${fran}-${till}`
+          }
+        });
+        if (!res.ok) throw new Error(`Kunde inte hämta ${tabell} (${fran}-${till})`);
+        return res.json();
+      })
+    );
+    delar.forEach(d => alla.push(...d));
   }
   return alla;
 }
-
 async function laddaData(tvingaUppdatering = false) {
   if (tvingaUppdatering) {
     ["se1", "se2", "se3", "se4", "se5", "kamp"].forEach(v => {
@@ -267,6 +301,7 @@ async function uppdateraSupportersLive() {
     }
   } catch {}
 }
+
 
 
 
