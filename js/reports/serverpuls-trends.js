@@ -1,9 +1,9 @@
 ﻿/**
  * ============================================================================
  * MODUL: js/reports/serverpuls-trends.js
- * ANSVAR: Enhetlig 3-vånings KPI-rad (#analysKpiRad) för samtliga 5 analysflikar,
- *         14-dagars ISF-cykeltrend, nya spelare ur `import_logg` samt
- *         Slagfältsomgångs- och Månadsöversikt.
+ * ANSVAR: Enhetlig "Min stad"-instrumentpanel (#analysKpiRad) för samtliga 5
+ *         analysflikar, 14-dagars ISF-cykeltrend, nya spelare ur `import_logg`
+ *         samt Slagfältsomgångs- och Månadsöversikt som egen vy i Serverpuls.
  * BEROENDEN: api.js (supabaseGet), chart-engine.js (ritaSvgDiagram), db.
  * ============================================================================
  */
@@ -47,20 +47,69 @@ function formateraTrendBadge(diffPct) {
   const pil = diffPct > 2 ? "↗️" : diffPct < -2 ? "↘️" : "➡️";
   const farg = diffPct > 2 ? "#34d399" : diffPct < -2 ? "#f87171" : "#cbd5e1";
   const tecken = diffPct > 0 ? "+" : "";
-  return `<span style="color:${farg};font-weight:600;">${pil} ${tecken}${diffPct.toFixed(1).replace(".", ",")}% vs föreg. ISF-cykel (14 dgr)</span>`;
+  return `<span style="color:${farg};font-weight:600;">${pil} ${tecken}${diffPct.toFixed(1).replace(".", ",")}% vs föreg. 14 dgr</span>`;
 }
 function hamtaEllerSkapaAnalysKpiRad() {
   let rad = document.getElementById("analysKpiRad");
   if (!rad) {
     rad = document.createElement("div");
     rad.id = "analysKpiRad";
-    rad.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;padding:10px 14px;background:#11192e;border-left:1px solid rgba(51,65,85,0.72);border-right:1px solid rgba(51,65,85,0.72);border-bottom:1px solid rgba(56,189,248,0.2);";
+    rad.className = "stad-kort-grid";
+    rad.style.cssText = "padding:10px 14px;background:#131c31;border-left:1px solid rgba(51,65,85,0.72);border-right:1px solid rgba(51,65,85,0.72);border-bottom:1px solid rgba(56,189,248,0.22);margin:0;";
     const utskriftEl = document.getElementById("utskriftPanel");
     if (utskriftEl && utskriftEl.parentNode) {
       utskriftEl.parentNode.insertBefore(rad, utskriftEl);
     }
   }
   return rad;
+}
+
+function beraknaFlikNyckeltal() {
+  const sasong = document.getElementById("sasongVal")?.value || "ALLA";
+  const fran = document.getElementById("franDatum")?.value || "";
+  const till = document.getElementById("tillDatum")?.value || "";
+  const minD = fran <= till ? fran : till;
+  const maxD = fran <= till ? till : fran;
+  const egetLagSok = (document.getElementById("stjarnLag")?.value || "").trim().toLowerCase();
+
+  const logg = (Array.isArray(db?.logg) ? db.logg : []).filter(r =>
+    (sasong === "ALLA" || r.sasongId === sasong) &&
+    (!minD || r.datum >= minD) &&
+    (!maxD || r.datum <= maxD) &&
+    (Number(r.strider) || 0) > 0
+  );
+
+  const impMap = new Map();
+  const spMap = new Map();
+  let totStrider = 0;
+  let bastaDag = { namn: "–", strider: 0 };
+
+  for (const r of logg) {
+    const s = Number(r.strider) || 0;
+    totStrider += s;
+    const impObj = db?.imperier?.[r.impId];
+    const impNamn = typeof impObj === "object" && impObj !== null ? (impObj.namn || r.impId) : String(impObj || r.impId || "Okänt");
+    if (r.impId && impNamn !== "Okänt") {
+      impMap.set(impNamn, (impMap.get(impNamn) || 0) + s);
+    }
+    const spObj = db?.spelare?.[r.spelareId];
+    const spNamn = typeof spObj === "object" && spObj !== null ? (spObj.namn || r.spelareId) : String(spObj || r.spelareId || "Okänd");
+    spMap.set(spNamn, (spMap.get(spNamn) || 0) + s);
+    if (s > bastaDag.strider) bastaDag = { namn: spNamn, strider: s };
+  }
+
+  const impSorterad = [...impMap.entries()].sort((a, b) => b[1] - a[1]);
+  const spSorterad = [...spMap.entries()].sort((a, b) => b[1] - a[1]);
+
+  let egetLagInfo = { plats: null, namn: "", strider: 0 };
+  if (egetLagSok) {
+    const idx = impSorterad.findIndex(([n]) => n.toLowerCase().includes(egetLagSok));
+    if (idx >= 0) {
+      egetLagInfo = { plats: idx + 1, namn: impSorterad[idx][0], strider: impSorterad[idx][1] };
+    }
+  }
+
+  return { totStrider, impSorterad, spSorterad, bastaDag, egetLagInfo };
 }
 
 async function uppdateraAnalysKpiRad(flik) {
@@ -75,10 +124,7 @@ async function uppdateraAnalysKpiRad(flik) {
 
   const varldEl = document.getElementById("varldVal");
   const varld = varldEl ? varldEl.value : "se5";
-  const varldNamn = varldEl ? (varldEl.options[varldEl.selectedIndex]?.text || varld.toUpperCase()) : varld.toUpperCase();
-  const fran = document.getElementById("franDatum")?.value || "";
-  const till = document.getElementById("tillDatum")?.value || "";
-  const egetLag = (document.getElementById("stjarnLag")?.value || "").trim();
+  const serverEtikett = varld === "kamp" ? "Hela Sverige" : varld.toUpperCase();
 
   if (flik === "serverpuls") {
     const logg = Array.isArray(db?.logg) ? db.logg : [];
@@ -96,6 +142,7 @@ async function uppdateraAnalysKpiRad(flik) {
 
     const sTrend = berakna14DagarsTrend(stridArr);
     const kTrend = berakna14DagarsTrend(spArr);
+    const perKrigare = kTrend.nuSnitt > 0 ? Math.round(sTrend.nuSnitt / kTrend.nuSnitt) : 0;
 
     const impRader = await hamtaImportLoggHistorik();
     const filtreradeImp = impRader.filter(r => varld === "kamp" || String(r.varld_id || "").toLowerCase() === varld.toLowerCase());
@@ -110,7 +157,7 @@ async function uppdateraAnalysKpiRad(flik) {
     const senasteNya = senasteImpDatum ? perImpDag.get(senasteImpDatum) : 0;
     const totNya = [...perImpDag.values()].reduce((a, b) => a + b, 0);
 
-    let detaljHtml = `Totalt ${totNya.toLocaleString("sv-SE")} nya reg. sedan start`;
+    let detaljHtml = `Totalt ${totNya.toLocaleString("sv-SE")} nya reg.`;
     if (varld === "kamp" && senasteImpDatum) {
       const perServer = filtreradeImp
         .filter(r => r.strids_datum === senasteImpDatum)
@@ -122,39 +169,73 @@ async function uppdateraAnalysKpiRad(flik) {
 
     rad.innerHTML = `
       <div class="stad-kort">
-        <div style="color:#94a3b8;font-size:0.74rem;">⚔️ Stridstrend (14-dagars ISF-cykel)</div>
-        <div style="font-size:0.95rem;"><b>${sTrend.nuSnitt.toLocaleString("sv-SE")}</b> <span style="font-size:0.78rem;color:#cbd5e1;">strider/dag</span></div>
-        <div style="font-size:0.75rem;margin-top:2px;">${formateraTrendBadge(sTrend.diffPct)}</div>
+        <div style="color:#94a3b8;font-size:0.74rem;">⚔️ Stridstrend – ${serverEtikett} (14 dgr)</div>
+        <div><b>${sTrend.nuSnitt.toLocaleString("sv-SE")}</b> strider/dag</div>
+        <div style="font-size:0.74rem;">${formateraTrendBadge(sTrend.diffPct)}</div>
       </div>
       <div class="stad-kort">
-        <div style="color:#94a3b8;font-size:0.74rem;">👥 Aktiva krigare (14-dagars ISF-cykel)</div>
-        <div style="font-size:0.95rem;"><b>${kTrend.nuSnitt.toLocaleString("sv-SE")}</b> <span style="font-size:0.78rem;color:#cbd5e1;">krigare/dag</span></div>
-        <div style="font-size:0.75rem;margin-top:2px;">${formateraTrendBadge(kTrend.diffPct)}</div>
+        <div style="color:#94a3b8;font-size:0.74rem;">👥 Krigartrend – ${serverEtikett} (14 dgr)</div>
+        <div><b>${kTrend.nuSnitt.toLocaleString("sv-SE")}</b> krigare/dag</div>
+        <div style="font-size:0.74rem;">${formateraTrendBadge(kTrend.diffPct)}</div>
       </div>
       <div class="stad-kort">
-        <div style="color:#94a3b8;font-size:0.74rem;">🌱 Nya krigare (${senasteImpDatum || "senaste import"})</div>
-        <div style="font-size:0.95rem;"><b style="color:#34d399;">+${senasteNya.toLocaleString("sv-SE")} nya</b> <span style="font-size:0.78rem;color:#cbd5e1;">senaste dygnet</span></div>
-        <div style="font-size:0.74rem;color:#cbd5e1;margin-top:2px;">${detaljHtml}</div>
+        <div style="color:#94a3b8;font-size:0.74rem;">⚡ Intensitet (14 dgr)</div>
+        <div><b style="color:#fbbf24;">${perKrigare.toLocaleString("sv-SE")}</b> strider / krigare &amp; dag</div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">🌱 Nya krigare (${senasteImpDatum || "import"})</div>
+        <div><b style="color:#34d399;">+${senasteNya.toLocaleString("sv-SE")} nya</b> <span style="font-size:0.74rem;color:#cbd5e1;">(${detaljHtml})</span></div>
       </div>`;
     return;
   }
 
-  const aktivTabText = document.querySelector(".tab-btn.active")?.textContent?.trim() || "Analys";
-  const underTabText = document.querySelector(".under-tab-btn.active")?.textContent?.trim() || "";
-  const vyRubrik = underTabText ? `${aktivTabText} • ${underTabText}` : aktivTabText;
+  const nyckel = beraknaFlikNyckeltal();
+  const ettaImp = nyckel.impSorterad[0] || ["–", 0];
+  const ettaSp = nyckel.spSorterad[0] || ["–", 0];
+  const snittLag = nyckel.impSorterad.length > 0 ? Math.round(nyckel.totStrider / nyckel.impSorterad.length) : 0;
+  const snittSp = nyckel.spSorterad.length > 0 ? Math.round(nyckel.totStrider / nyckel.spSorterad.length) : 0;
+
+  if (flik === "spelare" || flik === "medlemmar" || flik === "effektivitet" || flik === "hojdpunkter" || flik === "duell" || flik === "form" || flik === "kurvor_sp") {
+    rad.innerHTML = `
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">👑 Periodens #1 (${serverEtikett})</div>
+        <div><b style="color:#fbbf24;">${escapeHtml(ettaSp[0])}</b> (${ettaSp[1].toLocaleString("sv-SE")})</div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">🔥 Högsta enskilda dag</div>
+        <div><b style="color:#f87171;">${escapeHtml(nyckel.bastaDag.namn)}</b> (${nyckel.bastaDag.strider.toLocaleString("sv-SE")})</div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">👥 Aktiva krigare &amp; Snitt</div>
+        <div><b style="color:#2dd4bf;">${nyckel.spSorterad.length.toLocaleString("sv-SE")} st</b> • <b>${snittSp.toLocaleString("sv-SE")}/sp</b></div>
+      </div>
+      <div class="stad-kort">
+        <div style="color:#94a3b8;font-size:0.74rem;">⚔️ Total stridsvolym</div>
+        <div><b style="color:#38bdf8;">${nyckel.totStrider.toLocaleString("sv-SE")}</b> strider</div>
+      </div>`;
+    return;
+  }
+
+  const lagText = nyckel.egetLagInfo.plats
+    ? `#${nyckel.egetLagInfo.plats} ${escapeHtml(nyckel.egetLagInfo.namn)} (${nyckel.egetLagInfo.strider.toLocaleString("sv-SE")})`
+    : "Ange Eget lag (⭐) i filtret";
 
   rad.innerHTML = `
     <div class="stad-kort">
-      <div style="color:#94a3b8;font-size:0.74rem;">🧭 Aktiv vy</div>
-      <div style="font-size:0.9rem;font-weight:700;color:#f8fafc;">${vyRubrik}</div>
+      <div style="color:#94a3b8;font-size:0.74rem;">🏆 Ledande imperium (${serverEtikett})</div>
+      <div><b style="color:#fbbf24;">${escapeHtml(ettaImp[0])}</b> (${ettaImp[1].toLocaleString("sv-SE")})</div>
     </div>
     <div class="stad-kort">
-      <div style="color:#94a3b8;font-size:0.74rem;">🌍 Värld &amp; Period</div>
-      <div style="font-size:0.86rem;color:#e2e8f0;"><b>${varldNamn}</b> • ${fran || "–"} → ${till || "–"}</div>
+      <div style="color:#94a3b8;font-size:0.74rem;">⭐ Ditt bevakade lag</div>
+      <div><b style="color:#fde68a;">${lagText}</b></div>
     </div>
     <div class="stad-kort">
-      <div style="color:#94a3b8;font-size:0.74rem;">⭐ Bevakat lag</div>
-      <div style="font-size:0.86rem;color:#fde68a;"><b>${egetLag || "Inget lag valt (ange ovan)"}</b></div>
+      <div style="color:#94a3b8;font-size:0.74rem;">⚔️ Total volym i perioden</div>
+      <div><b style="color:#38bdf8;">${nyckel.totStrider.toLocaleString("sv-SE")}</b> strider (${nyckel.impSorterad.length} lag)</div>
+    </div>
+    <div class="stad-kort">
+      <div style="color:#94a3b8;font-size:0.74rem;">⚖️ Snitt per imperium</div>
+      <div><b style="color:#2dd4bf;">${snittLag.toLocaleString("sv-SE")}</b> strider/lag</div>
     </div>`;
 }
 async function ritaNyaSpelarePulsKurva() {
@@ -202,16 +283,12 @@ async function ritaNyaSpelarePulsKurva() {
   }
 }
 
-async function ritaServerpulsManadsOversikt() {
-  const vy = document.getElementById("serverpulsVy");
-  if (!vy) return;
-  let box = document.getElementById("serverpulsManadBox");
-  if (!box) {
-    box = document.createElement("div");
-    box.id = "serverpulsManadBox";
-    box.style.cssText = "margin-top:14px;padding-top:12px;border-top:1px solid rgba(51,65,85,0.65);";
-    vy.appendChild(box);
-  }
+async function ritaServerpulsManadsOversikt(iContainer = false) {
+  const container = document.getElementById("pulsContainer");
+  const legendEl = document.getElementById("pulsLegend");
+  const gammalBox = document.getElementById("serverpulsManadBox");
+  if (gammalBox) gammalBox.remove();
+  if (!iContainer || !container) return;
 
   const varld = document.getElementById("varldVal")?.value || "se5";
   const logg = Array.isArray(db?.logg) ? db.logg : [];
@@ -261,12 +338,12 @@ async function ritaServerpulsManadsOversikt() {
     const snittSp = Math.round(m.spelareSum / m.dgr);
     const perKrigare = snittSp > 0 ? Math.round(snittStr / snittSp) : 0;
     const etikett = arSasong ? `${nyckel} <span style="color:#94a3b8;font-size:0.74rem;">(${m.minD} → ${m.maxD})</span>` : nyckel;
-    return `<tr>
+    return `<tr style="border-bottom:1px solid rgba(51,65,85,0.45);">
       <td style="padding:6px 8px;font-weight:700;color:#f8fafc;">${etikett}</td>
       <td style="padding:6px 8px;text-align:right;color:#94a3b8;">${m.dgr} dgr</td>
       <td style="padding:6px 8px;text-align:right;color:#38bdf8;font-weight:600;">${snittStr.toLocaleString("sv-SE")}</td>
       <td style="padding:6px 8px;text-align:right;color:#e2e8f0;">${snittSp.toLocaleString("sv-SE")}</td>
-      <td style="padding:6px 8px;text-align:right;color:#cbd5e1;">${perKrigare.toLocaleString("sv-SE")}</td>
+      <td style="padding:6px 8px;text-align:right;color:#fbbf24;">${perKrigare.toLocaleString("sv-SE")}</td>
       <td style="padding:6px 8px;text-align:right;color:#34d399;font-weight:600;">+${m.nya.toLocaleString("sv-SE")}</td>
     </tr>`;
   }).join("");
@@ -283,7 +360,8 @@ async function ritaServerpulsManadsOversikt() {
     <th style="padding:6px 8px;text-align:right;">Nya krigare</th>
   </tr></thead>`;
 
-  box.innerHTML = `
+  if (legendEl) legendEl.innerHTML = "Jämförelse av hela 14-dagars slagfältsomgångar och kalendermånader";
+  container.innerHTML = `
     ${sasongLista.length > 0 ? `<h3 style="margin:0 0 8px 0;font-size:0.92rem;color:#38bdf8;">🏆 Slagfältsomgångar (ISF-cykler)</h3><div style="overflow-x:auto;margin-bottom:14px;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">${tabellHuvud}<tbody>${byggRader(sasongLista, true)}</tbody></table></div>` : ""}
-    ${manadLista.length > 0 ? `<h3 style="margin:0 0 8px 0;font-size:0.92rem;color:#38bdf8;">📅 Månadsöversikt &amp; Långtidstrend</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">${tabellHuvud}<tbody>${byggRader(manadLista, false)}</tbody></table></div>` : ""}`;
+    ${manadLista.length > 0 ? `<h3 style="margin:0 0 8px 0;font-size:0.92rem;color:#2dd4bf;">📅 Månadsöversikt &amp; Långtidstrend</h3><div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:0.82rem;">${tabellHuvud}<tbody>${byggRader(manadLista, false)}</tbody></table></div>` : ""}`;
 }

@@ -195,7 +195,7 @@ function ritaKurvor() {
   ritaSvgDiagram(container, xEtiketter, serier, doldSerie, "vaxlaSerie", !arSasongTrend);
 }
 
-function ritaServerpuls() { if (typeof ritaServerpulsManadsOversikt === "function") ritaServerpulsManadsOversikt(); if (typeof uppdateraAnalysKpiRad === "function" && aktivFlik === "serverpuls") uppdateraAnalysKpiRad("serverpuls");
+function ritaServerpuls() { if (typeof uppdateraAnalysKpiRad === "function" && aktivFlik === "serverpuls") uppdateraAnalysKpiRad("serverpuls");
   const container = document.getElementById("pulsContainer");
   const legendEl = document.getElementById("pulsLegend");
   if (!container) return;
@@ -204,7 +204,7 @@ function ritaServerpuls() { if (typeof ritaServerpulsManadsOversikt === "functio
   const tillDatum = document.getElementById("tillDatum")?.value || "";
   let datumLista = [], serier = [], sammanfattning = "";
 
-  if (aktivPulsKurva === "nya_spelare") { if (typeof ritaNyaSpelarePulsKurva === "function") ritaNyaSpelarePulsKurva(); if (typeof ritaServerpulsManadsOversikt === "function") ritaServerpulsManadsOversikt(); return; }
+  if (aktivPulsKurva === "period_tabeller") { if (typeof ritaServerpulsManadsOversikt === "function") ritaServerpulsManadsOversikt(true); return; } if (typeof ritaServerpulsManadsOversikt === "function") ritaServerpulsManadsOversikt(false); if (aktivPulsKurva === "nya_spelare") { if (typeof ritaNyaSpelarePulsKurva === "function") ritaNyaSpelarePulsKurva(); return; }
     if (aktivPulsKurva === "kvantum_dag") {
     const kvLista = (db.kvantum || []).filter(k => k.datum && (!franDatum || k.datum >= franDatum) && (!tillDatum || k.datum <= tillDatum));
     datumLista = [...new Set(kvLista.map(k => k.datum))].sort();
@@ -275,4 +275,5 @@ function snabbKurvFraga(typ) {
     if (pulsBtns[2] && typeof bytPulsKurva === "function") bytPulsKurva("snitt_krigare", pulsBtns[2]);
   }
 }
+
 
