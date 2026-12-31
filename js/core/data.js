@@ -7,6 +7,48 @@
  */
 
 const CACHE_TTL_MS = 2 * 60 * 60 * 1000;
+// --- Snabb IndexedDB-cache (rymmer 50+ MB utan localStorage 5 MB-tak) ---
+function oppnaCacheDb() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error("No IDB"));
+    const req = indexedDB.open("foe_portal_cache_v1", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("kv");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function idbGet(key) {
+  try {
+    const db = await oppnaCacheDb();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction("kv", "readonly");
+      const r = tx.objectStore("kv").get(key);
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => rej(r.error);
+    });
+  } catch { return null; }
+}
+async function idbSet(key, val) {
+  try {
+    const db = await oppnaCacheDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").put(val, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  } catch {}
+}
+async function idbClearAll() {
+  try {
+    const db = await oppnaCacheDb();
+    await new Promise(res => {
+      const tx = db.transaction("kv", "readwrite");
+      tx.objectStore("kv").clear();
+      tx.oncomplete = () => res();
+    });
+  } catch {}
+}
 
 let db = { imperier: {}, spelare: {}, sasonger: [], logg: [], kvantum: [], supporters: {}, profiler: {}, senasteImport: null };
 
@@ -63,7 +105,7 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
     ? "datum.asc,varld_id.asc,spelare_id.asc"
     : (ordning || "varld_id.asc,id.asc");
   const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
-  const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=${cols}&order=${standardOrdning}`;
+  const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=${cols}`;
 
   // 1. Hämta första sidan + totalantal rader (Content-Range) i ett enda anrop
   const forstaRes = await fetch(basUrl, {
@@ -91,8 +133,8 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
   }
 
   const alla = [...forstaDel];
-  for (let i = 0; i < intervall.length; i += 6) {
-    const batch = intervall.slice(i, i + 6);
+  for (let i = 0; i < intervall.length; i += 16) {
+    const batch = intervall.slice(i, i + 16);
     const delar = await Promise.all(
       batch.map(async ([fran, till]) => {
         const res = await fetch(basUrl, {
@@ -111,7 +153,7 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
   return alla;
 }
 async function laddaData(tvingaUppdatering = false) {
-  if (tvingaUppdatering) {
+  if (tvingaUppdatering) { await idbClearAll();
     ["se1", "se2", "se3", "se4", "se5", "kamp"].forEach(v => {
       localStorage.removeItem(`foe_sb_cache_${v}`);
       localStorage.removeItem(`foe_sb_time_${v}`);
@@ -125,13 +167,15 @@ async function laddaData(tvingaUppdatering = false) {
   const cacheKey = `foe_sb_cache_${varldId}`;
   const timeKey = `foe_sb_time_${varldId}`;
 
-  const sparadCache = localStorage.getItem(cacheKey);
-  const sparadTid = Number(localStorage.getItem(timeKey) || 0);
-  const arFarskCache = sparadCache && (Date.now() - sparadTid < CACHE_TTL_MS);
+  const idbPost = await idbGet(cacheKey);
+  const sparadTid = idbPost ? Number(idbPost.tid || 0) : Number(localStorage.getItem(timeKey) || 0);
+  const sparadDataObj = idbPost ? idbPost.raw : (localStorage.getItem(cacheKey) ? JSON.parse(localStorage.getItem(cacheKey)) : null);
+  const arFarskCache = sparadDataObj && (Date.now() - sparadTid < CACHE_TTL_MS);
 
-  if (sparadCache) {
+  if (sparadDataObj) {
+
     try {
-      appliceraSupabaseData(JSON.parse(sparadCache), arKamp);
+      appliceraSupabaseData(sparadDataObj, arKamp);
       if (typeof startaApp === "function") startaApp();
 
       if (arFarskCache && !tvingaUppdatering) {
@@ -169,8 +213,7 @@ async function laddaData(tvingaUppdatering = false) {
 
     const raw = { imperier, spelare, spelarVarldar, sasonger, logg, kvantum, senasteImport, supporters };
     try {
-      localStorage.setItem(cacheKey, JSON.stringify(raw));
-      localStorage.setItem(timeKey, String(Date.now()));
+      await idbSet(cacheKey, { tid: Date.now(), raw });
     } catch {
       Object.keys(localStorage)
         .filter(k => k.startsWith("foe_sb_cache_") || k.startsWith("foe_sb_time_"))
@@ -301,6 +344,7 @@ async function uppdateraSupportersLive() {
     }
   } catch {}
 }
+
 
 
 
