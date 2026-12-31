@@ -102,3 +102,14 @@ body {
 }
 
 
+
+/* 7. Samma tydliga "Min stad"-aktivmarkering på underflikar & lägesknappar */
+.under-tab-btn.active,
+.puls-mode.active,
+.chart-urval.active,
+.chart-skala.active {
+  background: rgba(56, 189, 248, 0.22) !important;
+  border-color: #38bdf8 !important;
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
