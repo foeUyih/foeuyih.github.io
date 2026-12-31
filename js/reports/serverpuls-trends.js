@@ -218,7 +218,7 @@ async function uppdateraAnalysKpiRad(flik) {
     return;
   }
 
-  if (flik === "kvantum" || flik === "kvantum_alla" || flik === "kvantum_vald" || flik === "kurvor_qi") {
+  if (flik === "grp_kvantum" || flik === "kvantum" || flik === "kvantum_alla" || flik === "kvantum_vald" || flik === "kurvor_qi") {
     const kv = beraknaKvantumNyckeltal();
     const ettaKv = kv.impSorterad[0] || ["–", 0];
     const snittKv = kv.impSorterad.length > 0 ? Math.round(kv.totQiStrider / kv.impSorterad.length) : 0;
@@ -447,5 +447,6 @@ window.addEventListener("DOMContentLoaded", () => {
     btn.addEventListener("click", triggerSync);
   });
 });
+
 
 
