@@ -193,7 +193,7 @@ function kopieraText(del = "alla", btnEl = null) {
 }
 
 // Samlar ihop aktiva filter och anropar rätt rapport- eller kurvgenerator
-function uppdateraRapport() {
+function uppdateraRapport() { if (typeof uppdateraAnalysKpiRad === "function" && typeof aktivFlik === "string") uppdateraAnalysKpiRad(aktivFlik);
   if (aktivFlik === "regler" || aktivFlik === "byggnader") return;
 
   if (!db.logg || db.logg.length === 0) {
@@ -276,6 +276,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
