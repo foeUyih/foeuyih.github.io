@@ -164,20 +164,25 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const nuSek = Math.floor(Date.now() / 1000);
   const ejVaror = new Set(["strategy_points", "money", "supplies", "medals", "population", "happiness", "diamonds"]);
 
+  const eraNyckelFranLevel = [
+    "BronzeAge", "IronAge", "EarlyMiddleAge", "HighMiddleAge", "LateMiddleAge",
+    "ColonialAge", "IndustrialAge", "ProgressiveEra", "ModernEra", "PostModernEra",
+    "ContemporaryEra", "TomorrowEra", "FutureEra", "ArcticFuture", "OceanicFuture",
+    "VirtualFuture", "SpaceAgeMars", "SpaceAgeAsteroidBelt", "SpaceAgeVenus",
+    "SpaceAgeJupiterMoon", "SpaceAgeTitan", "SpaceAgeSpaceHub", "StellarAgeDiscovery"
+  ];
+
   const eraNamnFranLevel = lvl => {
     const k = {
-      0: "Stenåldern", 1: "Bronsåldern", 2: "Järnåldern", 3: "Tidig medeltid",
-      4: "Högmedeltid", 5: "Senmedeltid", 6: "Kolonialåldern", 7: "Industriåldern",
-      8: "Progressiva eran", 9: "Progressiva eran", 10: "Modern tid", 11: "Postmodern tid",
-      12: "Nutid", 13: "Morgondagen", 14: "Framtiden", 15: "Arktisk framtid",
-      16: "Oceanisk framtid", 17: "Virtuell framtid", 18: "Rymdålder Mars",
-      19: "Rymdålder Asteroidbältet", 20: "Rymdålder Venus", 21: "Rymdålder Jupiters måne",
-      22: "Rymdålder Titan", 23: "Rymdhubben", 24: "Stella / Nästa era"
+      0: "Bronsåldern", 1: "Järnåldern", 2: "Tidig medeltid", 3: "Högmedeltid",
+      4: "Senmedeltid", 5: "Kolonialåldern", 6: "Industriåldern", 7: "Progressiva eran",
+      8: "Modern tid", 9: "Postmodern tid", 10: "Nutid", 11: "Morgondagen",
+      12: "Framtiden", 13: "Arktisk framtid", 14: "Oceanisk framtid", 15: "Virtuell framtid",
+      16: "Rymdålder Mars", 17: "Rymdålder Asteroidbältet", 18: "Rymdålder Venus",
+      19: "Rymdålder Jupiters måne", 20: "Rymdålder Titan", 21: "Rymdhubben",
+      22: "Rymdhubben", 23: "Nästa era (ovanför nuvarande)"
     };
-    if (townhall?.cityentity_id?.includes("SpaceAgeSpaceHub") && lvl >= 20) {
-      const sh = { 20: "Rymdålder Jupiters måne", 21: "Rymdålder Titan", 22: "Rymdhubben", 23: "Stella / Nästa era" };
-      if (sh[lvl]) return sh[lvl];
-    }
+    if (lvl === 22 && townhall?.cityentity_id?.includes("StellarAge")) return "Stella / Ny era";
     return k[lvl] || `Era nivå ${lvl}`;
   };
 
@@ -265,6 +270,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
 
     const entLvl = ent.type === "greatbuilding" ? thLevel : Number(ent.level ?? thLevel);
 
+    // 1. Mäktiga Byggnader (MB)
     const mbProds = ent.state?.current_product?.products || [];
     for (const p of mbProds) {
       if (p.name === "penal_unit" && Number(p.amount) !== 0) trupperPerDygn += Number(p.amount);
@@ -272,21 +278,33 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
         for (const [rKey, rVal] of Object.entries(p.product.resources)) {
           if (ejVaror.has(rKey)) continue;
           const v = Number(rVal) || 0;
-          if (p.name === "previous_era_goods" || rKey.includes("previous")) laggTillVaror(Math.max(1, thLevel - 1), v);
+          if (p.name === "previous_era_goods" || rKey.includes("previous")) laggTillVaror(Math.max(0, thLevel - 1), v);
           else if (p.name === "next_era_goods" || rKey.includes("next")) laggTillVaror(thLevel + 1, v);
           else laggTillVaror(thLevel, v);
         }
       }
     }
 
-    const evProds = ent.state?.productionOption?.products || [];
+    // 2. Event- & vanliga byggnader: läs FULLT MOTIVERAD skörd (inkl. onlyWhenMotivated: true) ur CityEntities!
+    const compObj = def?.components || {};
+    const eraNyckel = eraNyckelFranLevel[entLvl] || "SpaceAgeSpaceHub";
+    const eraComp = compObj[eraNyckel] || compObj.SpaceAgeSpaceHub || compObj.AllAge || {};
+    const defOpts = eraComp.production?.options || compObj.AllAge?.production?.options || [];
+    let evProds = [];
+    if (defOpts.length !== 0) {
+      const valdOpt = defOpts.find(o => Number(o.time) === 86400) || defOpts[0];
+      evProds = valdOpt?.products || [];
+    } else {
+      evProds = ent.state?.productionOption?.products || [];
+    }
+
     for (const p of evProds) {
       if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) !== 0) trupperPerDygn += Number(p.reward.amount);
       const pRes = p.playerResources?.resources || {};
       for (const [rKey, rVal] of Object.entries(pRes)) {
         if (ejVaror.has(rKey)) continue;
         const v = Number(rVal) || 0;
-        if (rKey.includes("previous")) laggTillVaror(Math.max(1, entLvl - 1), v);
+        if (rKey.includes("previous")) laggTillVaror(Math.max(0, entLvl - 1), v);
         else if (rKey.includes("next")) laggTillVaror(entLvl + 1, v);
         else laggTillVaror(entLvl, v);
       }
@@ -343,7 +361,7 @@ function hamtaSenasteJsonInsikterHtml() {
     }
 
     if (delar.length === 0) return "";
-    return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
+    const fotnotHtml = `<div style="margin-top:6px;padding-top:4px;border-top:1px dashed rgba(71,85,105,0.5);color:#94a3b8;font-size:0.72rem;">ℹ️ <i>Beräknat utifrån fullt motiverad skörd (Massjälvhjälp) i respektive byggnads tidsålder – exkl. ev. procentboostar från MB eller Blå Galaxen.</i></div>`; return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
 
@@ -544,6 +562,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
