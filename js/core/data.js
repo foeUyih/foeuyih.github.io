@@ -291,7 +291,8 @@ function appliceraSupabaseData(raw, arKamp) {
 
   const sasMap = new Map();
   (raw.sasonger || []).forEach(s => {
-    if (!sasMap.has(s.id)) {
+    const bef = sasMap.get(s.id);
+    if (!bef || String(s.start_datum || "") >= String(bef.startDatum || "")) {
       sasMap.set(s.id, { id: s.id, namn: s.namn || s.id, startDatum: s.start_datum });
     }
   });
@@ -344,6 +345,7 @@ async function uppdateraSupportersLive() {
     }
   } catch {}
 }
+
 
 
 
