@@ -166,14 +166,18 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
 
   const eraNamnFranLevel = lvl => {
     const k = {
-      1: "Stenåldern", 2: "Bronsåldern", 3: "Järnåldern", 4: "Tidig medeltid",
-      5: "Högmedeltid", 6: "Senmedeltid", 7: "Kolonialåldern", 8: "Industriåldern",
-      9: "Progressiva eran", 10: "Modern tid", 11: "Postmodern tid", 12: "Nutid",
-      13: "Morgondagen", 14: "Framtiden", 15: "Arktisk framtid", 16: "Oceanisk framtid",
-      17: "Virtuell framtid", 18: "Rymdålder Mars", 19: "Rymdålder Asteroidbältet",
-      20: "Rymdålder Venus", 21: "Rymdålder Jupiters måne", 22: "Rymdålder Titan",
-      23: "Rymdhubben", 24: "Stella / Nästa era"
+      0: "Stenåldern", 1: "Bronsåldern", 2: "Järnåldern", 3: "Tidig medeltid",
+      4: "Högmedeltid", 5: "Senmedeltid", 6: "Kolonialåldern", 7: "Industriåldern",
+      8: "Progressiva eran", 9: "Progressiva eran", 10: "Modern tid", 11: "Postmodern tid",
+      12: "Nutid", 13: "Morgondagen", 14: "Framtiden", 15: "Arktisk framtid",
+      16: "Oceanisk framtid", 17: "Virtuell framtid", 18: "Rymdålder Mars",
+      19: "Rymdålder Asteroidbältet", 20: "Rymdålder Venus", 21: "Rymdålder Jupiters måne",
+      22: "Rymdålder Titan", 23: "Rymdhubben", 24: "Stella / Nästa era"
     };
+    if (townhall?.cityentity_id?.includes("SpaceAgeSpaceHub") && lvl >= 20) {
+      const sh = { 20: "Rymdålder Jupiters måne", 21: "Rymdålder Titan", 22: "Rymdhubben", 23: "Stella / Nästa era" };
+      if (sh[lvl]) return sh[lvl];
+    }
     return k[lvl] || `Era nivå ${lvl}`;
   };
 
@@ -181,7 +185,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const townhall = entities.find(e => e && e.type === "main_building");
   const thX = Number(townhall?.x ?? 16);
   const thY = Number(townhall?.y ?? 6);
-  const thLevel = Number(townhall?.level ?? 23);
+  const thLevel = Number(townhall?.level ?? 22);
 
   const allaCeller = new Set();
   for (const a of areas) {
@@ -323,7 +327,7 @@ function hamtaSenasteJsonInsikterHtml() {
           return `${escapeHtml(e.namn)}: <b>${Number(e.antal).toLocaleString("sv-SE")}</b> <span style="color:#cbd5e1;font-size:0.75rem;">(~${perSort.toLocaleString("sv-SE")}/sort)</span>`;
         });
       const detTxt = eraDelar.length !== 0 ? eraDelar.join(" &nbsp;•&nbsp; ") : "";
-      delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${detTxt}</div>`);
+      delar.push(`<div style="color:#fbbf24;padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid rgba(51,65,85,0.65);">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b><br><span style="color:#fde68a;">${detTxt}</span></div>`);
     }
 
     if (Array.isArray(d.okopplade) && d.okopplade.length !== 0) {
@@ -540,6 +544,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
