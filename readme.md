@@ -41,3 +41,34 @@ Svensk statistik-, Kvantum- och stadsoptimeringsportal för **Forge of Empires (
 * **☕ Ko-fi Supporter-system & Kontextuell inline-hjälp (`ui-help.js` & `pages/`):**
   * Tre supporter-nivåer (`Brons`, `Silver`, `Guld`) med 90-dagars nedräkning samt utfällbara `❓ Förklaring`-rutor på varje flik.
 
+---
+
+## 🛠️ Drift & Admin-rutiner (admin.html)
+
+All administration sköts säkert i webbläsaren via **admin.html** (med personlig JWT Bearer-token och automatisk 401-förnyelse i api.js):
+* **📥 CSV-import & Historik:** 1-klicksbokmärken från *foestats.com* för Strider och Kvantum (SE1–SE5) med dubblettspärr och besöksstatistik.
+* **🏰 Byggnader (med automatisk sifferbricka vid nya önskemål):** Granska nya byggnadsförslag direkt vid inloggning, skala till Rymdhubben (100 %) eller koppla `foe_entity_id`.
+* **📰 LIVE PULS-editor:** Aktivera/inaktivera nyhetsmallar eller lägg till egna nyheter med klickbara statistik-taggar (`app_settings`).
+* **💬 Chattmoderering, Feedback & Ko-fi Supporters:** Moderera lagchatten, bocka av spelarfeedback och tilldela supporter-badges.
+
+---
+
+## 💻 Filstruktur & Arkitektur (v3.7.0 – 60 moduler)
+
+* **Rotmappen (`/`):** `index.html` (slimmat HTML-skelett, 372 rader), `admin.html` (administrationspanel), `README.md`, `ANTECKNINGAR.md`
+* **Stilmallar (`css/`):** `style.css` (grundlayout), `city.css` (Min stad & Byggnader), `mobile.css` (all mobil-CSS 360–768 px), `ui-calm.css`
+* **Kärna (`js/core/` – 15 moduler):** `config.js`, `utils.js` (gemensamma kärnhjälpare), `formatters.js`, `stats-engine.js`, `rivals-engine.js`, `api.js` (Bearer-token), `layout-ui.js` (dynamiska topp-paneler & dolda vyer), `auth.js`, `highlights-ticker.js` (14-nyheters LIVE PULS), `profile-card.js` (Visitkort), `data.js`, `ui-help.js`, `ui-polish.js`, `navigation.js`, `app.js`
+* **Rapporter & Grafer (`js/reports/` – 14 moduler):** `imperier.js`, `lagsnitt.js`, `spelare.js`, `stridsindex.js`, `hojdpunkter.js`, `medlemmar.js`, `duell.js`, `formkurva.js`, `varldskamp.js`, `chart-engine.js`, `serverpuls-trends.js`, `trends-charts.js`, `charts.js`, `chat.js`
+* **Stadsanalys & Byggnader (`js/city/` – 10 moduler):** `buildings-katalog.js`, `city-data.js`, `city-diff.js`, `city-insights.js` (rutnät, varor/Skattis per era & 100 % spårbarhet), `city-import.js`, `city-tools.js`, `city-simulator.js`, `city-forms.js`, `city-coach.js`, `city-ui.js`
+* **Admin (`js/admin/` – 4 moduler):** `admin-core.js`, `admin-katalog.js`, `admin-supporters.js`, `admin-ticker.js`
+* **Handbok & Historik (`pages/` & `assets/`):** `historik.html`, `byggnader-info.html`, `hjalp.html`, `om.html` + 7 handboksavsnitt samt `assets/uyih.jpg`
+
+---
+
+## 🗺️ Färdplan inför v3.8+
+
+* **📊 Spårbarhet v2 i Min stad (`city-insights.js`):** Visa enskilt värde per byggnad med totalsumman inom parentes i spårbarhetstabellen för ännu snabbare jämförelse, samt räkna in väntevärde för slumpmässiga trupper (t.ex. *Mån-* och *Solmarknader*).
+* **🏛️ Avancerad Stadsanalys 2.0:** Multiplikativa bonusar från Mäktiga Byggnader (*Blå Galaxen* m.fl.) i stadssimuleringen.
+* **🌀 Kvantum Mästerskapsvy:** Samlad tabell över avslutade och pågående QI-mästerskap ur `kvantum_logg`.
+* **🇸🇪 SV / 🇬🇧 EN-språkväxlare (`js/core/i18n.js`):** Valbar engelsk språkväxlare för Byggnadskatalogen och Min stad.
+* **⚡ Säsongsbaserad laddning (vid 1+ miljon rader):** Standardladdning av de senaste 2–6 säsongerna med automatisk bakgrundshämtning av äldre historik vid behov.
