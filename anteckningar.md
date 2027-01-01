@@ -114,3 +114,5 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 - [x] **📰 14-nyheters LIVE PULS & Admin-editor (dmin.html):** Deterministisk FoE-dagsblandning som fördelar samtliga aktiva nyheter över dagens 5 pass (kl. 07–23) och visar alla nattetid (kl. 23–07), styrd via ny flik 📰 LIVE PULS i dmin.html med klickbar Statistik-palett (pp_settings).
 
 - [x] **📱 Mobil-genomgång & UI-finlir (360–600 px / ?v=438):** Radbrytande LIVE PULS på mobil, 1-kolumns summeringskort i *Min stad* och touch-scroll i spårbarhetstabellen.
+
+- [x] **🔐 Säkerhet (Bearer-token i pi.js) & Admin-bevakning (?v=440):** Personlig JWT-autentisering i alla REST-anrop med automatisk 401-förnyelse samt automatisk sifferbricka i dmin.html för ogodkända byggnadsönskemål. **Samtliga punkter i slutspurten inför v3.7.0 är klara!**
