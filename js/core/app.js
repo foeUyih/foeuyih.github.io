@@ -31,7 +31,12 @@ function startaApp() {
     return !start || start <= idagStr;
   });
 
-  const sorteradeSasonger = [...(aktivaSasonger.length > 0 ? aktivaSasonger : unikaSasonger)].reverse();
+  const sorteradeSasonger = [...(aktivaSasonger.length > 0 ? aktivaSasonger : unikaSasonger)].sort((a, b) => {
+    const da = String(a.startDatum || a.start_datum || "");
+    const dbStr = String(b.startDatum || b.start_datum || "");
+    if (dbStr !== da) return dbStr.localeCompare(da);
+    return String(b.id || "").localeCompare(String(a.id || ""), "sv", { numeric: true });
+  });
   const aktivaSasongIds = new Set(db.logg.map(l => String(l.sasongId || "")).filter(Boolean)); const _gammalSet = new Set([
     ...(typeof allaPoster !== "undefined" ? allaPoster : []).map(p => String(p.sasong_id ?? p.sasong ?? "")),
     // Kvantum saknar egen sasong_id; styr synliga sasonger enbart via faktiska rader i db.logg
@@ -322,6 +327,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
