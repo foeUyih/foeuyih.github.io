@@ -251,7 +251,7 @@ function ritaMinStad() {
         '<div><b>' + totFp.toLocaleString("sv-SE") + ' FP</b> &nbsp;|&nbsp; <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + ' Skattis</b>' + varorBadge + trupperBadge + '</div>',
       '</div>',
     '</div>'
-  ].join("");
+  ].join("") + (typeof hamtaSenasteJsonInsikterHtml === "function" ? '<div style="margin-top:8px;">' + hamtaSenasteJsonInsikterHtml() + '</div>' : '');
 
   const typKnapp = (id, etikett) => '<button type="button" class="btn-mini' + (stadTypFilter === id ? ' active' : '') + '" onclick="bytStadTypFilter(\'' + id + '\')">' + etikett + '</button>';
   const stadFilterHtml = [
@@ -264,7 +264,7 @@ function ritaMinStad() {
       '</div>',
       '<input type="text" id="minStadSokInput" value="' + escapeHtml(stadSokFilter) + '" placeholder="🔍 Filtrera i min stad..." oninput="andraStadSokFilter(this.value)" style="padding:4px 8px;font-size:0.8rem;width:190px;">',
     '</div>'
-  ].join("");
+  ].join("") + (typeof hamtaSenasteJsonInsikterHtml === "function" ? '<div style="margin-top:8px;">' + hamtaSenasteJsonInsikterHtml() + '</div>' : '');
 
   const tabellHtml = stadFilterHtml + [
     '<div class="stad-tabell-wrap">',
@@ -289,7 +289,7 @@ function ritaMinStad() {
         '<tbody>' + raderHtml + '</tbody>',
       '</table>',
     '</div>'
-  ].join("");
+  ].join("") + (typeof hamtaSenasteJsonInsikterHtml === "function" ? '<div style="margin-top:8px;">' + hamtaSenasteJsonInsikterHtml() + '</div>' : '');
   const deladBanner = (typeof deladStadInfo !== "undefined" && deladStadInfo) ? `<div style="background:rgba(56,189,248,0.12);border:1px solid #38bdf8;border-radius:8px;padding:8px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:0.84rem;"><span>👁️ <b>Visar delad stad: ${escapeHtml(deladStadInfo.namn)}${typeof hamtaSupporterBadge === "function" ? hamtaSupporterBadge(deladStadInfo.supporterNiva) : ""}</b> (${escapeHtml(deladStadInfo.era)} • skrivskyddat läge)</span><a href="${location.pathname}" class="btn-mini" style="text-decoration:none;">← Till min egen portal</a></div>` : "";
 
   const subTabBtn = (id, label) => {
@@ -322,7 +322,7 @@ function ritaMinStad() {
 
   let subInnehallHtml = "";
   if (stadSubFlik === "oversikt") {
-    const jsonInsiktHtml = (typeof hamtaSenasteJsonInsikterHtml === "function") ? hamtaSenasteJsonInsikterHtml() : ""; subInnehallHtml = jsonInsiktHtml + (coachHtml || '<p style="color:#94a3b8;font-size:0.84rem;">Din stad ser välbalanserad ut! Klicka på <b>🔄 Uppdatera &amp; Verktyg</b> för att importera ändringar eller <b>📋 Alla byggnader</b> för hela listan.</p>');
+    subInnehallHtml = (coachHtml || '<p style="color:#94a3b8;font-size:0.84rem;">Din stad ser välbalanserad ut! Klicka på <b>🔄 Uppdatera &amp; Verktyg</b> för att importera ändringar eller <b>📋 Alla byggnader</b> för hela listan.</p>';
   } else if (stadSubFlik === "uppdatera") {
     const formHtml = typeof byggStadFormularHtml === "function" ? byggStadFormularHtml().replace('id="stadVerktygPanel" style="display:none;', 'id="stadVerktygPanel" style="display:block;') : "";
     subInnehallHtml = `
@@ -344,6 +344,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 

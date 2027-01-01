@@ -162,12 +162,17 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   let varorNuEra = 0;
   let varorForeEra = 0;
   let varorNastaEra = 0;
+  let varorAldreEror = 0;
   let vagRutorJson = 0;
   const nuSek = Math.floor(Date.now() / 1000);
   const ejVaror = new Set(["strategy_points", "money", "supplies", "medals", "population", "happiness", "diamonds"]);
 
   const areas = Array.isArray(json.UnlockedAreas) ? json.UnlockedAreas : (Array.isArray(json.unlockedAreas) ? json.unlockedAreas : []);
-  const upplastaCeller = new Set();
+  const townhall = entities.find(e => e && e.type === "main_building");
+  const thX = Number(townhall?.x ?? 16);
+  const thY = Number(townhall?.y ?? 6);
+  const thLevel = Number(townhall?.level ?? 0);
+  const allaCeller = new Set();
   for (const a of areas) {
     const ax = Number(a.x ?? 0);
     const ay = Number(a.y ?? 0);
@@ -175,7 +180,25 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     const al = Math.max(0, Number(a.length ?? 0));
     for (let dx = 0; dx !== aw; dx++) {
       for (let dy = 0; dy !== al; dy++) {
-        upplastaCeller.add(`${ax + dx},${ay + dy}`);
+        allaCeller.add(`${ax + dx},${ay + dy}`);
+      }
+    }
+  }
+  // Hitta enbart de rutor som sitter ihop med stadshusets rutnät (filtrerar bort separata bosättnings-/QI-expansioner)
+  const upplastaCeller = new Set();
+  const startCell = allaCeller.has(`${thX},${thY}`) ? `${thX},${thY}` : [...allaCeller][0];
+  if (startCell) {
+    const ko = [startCell];
+    upplastaCeller.add(startCell);
+    while (ko.length !== 0) {
+      const curr = ko.pop();
+      const [cx, cy] = curr.split(",").map(Number);
+      for (const [nx, ny] of [[cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]]) {
+        const nk = `${nx},${ny}`;
+        if (allaCeller.has(nk) && !upplastaCeller.has(nk)) {
+          upplastaCeller.add(nk);
+          ko.push(nk);
+        }
       }
     }
   }
@@ -235,12 +258,19 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     for (const p of evProds) {
       if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) !== 0) trupperPerDygn += Number(p.reward.amount);
       const pRes = p.playerResources?.resources || {};
+      const entLvl = Number(ent.level ?? thLevel);
       for (const [rKey, rVal] of Object.entries(pRes)) {
         if (ejVaror.has(rKey)) continue;
         const v = Number(rVal) || 0;
-        if (rKey.includes("previous")) varorForeEra += v;
-        else if (rKey.includes("next")) varorNastaEra += v;
-        else varorNuEra += v;
+        if (rKey.includes("next")) varorNastaEra += v;
+        else if (rKey.includes("previous")) {
+          if (thLevel !== 0 && entLvl !== 0 && (thLevel - entLvl) >= 1) varorAldreEror += v;
+          else varorForeEra += v;
+        } else {
+          if (thLevel !== 0 && entLvl !== 0 && (thLevel - entLvl) === 1) varorForeEra += v;
+          else if (thLevel !== 0 && entLvl !== 0 && (thLevel - entLvl) >= 2) varorAldreEror += v;
+          else varorNuEra += v;
+        }
       }
     }
   }
@@ -250,13 +280,13 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     if (!upptagnaCeller.has(cell)) ledigaRutor += 1;
   }
 
-  const varorPerDygn = varorNuEra + varorForeEra + varorNastaEra;
+  const varorPerDygn = varorNuEra + varorForeEra + varorNastaEra + varorAldreEror;
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
   const data = {
     tid: Date.now(), totUpplastaRutor: upplastaCeller.size, upptagnaRutor: upptagnaCeller.size,
     ledigaRutor: upplastaCeller.size !== 0 ? ledigaRutor : null, vagRutorJson,
     okopplade, upphojda, trupperPerDygn,
-    varorPerDygn, varorNuEra, varorForeEra, varorNastaEra
+    varorPerDygn, varorNuEra, varorForeEra, varorNastaEra, varorAldreEror
   };
   try { localStorage.setItem("foe_json_insikter", JSON.stringify(data)); } catch {}
   return data;
@@ -272,6 +302,7 @@ function hamtaSenasteJsonInsikterHtml() {
       const subDelar = [];
       if (Number(d.varorNuEra) > 0) subDelar.push(`Nuvarande era: <b>${Number(d.varorNuEra).toLocaleString("sv-SE")}</b>`);
       if (Number(d.varorForeEra) > 0) subDelar.push(`Föregående era: <b>${Number(d.varorForeEra).toLocaleString("sv-SE")}</b>`);
+      if (Number(d.varorAldreEror) > 0) subDelar.push(`Äldre eror: <b>${Number(d.varorAldreEror).toLocaleString("sv-SE")}</b>`);
       if (Number(d.varorNastaEra) > 0) subDelar.push(`Nästa era: <b>${Number(d.varorNastaEra).toLocaleString("sv-SE")}</b>`);
       delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${subDelar.join(" • ")}</div>`);
     }
@@ -485,6 +516,8 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
+
 
 
 
