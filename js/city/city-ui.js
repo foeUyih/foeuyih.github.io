@@ -253,6 +253,7 @@ function ritaMinStad() {
     '</div>'
   ].join("") + (typeof hamtaSenasteJsonInsikterHtml === "function" ? '<div style="margin-top:8px;">' + hamtaSenasteJsonInsikterHtml() + '</div>' : '');
 
+  const jsonStatusRad = (typeof hamtaSenasteJsonInsikterHtml === "function") ? hamtaSenasteJsonInsikterHtml() : "";
   const typKnapp = (id, etikett) => '<button type="button" class="btn-mini' + (stadTypFilter === id ? ' active' : '') + '" onclick="bytStadTypFilter(\'' + id + '\')">' + etikett + '</button>';
   const stadFilterHtml = [
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">',
@@ -344,6 +345,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
