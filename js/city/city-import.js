@@ -180,7 +180,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
       12: "Framtiden", 13: "Arktisk framtid", 14: "Oceanisk framtid", 15: "Virtuell framtid",
       16: "Rymdålder Mars", 17: "Rymdålder Asteroidbältet", 18: "Rymdålder Venus",
       19: "Rymdålder Jupiters måne", 20: "Rymdålder Titan", 21: "Rymdhubben",
-      22: "Rymdhubben", 23: "Nästa era (ovanför nuvarande)"
+      22: "Rymdhubben", 23: "Stjärnåldern (Stella)", 24: "Framtida era"
     };
     if (lvl === 22 && townhall?.cityentity_id?.includes("StellarAge")) return "Stella / Ny era";
     return k[lvl] || `Era nivå ${lvl}`;
@@ -370,7 +370,7 @@ function hamtaSenasteJsonInsikterHtml() {
     }
 
     if (delar.length === 0) return "";
-    const fotnotHtml = `<div style="margin-top:6px;padding-top:4px;border-top:1px dashed rgba(71,85,105,0.5);color:#94a3b8;font-size:0.72rem;">ℹ️ <i>Beräknat utifrån fullt motiverad skörd (Massjälvhjälp) i respektive byggnads tidsålder – exkl. ev. procentboostar från MB eller Blå Galaxen.</i></div>`; return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
+    const fotnotHtml = `<div style="margin-top:6px;padding-top:4px;border-top:1px dashed rgba(71,85,105,0.5);color:#94a3b8;font-size:0.72rem;">ℹ️ <i>Beräknat utifrån fullt motiverad skörd (Massjälvhjälp) i respektive byggnads tidsålder – exkl. ev. procentboostar från MB eller Eventbyggnader.</i></div>`; return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
 
@@ -571,6 +571,10 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
+
+
+
 
 
 
