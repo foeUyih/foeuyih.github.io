@@ -26,7 +26,7 @@ function taggaSupporter(namn) {
   const sokProf = String(namn).trim().toLowerCase();
   const pInfo = db.profiler?.[sokProf];
   if (pInfo?.user_id) {
-    const ikon = pInfo.skylt_ikon ? String(pInfo.skylt_ikon).trim() : "🪪";
+    const ikon = "🪪";
     return `${namn} [[VK:${pInfo.user_id}:${ikon}]]`;
   }
   return namn;
@@ -70,6 +70,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
 
 
 
