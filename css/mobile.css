@@ -1,0 +1,102 @@
+﻿/* ============================================================================
+ * STILMALL: css/mobile.css
+ * ANSVAR: All responsiv anpassning och mobiloptimering (360px - 768px) för
+ *         sidhuvud, LIVE PULS, flikmeny, Min stad, spårbarhet och modaler.
+ * ANVÄNDS AV: index.html, admin.html.
+ * ============================================================================ */
+
+@media (max-width: 768px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .tabs {
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 10px 8px;
+  }
+  .top-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+  }
+  .top-header > div {
+    justify-content: center;
+  }
+  .top-header h1 {
+    font-size: 1.15rem;
+  }
+
+  /* LIVE PULS: Tillåt radbrytning på mobil så nyheten inte klipps av med "..." */
+  #globalTickerBar {
+    padding: 8px 10px;
+    align-items: flex-start;
+  }
+  #globalTickerText {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    line-height: 1.38;
+    font-size: 0.79rem;
+  }
+
+  /* Min stad: 1 ren kolumn för summeringskort & startkort på smal skärm */
+  .stad-kort-grid,
+  .stad-start-grid {
+    grid-template-columns: 1fr !important;
+    gap: 7px;
+  }
+  .stad-kort {
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+
+  /* Tillåt mjuk radbrytning i stadsstatus & upphöjda byggnader utan sidscroll */
+  #stadLista span[style*="white-space:nowrap"] {
+    white-space: normal !important;
+    display: inline-block;
+    margin-bottom: 2px;
+  }
+  #stadLista > div,
+  .stad-tabell-wrap,
+  #stadLista div[style*="overflow-y:auto"] {
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #stadLista table th,
+  #stadLista table td {
+    white-space: normal !important;
+    word-break: break-word;
+  }
+
+  /* Större & lättare tryckytor för flikar och verktygsknappar */
+  .tabs {
+    gap: 5px;
+  }
+  .tab-btn {
+    padding: 7px 10px;
+    font-size: 0.8rem;
+  }
+  .btn-mini {
+    padding: 5px 8px;
+    font-size: 0.77rem;
+  }
+
+  /* Visitkort & modaler */
+  #visitkortModal > div {
+    padding: 12px !important;
+    max-height: 88vh;
+    overflow-y: auto;
+  }
+}
