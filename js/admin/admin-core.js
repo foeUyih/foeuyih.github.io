@@ -63,6 +63,7 @@ function visaInloggatLage(session) {
   document.getElementById("logoutBtn").style.display = "inline-block";
 
   laddaAdminSasonger();
+  kollaAdminBevakning();
   laddaAdminByggnader();
   laddaAdminChatt();
   laddaImportLogg();
@@ -134,6 +135,7 @@ async function sparaSasong(e) {
     }, session?.access_token);
     e.target.reset();
     laddaAdminSasonger();
+  kollaAdminBevakning();
   } catch (err) {
     alert("Kunde inte spara: " + err.message);
   }
@@ -263,6 +265,7 @@ async function importeraCsvData() {
     await loggaImportHistorik(objektLista[0]?.varld_id || "se5", "ISF-import", objektLista.length, session?.access_token);
     statusEl.textContent = `✅ Klart! ${objektLista.length} rader importerade (säsong & historik uppdaterad).`;
     laddaAdminSasonger();
+  kollaAdminBevakning();
     laddaImportLogg();
   } catch (err) {
     statusEl.textContent = `❌ Fel: ${err.message}`;
@@ -271,3 +274,21 @@ async function importeraCsvData() {
 
 window.addEventListener("DOMContentLoaded", kontrolleraAdminSession);
 
+
+
+async function kollaAdminBevakning() {
+  try {
+    const ogodkanda = await supabaseFetch("/rest/v1/byggnader?verifierad=eq.false&select=id,namn");
+    const antal = Array.isArray(ogodkanda) ? ogodkanda.length : 0;
+    const bygBtn = document.querySelector(".tab-btn[onclick*=\"'byggnader'\"]");
+    if (bygBtn) {
+      bygBtn.innerHTML = antal > 0
+        ? `🏰 Byggnader <span style="background:#f59e0b;color:#0f172a;padding:1px 6px;border-radius:999px;font-size:0.74rem;font-weight:800;margin-left:4px;">${antal} nya</span>`
+        : "🏰 Byggnader";
+    }
+    const statusEl = document.getElementById("adminStatus");
+    if (statusEl && antal > 0 && !statusEl.textContent.includes("byggnadsönskemål")) {
+      statusEl.innerHTML += ` &nbsp;•&nbsp; <span style="color:#fbbf24;font-weight:700;">🔔 ${antal} byggnadsönskemål väntar på granskning</span>`;
+    }
+  } catch {}
+}
