@@ -22,19 +22,14 @@ function hamtaSupporterBadge(niva, somHtml = false, giltigTill = null) {
 }
 
 function taggaSupporter(namn) {
-  if (!namn || typeof db === "undefined") return namn; const sokProf = String(namn).trim().toLowerCase(); const pInfo = db.profiler?.[sokProf]; const vkBtn = pInfo?.user_id ? ` [[VK:${pInfo.user_id}]]` : ""; const skyltTagg = (pInfo?.skylt_ikon ? ` ${pInfo.skylt_ikon}` : "") + vkBtn; if (!db.supporters) return `${namn}${skyltTagg}`;
-  if (/☕/.test(namn)) return namn;
-  const sok = String(namn).trim().toLowerCase();
-  let info = db.supporters[sok];
-  if (!info && sok.length >= 4) {
-    const nyckel = Object.keys(db.supporters).find(k => k.length >= 4 && (sok.includes(k) || k.includes(sok)));
-    if (nyckel) info = db.supporters[nyckel];
+  if (!namn || typeof db === "undefined") return namn;
+  const sokProf = String(namn).trim().toLowerCase();
+  const pInfo = db.profiler?.[sokProf];
+  if (pInfo?.user_id) {
+    const ikon = pInfo.skylt_ikon ? String(pInfo.skylt_ikon).trim() : "🪪";
+    return `${namn} [[VK:${pInfo.user_id}:${ikon}]]`;
   }
-  const niva = typeof info === "object" ? info?.niva : info;
-  const till = typeof info === "object" ? info?.till : null;
-  if (!niva) return `${namn}${skyltTagg}`;
-  if (till && String(till) < new Date().toISOString().slice(0, 10)) return `${namn}${skyltTagg}`;
-  return `${namn}${skyltTagg}${hamtaSupporterBadge(niva, false, till)}`;
+  return namn;
 }
 /**
  * ============================================================================
@@ -75,6 +70,7 @@ function skapaRapportFotnot(extraInfo = "") {
     ? `\n\n────────────────────\nℹ️ ${extraInfo} • FoeUyih (foeuyih.github.io)`
     : RAPPORT_FOTNOT;
 }
+
 
 
 

@@ -44,7 +44,7 @@ function ritaPublikaSpelarBrickor() {
   box.style.display = "flex";
   const chips = listaAttVisa.slice(0, 24).map(p => {
     const ikon = p.skylt_ikon ? `${escapeHtml(p.skylt_ikon)} ` : "🪪 ";
-    const verif = p.ar_verifierad ? " ✅" : "";
+    const verif = "";
     const imp = p.imp_namn ? ` <span style="color:#94a3b8;font-size:0.75em;">[${escapeHtml(p.imp_namn)}]</span>` : "";
     return `<button type="button" class="btn-mini" style="padding:3px 8px;font-size:0.77rem;border-color:#334155;" onclick="oppnaVisitkort('${escapeHtml(p.user_id)}')">${ikon}<b>${escapeHtml(p.visningsnamn)}</b>${verif}${imp}</button>`;
   }).join("");
@@ -120,5 +120,6 @@ function oppnaVisitkort(userId) {
 }
 
 window.addEventListener("DOMContentLoaded", () => { setTimeout(laddaPublikaProfiler, 400); });
+
 
 

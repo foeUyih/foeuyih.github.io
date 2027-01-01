@@ -170,7 +170,7 @@ function rensaVal() {
 }
 
 function kopieraText(del = "alla", btnEl = null) {
-  const fullText = document.getElementById("utskrift").innerText.replace(/ 🪪/g, "");
+  const cloneEl = document.getElementById("utskrift").cloneNode(true); cloneEl.querySelectorAll("button").forEach(b => b.remove()); const fullText = cloneEl.innerText.replace(/ +$/gm, "");
   let text = fullText;
   const rivalIdx = fullText.indexOf("\n════════════════════════════");
   const fotnotIdx = fullText.indexOf("\n\n────────────────────");
@@ -276,6 +276,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
