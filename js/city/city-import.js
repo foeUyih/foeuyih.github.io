@@ -171,21 +171,56 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   for (const a of areas) {
     const ax = Number(a.x ?? 0);
     const ay = Number(a.y ?? 0);
-    const aw = Number(a.width ?? 0);
-    const al = Number(a.length ?? 0);
-    for (let dx = 0; dx  0;
-    if (kraverVag && Number(ent.connected) === 0) {
-      okopplade.push(namn);
+    const aw = Math.max(0, Number(a.width ?? 0));
+    const al = Math.max(0, Number(a.length ?? 0));
+    for (let dx = 0; dx !== aw; dx++) {
+      for (let dy = 0; dy !== al; dy++) {
+        upplastaCeller.add(`${ax + dx},${ay + dy}`);
+      }
+    }
+  }
+
+  const upptagnaCeller = new Set();
+  const ignoreradeYtor = new Set(["off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost", "hub_main", "hub_part"]);
+
+  for (const ent of entities) {
+    if (!ent) continue;
+    const eid = String(ent.cityentity_id || "").trim();
+    if (!eid || eid.startsWith("O_") || eid.startsWith("U_") || eid.startsWith("Y_")) continue;
+    if (ent.type === "street" || eid.startsWith("S_")) vagRutorJson += 1;
+
+    const def = defKarta.get(eid);
+    const compObj = def?.components || {};
+    let sz = compObj.AllAge?.placement?.size;
+    if (!sz) {
+      for (const cVal of Object.values(compObj)) {
+        if (cVal && typeof cVal === "object" && cVal.placement?.size) { sz = cVal.placement.size; break; }
+      }
+    }
+    if (!ignoreradeYtor.has(ent.type)) {
+      const ex = Number(ent.x ?? 0);
+      const ey = Number(ent.y ?? 0);
+      const w = Math.max(1, sz ? (Number(sz.x) || 1) : 1);
+      const h = Math.max(1, sz ? (Number(sz.y) || 1) : 1);
+      for (let dx = 0; dx !== w; dx++) {
+        for (let dy = 0; dy !== h; dy++) {
+          const nyckel = `${ex + dx},${ey + dy}`;
+          if (upplastaCeller.has(nyckel)) upptagnaCeller.add(nyckel);
+        }
+      }
     }
 
+    if (eid.startsWith("S_") || ent.type === "street" || ent.type === "main_building") continue;
+    const namn = (def?.name || eid).trim();
+    const kraverVag = Number(def?.components?.AllAge?.placement?.streetConnectionRequirement?.requiredLevel) !== 0;
+    if (kraverVag && Number(ent.connected) === 0) okopplade.push(namn);
+
     const decaysAt = Number(ent.state?.decaysAt) || 0;
-    if (decaysAt > nuSek) {
-      upphojda.push({ namn, decaysAt });
-    }
+    if (decaysAt - nuSek !== 0 && Math.max(decaysAt, nuSek) === decaysAt) upphojda.push({ namn, decaysAt });
 
     const mbProds = ent.state?.current_product?.products || [];
     for (const p of mbProds) {
-      if (p.name === "penal_unit" && Number(p.amount) > 0) trupperPerDygn += Number(p.amount);
+      if (p.name === "penal_unit" && Number(p.amount) !== 0) trupperPerDygn += Number(p.amount);
       if (p.product?.resources) {
         for (const [rKey, rVal] of Object.entries(p.product.resources)) {
           if (ejVaror.has(rKey)) continue;
@@ -198,7 +233,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     }
     const evProds = ent.state?.productionOption?.products || [];
     for (const p of evProds) {
-      if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) > 0) trupperPerDygn += Number(p.reward.amount);
+      if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) !== 0) trupperPerDygn += Number(p.reward.amount);
       const pRes = p.playerResources?.resources || {};
       for (const [rKey, rVal] of Object.entries(pRes)) {
         if (ejVaror.has(rKey)) continue;
@@ -219,7 +254,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
   const data = {
     tid: Date.now(), totUpplastaRutor: upplastaCeller.size, upptagnaRutor: upptagnaCeller.size,
-    ledigaRutor: upplastaCeller.size > 0 ? ledigaRutor : null, vagRutorJson,
+    ledigaRutor: upplastaCeller.size !== 0 ? ledigaRutor : null, vagRutorJson,
     okopplade, upphojda, trupperPerDygn,
     varorPerDygn, varorNuEra, varorForeEra, varorNastaEra
   };
@@ -450,6 +485,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 

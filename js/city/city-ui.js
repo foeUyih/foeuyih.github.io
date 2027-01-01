@@ -227,8 +227,6 @@ function ritaMinStad() {
     ? ' &nbsp;|&nbsp; <b style="color:#fbbf24;">📦 ' + Number(jsonInsiktObj.varorPerDygn).toLocaleString("sv-SE") + ' varor</b>'
     : '';
   const effVagYta = (jsonInsiktObj && Number(jsonInsiktObj.vagRutorJson) > 0) ? Number(jsonInsiktObj.vagRutorJson) : Math.round(totVagYta);
-    ? ' &nbsp;|&nbsp; <b style="color:#fbbf24;">📦 ' + Number(jsonInsiktObj.varorPerDygn).toLocaleString("sv-SE") + ' varor</b>'
-    : '';
 
   const summeringHtml = [
     '<div class="stad-kort-grid">',
@@ -346,6 +344,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
