@@ -116,3 +116,6 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 - [x] **📱 Mobil-genomgång & UI-finlir (360–600 px / ?v=438):** Radbrytande LIVE PULS på mobil, 1-kolumns summeringskort i *Min stad* och touch-scroll i spårbarhetstabellen.
 
 - [x] **🔐 Säkerhet (Bearer-token i pi.js) & Admin-bevakning (?v=440):** Personlig JWT-autentisering i alla REST-anrop med automatisk 401-förnyelse samt automatisk sifferbricka i dmin.html för ogodkända byggnadsönskemål. **Samtliga punkter i slutspurten inför v3.7.0 är klara!**
+
+### 🧹 Arkitekturstädning genomförd 2027-01-01 (?v=445)
+- [x] **Konsolidering & moduluppdelning:** utils.js (gemensamma kärnhjälpare), city-insights.js (utbruten ur city-import.js), css/city.css & css/mobile.css (utbrutna ur css/style.css), 	rends-charts.js (utbruten ur serverpuls-trends.js) samt utformaterade enradare i pp.js, city-forms.js och ui-help.js.
