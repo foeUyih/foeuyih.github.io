@@ -243,10 +243,10 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     if (v === 0) return;
     const nyckel = `${bNamn}||${eraNamn}`;
     if (!byggnadBidrag[nyckel]) {
-      byggnadBidrag[nyckel] = { namn: bNamn, era: eraNamn, antalEx: 0, egnaVaror: 0, skattis: 0 };
+      byggnadBidrag[nyckel] = { namn: bNamn, era: eraNamn, antalEx: 0, fp: 0, egnaVaror: 0, skattis: 0, trupper: 0 };
     }
     if (typ === "egna") byggnadBidrag[nyckel].egnaVaror += v;
-    if (typ === "skattis") byggnadBidrag[nyckel].skattis += v;
+    if (typ === "skattis") byggnadBidrag[nyckel].skattis += v; if (typ === "fp") byggnadBidrag[nyckel].fp += v; if (typ === "trupper") byggnadBidrag[nyckel].trupper += v;
   };
   for (const ent of entities) {
     if (!ent) continue;
@@ -285,13 +285,13 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     const huvudEraNamn = eraNamnFranLevel(entLvl);
     const huvudNyckel = `${namn}||${huvudEraNamn}`;
     if (!byggnadBidrag[huvudNyckel]) {
-      byggnadBidrag[huvudNyckel] = { namn, era: huvudEraNamn, antalEx: 0, egnaVaror: 0, skattis: 0 };
+      byggnadBidrag[huvudNyckel] = { namn, era: huvudEraNamn, antalEx: 0, fp: 0, egnaVaror: 0, skattis: 0, trupper: 0 };
     }
     byggnadBidrag[huvudNyckel].antalEx += 1;
 
     const mbProds = ent.state?.current_product?.products || [];
     for (const p of mbProds) {
-      if (p.name === "penal_unit" && Number(p.amount) !== 0) trupperPerDygn += Number(p.amount);
+      if (p.name === "penal_unit" && Number(p.amount) !== 0) { const uVal = Number(p.amount); trupperPerDygn += uVal; laggTillByggnadBidrag(namn, huvudEraNamn, "trupper", uVal); } if (p.name === "strategy_points" && p.product?.resources?.strategy_points) { laggTillByggnadBidrag(namn, huvudEraNamn, "fp", Number(p.product.resources.strategy_points) || 0); }
       if (p.product?.resources) {
         for (const [rKey, rVal] of Object.entries(p.product.resources)) {
           if (ejVaror.has(rKey)) continue;
@@ -332,15 +332,15 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     for (const p of evProds) {
       if (!p.isRandom && p.reward) {
         if (p.reward.type === "unit" && Number(p.reward.amount) !== 0) {
-          trupperPerDygn += Number(p.reward.amount);
+          const uA = Number(p.reward.amount); trupperPerDygn += uA; laggTillByggnadBidrag(namn, huvudEraNamn, "trupper", uA);
         } else if (typeof p.reward.id === "string" && p.reward.id.startsWith("era_unit#")) {
           const delarId = p.reward.id.split("#");
           const ant = Number(delarId[delarId.length - 1]) || 0;
-          if (ant !== 0) trupperPerDygn += ant;
+          if (ant !== 0) { trupperPerDygn += ant; laggTillByggnadBidrag(namn, huvudEraNamn, "trupper", ant); }
         }
       }
       const pRes = p.playerResources?.resources || {};
-      for (const [rKey, rVal] of Object.entries(pRes)) {
+      if (pRes.strategy_points) { laggTillByggnadBidrag(namn, huvudEraNamn, "fp", Number(pRes.strategy_points) || 0); } for (const [rKey, rVal] of Object.entries(pRes)) {
         if (ejVaror.has(rKey)) continue;
         const v = Number(rVal) || 0;
         const malLvl = rKey.includes("previous") ? Math.max(0, entLvl - 1)
@@ -366,8 +366,8 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const eraLista = Object.values(varorPerEra).sort((a, b) => b.lvl - a.lvl);
   const skattisEraLista = Object.values(skattisPerEra).sort((a, b) => b.lvl - a.lvl);
   const sparbarhetLista = Object.values(byggnadBidrag)
-    .filter(b => b.egnaVaror !== 0 || b.skattis !== 0)
-    .sort((a, b) => (b.egnaVaror + b.skattis) - (a.egnaVaror + a.skattis));
+    .filter(b => b.fp !== 0 || b.egnaVaror !== 0 || b.skattis !== 0 || b.trupper !== 0)
+    .sort((a, b) => (b.egnaVaror + b.skattis + b.fp) - (a.egnaVaror + a.skattis + a.fp));
   const varorPerDygn = eraLista.reduce((sum, e) => sum + e.antal, 0);
   const skattisPerDygnJson = skattisEraLista.reduce((sum, e) => sum + e.antal, 0);
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
@@ -380,6 +380,44 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   };
   try { localStorage.setItem("foe_json_insikter", JSON.stringify(data)); } catch {}
   return data;
+}
+
+let sparbarhetSortKol = "egnaVaror";
+let sparbarhetSortDir = "desc";
+
+function sorteraSparbarhetTabell(kol) {
+  if (sparbarhetSortKol === kol) {
+    sparbarhetSortDir = sparbarhetSortDir === "desc" ? "asc" : "desc";
+  } else {
+    sparbarhetSortKol = kol;
+    sparbarhetSortDir = (kol === "namn" || kol === "era") ? "asc" : "desc";
+  }
+  const tbody = document.getElementById("sparbarhetTbody");
+  if (!tbody) return;
+  try {
+    const d = JSON.parse(localStorage.getItem("foe_json_insikter") || "{}");
+    const lista = [...(d.sparbarhetLista || [])].sort((a, b) => {
+      if (kol === "namn" || kol === "era") {
+        const cmp = String(a[kol] || "").localeCompare(String(b[kol] || ""), "sv");
+        return sparbarhetSortDir === "asc" ? cmp : -cmp;
+      }
+      const diff = (Number(a[kol]) || 0) - (Number(b[kol]) || 0);
+      return sparbarhetSortDir === "asc" ? diff : -diff;
+    });
+    tbody.innerHTML = lista.map(b =>
+      `<tr style="border-bottom:1px solid rgba(51,65,85,0.45);">` +
+      `<td style="padding:3px 6px;color:#f8fafc;">${b.antalEx !== 0 ? `${b.antalEx}× ` : ""}${escapeHtml(b.namn)}</td>` +
+      `<td style="padding:3px 6px;color:#94a3b8;">${escapeHtml(b.era)}</td>` +
+      `<td style="padding:3px 6px;text-align:right;color:#e2e8f0;font-weight:600;">${Number(b.fp) !== 0 ? Number(b.fp).toLocaleString("sv-SE") : "–"}</td>` +
+      `<td style="padding:3px 6px;text-align:right;color:#fbbf24;font-weight:600;">${Number(b.egnaVaror) !== 0 ? Number(b.egnaVaror).toLocaleString("sv-SE") : "–"}</td>` +
+      `<td style="padding:3px 6px;text-align:right;color:#2dd4bf;font-weight:600;">${Number(b.skattis) !== 0 ? Number(b.skattis).toLocaleString("sv-SE") : "–"}</td>` +
+      `<td style="padding:3px 6px;text-align:right;color:#38bdf8;font-weight:600;">${Number(b.trupper) !== 0 ? Number(b.trupper).toLocaleString("sv-SE") : "–"}</td>` +
+      `</tr>`
+    ).join("");
+    document.querySelectorAll(".sp-sort-pil").forEach(el => {
+      el.textContent = el.dataset.kol === sparbarhetSortKol ? (sparbarhetSortDir === "desc" ? " ▼" : " ▲") : "";
+    });
+  } catch {}
 }
 
 function hamtaSenasteJsonInsikterHtml() {
@@ -421,11 +459,15 @@ function hamtaSenasteJsonInsikterHtml() {
         `<tr style="border-bottom:1px solid rgba(51,65,85,0.45);">` +
         `<td style="padding:3px 6px;color:#f8fafc;">${b.antalEx !== 0 ? `${b.antalEx}× ` : ""}${escapeHtml(b.namn)}</td>` +
         `<td style="padding:3px 6px;color:#94a3b8;">${escapeHtml(b.era)}</td>` +
-        `<td style="padding:3px 6px;text-align:right;color:#fbbf24;font-weight:600;">${b.egnaVaror !== 0 ? Number(b.egnaVaror).toLocaleString("sv-SE") : "–"}</td>` +
-        `<td style="padding:3px 6px;text-align:right;color:#2dd4bf;font-weight:600;">${b.skattis !== 0 ? Number(b.skattis).toLocaleString("sv-SE") : "–"}</td>` +
+        `<td style="padding:3px 6px;text-align:right;color:#e2e8f0;font-weight:600;">${Number(b.fp) !== 0 ? Number(b.fp).toLocaleString("sv-SE") : "–"}</td>` +
+        `<td style="padding:3px 6px;text-align:right;color:#fbbf24;font-weight:600;">${Number(b.egnaVaror) !== 0 ? Number(b.egnaVaror).toLocaleString("sv-SE") : "–"}</td>` +
+        `<td style="padding:3px 6px;text-align:right;color:#2dd4bf;font-weight:600;">${Number(b.skattis) !== 0 ? Number(b.skattis).toLocaleString("sv-SE") : "–"}</td>` +
+        `<td style="padding:3px 6px;text-align:right;color:#38bdf8;font-weight:600;">${Number(b.trupper) !== 0 ? Number(b.trupper).toLocaleString("sv-SE") : "–"}</td>` +
         `</tr>`
       ).join("");
-      delar.push(`<details style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(51,65,85,0.65);"><summary style="cursor:pointer;color:#cbd5e1;font-weight:600;user-select:none;">🔍 Visa 100 % spårbarhet per byggnad (${d.sparbarhetLista.length} poster)</summary><div style="max-height:240px;overflow-y:auto;margin-top:6px;"><table style="width:100%;border-collapse:collapse;font-size:0.76rem;"><thead><tr style="border-bottom:1px solid #475569;color:#94a3b8;"><th style="padding:3px 6px;text-align:left;">Byggnad</th><th style="padding:3px 6px;text-align:left;">Era</th><th style="padding:3px 6px;text-align:right;">📦 Egna varor</th><th style="padding:3px 6px;text-align:right;">🏛️ Skattis</th></tr></thead><tbody>${rader}</tbody></table></div></details>`);
+      const thBtn = (kol, lbl, align = "right") =>
+        `<th onclick="sorteraSparbarhetTabell('${kol}')" style="padding:4px 6px;text-align:${align};cursor:pointer;user-select:none;white-space:nowrap;">${lbl}<span class="sp-sort-pil" data-kol="${kol}"></span></th>`;
+      delar.push(`<details style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(51,65,85,0.65);"><summary style="cursor:pointer;color:#cbd5e1;font-weight:600;user-select:none;">🔍 Visa 100 % spårbarhet per byggnad (${d.sparbarhetLista.length} poster – klicka på rubrik för att sortera)</summary><div style="max-height:260px;overflow-y:auto;margin-top:6px;"><table style="width:100%;border-collapse:collapse;font-size:0.76rem;"><thead><tr style="border-bottom:1px solid #475569;color:#94a3b8;">${thBtn("namn", "Byggnad", "left")}${thBtn("era", "Era", "left")}${thBtn("fp", "📚 FP")}${thBtn("egnaVaror", "📦 Egna varor")}${thBtn("skattis", "🏛️ Skattis")}${thBtn("trupper", "🪖 Trupper")}</tr></thead><tbody id="sparbarhetTbody">${rader}</tbody></table></div></details>`);
     }
 
     if (delar.length === 0) return "";
@@ -631,6 +673,8 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
+
 
 
 
