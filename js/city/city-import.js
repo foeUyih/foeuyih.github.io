@@ -213,15 +213,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     if (ent.type === "street" || eid.startsWith("S_")) vagRutorJson += 1;
 
     const def = defKarta.get(eid);
-    const compObj = def?.components || {};
-    let sz = (compObj.AllAge?.placement?.size || compObj.AllAge?.building?.size);
-    if (!sz) {
-      for (const cVal of Object.values(compObj)) {
-        if (cVal && typeof cVal === "object" && (cVal.placement?.size || cVal.building?.size)) { sz = cVal.placement?.size || cVal.building?.size; break; }
-      }
-    }
-    const rawW = sz?.x ?? def?.width ?? def?.size?.x ?? 1;
-    const rawH = sz?.y ?? def?.length ?? def?.height ?? def?.size?.y ?? 1;
+    const rawDefStr = def ? JSON.stringify(def) : ""; const szMatch = rawDefStr.match(/"size"\s*:\s*\{[^}]*"x"\s*:\s*(\d+)[^}]*"y"\s*:\s*(\d+)/); const rawW = szMatch ? Number(szMatch[1]) : (def?.width ?? 1); const rawH = szMatch ? Number(szMatch[2]) : (def?.length ?? 1);
     if (!ignoreradeYtor.has(ent.type)) {
       const ex = Number(ent.x ?? 0);
       const ey = Number(ent.y ?? 0);
@@ -528,6 +520,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
