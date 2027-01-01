@@ -230,9 +230,10 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const laggTillVaror = (eraLvl, antal) => {
     const v = Number(antal) || 0;
     if (v === 0) return;
-    const key = String(eraLvl);
-    if (!varorPerEra[key]) varorPerEra[key] = { lvl: eraLvl, namn: eraNamnFranLevel(eraLvl), antal: 0 };
-    varorPerEra[key].antal += v;
+    const namn = eraNamnFranLevel(eraLvl);
+    if (!varorPerEra[namn]) varorPerEra[namn] = { lvl: eraLvl, namn, antal: 0 };
+    if (eraLvl - varorPerEra[namn].lvl !== 0 && Math.max(eraLvl, varorPerEra[namn].lvl) === eraLvl) varorPerEra[namn].lvl = eraLvl;
+    varorPerEra[namn].antal += v;
   };
 
   for (const ent of entities) {
@@ -299,7 +300,15 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     }
 
     for (const p of evProds) {
-      if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) !== 0) trupperPerDygn += Number(p.reward.amount);
+      if (!p.isRandom && p.reward) {
+        if (p.reward.type === "unit" && Number(p.reward.amount) !== 0) {
+          trupperPerDygn += Number(p.reward.amount);
+        } else if (typeof p.reward.id === "string" && p.reward.id.startsWith("era_unit#")) {
+          const delarId = p.reward.id.split("#");
+          const ant = Number(delarId[delarId.length - 1]) || 0;
+          if (ant !== 0) trupperPerDygn += ant;
+        }
+      }
       const pRes = p.playerResources?.resources || {};
       for (const [rKey, rVal] of Object.entries(pRes)) {
         if (ejVaror.has(rKey)) continue;
@@ -562,6 +571,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
