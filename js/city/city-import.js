@@ -159,21 +159,33 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const okopplade = [];
   const upphojda = [];
   let trupperPerDygn = 0;
-  let varorNuEra = 0;
-  let varorForeEra = 0;
-  let varorNastaEra = 0;
-  let varorAldreEror = 0;
+  const varorPerEra = {};
   let vagRutorJson = 0;
   const nuSek = Math.floor(Date.now() / 1000);
   const ejVaror = new Set(["strategy_points", "money", "supplies", "medals", "population", "happiness", "diamonds"]);
+
+  const eraNamnFranLevel = lvl => {
+    const k = {
+      1: "Stenåldern", 2: "Bronsåldern", 3: "Järnåldern", 4: "Tidig medeltid",
+      5: "Högmedeltid", 6: "Senmedeltid", 7: "Kolonialåldern", 8: "Industriåldern",
+      9: "Progressiva eran", 10: "Modern tid", 11: "Postmodern tid", 12: "Nutid",
+      13: "Morgondagen", 14: "Framtiden", 15: "Arktisk framtid", 16: "Oceanisk framtid",
+      17: "Virtuell framtid", 18: "Rymdålder Mars", 19: "Rymdålder Asteroidbältet",
+      20: "Rymdålder Venus", 21: "Rymdålder Jupiters måne", 22: "Rymdålder Titan",
+      23: "Rymdhubben", 24: "Stella / Nästa era"
+    };
+    return k[lvl] || `Era nivå ${lvl}`;
+  };
 
   const areas = Array.isArray(json.UnlockedAreas) ? json.UnlockedAreas : (Array.isArray(json.unlockedAreas) ? json.unlockedAreas : []);
   const townhall = entities.find(e => e && e.type === "main_building");
   const thX = Number(townhall?.x ?? 16);
   const thY = Number(townhall?.y ?? 6);
-  const thLevel = Number(townhall?.level ?? 0);
+  const thLevel = Number(townhall?.level ?? 23);
+
   const allaCeller = new Set();
   for (const a of areas) {
+    if (Number(a.x ?? 0) >= 75 || Number(a.y ?? 0) >= 75) continue;
     const ax = Number(a.x ?? 0);
     const ay = Number(a.y ?? 0);
     const aw = Math.max(0, Number(a.width ?? 0));
@@ -184,7 +196,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
       }
     }
   }
-  // Hitta enbart de rutor som sitter ihop med stadshusets rutnät (filtrerar bort separata bosättnings-/QI-expansioner)
+
   const upplastaCeller = new Set();
   const startCell = allaCeller.has(`${thX},${thY}`) ? `${thX},${thY}` : [...allaCeller][0];
   if (startCell) {
@@ -206,6 +218,14 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const upptagnaCeller = new Set();
   const ignoreradeYtor = new Set(["off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost", "hub_main", "hub_part"]);
 
+  const laggTillVaror = (eraLvl, antal) => {
+    const v = Number(antal) || 0;
+    if (v === 0) return;
+    const key = String(eraLvl);
+    if (!varorPerEra[key]) varorPerEra[key] = { lvl: eraLvl, namn: eraNamnFranLevel(eraLvl), antal: 0 };
+    varorPerEra[key].antal += v;
+  };
+
   for (const ent of entities) {
     if (!ent) continue;
     const eid = String(ent.cityentity_id || "").trim();
@@ -213,7 +233,11 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     if (ent.type === "street" || eid.startsWith("S_")) vagRutorJson += 1;
 
     const def = defKarta.get(eid);
-    const rawDefStr = def ? JSON.stringify(def) : ""; const szMatch = rawDefStr.match(/"size"\s*:\s*\{[^}]*"x"\s*:\s*(\d+)[^}]*"y"\s*:\s*(\d+)/); const rawW = szMatch ? Number(szMatch[1]) : (def?.width ?? 1); const rawH = szMatch ? Number(szMatch[2]) : (def?.length ?? 1);
+    const rawDefStr = def ? JSON.stringify(def) : "";
+    const szMatch = rawDefStr.match(/"size"\s*:\s*\{[^}]*"x"\s*:\s*(\d+)[^}]*"y"\s*:\s*(\d+)/);
+    const rawW = szMatch ? Number(szMatch[1]) : (def?.width ?? 1);
+    const rawH = szMatch ? Number(szMatch[2]) : (def?.length ?? 1);
+
     if (!ignoreradeYtor.has(ent.type)) {
       const ex = Number(ent.x ?? 0);
       const ey = Number(ent.y ?? 0);
@@ -235,6 +259,8 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     const decaysAt = Number(ent.state?.decaysAt) || 0;
     if (decaysAt - nuSek !== 0 && Math.max(decaysAt, nuSek) === decaysAt) upphojda.push({ namn, decaysAt });
 
+    const entLvl = ent.type === "greatbuilding" ? thLevel : Number(ent.level ?? thLevel);
+
     const mbProds = ent.state?.current_product?.products || [];
     for (const p of mbProds) {
       if (p.name === "penal_unit" && Number(p.amount) !== 0) trupperPerDygn += Number(p.amount);
@@ -242,29 +268,23 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
         for (const [rKey, rVal] of Object.entries(p.product.resources)) {
           if (ejVaror.has(rKey)) continue;
           const v = Number(rVal) || 0;
-          if (p.name === "previous_era_goods" || rKey.includes("previous")) varorForeEra += v;
-          else if (p.name === "next_era_goods" || rKey.includes("next")) varorNastaEra += v;
-          else varorNuEra += v;
+          if (p.name === "previous_era_goods" || rKey.includes("previous")) laggTillVaror(Math.max(1, thLevel - 1), v);
+          else if (p.name === "next_era_goods" || rKey.includes("next")) laggTillVaror(thLevel + 1, v);
+          else laggTillVaror(thLevel, v);
         }
       }
     }
+
     const evProds = ent.state?.productionOption?.products || [];
     for (const p of evProds) {
       if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) !== 0) trupperPerDygn += Number(p.reward.amount);
       const pRes = p.playerResources?.resources || {};
-      const entLvl = Number(ent.level ?? thLevel);
       for (const [rKey, rVal] of Object.entries(pRes)) {
         if (ejVaror.has(rKey)) continue;
         const v = Number(rVal) || 0;
-        if (rKey.includes("next")) varorNastaEra += v;
-        else if (rKey.includes("previous")) {
-          if (thLevel !== 0 && entLvl !== 0 && (thLevel - entLvl) >= 1) varorAldreEror += v;
-          else varorForeEra += v;
-        } else {
-          if (thLevel !== 0 && entLvl !== 0 && (thLevel - entLvl) === 1) varorForeEra += v;
-          else if (thLevel !== 0 && entLvl !== 0 && (thLevel - entLvl) >= 2) varorAldreEror += v;
-          else varorNuEra += v;
-        }
+        if (rKey.includes("previous")) laggTillVaror(Math.max(1, entLvl - 1), v);
+        else if (rKey.includes("next")) laggTillVaror(entLvl + 1, v);
+        else laggTillVaror(entLvl, v);
       }
     }
   }
@@ -274,13 +294,15 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     if (!upptagnaCeller.has(cell)) ledigaRutor += 1;
   }
 
-  const varorPerDygn = varorNuEra + varorForeEra + varorNastaEra + varorAldreEror;
+  const eraLista = Object.values(varorPerEra).sort((a, b) => b.lvl - a.lvl);
+  const varorPerDygn = eraLista.reduce((sum, e) => sum + e.antal, 0);
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
+
   const data = {
     tid: Date.now(), totUpplastaRutor: upplastaCeller.size, upptagnaRutor: upptagnaCeller.size,
     ledigaRutor: upplastaCeller.size !== 0 ? ledigaRutor : null, vagRutorJson,
     okopplade, upphojda, trupperPerDygn,
-    varorPerDygn, varorNuEra, varorForeEra, varorNastaEra, varorAldreEror
+    varorPerDygn, eraLista
   };
   try { localStorage.setItem("foe_json_insikter", JSON.stringify(data)); } catch {}
   return data;
@@ -292,32 +314,30 @@ function hamtaSenasteJsonInsikterHtml() {
     if (!raw) return "";
     const d = JSON.parse(raw);
     const delar = [];
-    if (Number(d.varorPerDygn) > 0) {
-      const subDelar = [];
-      const fmtEra = (etikett, antal) => {
-        const v = Number(antal) || 0;
-        if (v <= 0) return null;
-        const perSort = Math.round(v / 5);
-        return `${etikett}: <b>${v.toLocaleString("sv-SE")}</b> <span style="color:#cbd5e1;font-size:0.75rem;">(~${perSort.toLocaleString("sv-SE")}/sort)</span>`;
-      };
-      const nuTxt = fmtEra("Nuvarande era", d.varorNuEra);
-      const foreTxt = fmtEra("Föregående era", d.varorForeEra);
-      const aldreTxt = fmtEra("Äldre eror", d.varorAldreEror);
-      const nastaTxt = fmtEra("Nästa era", d.varorNastaEra);
-      if (nuTxt) subDelar.push(nuTxt);
-      if (foreTxt) subDelar.push(foreTxt);
-      if (aldreTxt) subDelar.push(aldreTxt);
-      if (nastaTxt) subDelar.push(nastaTxt);
-      delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${subDelar.join(" &nbsp;•&nbsp; ")}</div>`);
+
+    if (Number(d.varorPerDygn) !== 0) {
+      const eraDelar = (Array.isArray(d.eraLista) ? d.eraLista : [])
+        .filter(e => Number(e.antal) !== 0)
+        .map(e => {
+          const perSort = Math.round(Number(e.antal) / 5);
+          return `${escapeHtml(e.namn)}: <b>${Number(e.antal).toLocaleString("sv-SE")}</b> <span style="color:#cbd5e1;font-size:0.75rem;">(~${perSort.toLocaleString("sv-SE")}/sort)</span>`;
+        });
+      const detTxt = eraDelar.length !== 0 ? eraDelar.join(" &nbsp;•&nbsp; ") : "";
+      delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${detTxt}</div>`);
     }
-    if (Array.isArray(d.okopplade) && d.okopplade.length > 0) {
+
+    if (Array.isArray(d.okopplade) && d.okopplade.length !== 0) {
       delar.push(`<div style="color:#f87171;">🛣️ <b>Vägvarning (${d.okopplade.length} st saknar vägkontakt!):</b> ${d.okopplade.map(escapeHtml).join(", ")}</div>`);
     }
-    if (Array.isArray(d.upphojda) && d.upphojda.length > 0) {
-      const nasta = d.upphojda[0];
-      const datumStr = new Date(nasta.decaysAt * 1000).toLocaleString("sv-SE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-      delar.push(`<div style="color:#38bdf8;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva:</b> Nästa löper ut <b>${datumStr}</b> (${escapeHtml(nasta.namn)})</div>`);
+
+    if (Array.isArray(d.upphojda) && d.upphojda.length !== 0) {
+      const topp5 = d.upphojda.slice(0, 5).map(u => {
+        const dt = new Date(u.decaysAt * 1000).toLocaleString("sv-SE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+        return `<span style="white-space:nowrap;"><b>${dt}</b> ${escapeHtml(u.namn)}</span>`;
+      });
+      delar.push(`<div style="color:#38bdf8;margin-top:4px;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva (nästa 5 utgångar):</b><div style="color:#e2e8f0;font-size:0.77rem;margin-top:2px;line-height:1.55;">${topp5.join(" &nbsp;•&nbsp; ")}</div></div>`);
     }
+
     if (delar.length === 0) return "";
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
   } catch { return ""; }
@@ -520,6 +540,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
