@@ -98,7 +98,7 @@ function loggaUtAdmin() {
 function bytAdminFlik(flik, btn) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
   if (btn) btn.classList.add("active");
-  ["sasonger", "byggnader", "chatt", "import"].forEach(id => {
+  ["sasonger", "byggnader", "chatt", "import", "ticker"].forEach(id => {
     const el = document.getElementById("adm-" + id);
     if (el) el.style.display = (id === flik) ? "block" : "none";
   });
@@ -270,3 +270,4 @@ async function importeraCsvData() {
 }
 
 window.addEventListener("DOMContentLoaded", kontrolleraAdminSession);
+
