@@ -101,3 +101,16 @@ Fyll bara på nya rader i tabellen under testningen. Nästa gång vi kör klistr
 - ✅ **Hela dagens etapp (v3.6 – v3.6.3) i mål:** Fast toppnavigation, svävande modaler med fast storlek, 3-stegsstruktur i *Min stad*, enhetlig 4-korts instrumentpanel på alla 5 analysflikar, 14-dagars ISF-cykeltrend & Nya spelare-kurva i *Serverpuls* samt 5× snabbare IndexedDB-cache.
 - 🔜 **Kvar till morgondagens puts (2027-01-01):** Kontrollera 🌀 QI Topplista / ⚡ QI per spelare i ?v=408, renodla spelar-ikoner i topplistorna (🪪 som pokalskåp) och bygg 14-nyheters rotation i LIVE PULS.
 
+
+### 🔍 Kontrollpunkt till senare pass: Verifiera JSON-stadsinsikter (?v=423)
+- [ ] **Stäm av JSON-siffrorna mot spelet:** Kontrollera att **tomma rutor**, **vägrutor**, **egna varor/dygn** (per era) och **trupper/dygn** stämmer 100 % mot värdena i spelets rådhus/översikt (och lägg vid behov till en klickbar *"Visa uppdelning per byggnad"* för full spårbarhet).
+
+### ✅ Genomfört 2027-01-01 (v3.6.5 / ?v=430)
+- **Fullt motiverad JSON-analys (Massjälvhjälp) & 100 % spårbarhet per byggnad:** Uppdelning av både *Egna varor/dygn* och *Varor till Skattkammaren/dygn* per namngiven era, 5 närmast utgående upphöjda byggnader, exakt räkning av tomma rutor & vägrutor samt en 6-kolumners klickbart sorteringsbar spårbarhetstabell (📚 FP, 📦 Egna varor, 🏛️ Skattis, 🪖 Trupper).
+- **Framtida finslip på spårbarhetstabellen:** Visa enskilt värde per byggnad (med totalsumman inom parentes) för enklare jämförelse samt räkna in väntevärde för slumpmässiga enheter (t.ex. *Mån-* och *Solmarknader*).
+
+### ✅ Genomfört 2027-01-01 (v3.6.6 / ?v=437)
+- [x] **🪪 Renodlade spelar-ikoner i listor:** Topplistorna visar en enda klickbar 🪪-symbol per registrerad spelare (rensas automatiskt vid chattkopiering), medan badges, supporter-badge och Kronjuvel samlas i Visitkortet (js/core/profile-card.js).
+- [x] **📰 14-nyheters LIVE PULS & Admin-editor (dmin.html):** Deterministisk FoE-dagsblandning som fördelar samtliga aktiva nyheter över dagens 5 pass (kl. 07–23) och visar alla nattetid (kl. 23–07), styrd via ny flik 📰 LIVE PULS i dmin.html med klickbar Statistik-palett (pp_settings).
+
+- [x] **📱 Mobil-genomgång & UI-finlir (360–600 px / ?v=438):** Radbrytande LIVE PULS på mobil, 1-kolumns summeringskort i *Min stad* och touch-scroll i spårbarhetstabellen.
