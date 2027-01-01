@@ -159,30 +159,21 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const okopplade = [];
   const upphojda = [];
   let trupperPerDygn = 0;
-  let upptagnaRutor = 0;
+  let varorNuEra = 0;
+  let varorForeEra = 0;
+  let varorNastaEra = 0;
+  let vagRutorJson = 0;
   const nuSek = Math.floor(Date.now() / 1000);
+  const ejVaror = new Set(["strategy_points", "money", "supplies", "medals", "population", "happiness", "diamonds"]);
 
   const areas = Array.isArray(json.UnlockedAreas) ? json.UnlockedAreas : (Array.isArray(json.unlockedAreas) ? json.unlockedAreas : []);
-  const totUpplastaRutor = areas.reduce((sum, a) => sum + ((Number(a.width) || 0) * (Number(a.length) || 0)), 0);
-
-  const ignoreradeYtor = new Set(["off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost", "hub_main", "hub_part"]);
-
-  for (const ent of entities) {
-    if (!ent) continue;
-    const eid = String(ent.cityentity_id || "").trim();
-    if (!eid || eid.startsWith("O_") || eid.startsWith("U_") || eid.startsWith("Y_")) continue;
-
-    const def = defKarta.get(eid);
-    const compObj = def?.components || {}; let sz = compObj.AllAge?.placement?.size; if (!sz) { for (const cVal of Object.values(compObj)) { if (cVal && typeof cVal === "object" && cVal.placement?.size) { sz = cVal.placement.size; break; } } }
-    const yta = sz ? ((Number(sz.x) || 1) * (Number(sz.y) || 1)) : (ent.type === "street" ? 1 : 0);
-    if (!ignoreradeYtor.has(ent.type)) {
-      upptagnaRutor += yta;
-    }
-
-    if (eid.startsWith("S_") || ent.type === "street" || ent.type === "main_building") continue;
-    const namn = (def?.name || eid).trim();
-
-    const kraverVag = Number(def?.components?.AllAge?.placement?.streetConnectionRequirement?.requiredLevel) > 0;
+  const upplastaCeller = new Set();
+  for (const a of areas) {
+    const ax = Number(a.x ?? 0);
+    const ay = Number(a.y ?? 0);
+    const aw = Number(a.width ?? 0);
+    const al = Number(a.length ?? 0);
+    for (let dx = 0; dx  0;
     if (kraverVag && Number(ent.connected) === 0) {
       okopplade.push(namn);
     }
@@ -195,16 +186,43 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     const mbProds = ent.state?.current_product?.products || [];
     for (const p of mbProds) {
       if (p.name === "penal_unit" && Number(p.amount) > 0) trupperPerDygn += Number(p.amount);
+      if (p.product?.resources) {
+        for (const [rKey, rVal] of Object.entries(p.product.resources)) {
+          if (ejVaror.has(rKey)) continue;
+          const v = Number(rVal) || 0;
+          if (p.name === "previous_era_goods" || rKey.includes("previous")) varorForeEra += v;
+          else if (p.name === "next_era_goods" || rKey.includes("next")) varorNastaEra += v;
+          else varorNuEra += v;
+        }
+      }
     }
     const evProds = ent.state?.productionOption?.products || [];
     for (const p of evProds) {
       if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) > 0) trupperPerDygn += Number(p.reward.amount);
+      const pRes = p.playerResources?.resources || {};
+      for (const [rKey, rVal] of Object.entries(pRes)) {
+        if (ejVaror.has(rKey)) continue;
+        const v = Number(rVal) || 0;
+        if (rKey.includes("previous")) varorForeEra += v;
+        else if (rKey.includes("next")) varorNastaEra += v;
+        else varorNuEra += v;
+      }
     }
   }
 
-  const ledigaRutor = totUpplastaRutor > 0 ? Math.max(0, totUpplastaRutor - upptagnaRutor) : null;
+  let ledigaRutor = 0;
+  for (const cell of upplastaCeller) {
+    if (!upptagnaCeller.has(cell)) ledigaRutor += 1;
+  }
+
+  const varorPerDygn = varorNuEra + varorForeEra + varorNastaEra;
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
-  const data = { tid: Date.now(), totUpplastaRutor, upptagnaRutor, ledigaRutor, okopplade, upphojda, trupperPerDygn };
+  const data = {
+    tid: Date.now(), totUpplastaRutor: upplastaCeller.size, upptagnaRutor: upptagnaCeller.size,
+    ledigaRutor: upplastaCeller.size > 0 ? ledigaRutor : null, vagRutorJson,
+    okopplade, upphojda, trupperPerDygn,
+    varorPerDygn, varorNuEra, varorForeEra, varorNastaEra
+  };
   try { localStorage.setItem("foe_json_insikter", JSON.stringify(data)); } catch {}
   return data;
 }
@@ -215,13 +233,20 @@ function hamtaSenasteJsonInsikterHtml() {
     if (!raw) return "";
     const d = JSON.parse(raw);
     const delar = [];
+    if (Number(d.varorPerDygn) > 0) {
+      const subDelar = [];
+      if (Number(d.varorNuEra) > 0) subDelar.push(`Nuvarande era: <b>${Number(d.varorNuEra).toLocaleString("sv-SE")}</b>`);
+      if (Number(d.varorForeEra) > 0) subDelar.push(`Föregående era: <b>${Number(d.varorForeEra).toLocaleString("sv-SE")}</b>`);
+      if (Number(d.varorNastaEra) > 0) subDelar.push(`Nästa era: <b>${Number(d.varorNastaEra).toLocaleString("sv-SE")}</b>`);
+      delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${subDelar.join(" • ")}</div>`);
+    }
     if (Array.isArray(d.okopplade) && d.okopplade.length > 0) {
       delar.push(`<div style="color:#f87171;">🛣️ <b>Vägvarning (${d.okopplade.length} st saknar vägkontakt!):</b> ${d.okopplade.map(escapeHtml).join(", ")}</div>`);
     }
     if (Array.isArray(d.upphojda) && d.upphojda.length > 0) {
       const nasta = d.upphojda[0];
       const datumStr = new Date(nasta.decaysAt * 1000).toLocaleString("sv-SE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
-      delar.push(`<div style="color:#fbbf24;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva:</b> Nästa löper ut <b>${datumStr}</b> (${escapeHtml(nasta.namn)})</div>`);
+      delar.push(`<div style="color:#38bdf8;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva:</b> Nästa löper ut <b>${datumStr}</b> (${escapeHtml(nasta.namn)})</div>`);
     }
     if (delar.length === 0) return "";
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
@@ -425,4 +450,6 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
+
 

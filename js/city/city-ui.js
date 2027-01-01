@@ -223,12 +223,19 @@ function ritaMinStad() {
   const trupperBadge = (jsonInsiktObj && Number(jsonInsiktObj.trupperPerDygn) > 0)
     ? ' &nbsp;|&nbsp; <b style="color:#38bdf8;">🪖 ' + Number(jsonInsiktObj.trupperPerDygn).toLocaleString("sv-SE") + ' trupper</b>'
     : '';
+  const varorBadge = (jsonInsiktObj && Number(jsonInsiktObj.varorPerDygn) > 0)
+    ? ' &nbsp;|&nbsp; <b style="color:#fbbf24;">📦 ' + Number(jsonInsiktObj.varorPerDygn).toLocaleString("sv-SE") + ' varor</b>'
+    : '';
+  const effVagYta = (jsonInsiktObj && Number(jsonInsiktObj.vagRutorJson) > 0) ? Number(jsonInsiktObj.vagRutorJson) : Math.round(totVagYta);
+  const varorBadge = (jsonInsiktObj && Number(jsonInsiktObj.varorPerDygn) > 0)
+    ? ' &nbsp;|&nbsp; <b style="color:#fbbf24;">📦 ' + Number(jsonInsiktObj.varorPerDygn).toLocaleString("sv-SE") + ' varor</b>'
+    : '';
 
   const summeringHtml = [
     '<div class="stad-kort-grid">',
       '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">📐 Yta &amp; Snitt (' + escapeHtml(stadValdEra) + ')</div>',
-        '<div><b>' + totYta.toFixed(1).replace(".", ",") + '</b> rutor' + (totVagYta > 0 ? ' <span style="font-size:0.74rem;color:#94a3b8;">(varav ' + Math.round(totVagYta) + ' väg)</span>' : '') + ' • <b style="color:#2dd4bf;">' + snittEff.toFixed(1).replace(".", ",") + ' Eff/r</b>' + tommaRutorBadge + '</div>',
+        '<div><b>' + totYta.toFixed(1).replace(".", ",") + '</b> rutor' + (effVagYta > 0 ? ' <span style="font-size:0.74rem;color:#94a3b8;">(varav ' + effVagYta + ' väg)</span>' : '') + ' • <b style="color:#2dd4bf;">' + snittEff.toFixed(1).replace(".", ",") + ' Eff/r</b>' + tommaRutorBadge + '</div>',
       '</div>',
       '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">🛡️ ISF (Attack + Försv)</div>',
@@ -244,7 +251,7 @@ function ritaMinStad() {
       '</div>',
       '<div class="stad-kort">',
         '<div style="color:#94a3b8;font-size:0.74rem;">📚 Produktion / dygn</div>',
-        '<div><b>' + totFp.toLocaleString("sv-SE") + ' FP</b> &nbsp;|&nbsp; <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + ' Skattis</b>' + trupperBadge + '</div>',
+        '<div><b>' + totFp.toLocaleString("sv-SE") + ' FP</b> &nbsp;|&nbsp; <b>' + Math.round(totSkattis).toLocaleString("sv-SE") + ' Skattis</b>' + varorBadge + varorBadge + trupperBadge + '</div>',
       '</div>',
     '</div>'
   ].join("");
@@ -340,6 +347,8 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
+
 
 
 
