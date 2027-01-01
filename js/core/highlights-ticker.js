@@ -3,7 +3,7 @@
  * ANSVAR: Ritar Global SE-ticker (serverpuls, dagens stridsmaskin, Kvantumtopp & nya visitkort)
  *         samt beräknar automatiska prestations-badges ur db.logg & db.kvantum för Visitkortet.
  * SUPABASE / DATA: Läser db.logg, db.kvantum, db.spelare, db.imperier och publikaProfilerLista.
- * BEROENDEN: data.js, formatters.js, profile-card.js.
+ * BEROENDEN: utils.js (escapeHtml, hamtaSpelarNamn, hamtaImpNamn), data.js, formatters.js, profile-card.js.
  * PUBLIKA FUNKTIONER: uppdateraGlobalTicker(), beraknaSpelarBadges()
  * ANVÄNDS AV: index.html, data.js, profile-card.js.
  */
@@ -166,15 +166,6 @@ function foeDagsSlump(seedStr) {
   };
 }
 
-function hamtaSpelarNamn(spId) {
-  const spObj = db.spelare?.[spId];
-  return typeof spObj === "object" ? (spObj?.namn || spId) : (spObj || spId);
-}
-
-function hamtaImpNamn(impId) {
-  const impObj = db.imperier?.[impId];
-  return typeof impObj === "object" ? (impObj?.namn || impId) : (impObj || impId);
-}
 function beraknaTickerVariabler() {
   const v = {};
   if (typeof db === "undefined" || !Array.isArray(db.logg) || db.logg.length === 0) return v;
@@ -417,6 +408,9 @@ function uppdateraGlobalTicker() {
 window.addEventListener("DOMContentLoaded", () => {
   setTimeout(() => { laddaServerTickerConfig(); laddaImportNyaSpelare(); uppdateraGlobalTicker(); }, 900);
 });
+
+
+
 
 
 
