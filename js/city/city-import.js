@@ -214,17 +214,19 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
 
     const def = defKarta.get(eid);
     const compObj = def?.components || {};
-    let sz = compObj.AllAge?.placement?.size;
+    let sz = (compObj.AllAge?.placement?.size || compObj.AllAge?.building?.size);
     if (!sz) {
       for (const cVal of Object.values(compObj)) {
-        if (cVal && typeof cVal === "object" && cVal.placement?.size) { sz = cVal.placement.size; break; }
+        if (cVal && typeof cVal === "object" && (cVal.placement?.size || cVal.building?.size)) { sz = cVal.placement?.size || cVal.building?.size; break; }
       }
     }
+    const rawW = sz?.x ?? def?.width ?? def?.size?.x ?? 1;
+    const rawH = sz?.y ?? def?.length ?? def?.height ?? def?.size?.y ?? 1;
     if (!ignoreradeYtor.has(ent.type)) {
       const ex = Number(ent.x ?? 0);
       const ey = Number(ent.y ?? 0);
-      const w = Math.max(1, sz ? (Number(sz.x) || 1) : 1);
-      const h = Math.max(1, sz ? (Number(sz.y) || 1) : 1);
+      const w = Math.max(1, Number(rawW) || 1);
+      const h = Math.max(1, Number(rawH) || 1);
       for (let dx = 0; dx !== w; dx++) {
         for (let dy = 0; dy !== h; dy++) {
           const nyckel = `${ex + dx},${ey + dy}`;
@@ -300,11 +302,21 @@ function hamtaSenasteJsonInsikterHtml() {
     const delar = [];
     if (Number(d.varorPerDygn) > 0) {
       const subDelar = [];
-      if (Number(d.varorNuEra) > 0) subDelar.push(`Nuvarande era: <b>${Number(d.varorNuEra).toLocaleString("sv-SE")}</b>`);
-      if (Number(d.varorForeEra) > 0) subDelar.push(`Föregående era: <b>${Number(d.varorForeEra).toLocaleString("sv-SE")}</b>`);
-      if (Number(d.varorAldreEror) > 0) subDelar.push(`Äldre eror: <b>${Number(d.varorAldreEror).toLocaleString("sv-SE")}</b>`);
-      if (Number(d.varorNastaEra) > 0) subDelar.push(`Nästa era: <b>${Number(d.varorNastaEra).toLocaleString("sv-SE")}</b>`);
-      delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${subDelar.join(" • ")}</div>`);
+      const fmtEra = (etikett, antal) => {
+        const v = Number(antal) || 0;
+        if (v <= 0) return null;
+        const perSort = Math.round(v / 5);
+        return `${etikett}: <b>${v.toLocaleString("sv-SE")}</b> <span style="color:#cbd5e1;font-size:0.75rem;">(~${perSort.toLocaleString("sv-SE")}/sort)</span>`;
+      };
+      const nuTxt = fmtEra("Nuvarande era", d.varorNuEra);
+      const foreTxt = fmtEra("Föregående era", d.varorForeEra);
+      const aldreTxt = fmtEra("Äldre eror", d.varorAldreEror);
+      const nastaTxt = fmtEra("Nästa era", d.varorNastaEra);
+      if (nuTxt) subDelar.push(nuTxt);
+      if (foreTxt) subDelar.push(foreTxt);
+      if (aldreTxt) subDelar.push(aldreTxt);
+      if (nastaTxt) subDelar.push(nastaTxt);
+      delar.push(`<div style="color:#fbbf24;">📦 <b>Egna varor / dygn (${Number(d.varorPerDygn).toLocaleString("sv-SE")} st):</b> ${subDelar.join(" &nbsp;•&nbsp; ")}</div>`);
     }
     if (Array.isArray(d.okopplade) && d.okopplade.length > 0) {
       delar.push(`<div style="color:#f87171;">🛣️ <b>Vägvarning (${d.okopplade.length} st saknar vägkontakt!):</b> ${d.okopplade.map(escapeHtml).join(", ")}</div>`);
@@ -315,7 +327,7 @@ function hamtaSenasteJsonInsikterHtml() {
       delar.push(`<div style="color:#38bdf8;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva:</b> Nästa löper ut <b>${datumStr}</b> (${escapeHtml(nasta.namn)})</div>`);
     }
     if (delar.length === 0) return "";
-    return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
+    return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
   } catch { return ""; }
 }
 
@@ -516,6 +528,8 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
+
 
 
 
