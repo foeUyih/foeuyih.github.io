@@ -128,7 +128,19 @@ const TICKER_STAT_PALETT = [
   { tagg: "{{qi_etta_poang}}", beskrivning: "Kvantum #1 QI-poäng" }
 ];
 
-function hamtaTickerConfig() {
+let serverTickerConfig = null;
+
+async function laddaServerTickerConfig() {
+  try {
+    const rader = await supabaseGet("app_settings?nyckel=eq.live_puls_cfg&select=varde");
+    if (Array.isArray(rader) && rader[0]?.varde) {
+      serverTickerConfig = rader[0].varde;
+      if (typeof uppdateraGlobalTicker === "function") uppdateraGlobalTicker();
+    }
+  } catch {}
+}
+
+function hamtaTickerConfig() { if (serverTickerConfig && Array.isArray(serverTickerConfig.mallar)) return serverTickerConfig;
   try {
     const sparad = JSON.parse(localStorage.getItem("foe_ticker_admin_cfg") || "null");
     if (sparad && Array.isArray(sparad.mallar)) return sparad;
@@ -355,94 +367,6 @@ function byggTickerPoster() {
   return passUrval.length > 0 ? passUrval : blandade;
 }
 
-function vaxlaTickerAdminPanel() {
-  let panel = document.getElementById("tickerAdminPanel");
-  if (panel) {
-    panel.style.display = panel.style.display === "none" ? "block" : "none";
-    return;
-  }
-  const bar = document.getElementById("globalTickerBar");
-  if (!bar) return;
-  panel = document.createElement("div");
-  panel.id = "tickerAdminPanel";
-  panel.style.cssText = "margin-bottom:12px;padding:12px;background:#0f172a;border:1px solid #38bdf8;border-radius:8px;font-size:0.8rem;color:#e2e8f0;";
-  bar.after(panel);
-  ritaTickerAdminPanel();
-}
-
-function ritaTickerAdminPanel() {
-  const panel = document.getElementById("tickerAdminPanel");
-  if (!panel) return;
-  const cfg = hamtaTickerConfig();
-
-  const stdRader = cfg.mallar.map((m, idx) => `
-    <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
-      <input type="checkbox" ${m.aktiv ? "checked" : ""} onchange="uppdateraTickerStdAktiv(${idx}, this.checked)">
-      <span style="min-width:165px;color:#94a3b8;font-size:0.76rem;">${escapeHtml(m.etikett)}</span>
-      <input type="text" value="${escapeHtml(m.mall)}" onchange="uppdateraTickerStdMall(${idx}, this.value)" style="flex:1;padding:3px 7px;font-size:0.76rem;background:#1e293b;color:#f8fafc;border:1px solid #334155;border-radius:4px;">
-    </div>`).join("");
-
-  const egnaRader = (cfg.egna || []).map((e, idx) => `
-    <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
-      <input type="checkbox" ${e.aktiv !== false ? "checked" : ""} onchange="uppdateraTickerEgenAktiv(${idx}, this.checked)">
-      <input type="text" value="${escapeHtml(e.mall)}" onchange="uppdateraTickerEgenMall(${idx}, this.value)" style="flex:1;padding:3px 7px;font-size:0.76rem;background:#1e293b;color:#fde68a;border:1px solid #475569;border-radius:4px;">
-      <button type="button" class="btn-mini" style="padding:2px 6px;color:#f87171;" onclick="taBortTickerEgen(${idx})">🗑️</button>
-    </div>`).join("");
-
-  const palettKnappar = TICKER_STAT_PALETT.map(s =>
-    `<button type="button" class="btn-mini" style="padding:2px 6px;font-size:0.72rem;" title="${escapeHtml(s.beskrivning)}" onclick="infogaTickerStatTagg('${s.tagg}')">${s.tagg}</button>`
-  ).join("");
-
-  panel.innerHTML = `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid #1e293b;padding-bottom:6px;">
-      <b style="color:#38bdf8;">⚙️ Admin: Anpassa LIVE PULS &amp; Frågepool</b>
-      <div style="display:flex;gap:6px;">
-        <button type="button" class="btn-mini" onclick="aterstallTickerStandard()" title="Återställ originalfrågor">↺ Återställ</button>
-        <button type="button" class="btn-mini" onclick="document.getElementById('tickerAdminPanel').style.display='none'">✖ Stäng</button>
-      </div>
-    </div>
-    <div style="max-height:220px;overflow-y:auto;padding-right:4px;margin-bottom:10px;">${stdRader}</div>
-    <div style="border-top:1px solid #1e293b;padding-top:8px;">
-      <div style="font-weight:700;color:#fbbf24;margin-bottom:6px;">➕ Egna nyheter &amp; Statistik-palett (klicka på en stat för att infoga i rutan):</div>
-      ${egnaRader}
-      <div style="display:flex;gap:6px;margin:6px 0;">
-        <input type="text" id="nyTickerEgenInput" placeholder="Skriv egen nyhet, t.ex. 🔥 {{dagens_krigare}} leder på {{vald_varld}}!" style="flex:1;padding:4px 8px;font-size:0.78rem;background:#1e293b;color:#f8fafc;border:1px solid #38bdf8;border-radius:5px;">
-        <button type="button" class="btn-mini" style="background:rgba(56,189,248,0.2);border-color:#38bdf8;color:#f8fafc;font-weight:700;" onclick="laggTillTickerEgen()">➕ Lägg till</button>
-      </div>
-      <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">${palettKnappar}</div>
-    </div>`;
-}
-
-function infogaTickerStatTagg(tagg) {
-  const inp = document.getElementById("nyTickerEgenInput");
-  if (!inp) return;
-  const pos = inp.selectionStart ?? inp.value.length;
-  inp.value = inp.value.slice(0, pos) + tagg + inp.value.slice(pos);
-  inp.focus();
-}
-
-function uppdateraTickerStdAktiv(idx, aktiv) { const c = hamtaTickerConfig(); if (c.mallar[idx]) { c.mallar[idx].aktiv = aktiv; sparaTickerConfig(c); uppdateraGlobalTicker(); } }
-function uppdateraTickerStdMall(idx, val) { const c = hamtaTickerConfig(); if (c.mallar[idx] && val.trim()) { c.mallar[idx].mall = val.trim(); sparaTickerConfig(c); uppdateraGlobalTicker(); } }
-function uppdateraTickerEgenAktiv(idx, aktiv) { const c = hamtaTickerConfig(); if (c.egna[idx]) { c.egna[idx].aktiv = aktiv; sparaTickerConfig(c); uppdateraGlobalTicker(); } }
-function uppdateraTickerEgenMall(idx, val) { const c = hamtaTickerConfig(); if (c.egna[idx] && val.trim()) { c.egna[idx].mall = val.trim(); sparaTickerConfig(c); uppdateraGlobalTicker(); } }
-function taBortTickerEgen(idx) { const c = hamtaTickerConfig(); c.egna.splice(idx, 1); sparaTickerConfig(c); ritaTickerAdminPanel(); uppdateraGlobalTicker(); }
-function laggTillTickerEgen() {
-  const inp = document.getElementById("nyTickerEgenInput");
-  if (!inp || !inp.value.trim()) return;
-  const c = hamtaTickerConfig();
-  c.egna = c.egna || [];
-  c.egna.push({ aktiv: true, mall: inp.value.trim() });
-  sparaTickerConfig(c);
-  inp.value = "";
-  ritaTickerAdminPanel();
-  uppdateraGlobalTicker();
-}
-function aterstallTickerStandard() {
-  localStorage.removeItem("foe_ticker_admin_cfg");
-  ritaTickerAdminPanel();
-  uppdateraGlobalTicker();
-}
-
 function ritaGlobalTicker() {
   let bar = document.getElementById("globalTickerBar");
   if (!bar) {
@@ -468,7 +392,7 @@ function ritaGlobalTicker() {
     </div>
     <div style="display:flex;gap:4px;flex-shrink:0;">
       <button type="button" class="btn-mini" style="padding:1px 6px;font-size:0.72rem;" onclick="stegaGlobalTicker(-1)" title="Föregående nyhet">◀</button>
-      <button type="button" class="btn-mini" style="padding:1px 6px;font-size:0.72rem;" onclick="stegaGlobalTicker(1)" title="Nästa nyhet">▶</button>${(typeof aktivProfil !== "undefined" && aktivProfil?.roll === "admin") ? '<button type="button" class="btn-mini" style="padding:1px 6px;font-size:0.72rem;border-color:#38bdf8;" onclick="vaxlaTickerAdminPanel()" title="Admin: Anpassa LIVE PULS">⚙️</button>' : ''}
+      <button type="button" class="btn-mini" style="padding:1px 6px;font-size:0.72rem;" onclick="stegaGlobalTicker(1)" title="Nästa nyhet">▶</button>
     </div>
   `;
 }
@@ -491,8 +415,9 @@ function uppdateraGlobalTicker() {
 }
 
 window.addEventListener("DOMContentLoaded", () => {
-  setTimeout(() => { laddaImportNyaSpelare(); uppdateraGlobalTicker(); }, 900);
+  setTimeout(() => { laddaServerTickerConfig(); laddaImportNyaSpelare(); uppdateraGlobalTicker(); }, 900);
 });
+
 
 
 
