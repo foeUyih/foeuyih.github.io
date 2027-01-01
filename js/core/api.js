@@ -7,26 +7,53 @@
  */
 
 function hamtaApiToken() {
+  try {
+    const s1 = JSON.parse(localStorage.getItem("foe_supabase_session") || "null");
+    if (s1?.access_token) return s1.access_token;
+    const s2 = JSON.parse(localStorage.getItem("foe_supabase_admin_session") || "null");
+    if (s2?.access_token) return s2.access_token;
+  } catch {}
   return localStorage.getItem("foe_auth_token") || SUPABASE_ANON_KEY;
 }
 
-function byggApiHeaders(extra = {}) {
+async function hamtaFarskApiToken() {
+  if (typeof hamtaGiltigAccessToken === "function") {
+    try {
+      const t = await hamtaGiltigAccessToken();
+      if (t) return t;
+    } catch {}
+  }
+  return hamtaApiToken();
+}
+
+function byggApiHeaders(extra = {}, token = null) {
+  const bearer = token || hamtaApiToken();
   return {
     apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${hamtaApiToken()}`,
+    Authorization: `Bearer ${bearer}`,
     ...extra
   };
 }
 
 async function supabaseRequest(path, { method = "GET", body, headers = {} } = {}) {
-  const reqHeaders = byggApiHeaders(
-    body !== undefined ? { "Content-Type": "application/json", ...headers } : headers
-  );
-  const res = await fetch(`${SUPABASE_URL}${path}`, {
+  const token = await hamtaFarskApiToken();
+  const byggReq = t => ({
     method,
-    headers: reqHeaders,
+    headers: byggApiHeaders(body !== undefined ? { "Content-Type": "application/json", ...headers } : headers, t),
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
+
+  let res = await fetch(`${SUPABASE_URL}${path}`, byggReq(token));
+
+  // Om personlig token nyligen löpt ut (401) och funktion för förnyelse finns -> förnya & försök 1 gång till
+  if (res.status === 401 && token !== SUPABASE_ANON_KEY && typeof hamtaGiltigAccessToken === "function") {
+    try {
+      const nyToken = await hamtaGiltigAccessToken(true);
+      if (nyToken && nyToken !== token) {
+        res = await fetch(`${SUPABASE_URL}${path}`, byggReq(nyToken));
+      }
+    } catch {}
+  }
 
   const text = await res.text();
   let data = null;
@@ -55,4 +82,3 @@ function supabaseUpsert(tabell, onConflict, rader) {
 function supabaseDelete(tabellFilter) {
   return supabaseRequest(`/rest/v1/${tabellFilter}`, { method: "DELETE" });
 }
-
