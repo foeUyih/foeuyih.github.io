@@ -173,7 +173,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     if (!eid || eid.startsWith("O_") || eid.startsWith("U_") || eid.startsWith("Y_")) continue;
 
     const def = defKarta.get(eid);
-    const sz = def?.components?.AllAge?.placement?.size;
+    const compObj = def?.components || {}; let sz = compObj.AllAge?.placement?.size; if (!sz) { for (const cVal of Object.values(compObj)) { if (cVal && typeof cVal === "object" && cVal.placement?.size) { sz = cVal.placement.size; break; } } }
     const yta = sz ? ((Number(sz.x) || 1) * (Number(sz.y) || 1)) : (ent.type === "street" ? 1 : 0);
     if (!ignoreradeYtor.has(ent.type)) {
       upptagnaRutor += yta;
@@ -198,7 +198,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     }
     const evProds = ent.state?.productionOption?.products || [];
     for (const p of evProds) {
-      if (p.reward?.type === "unit" && Number(p.reward?.amount) > 0) trupperPerDygn += Number(p.reward.amount);
+      if (!p.isRandom && p.reward?.type === "unit" && Number(p.reward?.amount) > 0) trupperPerDygn += Number(p.reward.amount);
     }
   }
 
@@ -215,10 +215,6 @@ function hamtaSenasteJsonInsikterHtml() {
     if (!raw) return "";
     const d = JSON.parse(raw);
     const delar = [];
-    if (d.ledigaRutor !== null && d.ledigaRutor !== undefined && Number(d.totUpplastaRutor) > 0) {
-      const farg = d.ledigaRutor > 0 ? "#34d399" : "#94a3b8";
-      delar.push(`<div style="color:${farg};">📐 <b>Tomma rutor i staden:</b> <b>${Number(d.ledigaRutor).toLocaleString("sv-SE")} rutor lediga</b> (av ${Number(d.totUpplastaRutor).toLocaleString("sv-SE")} upplåsta • ${Number(d.upptagnaRutor).toLocaleString("sv-SE")} upptagna)</div>`);
-    }
     if (Array.isArray(d.okopplade) && d.okopplade.length > 0) {
       delar.push(`<div style="color:#f87171;">🛣️ <b>Vägvarning (${d.okopplade.length} st saknar vägkontakt!):</b> ${d.okopplade.map(escapeHtml).join(", ")}</div>`);
     }
@@ -226,9 +222,6 @@ function hamtaSenasteJsonInsikterHtml() {
       const nasta = d.upphojda[0];
       const datumStr = new Date(nasta.decaysAt * 1000).toLocaleString("sv-SE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
       delar.push(`<div style="color:#fbbf24;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva:</b> Nästa löper ut <b>${datumStr}</b> (${escapeHtml(nasta.namn)})</div>`);
-    }
-    if (Number(d.trupperPerDygn) > 0) {
-      delar.push(`<div style="color:#38bdf8;">🪖 <b>Trupper från MB &amp; eventbyggnader:</b> ca <b>${Number(d.trupperPerDygn).toLocaleString("sv-SE")} enheter/dygn</b></div>`);
     }
     if (delar.length === 0) return "";
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
@@ -389,6 +382,7 @@ async function hanteraFoeHelperJson(inputEl) {
         for (const rad of sparade) {
           const matchNy = nyaKatKarta.get((rad.namn || "").trim().toLowerCase());
           if (rad?.id && matchNy) {
+            if (Array.isArray(stadByggnadLista) && !stadByggnadLista.some(b => String(b.id) === String(rad.id))) { stadByggnadLista.push(rad); }
             antalNyaIKatalog += 1;
             stadObjKarta.set(rad.id, {
               user_id: aktivAnvandare.id,
@@ -431,3 +425,4 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
