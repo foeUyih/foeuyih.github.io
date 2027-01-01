@@ -12,12 +12,6 @@ const GRAF_FARGER = [
   "#ec4899", "#14b8a6", "#f97316", "#6366f1", "#84cc16"
 ];
 
-function beraknaMedianTal(lista) {
-  if (!lista || lista.length === 0) return 0;
-  const s = [...lista].sort((a, b) => a - b);
-  const m = Math.floor(s.length / 2);
-  return s.length % 2 !== 0 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
-}
 
 function visaGrafTooltip(evt, namn, etikett, varde) {
   let tip = document.getElementById("foeGrafTooltip");
@@ -95,3 +89,7 @@ function ritaSvgDiagram(container, xLista, serier, doldSet, toggleFnNamn, kortaD
   svg += `</svg>`;
   container.innerHTML = html + `<div style="overflow-x:auto;">${svg}</div>`;
 }
+
+
+
+
