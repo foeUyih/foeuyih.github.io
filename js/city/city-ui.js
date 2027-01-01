@@ -309,7 +309,7 @@ function ritaMinStad() {
 
   let subInnehallHtml = "";
   if (stadSubFlik === "oversikt") {
-    subInnehallHtml = coachHtml || '<p style="color:#94a3b8;font-size:0.84rem;">Din stad ser välbalanserad ut! Klicka på <b>🔄 Uppdatera &amp; Verktyg</b> för att importera ändringar eller <b>📋 Alla byggnader</b> för hela listan.</p>';
+    const jsonInsiktHtml = (typeof hamtaSenasteJsonInsikterHtml === "function") ? hamtaSenasteJsonInsikterHtml() : ""; subInnehallHtml = jsonInsiktHtml + (coachHtml || '<p style="color:#94a3b8;font-size:0.84rem;">Din stad ser välbalanserad ut! Klicka på <b>🔄 Uppdatera &amp; Verktyg</b> för att importera ändringar eller <b>📋 Alla byggnader</b> för hela listan.</p>');
   } else if (stadSubFlik === "uppdatera") {
     const formHtml = typeof byggStadFormularHtml === "function" ? byggStadFormularHtml().replace('id="stadVerktygPanel" style="display:none;', 'id="stadVerktygPanel" style="display:block;') : "";
     subInnehallHtml = `
@@ -331,6 +331,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 

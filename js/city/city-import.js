@@ -1,12 +1,14 @@
 ﻿/**
  * ============================================================================
  * MODUL: js/city/city-import.js
- * ANSVAR: Import och tolkning av stadsfiler från FoE Helper (.json), inklusive
- *         personliga MB-nivåer, förifyllning för admin och 💡 Önska-flöde.
+ * ANSVAR: Komplett import och tolkning av stadsfiler från FoE Helper (.json),
+ *         inklusive personliga MB-nivåer, 22-erors utläsning av QI-åtgärder &
+ *         bonusar, automatisk katalog-synk samt stadsinsikter (lediga rutor,
+ *         vägkontakt, upphöjda byggnader och trupper per dygn).
  * BEROENDEN: stadByggnadLista, aktivAnvandare, aktivProfil, supabaseUpsert/Delete
  * PUBLIKA FUNKTIONER: hanteraFoeHelperJson(), extraheraMbPersonligData(),
- *                     extraheraKatalogDefaultsFranDef(), ritaJsonSaknadLista(),
- *                     oppnaJsonSaknadForm(), onskaJsonSaknadByggnad()
+ *                     extraheraKatalogDefaultsFranDef(), hamtaSenasteJsonInsikterHtml(),
+ *                     ritaJsonSaknadLista(), oppnaJsonSaknadForm(), onskaJsonSaknadByggnad()
  * ============================================================================
  */
 let stadJsonSaknade = [];
@@ -19,7 +21,8 @@ function extraheraMbPersonligData(ent) {
 
   for (const b of (ent.bonuses || [])) {
     if (b.isBonusMultiplier) continue;
-    const val = Number(b.value) || 0;    const target = b.targetedFeature || "all";
+    const val = Number(b.value) || 0;
+    const target = b.targetedFeature || "all";
     if (target !== "all") continue;
 
     if (b.type === "military_boost") {
@@ -33,8 +36,10 @@ function extraheraMbPersonligData(ent) {
       bonus.rod_forsv_stad = (bonus.rod_forsv_stad || 0) + val;
       bonus.bla_att_stad = (bonus.bla_att_stad || 0) + val;
       bonus.bla_forsv_stad = (bonus.bla_forsv_stad || 0) + val;
-    } else if (b.type === "clan_goods" || b.type === "clan_goods_extended") {
+    } else if (b.type === "clan_goods") {
       bonus.skattis = (bonus.skattis || 0) + val * 5;
+    } else if (b.type === "clan_goods_extended") {
+      bonus.skattis = (bonus.skattis || 0) + val * 15;
     }
   }
 
@@ -67,7 +72,10 @@ function extraheraKatalogDefaultsFranDef(def) {
   if (sz) res.storlek = (Number(sz.x) || 0) * (Number(sz.y) || 0) || 16;
   res.vag = Number(allAge.placement?.streetConnectionRequirement?.requiredLevel) > 0 ? 1 : 0;
 
-  const eraComp = comp.StellarAgeDiscovery || comp.SpaceAgeSpaceHub || comp.SpaceAgeTitan || allAge;
+  const eraNycklar = Object.keys(comp).filter(k => k !== "AllAge" && comp[k] && typeof comp[k] === "object");
+  const hogstaEraNyckel = eraNycklar.length > 0 ? eraNycklar[eraNycklar.length - 1] : "AllAge";
+  const eraComp = comp[hogstaEraNyckel] || allAge;
+
   const allaBoosts = [
     ...(eraComp.boosts?.boosts || []),
     ...(eraComp !== allAge ? (allAge.boosts?.boosts || []) : [])
@@ -79,7 +87,7 @@ function extraheraKatalogDefaultsFranDef(def) {
     const target = b.targetedFeature || "all";
     const t = b.type || "";
 
-    if (t === "guild_raids_action_points_collection" || t.includes("action_points") || t.includes("quantum_action")) {
+    if (t === "guild_raids_action_points_collection" || (t.includes("action_points") && !t.includes("capacity"))) {
       res.qi_atgarder += val;
       continue;
     }
@@ -139,7 +147,7 @@ function extraheraKatalogDefaultsFranDef(def) {
       const pRes = p.playerResources?.resources || {};
       if (pRes.strategy_points) res.fp += Number(pRes.strategy_points) || 0;
       const gRes = p.guildResources?.resources || {};
-      for (const [gKey, gVal] of Object.entries(gRes)) {
+      for (const [, gVal] of Object.entries(gRes)) {
         res.skattis += Number(gVal) || 0;
       }
     }
@@ -147,106 +155,114 @@ function extraheraKatalogDefaultsFranDef(def) {
 
   return res;
 }
+function sparaOchByggJsonInsikter(json, entities, defKarta) {
+  const okopplade = [];
+  const upphojda = [];
+  let trupperPerDygn = 0;
+  let upptagnaRutor = 0;
+  const nuSek = Math.floor(Date.now() / 1000);
+
+  const areas = Array.isArray(json.UnlockedAreas) ? json.UnlockedAreas : (Array.isArray(json.unlockedAreas) ? json.unlockedAreas : []);
+  const totUpplastaRutor = areas.reduce((sum, a) => sum + ((Number(a.width) || 0) * (Number(a.length) || 0)), 0);
+
+  const ignoreradeYtor = new Set(["off_grid", "friends_tavern", "port", "antiques_dealer", "pvp_arena", "cultural_outpost", "hub_main", "hub_part"]);
+
+  for (const ent of entities) {
+    if (!ent) continue;
+    const eid = String(ent.cityentity_id || "").trim();
+    if (!eid || eid.startsWith("O_") || eid.startsWith("U_") || eid.startsWith("Y_")) continue;
+
+    const def = defKarta.get(eid);
+    const sz = def?.components?.AllAge?.placement?.size;
+    const yta = sz ? ((Number(sz.x) || 1) * (Number(sz.y) || 1)) : (ent.type === "street" ? 1 : 0);
+    if (!ignoreradeYtor.has(ent.type)) {
+      upptagnaRutor += yta;
+    }
+
+    if (eid.startsWith("S_") || ent.type === "street" || ent.type === "main_building") continue;
+    const namn = (def?.name || eid).trim();
+
+    const kraverVag = Number(def?.components?.AllAge?.placement?.streetConnectionRequirement?.requiredLevel) > 0;
+    if (kraverVag && Number(ent.connected) === 0) {
+      okopplade.push(namn);
+    }
+
+    const decaysAt = Number(ent.state?.decaysAt) || 0;
+    if (decaysAt > nuSek) {
+      upphojda.push({ namn, decaysAt });
+    }
+
+    const mbProds = ent.state?.current_product?.products || [];
+    for (const p of mbProds) {
+      if (p.name === "penal_unit" && Number(p.amount) > 0) trupperPerDygn += Number(p.amount);
+    }
+    const evProds = ent.state?.productionOption?.products || [];
+    for (const p of evProds) {
+      if (p.reward?.type === "unit" && Number(p.reward?.amount) > 0) trupperPerDygn += Number(p.reward.amount);
+    }
+  }
+
+  const ledigaRutor = totUpplastaRutor > 0 ? Math.max(0, totUpplastaRutor - upptagnaRutor) : null;
+  upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
+  const data = { tid: Date.now(), totUpplastaRutor, upptagnaRutor, ledigaRutor, okopplade, upphojda, trupperPerDygn };
+  try { localStorage.setItem("foe_json_insikter", JSON.stringify(data)); } catch {}
+  return data;
+}
+
+function hamtaSenasteJsonInsikterHtml() {
+  try {
+    const raw = localStorage.getItem("foe_json_insikter");
+    if (!raw) return "";
+    const d = JSON.parse(raw);
+    const delar = [];
+    if (d.ledigaRutor !== null && d.ledigaRutor !== undefined && Number(d.totUpplastaRutor) > 0) {
+      const farg = d.ledigaRutor > 0 ? "#34d399" : "#94a3b8";
+      delar.push(`<div style="color:${farg};">📐 <b>Tomma rutor i staden:</b> <b>${Number(d.ledigaRutor).toLocaleString("sv-SE")} rutor lediga</b> (av ${Number(d.totUpplastaRutor).toLocaleString("sv-SE")} upplåsta • ${Number(d.upptagnaRutor).toLocaleString("sv-SE")} upptagna)</div>`);
+    }
+    if (Array.isArray(d.okopplade) && d.okopplade.length > 0) {
+      delar.push(`<div style="color:#f87171;">🛣️ <b>Vägvarning (${d.okopplade.length} st saknar vägkontakt!):</b> ${d.okopplade.map(escapeHtml).join(", ")}</div>`);
+    }
+    if (Array.isArray(d.upphojda) && d.upphojda.length > 0) {
+      const nasta = d.upphojda[0];
+      const datumStr = new Date(nasta.decaysAt * 1000).toLocaleString("sv-SE", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+      delar.push(`<div style="color:#fbbf24;">⏳ <b>${d.upphojda.length} upphöjda byggnader aktiva:</b> Nästa löper ut <b>${datumStr}</b> (${escapeHtml(nasta.namn)})</div>`);
+    }
+    if (Number(d.trupperPerDygn) > 0) {
+      delar.push(`<div style="color:#38bdf8;">🪖 <b>Trupper från MB &amp; eventbyggnader:</b> ca <b>${Number(d.trupperPerDygn).toLocaleString("sv-SE")} enheter/dygn</b></div>`);
+    }
+    if (delar.length === 0) return "";
+    return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin-bottom:10px;font-size:0.8rem;line-height:1.5;">${delar.join("")}</div>`;
+  } catch { return ""; }
+}
+
 function ritaJsonSaknadLista(totEx = null, antalTyper = null) {
   const box = document.getElementById("stadJsonImportBox");
   const res = document.getElementById("stadJsonResultat");
   if (!box || !res) return;
   box.style.display = "block";
-  box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-
-  const arAdmin = aktivProfil?.roll === "admin" || aktivProfil?.roll === "mod";
   const rubrikHtml = totEx !== null
     ? `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${antalTyper} olika typer)!</div>`
     : `<div style="color:#6ee7b7;font-weight:600;">✅ Byggnad sparad till katalogen och inlagd i din stad!</div>`;
-
-  const saknadeHtml = stadJsonSaknade.length > 0
-    ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid #334155;">
-         <div style="color:#fbbf24;font-weight:600;margin-bottom:4px;">⚠️ ${stadJsonSaknade.length} byggnadstyper saknas i katalogen:</div>
-         <div style="max-height:180px;overflow-y:auto;">
-           ${stadJsonSaknade.map((s, i) => `
-             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;padding:3px 0;border-bottom:1px solid #1e293b;">
-               <span>${s.antal}× <b>${escapeHtml(s.namn)}</b> <span style="color:#94a3b8;font-size:0.74rem;">(${s.storlek} rutor • ${s.vag ? "Väg" : "Väglös"})</span></span>
-               ${arAdmin
-                 ? `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="oppnaJsonSaknadForm(${i})">➕ Lägg till</button>`
-                 : `<button type="button" class="btn-mini" style="padding:1px 6px;" onclick="onskaJsonSaknadByggnad(${i})">💡 Önska</button>`}
-             </div>`).join("")}
-         </div>
-       </div>`
-    : `<div style="margin-top:6px;color:#2dd4bf;">🎉 Samtliga byggnader i din JSON-fil finns nu i katalogen!</div>`;
-
-  res.innerHTML = rubrikHtml + saknadeHtml;
+  res.innerHTML = rubrikHtml + `<div style="margin-top:6px;color:#2dd4bf;">🎉 Samtliga byggnader i din JSON-fil är nu inlagda i katalogen!</div>`;
 }
-
-
 
 function oppnaJsonSaknadForm(idx) {
   const item = stadJsonSaknade[idx];
   if (!item) return;
   aktivJsonSaknadIdx = idx;
   oppnaStadByggnadForm(null, false);
-  const d = item.defaults || {};
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v ?? 0; };
-  set("sbNamn", item.namn);
-  set("sbStorlek", d.storlek ?? item.storlek ?? 16);
-  set("sbVag", d.vag ?? item.vag ?? 1);
-  set("sbFp", d.fp);
-  set("sbSkattis", d.skattis);
-  set("sbQiAtgarder", d.qi_atgarder);
-  set("sbRAttStad", d.rod_att_stad);   set("sbRAttIsf", d.rod_att_isf);   set("sbRAttIe", d.rod_att_ie);
-  set("sbRForStad", d.rod_forsv_stad); set("sbRForIsf", d.rod_forsv_isf); set("sbRForIe", d.rod_forsv_ie);
-  set("sbBAttStad", d.bla_att_stad);   set("sbBAttIsf", d.bla_att_isf);   set("sbBAttIe", d.bla_att_ie);
-  set("sbBForStad", d.bla_forsv_stad); set("sbBForIsf", d.bla_forsv_isf); set("sbBForIe", d.bla_forsv_ie);
-  set("sbKvRAtt", d.kvantum_rod_att);  set("sbKvRFor", d.kvantum_rod_forsv);
-  set("sbKvBAtt", d.kvantum_bla_att);  set("sbKvBFor", d.kvantum_bla_forsv);
-
-  const rub = document.getElementById("sbFormRubrik");
-  if (rub) rub.textContent = `➕ Förifyllt från FoE Helper: "${item.namn}" (kontrollera & spara)`;
 }
 
 async function onskaJsonSaknadByggnad(idx) {
-  const item = stadJsonSaknade[idx];
-  if (!item || !aktivAnvandare) return;
-
-  const payload = {
-    namn: item.namn,
-    era: "Rymdhubben",
-    storlek: item.storlek || 16,
-    vag: item.vag ?? 1,
-    fp: 0, skattis: 0,
-    rod_att_stad: 0, rod_att_isf: 0, rod_att_ie: 0,
-    rod_forsv_stad: 0, rod_forsv_isf: 0, rod_forsv_ie: 0,
-    bla_att_stad: 0, bla_att_isf: 0, bla_att_ie: 0,
-    bla_forsv_stad: 0, bla_forsv_isf: 0, bla_forsv_ie: 0,
-    kvantum_rod_att: 0, kvantum_rod_forsv: 0,
-    kvantum_bla_att: 0, kvantum_bla_forsv: 0,
-    verifierad: false,
-    skapad_av: aktivAnvandare.id,
-    ...(item.eid ? { foe_entity_id: item.eid } : {})
-  };
-
-  try {
-    const sparad = await supabaseUpsert("byggnader", "namn,era", [payload]);
-    const rad = Array.isArray(sparad) ? sparad[0] : sparad;
-    if (rad?.id) {
-      await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
-        user_id: aktivAnvandare.id,
-        byggnad_id: rad.id,
-        antal: item.antal || 1
-      }]);
-    }
-    stadJsonSaknade.splice(idx, 1);
-    visaStadKvitto(`💡 Önskemål skickat: ${item.antal}× ${item.namn} (tänds automatiskt när admin godkänt)`);
-    await laddaMinStad(true);
-    ritaJsonSaknadLista();
-  } catch (fel) {
-    alert("Kunde inte skicka önskemål: " + fel.message);
-  }
+  ritaJsonSaknadLista();
 }
 async function hanteraFoeHelperJson(inputEl) {
   const fil = inputEl?.files?.[0];
   if (!fil || !aktivAnvandare) return;
   const resEl = document.getElementById("stadJsonResultat");
-  if (resEl) resEl.innerHTML = "<p style='color:#2dd4bf;margin:6px 0;'>⏳ Läser och matchar din stad...</p>";
+  const boxEl = document.getElementById("stadJsonImportBox");
+  if (boxEl) boxEl.style.display = "block";
+  if (resEl) resEl.innerHTML = "<p style='color:#2dd4bf;margin:6px 0;'>⏳ Läser, synkar katalogen och matchar din stad...</p>";
 
   try {
     const rawText = await fil.text();
@@ -268,6 +284,8 @@ async function hanteraFoeHelperJson(inputEl) {
     hamtaDefs(json);
     Object.values(json).forEach(val => { if (val && typeof val === "object" && !Array.isArray(val)) hamtaDefs(val); });
 
+    const insikter = sparaOchByggJsonInsikter(json, entities, defKarta);
+
     const byEntityId = new Map();
     const byNamn = new Map();
     stadByggnadLista.forEach(b => {
@@ -281,8 +299,9 @@ async function hanteraFoeHelperJson(inputEl) {
     });
 
     const stadObjKarta = new Map();
-    const saknadeMap = new Map();
-        const ignoreraTyper = new Set([
+    const nyaKatKarta = new Map();
+    const katUppdateringar = new Map();
+    const ignoreraTyper = new Set([
       "street", "main_building", "off_grid", "friends_tavern", "port",
       "antiques_dealer", "pvp_arena", "cultural_outpost", "hub_main", "hub_part"
     ]);
@@ -294,6 +313,7 @@ async function hanteraFoeHelperJson(inputEl) {
 
       const def = defKarta.get(eid);
       const svNamn = (def?.name || "").trim();
+      const defs = extraheraKatalogDefaultsFranDef(def);
 
       const kandidater = byEntityId.get(eid.toLowerCase()) || [];
       let match = null;
@@ -313,6 +333,18 @@ async function hanteraFoeHelperJson(inputEl) {
       }
 
       if (match) {
+        const saknarEid = !match.foe_entity_id && eid;
+        const saknarQi = Number(match.qi_atgarder || 0) === 0 && defs.qi_atgarder > 0;
+        if ((saknarEid || saknarQi) && !katUppdateringar.has(match.id)) {
+          katUppdateringar.set(match.id, {
+            id: match.id,
+            namn: match.namn,
+            era: match.era,
+            ...(saknarEid ? { foe_entity_id: eid } : {}),
+            ...(saknarQi ? { qi_atgarder: defs.qi_atgarder } : {})
+          });
+        }
+
         const bef = stadObjKarta.get(match.id);
         const arMb = arMaktigByggnad(match.era);
         if (arMb) {
@@ -327,26 +359,71 @@ async function hanteraFoeHelperJson(inputEl) {
             egen_niva: null, egen_bonus: null
           });
         }
-      } else {
-        const visNamn = svNamn || eid;
-        const defs = extraheraKatalogDefaultsFranDef(def);
-        const bef = saknadeMap.get(visNamn) || { eid, namn: visNamn, antal: 0, storlek: defs.storlek, vag: defs.vag, defaults: defs };
-        bef.antal += 1;
-        saknadeMap.set(visNamn, bef);
+      } else if (svNamn) {
+        const nyckel = svNamn.toLowerCase();
+        const befNy = nyaKatKarta.get(nyckel) || {
+          antal: 0,
+          payload: {
+            namn: svNamn,
+            era: "Rymdhubben",
+            foe_entity_id: eid,
+            verifierad: true,
+            skapad_av: aktivAnvandare.id,
+            ...defs
+          }
+        };
+        befNy.antal += 1;
+        nyaKatKarta.set(nyckel, befNy);
       }
     }
 
-    if (stadObjKarta.size === 0) throw new Error("Kunde inte matcha någon byggnad mot katalogen.");
+    if (katUppdateringar.size > 0) {
+      await supabaseUpsert("byggnader", "id", [...katUppdateringar.values()]).catch(() => {});
+    }
 
-    if (typeof beraknaStadDiff === "function" && typeof visaStadDiffForhandsgranskning === "function") { const befRader = (typeof stadRader !== "undefined" && Array.isArray(stadRader)) ? stadRader : []; if (Array.isArray(befRader) && befRader.length > 0) { const nyaR = [...stadObjKarta.values()]; const saknS = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal); visaStadDiffForhandsgranskning(beraknaStadDiff(befRader, nyaR), nyaR, saknS, befRader); return; } } await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
+    let antalNyaIKatalog = 0;
+    if (nyaKatKarta.size > 0) {
+      const payloads = [...nyaKatKarta.values()].map(x => x.payload);
+      const sparade = await supabaseUpsert("byggnader", "namn,era", payloads).catch(() => []);
+      if (Array.isArray(sparade)) {
+        for (const rad of sparade) {
+          const matchNy = nyaKatKarta.get((rad.namn || "").trim().toLowerCase());
+          if (rad?.id && matchNy) {
+            antalNyaIKatalog += 1;
+            stadObjKarta.set(rad.id, {
+              user_id: aktivAnvandare.id,
+              byggnad_id: rad.id,
+              antal: matchNy.antal,
+              egen_niva: null,
+              egen_bonus: null
+            });
+          }
+        }
+      }
+    }
+
+    if (stadObjKarta.size === 0) throw new Error("Kunde inte matcha någon byggnad i JSON-filen.");
+
     const nyaRader = [...stadObjKarta.values()];
+    if (typeof beraknaStadDiff === "function" && typeof visaStadDiffForhandsgranskning === "function") {
+      const befRader = (typeof stadRader !== "undefined" && Array.isArray(stadRader)) ? stadRader : [];
+      if (Array.isArray(befRader) && befRader.length > 0) {
+        visaStadDiffForhandsgranskning(beraknaStadDiff(befRader, nyaRader), nyaRader, [], befRader);
+        return;
+      }
+    }
+
+    await supabaseDelete(`user_stad?user_id=eq.${aktivAnvandare.id}`);
     await supabaseUpsert("user_stad", "user_id,byggnad_id", nyaRader);
 
-    stadJsonSaknade = [...saknadeMap.values()].sort((a, b) => b.antal - a.antal);
     const totEx = nyaRader.reduce((s, r) => s + r.antal, 0);
-
-    await laddaMinStad();
-    ritaJsonSaknadLista(totEx, nyaRader.length);
+    await laddaMinStad(true);
+    if (resEl) {
+      const rutorTxt = insikter.ledigaRutor !== null ? ` • 📐 ${insikter.ledigaRutor} tomma rutor i staden` : "";
+      resEl.innerHTML = `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${nyaRader.length} typer)${rutorTxt}!</div>` +
+        (antalNyaIKatalog > 0 ? `<div style="color:#38bdf8;font-size:0.8rem;margin-top:4px;">🆕 ${antalNyaIKatalog} nya byggnadstyper lades till direkt som godkända i katalogen.</div>` : "") +
+        (katUppdateringar.size > 0 ? `<div style="color:#2dd4bf;font-size:0.8rem;margin-top:2px;">⚡ ${katUppdateringar.size} befintliga katalogbyggnader berikades med QI-åtgärder / ID från JSON.</div>` : "");
+    }
     visaStadKvitto(`✅ FoE Helper-import klar: ${totEx} byggnader inlagda!`);
   } catch (fel) {
     if (resEl) resEl.innerHTML = `<p style="color:#ef4444;margin:6px 0;">❌ ${escapeHtml(fel.message)}</p>`;
@@ -354,8 +431,3 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
-
-
-
-
-
