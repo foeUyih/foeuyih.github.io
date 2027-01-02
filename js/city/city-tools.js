@@ -284,6 +284,7 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
     ? (stadByggnadLista.find(x => x.id === byggnadId) || (typeof allaByggnader !== "undefined" ? allaByggnader.find(x => x.id === byggnadId) : null))
     : null;
   stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
 
   const dl = document.getElementById("sbGrundNamnLista");
   if (dl) {
@@ -426,6 +427,7 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
 
 
 
