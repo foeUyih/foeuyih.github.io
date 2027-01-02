@@ -116,7 +116,7 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "", fullHistori
     : (ordning || "varld_id.asc,id.asc");
   const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
   const arLoggTabell = tabell === "stridslogg" || tabell === "kvantum_logg";
-  const datumFilter = (arLoggTabell && !fullHistorik) ? `datum=gte.${hamtaRullandeStartDatum(varldId)}&` : "";
+  const datumFilter = arLoggTabell ? `datum=gte.${hamtaRullandeStartDatum(varldId, fullHistorik)}&` : "";
   const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}${datumFilter}select=${cols}`;
 
   // 1. Hämta första sidan + totalantal rader (Content-Range) i ett enda anrop
@@ -369,16 +369,18 @@ async function uppdateraSupportersLive() {
 async function laddaFullHistorikForVarld() {
   const varldId = hamtaValdVarld();
   if (window._fullHistorikLaddadFor[varldId]) return;
-  if (varldId === "kamp" && !window.confirm("🌍 Vill du hämta de senaste 4 säsongernas totalhistorik (350 dagar) för alla 5 servrar?")) return;
-  const msg = varldId === "kamp"
-    ? "🌍 Totalhistorik för Världskampen (alla 5 servrar) innehåller hundratusentals rader och kan ta några sekunder på mobil.\n\nVill du hämta all historik nu?"
-    : "🕰️ Vill du hämta hela totalhistoriken för denna värld från databasen?";
-  if (!window.confirm(msg)) return;
+  if (varldId === "kamp" && !window._bekraftatKampTotal) {
+    const statusEl = document.getElementById("status");
+    if (statusEl) {
+      statusEl.innerHTML = `<span style="color:#fbbf24;">🌍 Världskampen (4 säsonger / 350 d) innehåller mycket data: </span><button type="button" class="btn-mini" style="background:#f59e0b;color:#0f172a;font-weight:700;margin-left:6px;" onclick="window._bekraftatKampTotal=true;laddaFullHistorikForVarld().then(()=>{if(typeof uppdateraDatumMenyer==='function')uppdateraDatumMenyer();if(typeof byggImperieLista==='function')byggImperieLista();if(typeof uppdateraRapport==='function')uppdateraRapport();})">✅ Hämta nu</button>`;
+    }
+    return;
+  }
   const arKamp = varldId === "kamp";
   const statusEl = document.getElementById("status");
   if (statusEl) {
     statusEl.style.color = "#f59e0b";
-    statusEl.textContent = "🕰️ Hämtar äldre totalhistorik från Supabase...";
+    statusEl.textContent = "🕰️ Hämtar de senaste 4 säsongernas historik (350 d)...";
   }
   try {
     const [logg, kvantum] = await Promise.all([
@@ -415,5 +417,6 @@ async function laddaFullHistorikForVarld() {
     console.warn("Kunde inte hämta full historik:", e);
   }
 }
+
 
 
