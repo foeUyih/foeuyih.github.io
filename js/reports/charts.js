@@ -99,7 +99,7 @@ function ritaKurvor() {
       container.innerHTML = "<p style='color:#94a3b8;'>Ingen Kvantumdata (QI) inlagd ännu.</p>";
       return;
     }
-    const datumLista = [...new Set(basQi.map(k => k.datum))].filter(Boolean).sort();
+    const datumLista = [...new Set(basQi.map(k => k.datum))].filter(d => d && (!minD || d >= minD) && (!maxD || d <= maxD)).sort();
     xEtiketter = datumLista;
     const senasteD = datumLista.at(-1);
     const namnAv = r => {
@@ -275,6 +275,7 @@ function snabbKurvFraga(typ) {
     if (pulsBtns[2] && typeof bytPulsKurva === "function") bytPulsKurva("snitt_krigare", pulsBtns[2]);
   }
 }
+
 
 
 
