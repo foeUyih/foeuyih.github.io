@@ -33,6 +33,42 @@ let byggnadSortering = "eff_per_ruta";
 let byggnadSortRiktning = "desc";
 let valdaByggnadIds = [];
 let byggnadTypFilter = "alla";
+let byggnadMbNiva = Number(localStorage.getItem("foe_byg_mb_niva") || 80);
+
+function andraByggnadMbNiva(nyNiva) {
+  byggnadMbNiva = Math.max(1, Math.min(250, Number(nyNiva) || 80));
+  localStorage.setItem("foe_byg_mb_niva", String(byggnadMbNiva));
+  ritaByggnadTabell();
+}
+
+function skalaMbTillValdNiva(b) {
+  const era = String(b?.era || "").toLowerCase();
+  if (!era.includes("mäktig") && era !== "mb") return b;
+  const mNiv = String(b?.namn || "").match(/nivå\s*(\d+)/i);
+  const katNiv = mNiv ? Math.max(1, Number(mNiv[1])) : 80;
+  if (katNiv === byggnadMbNiva) return { ...b, _visadMbNiva: byggnadMbNiva };
+  const faktor = byggnadMbNiva / katNiv;
+  const sk = v => Math.round((Number(v) || 0) * faktor);
+  const sk1 = v => Math.round((Number(v) || 0) * faktor * 10) / 10;
+  return {
+    ...b,
+    _visadMbNiva: byggnadMbNiva,
+    fp: sk(b.fp),
+    skattis: sk(b.skattis),
+    rod_att_stad: sk(b.rod_att_stad),
+    rod_forsv_stad: sk(b.rod_forsv_stad),
+    bla_att_stad: sk(b.bla_att_stad),
+    bla_forsv_stad: sk(b.bla_forsv_stad),
+    rod_att_isf: sk(b.rod_att_isf),
+    rod_forsv_isf: sk(b.rod_forsv_isf),
+    bla_att_isf: sk(b.bla_att_isf),
+    bla_forsv_isf: sk(b.bla_forsv_isf),
+    eff_per_ruta: sk1(b.eff_per_ruta),
+    er_isf_tot: sk1(b.er_isf_tot),
+    fp_per_ruta: Math.round(((sk(b.fp)) / Math.max(1, Number(b.effektiv_yta) || 1)) * 100) / 100
+  };
+}
+
 
 function matcharByggnadTyp(b, typ) {
     if (!typ || typ === "alla") return true;
@@ -265,6 +301,7 @@ function ritaByggnadTabell() {
 
   const filtrerade = allaByggnader
     .filter(b => matcharByggnadTyp(b, byggnadTypFilter) && (!sok || b.namn.toLowerCase().includes(sok) || (b.era || "").toLowerCase().includes(sok) || (b.kommentar || "").toLowerCase().includes(sok)))
+    .map(skalaMbTillValdNiva)
     .sort((a, b) => {
       const va = hamtaByggnadSortVarde(a, byggnadSortering);
       const vb = hamtaByggnadSortVarde(b, byggnadSortering);
@@ -296,7 +333,7 @@ function ritaByggnadTabell() {
       <td class="stad-td">
         <b>${b.namn}</b>${b.kommentar ? ` <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" data-info="${b.kommentar.replace(/"/g, "&quot;")}" title="${b.kommentar.replace(/"/g, "&quot;")}" onclick="visaByggnadInfo(this)">ℹ️</button>` : ""}
         <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Testa byggnaden i Byt-simulatorn i Min stad" onclick="testaByggnadIMinStad(${b.id})">🪄</button>
-        <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
+        <br><span style="font-size:0.74rem;color:#94a3b8;">${b._visadMbNiva ? `🏛️ MB (Nivå ${b._visadMbNiva})` : (b.era || "Rymdhubben")} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
       </td>
       <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(b.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
       <td style="padding:6px 4px;text-align:right;color:#38bdf8;font-weight:600;font-variant-numeric:tabular-nums;">${Number(b.er_isf_tot || 0).toFixed(1).replace(".", ",")}</td>
@@ -310,7 +347,10 @@ function ritaByggnadTabell() {
   }).join("");
 
 
-  container.innerHTML = `${BYGG_REF_ETIKETT}${duellHtml}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.81rem;color:var(--text-main);">
+  const mbKontrollHtml = (byggnadTypFilter === "mb" || byggnadTypFilter === "alla")
+    ? `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:0.8rem;color:#cbd5e1;"><span>🏛️ <b>Enhetlig MB-nivå:</b></span><select onchange="andraByggnadMbNiva(this.value)" style="padding:3px 8px;font-size:0.8rem;">${[10, 40, 60, 80, 100, 120, 150].map(n => `<option value="${n}"${byggnadMbNiva === n ? " selected" : ""}>Nivå ${n}</option>`).join("")}</select><span style="color:#94a3b8;font-size:0.75rem;">(Jämför alla Mäktiga Byggnader på samma nivå)</span></div>`
+    : "";
+  container.innerHTML = `${BYGG_REF_ETIKETT}${mbKontrollHtml}${duellHtml}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.81rem;color:var(--text-main);">
     <thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;">
       <th style="padding:6px 4px;width:26px;">⚔️</th>
       <th style="padding:6px 4px;text-align:left;">#</th>
@@ -369,6 +409,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 

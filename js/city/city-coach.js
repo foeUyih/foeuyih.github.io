@@ -52,10 +52,32 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
     !String(katKarta.get(r.byggnad_id)?.foe_entity_id || "").startsWith("X_")
   );
 
-  const svagaste = bytbaraRader.slice()
+  const arSkyddadSpecial = (r, kat) => {
+    const n = String(r?.namn || kat?.namn || "").toLowerCase();
+    const qAtg = Number(r?.qi_atgarder ?? kat?.qi_atgarder ?? 0);
+    const yta = Math.max(1, Number(r?.effektiv_yta ?? kat?.effektiv_yta) || 1);
+    const fpPerR = (Number(r?.fp ?? kat?.fp ?? 0)) / yta;
+    if (qAtg > 0) return true;
+    if (coachKol !== "fp_per_ruta" && fpPerR >= 2.5) return true;
+    if (/ekohelgedom|ekoutopi|galen vetenskapsman|platinaorm|fågelskrämma|yggdrasil|shinto|kungligt bad|kungliga bad|soltemplet|mogul|heliga instrument|tidslösa dojo|polynes/i.test(n)) return true;
+    return false;
+  };
+
+  const allaKandidater = bytbaraRader.slice()
     .filter(r => katKarta.get(r.byggnad_id)?.verifierad !== false || Number(r.eff_per_ruta) > 0)
-    .sort((a, b) => skalatSortVarde(a, katKarta.get(a.byggnad_id), coachKol) - skalatSortVarde(b, katKarta.get(b.byggnad_id), coachKol))
-    .slice(0, 5);
+    .sort((a, b) => skalatSortVarde(a, katKarta.get(a.byggnad_id), coachKol) - skalatSortVarde(b, katKarta.get(b.byggnad_id), coachKol));
+
+  const renaKandidater = allaKandidater.filter(r => !arSkyddadSpecial(r, katKarta.get(r.byggnad_id)));
+  const svagPool = renaKandidater.length >= 5 ? renaKandidater : allaKandidater;
+  const svagaste = svagPool.slice(0, 5);
+  const flerSvaga = svagPool.slice(5, 15);
+  let coachLedigInit = 0;
+  try {
+    const ins = JSON.parse(localStorage.getItem("foe_json_insikter") || "{}");
+    if (ins.ledigaRutor !== null && ins.ledigaRutor !== undefined && Number(ins.totUpplastaRutor) > 0) {
+      coachLedigInit = Math.max(0, Number(ins.ledigaRutor) || 0);
+    }
+  } catch {}
 
   const agdaIds = new Set(stadRader.map(r => r.byggnad_id));
   const agdaEntityIds = new Set(stadRader.map(r => katKarta.get(r.byggnad_id)?.foe_entity_id).filter(Boolean));
@@ -105,7 +127,7 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
           '<div style="font-weight:600;color:#7dd3fc;margin-bottom:5px;">🪄 Automatisk rivningsrådgivare: <i>"Jag vann en ny byggnad – vad ska jag riva?"</i></div>',
           '<div class="stad-flex-rad">',
             '<input type="text" id="autoRivSokInput" placeholder="🔍 Sök ny byggnad..." oninput="filtreraAutoRivDropdown(this.value)" style="width:155px;"><select id="autoRivInVal" onchange="korAutoRivningsRadgivare()" style="flex:1;min-width:180px;"><option value="">-- Välj din nya byggnad --</option>' + radgivareOptions + '</select>',
-            '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="autoRivLedigt" value="0" min="0" max="200" oninput="korAutoRivningsRadgivare()" style="width:50px;"></label>',
+            '<label style="font-size:0.76rem;color:#94a3b8;">Lediga rutor: <input type="number" id="autoRivLedigt" value="' + coachLedigInit + '" min="0" max="200" oninput="korAutoRivningsRadgivare()" style="width:50px;"></label>',
           '</div>',
           '<div id="autoRivResultat" style="margin-top:6px;"></div>',
         '</div>',
@@ -264,4 +286,5 @@ function filtreraAutoRivDropdown(sokTerm) {
     korAutoRivningsRadgivare();
   }
 }
+
 
