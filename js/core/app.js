@@ -48,12 +48,33 @@ function startaApp() {
     ? skarpaSasonger.filter(s => aktivaSasongIds.has(String(s.id)))
     : skarpaSasonger;
 
-  window._masterskapSasongIds = new Set(synligaSasonger.slice(0, 6).map(s => String(s.id)));
-  const antMasterRundor = window._masterskapSasongIds.size;
+  // Gruppera rundor per Mästerskap utifrån huvudnumret i namnet (t.ex. "Säsong 2-1" -> "2", "Säsong 1 (6)" -> "1")
+  const hamtaMasterNyckel = s => {
+    const m = String(s.namn || s.id || "").match(/s[äa]song\s*(\d+)/i);
+    return m ? m[1] : String(s.id || "");
+  };
+  window._masterskapGrupper = {};
+  const masterOrdning = [];
+  synligaSasonger.forEach(s => {
+    const mk = hamtaMasterNyckel(s);
+    if (!window._masterskapGrupper[mk]) {
+      window._masterskapGrupper[mk] = [];
+      masterOrdning.push(mk);
+    }
+    window._masterskapGrupper[mk].push(String(s.id));
+  });
+
+  const masterOptions = masterOrdning
+    .filter(mk => window._masterskapGrupper[mk].length > 1)
+    .map((mk, idx) => {
+      const ant = window._masterskapGrupper[mk].length;
+      const ikon = idx === 0 ? "🏆" : "🏅";
+      return `<option value="MASTER_${mk}">${ikon} Mästerskap ${mk} (${ant} rundor)</option>`;
+    });
 
   sasongEl.innerHTML = [
     ...synligaSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`),
-    ...(antMasterRundor > 1 ? [`<option value="MASTERSKAP">🏆 Senaste Mästerskapet (${antMasterRundor} rundor)</option>`] : []),
+    ...masterOptions,
     `<option value="ALLA">🌐 Alla säsonger (Totalhistorik)</option>`
   ].join("");
   sasongEl.value = synligaSasonger[0]?.id || "ALLA";
@@ -104,8 +125,10 @@ function startaApp() {
 
 function hamtaSasongLogg(valdSasong) {
   if (valdSasong === "ALLA") return db.logg;
-  if (valdSasong === "MASTERSKAP" && window._masterskapSasongIds?.size > 0) {
-    return db.logg.filter(l => window._masterskapSasongIds.has(String(l.sasongId)));
+  if (String(valdSasong).startsWith("MASTER_")) {
+    const mk = String(valdSasong).replace("MASTER_", "");
+    const ids = new Set(window._masterskapGrupper?.[mk] || []);
+    return db.logg.filter(l => ids.has(String(l.sasongId)));
   }
   return db.logg.filter(l => l.sasongId === valdSasong);
 }
@@ -230,7 +253,7 @@ function uppdateraRapport() { if (typeof uppdateraAnalysKpiRad === "function" &&
   const tillDatum = fran <= till ? till : fran;
 
   const sasongObj = db.sasonger.find(s => s.id === sasong);
-  const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (sasong === "MASTERSKAP" ? `Senaste Mästerskapet (${window._masterskapSasongIds?.size || 6} rundor)` : (sasongObj?.namn || sasong));
+  const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (String(sasong).startsWith("MASTER_") ? `Mästerskap ${sasong.replace("MASTER_", "")} (${window._masterskapGrupper?.[sasong.replace("MASTER_", "")]?.length || 0} rundor)` : (sasongObj?.namn || sasong));
   const sasongLogg = hamtaSasongLogg(sasong);
   const periodData = sasongLogg.filter(l => l.datum >= franDatum && l.datum <= tillDatum);
   const dagData = sasongLogg.filter(l => l.datum === tillDatum);
@@ -335,6 +358,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
