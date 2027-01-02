@@ -91,11 +91,13 @@ async function hamtaSenasteImport(varldId) {
   return tider.at(-1) || null;
 }
 
-const RULLANDE_HISTORIK_DAGAR = 262; // Pågående + 2 hela omgångar (18 rundor + glidning)
+const RULLANDE_DAGAR_SERVER = 262; // Pågående + 2 hela mästerskap för enskild server
+const RULLANDE_DAGAR_KAMP = 175;   // Pågående + senaste mästerskapet för Världskampen (SE1–SE5)
 window._fullHistorikLaddadFor = window._fullHistorikLaddadFor || {};
 
-function hamtaRullandeStartDatum() {
-  const d = new Date(Date.now() - RULLANDE_HISTORIK_DAGAR * 86400000);
+function hamtaRullandeStartDatum(varldId) {
+  const dagar = varldId === "kamp" ? RULLANDE_DAGAR_KAMP : RULLANDE_DAGAR_SERVER;
+  const d = new Date(Date.now() - dagar * 86400000);
   return d.toISOString().slice(0, 10);
 }
 
@@ -114,7 +116,7 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "", fullHistori
     : (ordning || "varld_id.asc,id.asc");
   const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
   const arLoggTabell = tabell === "stridslogg" || tabell === "kvantum_logg";
-  const datumFilter = (arLoggTabell && !fullHistorik) ? `datum=gte.${hamtaRullandeStartDatum()}&` : "";
+  const datumFilter = (arLoggTabell && !fullHistorik) ? `datum=gte.${hamtaRullandeStartDatum(varldId)}&` : "";
   const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}${datumFilter}select=${cols}`;
 
   // 1. Hämta första sidan + totalantal rader (Content-Range) i ett enda anrop
@@ -367,6 +369,10 @@ async function uppdateraSupportersLive() {
 async function laddaFullHistorikForVarld() {
   const varldId = hamtaValdVarld();
   if (window._fullHistorikLaddadFor[varldId]) return;
+  const msg = varldId === "kamp"
+    ? "🌍 Totalhistorik för Världskampen (alla 5 servrar) innehåller hundratusentals rader och kan ta några sekunder på mobil.\n\nVill du hämta all historik nu?"
+    : "🕰️ Vill du hämta hela totalhistoriken för denna värld från databasen?";
+  if (!window.confirm(msg)) return;
   const arKamp = varldId === "kamp";
   const statusEl = document.getElementById("status");
   if (statusEl) {
@@ -408,3 +414,4 @@ async function laddaFullHistorikForVarld() {
     console.warn("Kunde inte hämta full historik:", e);
   }
 }
+
