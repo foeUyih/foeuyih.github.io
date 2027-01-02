@@ -199,21 +199,24 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
           }
         }
       }
-      const pRes = p.playerResources?.resources || {};
-      if (pRes.strategy_points) { laggTillByggnadBidrag(namn, huvudEraNamn, "fp", Number(pRes.strategy_points) || 0); } for (const [rKey, rVal] of Object.entries(pRes)) {
-        if (ejVaror.has(rKey)) continue;
-        const v = Number(rVal) || 0;
-        const malLvl = rKey.includes("previous") ? Math.max(0, entLvl - 1)
-          : rKey.includes("next") ? (entLvl + 1) : entLvl;
-        laggTillEraPost(varorPerEra, malLvl, v);
-        laggTillByggnadBidrag(namn, eraNamnFranLevel(malLvl), "egna", v);
-      }
-      const gRes = p.guildResources?.resources || {};
-      let gTot = 0;
-      for (const [, gVal] of Object.entries(gRes)) gTot += Number(gVal) || 0;
-      if (gTot !== 0) {
-        laggTillEraPost(skattisPerEra, entLvl, gTot);
-        laggTillByggnadBidrag(namn, eraNamnFranLevel(entLvl), "skattis", gTot);
+      if (faktor > 0) {
+        const pRes = p.playerResources?.resources || {};
+        if (pRes.strategy_points) { laggTillByggnadBidrag(namn, huvudEraNamn, "fp", (Number(pRes.strategy_points) || 0) * faktor); }
+        for (const [rKey, rVal] of Object.entries(pRes)) {
+          if (ejVaror.has(rKey)) continue;
+          const v = (Number(rVal) || 0) * faktor;
+          const malLvl = rKey.includes("previous") ? Math.max(0, entLvl - 1)
+            : rKey.includes("next") ? (entLvl + 1) : entLvl;
+          laggTillEraPost(varorPerEra, malLvl, v);
+          laggTillByggnadBidrag(namn, eraNamnFranLevel(malLvl), "egna", v);
+        }
+        const gRes = p.guildResources?.resources || {};
+        let gTot = 0;
+        for (const [, gVal] of Object.entries(gRes)) gTot += (Number(gVal) || 0) * faktor;
+        if (gTot !== 0) {
+          laggTillEraPost(skattisPerEra, entLvl, gTot);
+          laggTillByggnadBidrag(namn, eraNamnFranLevel(entLvl), "skattis", gTot);
+        }
       }
     }
   }
@@ -228,8 +231,8 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const sparbarhetLista = Object.values(byggnadBidrag)
     .filter(b => b.fp !== 0 || b.egnaVaror !== 0 || b.skattis !== 0 || b.trupper !== 0)
     .sort((a, b) => ((b.egnaVaror + b.skattis + b.fp) / Math.max(1, Number(b.antalEx) || 1)) - ((a.egnaVaror + a.skattis + a.fp) / Math.max(1, Number(a.antalEx) || 1)));
-  const varorPerDygn = eraLista.reduce((sum, e) => sum + e.antal, 0);
-  const skattisPerDygnJson = skattisEraLista.reduce((sum, e) => sum + e.antal, 0);
+  const varorPerDygn = Math.round(eraLista.reduce((sum, e) => sum + e.antal, 0));
+  const skattisPerDygnJson = Math.round(skattisEraLista.reduce((sum, e) => sum + e.antal, 0));
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
 
   const data = {
@@ -300,8 +303,8 @@ function hamtaSenasteJsonInsikterHtml() {
     const byggEraRad = lista => (Array.isArray(lista) ? lista : [])
       .filter(e => Number(e.antal) !== 0)
       .map(e => {
-        const perSort = Math.round(Number(e.antal) / 5);
-        return `${escapeHtml(e.namn)}: <b>${Number(e.antal).toLocaleString("sv-SE")}</b> <span style="color:#cbd5e1;font-size:0.75rem;">(~${perSort.toLocaleString("sv-SE")}/sort)</span>`;
+        const totEra = Math.round(Number(e.antal)); const perSort = Math.round(totEra / 5);
+        return `${escapeHtml(e.namn)}: <b>${totEra.toLocaleString("sv-SE")}</b> <span style="color:#cbd5e1;font-size:0.75rem;">(~${perSort.toLocaleString("sv-SE")}/sort)</span>`;
       }).join(" &nbsp;•&nbsp; ");
 
     if (Number(d.varorPerDygn) !== 0) {
@@ -336,6 +339,7 @@ function hamtaSenasteJsonInsikterHtml() {
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
+
 
 
 
