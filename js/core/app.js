@@ -137,12 +137,60 @@ function hamtaSasongLogg(valdSasong) {
   return db.logg.filter(l => l.sasongId === valdSasong);
 }
 
+function byggKvantumRundor() {
+  const basQi = (typeof _qiAllaCache !== "undefined" && Array.isArray(_qiAllaCache) && _qiAllaCache.length > 0) ? _qiAllaCache : (db.kvantum || []);
+  const allaDagar = [...new Set(basQi.map(k => k.datum))].filter(Boolean).sort();
+  const rundor = [];
+  let akt = [];
+  for (let i = 0; i < allaDagar.length; i++) {
+    const d = allaDagar[i];
+    if (akt.length > 0) {
+      const diffDagar = (new Date(`${d}T00:00:00Z`) - new Date(`${akt.at(-1)}T00:00:00Z`)) / 86400000;
+      if (diffDagar >= 3) {
+        rundor.push(akt);
+        akt = [];
+      }
+    }
+    akt.push(d);
+  }
+  if (akt.length > 0) rundor.push(akt);
+  return rundor.reverse();
+}
+
 function uppdateraDatumMenyer() {
-  const valdSasong = document.getElementById("sasongVal").value;
-  const dagar = [...new Set(hamtaSasongLogg(valdSasong).map(l => l.datum))].sort();
+  const sasongEl = document.getElementById("sasongVal");
+  const valdSasong = sasongEl.value;
+  const arQiFlik = typeof aktivFlik === "string" && (aktivFlik.startsWith("kvantum") || aktivFlik === "kurvor_qi");
+  window._senastQiDatumLage = arQiFlik;
   const franEl = document.getElementById("franDatum");
   const tillEl = document.getElementById("tillDatum");
 
+  if (arQiFlik) {
+    const qiRundor = byggKvantumRundor();
+    const allaQiDagar = [...new Set(qiRundor.flat())].sort();
+    franEl.innerHTML = allaQiDagar.map(d => `<option value="${d}">${d}</option>`).join("");
+    tillEl.innerHTML = allaQiDagar.map(d => `<option value="${d}">${d}</option>`).join("");
+    if (allaQiDagar.length === 0) return;
+
+    if (valdSasong === "ALLA") {
+      franEl.value = allaQiDagar.at(0);
+      tillEl.value = allaQiDagar.at(-1);
+    } else if (String(valdSasong).startsWith("MASTER_")) {
+      const mIdx = Math.max(0, sasongEl.selectedIndex - [...sasongEl.options].findIndex(o => o.value.startsWith("MASTER_")));
+      const sliceRundor = qiRundor.slice(mIdx * 6, (mIdx + 1) * 6);
+      const mDagar = [...new Set(sliceRundor.flat())].sort();
+      franEl.value = mDagar.at(0) || allaQiDagar.at(0);
+      tillEl.value = mDagar.at(-1) || allaQiDagar.at(-1);
+    } else {
+      const rIdx = Math.max(0, sasongEl.selectedIndex);
+      const rDagar = qiRundor[rIdx] || qiRundor[0] || allaQiDagar;
+      franEl.value = rDagar.at(0);
+      tillEl.value = rDagar.at(-1);
+    }
+    return;
+  }
+
+  const dagar = [...new Set(hamtaSasongLogg(valdSasong).map(l => l.datum))].sort();
   franEl.innerHTML = dagar.map(d => `<option value="${d}">${d}</option>`).join("");
   tillEl.innerHTML = dagar.map(d => `<option value="${d}">${d}</option>`).join("");
 
@@ -362,6 +410,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
