@@ -186,9 +186,9 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     }
 
     for (const p of evProds) {
+      const raChans = p.isRandom ? Number(p.dropChance ?? p.probability ?? p.chance ?? 0) : 100;
+      const faktor = p.isRandom ? (raChans > 1 ? raChans / 100 : raChans) : 1;
       if (p.reward) {
-        const raChans = p.isRandom ? Number(p.dropChance ?? p.probability ?? p.chance ?? 0) : 100;
-        const faktor = p.isRandom ? (raChans > 1 ? raChans / 100 : raChans) : 1;
         if (faktor > 0) {
           if (p.reward.type === "unit" && Number(p.reward.amount) !== 0) {
             const uA = Number(p.reward.amount) * faktor; trupperPerDygn += uA; laggTillByggnadBidrag(namn, huvudEraNamn, "trupper", uA);
@@ -339,6 +339,7 @@ function hamtaSenasteJsonInsikterHtml() {
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
+
 
 
 
