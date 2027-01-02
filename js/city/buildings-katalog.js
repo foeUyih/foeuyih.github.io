@@ -240,13 +240,28 @@ async function testaByggnadIMinStad(byggnadId) {
     return;
   }
 
+  const valdBygg = (typeof allaByggnader !== "undefined" ? allaByggnader : []).find(x => Number(x.id) === Number(byggnadId));
+  const eraStr = String(valdBygg?.era || "").toLowerCase();
+  const arMb = eraStr.includes("mäktig") || eraStr === "mb" || String(valdBygg?.foe_entity_id || "").toUpperCase().startsWith("X_");
+
   if (typeof stadSubFlik !== "undefined") stadSubFlik = "uppdatera";
-  window._simFokusLage = true; window._franTrollspo = true;
+  window._simFokusLage = !arMb;
+  window._franTrollspo = true;
   if (typeof bytHuvudFlik === "function") {
     bytHuvudFlik("minstad", document.getElementById("tabMinStadBtn"));
   }
   if (typeof laddaMinStad === "function") {
     await laddaMinStad();
+  }
+  if (arMb) {
+    if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
+    const bVal = document.getElementById("stadByggnadVal");
+    if (bVal) bVal.value = String(byggnadId);
+    if (typeof uppdateraStadByggnadValInput === "function") uppdateraStadByggnadValInput();
+    const nInp = document.getElementById("stadMbNivaInput");
+    if (nInp && typeof byggnadMbNiva !== "undefined") nInp.value = String(byggnadMbNiva || 100);
+    document.getElementById("stadVerktygPanel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
   }
   const simBox = document.getElementById("stadBytSimBox");
   if (simBox) simBox.style.display = "block";
@@ -412,6 +427,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
