@@ -186,7 +186,7 @@ function ritaMinStad() {
 
     const editBtn = kanRedigera
       ? '<button type="button" class="btn-mini" style="padding:1px 6px;" title="Redigera eget förslag" onclick="oppnaStadByggnadForm(' + r.byggnad_id + ', false)">✏️</button> '
-      : '<button type="button" class="btn-mini" style="padding:1px 6px;" title="Använd som mall för ny variant" onclick="oppnaStadByggnadForm(' + r.byggnad_id + ', true)">📋</button> ';
+      : '';
 
         return [
       '<tr >',
@@ -332,7 +332,7 @@ function ritaMinStad() {
       ? basForm
       : basForm.replace('id="stadVerktygPanel" class="stad-box" style="display:none;"', 'id="stadVerktygPanel" class="stad-box" style="display:block;"');
     subInnehallHtml = arFokus
-      ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.82rem;"><span>🪄 <b>Simuleringsläge</b> — se direkt hur byggnaden påverkar din stad</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="bytHuvudFlik('byggnader', document.getElementById('tabByggnaderBtn'))">← Tillbaka till Byggnader</button><button type="button" class="btn-mini" onclick="window._simFokusLage=false;ritaMinStad()">🏙️ Visa hela Min stad</button></div></div>${formHtml}`
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.82rem;"><span>🪄 <b>Simuleringsläge</b> — se direkt hur byggnaden påverkar din stad</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="bytHuvudFlik('byggnader', document.getElementById('tabByggnaderBtn'))">← Tillbaka till Byggnader</button><button type="button" class="btn-mini" onclick="window._simFokusLage=false;stadSubFlik="";ritaMinStad()">🏙️ Visa hela Min stad</button></div></div>${formHtml}`
       : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button></div>${formHtml}`;
   } else if (stadSubFlik === "lista") {
     subInnehallHtml = `
@@ -348,11 +348,11 @@ function ritaMinStad() {
         <div style="font-weight:700;color:#2dd4bf;margin-bottom:4px;">👋 Välkommen till Min stad! Din stad är tom ännu.</div>
         <div style="color:#cbd5e1;margin-bottom:8px;">Kom igång på 5 sekunder — ladda in din riktiga stad via FoE Helper eller prova direkt med en färdig startmall för din spelstil:</div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-mini" style="background:rgba(56,189,248,0.2);border-color:#38bdf8;" onclick="stadSubFlik='uppdatera';window._simFokusLage=false;ritaMinStad();vaxlaJsonImport()">📂 Importera FoE Helper JSON (PC)</button>
+          <button type="button" class="btn-mini" style="background:rgba(56,189,248,0.2);border-color:#38bdf8;" onclick="stadSubFlik='uppdatera';window._simFokusLage=false;stadSubFlik="";ritaMinStad();vaxlaJsonImport()">📂 Importera FoE Helper JSON (PC)</button>
           <button type="button" class="btn-mini" onclick="laddaStadStartMall('endgame')">⚔️ Startmall: Slagfält &amp; Strid</button>
           <button type="button" class="btn-mini" onclick="laddaStadStartMall('allround')">⚖️ Startmall: Allround</button>
           <button type="button" class="btn-mini" onclick="laddaStadStartMall('utveckling')">🌱 Startmall: Utveckling</button>
-          <button type="button" class="btn-mini" onclick="stadSubFlik='uppdatera';window._simFokusLage=false;ritaMinStad();vaxlaSnabbByggare()">⚡ Snabbbyggare (Mobil)</button>
+          <button type="button" class="btn-mini" onclick="stadSubFlik='uppdatera';window._simFokusLage=false;stadSubFlik="";ritaMinStad();vaxlaSnabbByggare()">⚡ Snabbbyggare (Mobil)</button>
         </div>
       </div>`
     : "";
@@ -362,6 +362,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
