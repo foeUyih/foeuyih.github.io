@@ -208,6 +208,7 @@ async function laddaStadStartMall(typ, btnEl = null) { const b = btnEl || window
 }
 
 function forifyllFranGrundNamn() {
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   if (stadRedigerarByggnadId) return;
   const bas = (document.getElementById("sbNamn")?.value || "").trim().toLowerCase();
   const niva = (document.getElementById("sbNivaVal")?.value || "").trim().toLowerCase();
@@ -427,6 +428,7 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
 
 
 
