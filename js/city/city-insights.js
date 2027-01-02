@@ -146,13 +146,13 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     byggnadBidrag[huvudNyckel].antalEx += 1;
 
     // Läs byggnadens exakta boosts i dess faktiska tidsålder ur def.components
-    const comp = def?.components || {};
-    const eraKey = eraNyckelFranLevel[entLvl] || eraNyckelFranLevel[thLevel] || "AllAge";
-    const eraComp = comp[eraKey] || comp.AllAge || {};
-    const allAge = comp.AllAge || {};
+    const boostComp = def?.components || {};
+    const boostEraKey = eraNyckelFranLevel[entLvl] || eraNyckelFranLevel[thLevel] || "AllAge";
+    const boostEraComp = boostComp[boostEraKey] || boostComp.AllAge || {};
+    const boostAllAge = boostComp.AllAge || {};
     const allaBoosts = [
-      ...(eraComp.boosts?.boosts || []),
-      ...(eraComp !== allAge ? (allAge.boosts?.boosts || []) : [])
+      ...(boostEraComp.boosts?.boosts || []),
+      ...(boostEraComp !== boostAllAge ? (boostAllAge.boosts?.boosts || []) : [])
     ];
     let rAtt = 0, rFor = 0, bAtt = 0, bFor = 0, qrAtt = 0, qrFor = 0, qbAtt = 0, qbFor = 0;
     for (const bst of allaBoosts) {
@@ -388,6 +388,7 @@ function hamtaSenasteJsonInsikterHtml() {
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
+
 
 
 
