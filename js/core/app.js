@@ -49,6 +49,10 @@ function startaApp() {
     : skarpaSasonger;
 
   // Gruppera rundor per Mästerskap utifrån huvudnumret i namnet (t.ex. "Säsong 2-1" -> "2", "Säsong 1 (6)" -> "1")
+  const formateraSasongNamn = s => {
+    const raw = String(s?.namn || s?.id || "").trim();
+    return raw.replace(/^s[äa]song\s*(\d+)\s*(?:\((\d+)\)|-\s*(\d+))$/i, (_, m, r1, r2) => `Säsong ${m} - ${r1 || r2}`);
+  };
   const hamtaMasterNyckel = s => {
     const m = String(s.namn || s.id || "").match(/s[äa]song\s*(\d+)/i);
     return m ? m[1] : String(s.id || "");
@@ -73,7 +77,7 @@ function startaApp() {
     });
 
   sasongEl.innerHTML = [
-    ...synligaSasonger.map(s => `<option value="${s.id}">${s.namn || s.id}</option>`),
+    ...synligaSasonger.map(s => `<option value="${s.id}">${formateraSasongNamn(s)}</option>`),
     ...masterOptions,
     `<option value="ALLA">🌐 Alla säsonger (Totalhistorik)</option>`
   ].join("");
@@ -253,7 +257,7 @@ function uppdateraRapport() { if (typeof uppdateraAnalysKpiRad === "function" &&
   const tillDatum = fran <= till ? till : fran;
 
   const sasongObj = db.sasonger.find(s => s.id === sasong);
-  const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (String(sasong).startsWith("MASTER_") ? `Mästerskap ${sasong.replace("MASTER_", "")} (${window._masterskapGrupper?.[sasong.replace("MASTER_", "")]?.length || 0} rundor)` : (sasongObj?.namn || sasong));
+  const rubrikPeriod = sasong === "ALLA" ? "Alla säsonger" : (String(sasong).startsWith("MASTER_") ? `Mästerskap ${sasong.replace("MASTER_", "")} (${window._masterskapGrupper?.[sasong.replace("MASTER_", "")]?.length || 0} rundor)` : (sasongObj ? String(sasongObj.namn || sasongObj.id).replace(/^s[äa]song\s*(\d+)\s*(?:\((\d+)\)|-\s*(\d+))$/i, (_, m, r1, r2) => `Säsong ${m} - ${r1 || r2}`) : sasong));
   const sasongLogg = hamtaSasongLogg(sasong);
   const periodData = sasongLogg.filter(l => l.datum >= franDatum && l.datum <= tillDatum);
   const dagData = sasongLogg.filter(l => l.datum === tillDatum);
@@ -358,6 +362,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
