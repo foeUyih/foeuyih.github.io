@@ -129,7 +129,7 @@ function ritaKurvor() {
       });
       return { id: m.id, namn: arEget ? `⭐ ${m.namn}` : m.namn, farg: arEget ? "#fde047" : GRAF_FARGER[idx % GRAF_FARGER.length], tjock: arEget, varden };
     });
-    infoText = `Visar <b>${serier.length}</b> imperier • Kvantumpoäng (QI) per mätning`;
+    const qiPer = window._aktivQiPeriodText ? ` • <b>${window._aktivQiPeriodText}</b>` : ""; infoText = `Visar <b>${serier.length}</b> imperier${qiPer}`;
   } else {
     const basLogg = arSasongTrend ? (db.logg || []) : hamtaSasongLogg(sasong);
     const periodData = arSasongTrend ? basLogg : basLogg.filter(l => (!minD || l.datum >= minD) && (!maxD || l.datum <= maxD));
@@ -275,6 +275,7 @@ function snabbKurvFraga(typ) {
     if (pulsBtns[2] && typeof bytPulsKurva === "function") bytPulsKurva("snitt_krigare", pulsBtns[2]);
   }
 }
+
 
 
 

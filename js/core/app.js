@@ -170,22 +170,28 @@ function uppdateraDatumMenyer() {
     const allaQiDagar = [...new Set(qiRundor.flat())].sort();
     franEl.innerHTML = allaQiDagar.map(d => `<option value="${d}">${d}</option>`).join("");
     tillEl.innerHTML = allaQiDagar.map(d => `<option value="${d}">${d}</option>`).join("");
-    if (allaQiDagar.length === 0) return;
+    if (allaQiDagar.length === 0) { window._aktivQiPeriodText = ""; return; }
+    const totR = qiRundor.length;
+    const setQiInfo = (etikett, fD, tD) => { window._aktivQiPeriodText = `🌀 ${etikett} (${fD} – ${tD})`; };
 
     if (valdSasong === "ALLA") {
       franEl.value = allaQiDagar.at(0);
       tillEl.value = allaQiDagar.at(-1);
+      setQiInfo("Kvantum • Totalhistorik", franEl.value, tillEl.value);
     } else if (String(valdSasong).startsWith("MASTER_")) {
       const mIdx = Math.max(0, sasongEl.selectedIndex - [...sasongEl.options].findIndex(o => o.value.startsWith("MASTER_")));
       const sliceRundor = qiRundor.slice(mIdx * 6, (mIdx + 1) * 6);
       const mDagar = [...new Set(sliceRundor.flat())].sort();
       franEl.value = mDagar.at(0) || allaQiDagar.at(0);
       tillEl.value = mDagar.at(-1) || allaQiDagar.at(-1);
+      setQiInfo(`Kvantum • Mästerskap (${sliceRundor.length} rundor)`, franEl.value, tillEl.value);
     } else {
       const rIdx = Math.max(0, sasongEl.selectedIndex);
       const rDagar = qiRundor[rIdx] || qiRundor[0] || allaQiDagar;
       franEl.value = rDagar.at(0);
       tillEl.value = rDagar.at(-1);
+      const rNr = Math.max(1, totR - rIdx);
+      setQiInfo(`Kvantum • Runda ${rNr} av ${totR}`, franEl.value, tillEl.value);
     }
     return;
   }
@@ -410,6 +416,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 
