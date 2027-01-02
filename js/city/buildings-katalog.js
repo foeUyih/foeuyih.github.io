@@ -186,6 +186,37 @@ function ritaByggnadDuellBox() {
   const vinnare = hamtaByggnadSortVarde(b1, kol) >= hamtaByggnadSortVarde(b2, kol) ? b1.namn : b2.namn;
   return `<div style="background:rgba(56,189,248,0.08);border:1px solid var(--accent-secondary);border-radius:8px;padding:10px 14px;margin-bottom:12px;font-size:0.84rem;"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><strong style="color:var(--accent-secondary);">⚔️ ${b1.namn} vs ${b2.namn}</strong><button type="button" class="btn-mini" onclick="valdaByggnadIds=[];ritaByggnadTabell();">✖ Stäng</button></div><div>📐 Yta: <b>${b1.effektiv_yta}</b> vs <b>${b2.effektiv_yta}</b> • ⚡ Eff/r: <b>${b1.eff_per_ruta}</b> vs <b>${b2.eff_per_ruta}</b> • 🛡️ ISF E/R: <b>${b1.er_isf_tot}</b> vs <b>${b2.er_isf_tot}</b> • 📚 FP: <b>${b1.fp||0}</b> vs <b>${b2.fp||0}</b> → 🏆 <b>${vinnare}</b></div></div>`;
 }
+async function testaByggnadIMinStad(byggnadId) {
+  if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) {
+    const panel = document.getElementById("panelAuth");
+    if (panel && panel.style.display === "none") {
+      if (typeof vaxlaToppPanel === "function") vaxlaToppPanel("panelAuth");
+      else panel.style.display = "block";
+    }
+    const msgEl = document.getElementById("authStatusMsg");
+    if (msgEl) {
+      msgEl.style.color = "#f59e0b";
+      msgEl.textContent = "🔒 Logga in eller skapa gratiskonto för att testa byggnaden i din stad.";
+    }
+    panel?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+
+  if (typeof bytHuvudFlik === "function") {
+    bytHuvudFlik("minstad", document.getElementById("tabMinStadBtn"));
+  }
+  if (typeof laddaMinStad === "function") {
+    await laddaMinStad();
+  }
+  const simBox = document.getElementById("stadBytSimBox");
+  if (simBox) simBox.style.display = "block";
+  if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
+  if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
+  const valEl = document.getElementById("stadBytVal");
+  if (valEl) valEl.value = String(byggnadId);
+  if (typeof korBytSimulator === "function") korBytSimulator();
+  simBox?.scrollIntoView({ behavior: "smooth", block: "center" });
+}
 async function klonaByggnadFranKatalog(byggnadId) {
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) {
     const panel = document.getElementById("panelAuth");
@@ -261,7 +292,7 @@ function ritaByggnadTabell() {
       <td style="padding:6px 4px;color:#94a3b8;">${idx + 1}.</td>
       <td class="stad-td">
         <b>${b.namn}</b>${b.kommentar ? ` <button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" data-info="${b.kommentar.replace(/"/g, "&quot;")}" title="${b.kommentar.replace(/"/g, "&quot;")}" onclick="visaByggnadInfo(this)">ℹ️</button>` : ""}
-        <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Använd som mall för ny variant i Min stad" onclick="klonaByggnadFranKatalog(${b.id})">📋</button>
+        <button type="button" class="btn-mini" style="padding:0 5px;margin-left:4px;font-size:0.72rem;" title="Testa byggnaden i Byt-simulatorn i Min stad" onclick="testaByggnadIMinStad(${b.id})">🪄</button><button type="button" class="btn-mini" style="padding:0 5px;margin-left:3px;font-size:0.72rem;" title="Använd som mall för ny variant i Min stad" onclick="klonaByggnadFranKatalog(${b.id})">📋</button>
         <br><span style="font-size:0.74rem;color:#94a3b8;">${b.era || "Rymdhubben"} • ${b.storlek} rutor ${b.vag ? "(Väg)" : "(Väglös)"}${b.skattis ? ` • 🏛️ ${b.skattis}` : ""}</span>
       </td>
       <td style="padding:6px 4px;text-align:right;color:#2dd4bf;font-weight:700;font-variant-numeric:tabular-nums;">${Number(b.eff_per_ruta || 0).toFixed(1).replace(".", ",")}</td>
@@ -335,6 +366,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
