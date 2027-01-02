@@ -39,6 +39,7 @@ function byggStadStartKortHtml() {
 }
 
 // Beräknar och ritar ut Optimeringsanalys & Coach + Automatisk Rivningsrådgivare
+function vaxlaFlerSvaga(btn) { const el = document.getElementById('flerSvagaBox'); if (!el) return; const oppna = el.style.display === 'none'; el.style.display = oppna ? 'block' : 'none'; if (btn) btn.textContent = oppna ? 'Dölj ▴' : (btn.dataset.lbl || 'Visa fler ▾'); }
 function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad) {
   const coachKol = ["namn", "antal", "total_yta", "effektiv_yta"].includes(stadSortering) ? "eff_per_ruta" : stadSortering;
   const coachEtiketter = {
@@ -286,6 +287,7 @@ function filtreraAutoRivDropdown(sokTerm) {
     korAutoRivningsRadgivare();
   }
 }
+
 
 
 

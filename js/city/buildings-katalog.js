@@ -69,41 +69,6 @@ function skalaMbTillValdNiva(b) {
   };
 }
 
-let byggnadMbNiva = Number(localStorage.getItem("foe_byg_mb_niva") || 80);
-
-function andraByggnadMbNiva(nyNiva) {
-  byggnadMbNiva = Math.max(1, Math.min(250, Number(nyNiva) || 80));
-  localStorage.setItem("foe_byg_mb_niva", String(byggnadMbNiva));
-  ritaByggnadTabell();
-}
-
-function skalaMbTillValdNiva(b) {
-  const era = String(b?.era || "").toLowerCase();
-  if (!era.includes("mäktig") && era !== "mb") return b;
-  const mNiv = String(b?.namn || "").match(/nivå\s*(\d+)/i);
-  const katNiv = mNiv ? Math.max(1, Number(mNiv[1])) : 80;
-  if (katNiv === byggnadMbNiva) return { ...b, _visadMbNiva: byggnadMbNiva };
-  const faktor = byggnadMbNiva / katNiv;
-  const sk = v => Math.round((Number(v) || 0) * faktor);
-  const sk1 = v => Math.round((Number(v) || 0) * faktor * 10) / 10;
-  return {
-    ...b,
-    _visadMbNiva: byggnadMbNiva,
-    fp: sk(b.fp),
-    skattis: sk(b.skattis),
-    rod_att_stad: sk(b.rod_att_stad),
-    rod_forsv_stad: sk(b.rod_forsv_stad),
-    bla_att_stad: sk(b.bla_att_stad),
-    bla_forsv_stad: sk(b.bla_forsv_stad),
-    rod_att_isf: sk(b.rod_att_isf),
-    rod_forsv_isf: sk(b.rod_forsv_isf),
-    bla_att_isf: sk(b.bla_att_isf),
-    bla_forsv_isf: sk(b.bla_forsv_isf),
-    eff_per_ruta: sk1(b.eff_per_ruta),
-    er_isf_tot: sk1(b.er_isf_tot),
-    fp_per_ruta: Math.round(((sk(b.fp)) / Math.max(1, Number(b.effektiv_yta) || 1)) * 100) / 100
-  };
-}
 
 
 function matcharByggnadTyp(b, typ) {
@@ -446,6 +411,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
