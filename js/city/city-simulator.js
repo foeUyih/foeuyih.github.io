@@ -149,7 +149,9 @@ function korBytSimulator() {
 
   enheter.sort((a, b) => {
     if (a.arValdUt !== b.arValdUt) return a.arValdUt ? -1 : 1;
-    return a.effPerRuta - b.effPerRuta;
+    const skyddA = (a.qiAtg > 0 ? 5000 : 0) + ((a.fp / Math.max(1, a.yta)) * 18);
+    const skyddB = (b.qiAtg > 0 ? 5000 : 0) + ((b.fp / Math.max(1, b.yta)) * 18);
+    return (a.effPerRuta + skyddA) - (b.effPerRuta + skyddB);
   });
 
   let frigjordYta = 0, bortIsfTot = 0, bortFpTot = 0;
@@ -163,7 +165,7 @@ function korBytSimulator() {
     frigjordYta += e.yta;
     bortIsfTot += e.isfTot;
     bortFpTot += e.fp;
-    const bef = rivLista.get(e.radId) || { radId: e.radId, byggnadId: e.byggnad_id, namn: e.namn, antal: 0, yta: e.yta, qiAtg: e.qiAtg };
+    const bef = rivLista.get(e.radId) || { radId: e.radId, byggnadId: e.byggnad_id, namn: e.namn, antal: 0, yta: e.yta, qiAtg: e.qiAtg, fp: e.fp };
     bef.antal += 1;
     rivLista.set(e.radId, bef);
   }
@@ -206,11 +208,13 @@ function korBytSimulator() {
     nyByggnadId: nyBygg.id,
     nyNamn: nyBygg.namn,
     nyAntal,
+    behovYta,
+    frigjordYta,
     attRiva: Array.from(rivLista.values())
   };
 
   const rivRader = aktivtBytForslag.attRiva.map(info => {
-    const qWarn = info.qiAtg > 0 ? ` <span style="color:#fbbf24;">(⚠️ ger ⚡+${info.qiAtg}/h)</span>` : "";
+    const varningar = []; if (info.qiAtg > 0) varningar.push(`⚡+${info.qiAtg}/h`); if ((info.fp * info.antal) >= 40) varningar.push(`📚 ${Math.round(info.fp * info.antal)} FP/dag`); const qWarn = varningar.length > 0 ? ` <span style="color:#fbbf24;">(⚠️ ger ${varningar.join(", ")})</span>` : "";
     return `<li><b>${info.antal}× ${escapeHtml(info.namn)}</b> (${(info.antal * info.yta).toFixed(0)} rutor)${qWarn}</li>`;
   }).join("");
 
@@ -265,15 +269,46 @@ async function genomforBytSimulator() {
       }]);
     }
 
+    const forbrukadLedigYta = Math.max(0, (Number(aktivtBytForslag.behovYta) || 0) - (Number(aktivtBytForslag.frigjordYta) || 0));
+    let nyLedigKvar = null;
+    try {
+      const ins = JSON.parse(localStorage.getItem("foe_json_insikter") || "{}");
+      if (ins.ledigaRutor !== null && ins.ledigaRutor !== undefined && Number(ins.totUpplastaRutor) > 0) {
+        nyLedigKvar = Math.max(0, Math.round((Number(ins.ledigaRutor) || 0) - forbrukadLedigYta));
+        ins.ledigaRutor = nyLedigKvar;
+        localStorage.setItem("foe_json_insikter", JSON.stringify(ins));
+      }
+    } catch {}
+
+    const rivTxt = attRiva.length > 0
+      ? `Raderade: ${attRiva.map(r => `${r.antal}× ${escapeHtml(r.namn)}`).join(", ")}`
+      : "Placerades direkt på dina lediga rutor (ingen byggnad behövde rivas)";
+    const ledigTxt = nyLedigKvar !== null ? ` • 📐 Kvarvarande lediga rutor: <b>${nyLedigKvar}</b>` : "";
+
     aktivtBytForslag = null;
-    const simBox = document.getElementById("stadBytSimBox");
-    if (simBox) simBox.style.display = "none";
     await laddaMinStad();
-    visaStadKvitto(`✅ Bytet genomfört: +${nyAntal}× ${nyNamn} inlagd!`);
+
+    const simBox = document.getElementById("stadBytSimBox");
+    const resEl = document.getElementById("stadBytResultat");
+    if (simBox && resEl) {
+      simBox.style.display = "block";
+      const ledigInp = document.getElementById("stadBytLedigt");
+      if (ledigInp && nyLedigKvar !== null) { ledigInp.dataset.anvandarAndrad = ""; ledigInp.value = nyLedigKvar; }
+      resEl.innerHTML = `<div style="background:rgba(16,185,129,0.14);border:1px solid #34d399;border-radius:8px;padding:10px 12px;margin-top:6px;color:#ecfdf5;">
+        <div style="font-weight:700;color:#6ee7b7;margin-bottom:4px;">✅ Klart! Lade till ${nyAntal}× ${escapeHtml(nyNamn)} i din stad!</div>
+        <div style="font-size:0.81rem;color:#cbd5e1;margin-bottom:8px;">${rivTxt}${ledigTxt}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-mini" onclick="bytHuvudFlik('byggnader', document.getElementById('tabByggnaderBtn'))">← Tillbaka till Byggnader</button>
+          <button type="button" class="btn-mini" onclick="window._simFokusLage=false;stadSubFlik='';ritaMinStad()">🏙️ Visa hela Min stad</button>
+        </div>
+      </div>`;
+    }
+    visaStadKvitto(`✅ Klart: +${nyAntal}× ${nyNamn} tillagd i din stad!`);
   } catch (fel) {
     alert("Kunde inte genomföra bytet: " + fel.message);
   }
 }
+
 
 
 

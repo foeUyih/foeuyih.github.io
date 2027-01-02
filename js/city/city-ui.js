@@ -60,7 +60,7 @@ function matcharStadTyp(r, kat, typ) {
   const era = String(r?.era || kat?.era || "").toLowerCase();
   const eid = String(kat?.foe_entity_id || "").toLowerCase();
   const arMb = era.includes("mäktig") || eid.startsWith("x_");
-  const arBos = /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(era) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(eid) || /bosättning|settlement|cultural|yggdrasil|kungligt badhus|shintotempel|soltemplet|mogulernas|heliga instrument|polynesi|viking|egypt|aztek/i.test(String(kat?.namn || r?.namn || ''));
+  const arBos = /bosätt|settlement|cultural|yggdrasil|shinto|kungligt bad|kungliga bad|soltemplet|mogul|heliga instrument|runsten|tidslösa dojo|tidlös dojo|polynes|viking|egypt|aztek|obelisk|jade|piratens gömställe/i.test(era) || /bosätt|settlement|cultural|yggdrasil|shinto|kungligt bad|kungliga bad|soltemplet|mogul|heliga instrument|runsten|tidslösa dojo|tidlös dojo|polynes|viking|egypt|aztek|obelisk|jade|piratens gömställe/i.test(eid) || /bosätt|settlement|cultural|yggdrasil|shinto|kungligt bad|kungliga bad|soltemplet|mogul|heliga instrument|runsten|tidslösa dojo|tidlös dojo|polynes|viking|egypt|aztek|obelisk|jade|piratens gömställe/i.test(String(kat?.namn || r?.namn || ''));
   if (typ === "mb") return arMb;
   if (typ === "bosattning") return arBos;
   return !arMb && !arBos;
@@ -362,6 +362,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
