@@ -227,7 +227,7 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const skattisEraLista = Object.values(skattisPerEra).sort((a, b) => b.lvl - a.lvl);
   const sparbarhetLista = Object.values(byggnadBidrag)
     .filter(b => b.fp !== 0 || b.egnaVaror !== 0 || b.skattis !== 0 || b.trupper !== 0)
-    .sort((a, b) => (b.egnaVaror + b.skattis + b.fp) - (a.egnaVaror + a.skattis + a.fp));
+    .sort((a, b) => ((b.egnaVaror + b.skattis + b.fp) / Math.max(1, Number(b.antalEx) || 1)) - ((a.egnaVaror + a.skattis + a.fp) / Math.max(1, Number(a.antalEx) || 1)));
   const varorPerDygn = eraLista.reduce((sum, e) => sum + e.antal, 0);
   const skattisPerDygnJson = skattisEraLista.reduce((sum, e) => sum + e.antal, 0);
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
@@ -280,7 +280,7 @@ function sorteraSparbarhetTabell(kol) {
         const cmp = String(a[kol] || "").localeCompare(String(b[kol] || ""), "sv");
         return sparbarhetSortDir === "asc" ? cmp : -cmp;
       }
-      const diff = (Number(a[kol]) || 0) - (Number(b[kol]) || 0);
+      const diff = ((Number(a[kol]) || 0) / Math.max(1, Number(a.antalEx) || 1)) - ((Number(b[kol]) || 0) / Math.max(1, Number(b.antalEx) || 1));
       return sparbarhetSortDir === "asc" ? diff : -diff;
     });
     tbody.innerHTML = lista.map(byggSparbarhetsRadHtml).join("");
@@ -336,4 +336,5 @@ function hamtaSenasteJsonInsikterHtml() {
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
+
 
