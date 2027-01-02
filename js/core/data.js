@@ -369,6 +369,7 @@ async function uppdateraSupportersLive() {
 async function laddaFullHistorikForVarld() {
   const varldId = hamtaValdVarld();
   if (window._fullHistorikLaddadFor[varldId]) return;
+  if (varldId === "kamp" && !window.confirm("🌍 Vill du hämta de senaste 4 säsongernas totalhistorik (350 dagar) för alla 5 servrar?")) return;
   const msg = varldId === "kamp"
     ? "🌍 Totalhistorik för Världskampen (alla 5 servrar) innehåller hundratusentals rader och kan ta några sekunder på mobil.\n\nVill du hämta all historik nu?"
     : "🕰️ Vill du hämta hela totalhistoriken för denna värld från databasen?";
@@ -414,4 +415,5 @@ async function laddaFullHistorikForVarld() {
     console.warn("Kunde inte hämta full historik:", e);
   }
 }
+
 
