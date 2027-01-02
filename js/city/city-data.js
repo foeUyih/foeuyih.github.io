@@ -295,6 +295,15 @@ async function andraStadAntal(radId, delta) {
   await laddaMinStad();
 }
 
+function uppdateraStadByggnadValInput() {
+  const id = Number(document.getElementById("stadByggnadVal")?.value);
+  const kat = stadByggnadLista.find(b => b.id === id);
+  const arMb = arMaktigByggnad(kat?.era);
+  const antW = document.getElementById("stadAntalWrap");
+  const mbW = document.getElementById("stadMbNivaWrap");
+  if (antW) antW.style.display = arMb ? "none" : "inline-flex";
+  if (mbW) mbW.style.display = arMb ? "inline-flex" : "none";
+}
 async function laggTillStadByggnad() {
   if (!aktivAnvandare) return;
   const byggnadId = Number(document.getElementById("stadByggnadVal")?.value);
@@ -305,12 +314,34 @@ async function laggTillStadByggnad() {
   let antal = Math.max(1, parseInt(document.getElementById("stadAntalInput")?.value, 10) || 1);
   if (arMb) antal = 1;
 
+  let egenNiva = null, egenBonus = null;
+  if (arMb && kat) {
+    const valdNiv = Math.max(1, Math.min(250, parseInt(document.getElementById("stadMbNivaInput")?.value, 10) || 100));
+    const f = valdNiv / 100;
+    const sk = v => Math.round((Number(v) || 0) * f);
+    const sk1 = v => Math.round((Number(v) || 0) * f * 10) / 10;
+    egenNiva = valdNiv;
+    egenBonus = {
+      fp: sk(kat.fp),
+      skattis: sk(kat.skattis),
+      rod_att_stad: sk1(kat.rod_att_stad),
+      rod_forsv_stad: sk1(kat.rod_forsv_stad),
+      bla_att_stad: sk1(kat.bla_att_stad),
+      bla_forsv_stad: sk1(kat.bla_forsv_stad),
+      rod_att_isf: sk1(kat.rod_att_isf),
+      rod_forsv_isf: sk1(kat.rod_forsv_isf),
+      bla_att_isf: sk1(kat.bla_att_isf),
+      bla_forsv_isf: sk1(kat.bla_forsv_isf)
+    };
+  }
   await supabaseUpsert("user_stad", "user_id,byggnad_id", [{
     user_id: aktivAnvandare.id,
     byggnad_id: byggnadId,
-    antal
+    antal,
+    egen_niva: egenNiva,
+    egen_bonus: egenBonus
   }]);
-  visaStadKvitto(`✅ Sparat: ${antal}× ${kat?.namn || "byggnad"}`);
+  visaStadKvitto(arMb ? `✅ Sparat: ${kat?.namn || "MB"} (Nivå ${egenNiva})` : `✅ Sparat: ${antal}× ${kat?.namn || "byggnad"}`);
   await laddaMinStad();
   if (typeof sparaStadHistorikSnapshot === "function") sparaStadHistorikSnapshot(null, `Manuellt tillagd: ${antal}× ${kat?.namn || "byggnad"}`, true);
 
@@ -361,6 +392,7 @@ async function taBortStadByggnad(radId) {
   await laddaMinStad();
   if (typeof sparaStadHistorikSnapshot === "function") sparaStadHistorikSnapshot(null, `Manuellt borttagen: ${namn}`, true);
 }
+
 
 
 
