@@ -69,7 +69,7 @@ function startaApp() {
   });
 
   const masterOptions = masterOrdning
-    .filter(mk => window._masterskapGrupper[mk].length > 1)
+    .filter(mk => window._masterskapGrupper[mk].length >= 1)
     .map((mk, idx) => {
       const ant = window._masterskapGrupper[mk].length;
       const ikon = idx === 0 ? "🏆" : "🏅";
@@ -362,6 +362,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 

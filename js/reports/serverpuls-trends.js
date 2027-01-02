@@ -72,8 +72,8 @@ function beraknaFlikNyckeltal() {
   const maxD = fran <= till ? till : fran;
   const egetLagSok = (document.getElementById("stjarnLag")?.value || "").trim().toLowerCase();
 
-  const periodData = (Array.isArray(db?.logg) ? db.logg : []).filter(r =>
-    (sasong === "ALLA" || r.sasongId === sasong) &&
+  const basLogg = typeof hamtaSasongLogg === "function" ? hamtaSasongLogg(sasong) : (Array.isArray(db?.logg) ? db.logg : []);
+  const periodData = basLogg.filter(r =>
     (!minD || r.datum >= minD) &&
     (!maxD || r.datum <= maxD) &&
     (Number(r.strider) || 0) > 0
@@ -294,4 +294,5 @@ async function uppdateraAnalysKpiRad(flik) {
       <div><b style="color:#2dd4bf;">${snittLag.toLocaleString("sv-SE")}</b> strider/lag</div>
     </div>`;
 }
+
 
