@@ -332,7 +332,7 @@ function ritaMinStad() {
       ? basForm
       : basForm.replace('id="stadVerktygPanel" class="stad-box" style="display:none;"', 'id="stadVerktygPanel" class="stad-box" style="display:block;"');
     subInnehallHtml = arFokus
-      ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.82rem;"><span>🪄 <b>Simuleringsläge</b> — se direkt hur byggnaden påverkar din stad</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="bytHuvudFlik('byggnader', document.getElementById('tabByggnaderBtn'))">← Tillbaka till Byggnader</button><button type="button" class="btn-mini" onclick="window._simFokusLage=false;ritaMinStad()">⚙️ Visa alla verktyg</button></div></div>${formHtml}`
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.82rem;"><span>🪄 <b>Simuleringsläge</b> — se direkt hur byggnaden påverkar din stad</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="bytHuvudFlik('byggnader', document.getElementById('tabByggnaderBtn'))">← Tillbaka till Byggnader</button><button type="button" class="btn-mini" onclick="window._simFokusLage=false;ritaMinStad()">🏙️ Visa hela Min stad</button></div></div>${formHtml}`
       : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button></div>${formHtml}`;
   } else if (stadSubFlik === "lista") {
     subInnehallHtml = `
@@ -357,11 +357,12 @@ function ritaMinStad() {
       </div>`
     : "";
 
-  listaEl.innerHTML = deladBanner + toppRadHtml + tomStadValkommenHtml + summeringHtml + subNavHtml + subInnehallHtml;
+  listaEl.innerHTML = window._simFokusLage ? (deladBanner + subInnehallHtml) : (deladBanner + toppRadHtml + tomStadValkommenHtml + summeringHtml + subNavHtml + subInnehallHtml);
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
