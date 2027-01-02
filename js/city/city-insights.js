@@ -141,9 +141,54 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
     const huvudEraNamn = eraNamnFranLevel(entLvl);
     const huvudNyckel = `${namn}||${huvudEraNamn}`;
     if (!byggnadBidrag[huvudNyckel]) {
-      byggnadBidrag[huvudNyckel] = { namn, era: huvudEraNamn, antalEx: 0, fp: 0, egnaVaror: 0, skattis: 0, trupper: 0 };
+      byggnadBidrag[huvudNyckel] = { namn, era: huvudEraNamn, antalEx: 0, fp: 0, egnaVaror: 0, skattis: 0, trupper: 0, isfRod: 0, isfBla: 0, qiRod: 0, qiBla: 0 };
     }
     byggnadBidrag[huvudNyckel].antalEx += 1;
+
+    // Läs byggnadens exakta boosts i dess faktiska tidsålder ur def.components
+    const comp = def?.components || {};
+    const eraKey = eraNyckelFranLevel[entLvl] || eraNyckelFranLevel[thLevel] || "AllAge";
+    const eraComp = comp[eraKey] || comp.AllAge || {};
+    const allAge = comp.AllAge || {};
+    const allaBoosts = [
+      ...(eraComp.boosts?.boosts || []),
+      ...(eraComp !== allAge ? (allAge.boosts?.boosts || []) : [])
+    ];
+    let rAtt = 0, rFor = 0, bAtt = 0, bFor = 0, qrAtt = 0, qrFor = 0, qbAtt = 0, qbFor = 0;
+    for (const bst of allaBoosts) {
+      if (bst.isBonusMultiplier) continue;
+      const val = Number(bst.value) || 0;
+      const target = bst.targetedFeature || "all";
+      const t = bst.type || "";
+      const arAll = t === "att_def_boost_attacker_defender" || t === "advanced_tactics";
+      const arRodBoth = t === "att_def_boost_attacker" || t === "military_boost";
+      const arBlaBoth = t === "att_def_boost_defender" || t === "fierce_resistance";
+      const arRodAtt = t === "att_boost_attacker" || t === "attack_boost";
+      const arRodFor = t === "def_boost_attacker" || t === "attacker_defense_boost";
+      const arBlaAtt = t === "att_boost_defender" || t === "defender_attack_boost";
+      const arBlaFor = t === "def_boost_defender" || t === "defense_boost";
+      if (target === "guild_raids" || target === "quantum_invasion" || t.includes("quantum")) {
+        if (arAll) { qrAtt += val; qrFor += val; qbAtt += val; qbFor += val; }
+        else if (arRodBoth) { qrAtt += val; qrFor += val; }
+        else if (arBlaBoth) { qbAtt += val; qbFor += val; }
+        else if (arRodAtt) qrAtt += val;
+        else if (arRodFor) qrFor += val;
+        else if (arBlaAtt) qbAtt += val;
+        else if (arBlaFor) qbFor += val;
+      } else if (target === "all" || target === "battleground") {
+        if (arAll) { rAtt += val; rFor += val; bAtt += val; bFor += val; }
+        else if (arRodBoth) { rAtt += val; rFor += val; }
+        else if (arBlaBoth) { bAtt += val; bFor += val; }
+        else if (arRodAtt) rAtt += val;
+        else if (arRodFor) rFor += val;
+        else if (arBlaAtt) bAtt += val;
+        else if (arBlaFor) bFor += val;
+      }
+    }
+    byggnadBidrag[huvudNyckel].isfRod += (rAtt + rFor) / 2;
+    byggnadBidrag[huvudNyckel].isfBla += (bAtt + bFor) / 2;
+    byggnadBidrag[huvudNyckel].qiRod += (qrAtt + qrFor) / 2;
+    byggnadBidrag[huvudNyckel].qiBla += (qbAtt + qbFor) / 2;
 
     const mbProds = ent.state?.current_product?.products || [];
     for (const p of mbProds) {
@@ -229,8 +274,8 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
   const eraLista = Object.values(varorPerEra).sort((a, b) => b.lvl - a.lvl);
   const skattisEraLista = Object.values(skattisPerEra).sort((a, b) => b.lvl - a.lvl);
   const sparbarhetLista = Object.values(byggnadBidrag)
-    .filter(b => b.fp !== 0 || b.egnaVaror !== 0 || b.skattis !== 0 || b.trupper !== 0)
-    .sort((a, b) => ((b.egnaVaror + b.skattis + b.fp) / Math.max(1, Number(b.antalEx) || 1)) - ((a.egnaVaror + a.skattis + a.fp) / Math.max(1, Number(a.antalEx) || 1)));
+    .filter(b => b.fp !== 0 || b.egnaVaror !== 0 || b.skattis !== 0 || b.trupper !== 0 || b.isfRod !== 0 || b.isfBla !== 0 || b.qiRod !== 0 || b.qiBla !== 0)
+    .sort((a, b) => ((b.egnaVaror + b.skattis + b.fp + b.isfRod + b.isfBla + b.qiRod + b.qiBla) / Math.max(1, Number(b.antalEx) || 1)) - ((a.egnaVaror + a.skattis + a.fp + a.isfRod + a.isfBla + a.qiRod + a.qiBla) / Math.max(1, Number(a.antalEx) || 1)));
   const varorPerDygn = Math.round(eraLista.reduce((sum, e) => sum + e.antal, 0));
   const skattisPerDygnJson = Math.round(skattisEraLista.reduce((sum, e) => sum + e.antal, 0));
   upphojda.sort((a, b) => a.decaysAt - b.decaysAt);
@@ -248,13 +293,13 @@ function sparaOchByggJsonInsikter(json, entities, defKarta) {
 let sparbarhetSortKol = "egnaVaror";
 let sparbarhetSortDir = "desc";
 
-function formateraSparbarhetCell(totVal, antalEx) {
+function formateraSparbarhetCell(totVal, antalEx, sfx = "") {
   const tot = Math.round((Number(totVal) || 0) * 10) / 10;
   if (tot === 0) return "–";
   const ant = Math.max(1, Number(antalEx) || 1);
-  if (ant === 1) return tot.toLocaleString("sv-SE");
+  if (ant === 1) return `${tot.toLocaleString("sv-SE")}${sfx}`;
   const enskilt = Math.round((tot / ant) * 10) / 10;
-  return `${enskilt.toLocaleString("sv-SE")} <span style="color:#94a3b8;font-weight:400;">(${tot.toLocaleString("sv-SE")})</span>`;
+  return `${enskilt.toLocaleString("sv-SE")}${sfx} <span style="color:#94a3b8;font-weight:400;">(${tot.toLocaleString("sv-SE")}${sfx})</span>`;
 }
 
 function byggSparbarhetsRadHtml(b) {
@@ -265,6 +310,10 @@ function byggSparbarhetsRadHtml(b) {
     `<td style="padding:3px 6px;text-align:right;color:#fbbf24;font-weight:600;">${formateraSparbarhetCell(b.egnaVaror, b.antalEx)}</td>` +
     `<td style="padding:3px 6px;text-align:right;color:#2dd4bf;font-weight:600;">${formateraSparbarhetCell(b.skattis, b.antalEx)}</td>` +
     `<td style="padding:3px 6px;text-align:right;color:#38bdf8;font-weight:600;">${formateraSparbarhetCell(b.trupper, b.antalEx)}</td>` +
+    `<td style="padding:3px 6px;text-align:right;color:#f87171;font-weight:600;">${formateraSparbarhetCell(b.isfRod, b.antalEx, "%")}</td>` +
+    `<td style="padding:3px 6px;text-align:right;color:#60a5fa;font-weight:600;">${formateraSparbarhetCell(b.isfBla, b.antalEx, "%")}</td>` +
+    `<td style="padding:3px 6px;text-align:right;color:#c084fc;font-weight:600;">${formateraSparbarhetCell(b.qiRod, b.antalEx, "%")}</td>` +
+    `<td style="padding:3px 6px;text-align:right;color:#34d399;font-weight:600;">${formateraSparbarhetCell(b.qiBla, b.antalEx, "%")}</td>` +
     `</tr>`;
 }
 function sorteraSparbarhetTabell(kol) {
@@ -331,7 +380,7 @@ function hamtaSenasteJsonInsikterHtml() {
       const rader = d.sparbarhetLista.map(byggSparbarhetsRadHtml).join("");
       const thBtn = (kol, lbl, align = "right") =>
         `<th onclick="sorteraSparbarhetTabell('${kol}')" style="padding:4px 6px;text-align:${align};cursor:pointer;user-select:none;white-space:nowrap;">${lbl}<span class="sp-sort-pil" data-kol="${kol}"></span></th>`;
-      delar.push(`<details style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(51,65,85,0.65);"><summary style="cursor:pointer;color:#cbd5e1;font-weight:600;user-select:none;">🔍 Visa 100 % spårbarhet per byggnad (${d.sparbarhetLista.length} poster – klicka på rubrik för att sortera)</summary><div style="max-height:260px;overflow-y:auto;margin-top:6px;"><table style="width:100%;border-collapse:collapse;font-size:0.76rem;"><thead><tr style="border-bottom:1px solid #475569;color:#94a3b8;">${thBtn("namn", "Byggnad", "left")}${thBtn("era", "Era", "left")}${thBtn("fp", "📚 FP")}${thBtn("egnaVaror", "📦 Egna varor")}${thBtn("skattis", "🏛️ Skattis")}${thBtn("trupper", "🪖 Trupper")}</tr></thead><tbody id="sparbarhetTbody">${rader}</tbody></table></div></details>`);
+      delar.push(`<details style="margin-top:6px;padding-top:6px;border-top:1px solid rgba(51,65,85,0.65);"><summary style="cursor:pointer;color:#cbd5e1;font-weight:600;user-select:none;">🔍 Visa 100 % spårbarhet per byggnad (${d.sparbarhetLista.length} poster – klicka på rubrik för att sortera)</summary><div style="max-height:260px;overflow-y:auto;margin-top:6px;"><table style="width:100%;border-collapse:collapse;font-size:0.76rem;"><thead><tr style="border-bottom:1px solid #475569;color:#94a3b8;">${thBtn("namn", "Byggnad", "left")}${thBtn("era", "Era", "left")}${thBtn("fp", "📚 FP")}${thBtn("egnaVaror", "📦 Egna varor")}${thBtn("skattis", "🏛️ Skattis")}${thBtn("trupper", "🪖 Trupper")}${thBtn("isfRod", "⚔️ ISF Röd")}${thBtn("isfBla", "🛡️ ISF Blå")}${thBtn("qiRod", "🌀 QI Röd")}${thBtn("qiBla", "🔷 QI Blå")}</tr></thead><tbody id="sparbarhetTbody">${rader}</tbody></table></div></details>`);
     }
 
     if (delar.length === 0) return "";
@@ -339,6 +388,7 @@ function hamtaSenasteJsonInsikterHtml() {
     return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
   } catch { return ""; }
 }
+
 
 
 
