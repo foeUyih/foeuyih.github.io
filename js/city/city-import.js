@@ -247,9 +247,13 @@ async function hanteraFoeHelperJson(inputEl) {
           return Math.abs(la - entLevel) - Math.abs(lb - entLevel);
         })[0];
       }
+      const arMbEntity = eid.toUpperCase().startsWith("X_") || ent.type === "greatbuilding";
       if (!match && svNamn) {
+        const rentSv = svNamn.replace(/\s*\(?nivå\s*\d+\)?/i, "").trim().toLowerCase();
         match = byNamn.get(svNamn.toLowerCase()) ||
-                byNamn.get(svNamn.replace(/\s*-\s*nivå\s*/i, " nivå ").toLowerCase());
+                byNamn.get(svNamn.replace(/\s*-\s*nivå\s*/i, " nivå ").toLowerCase()) ||
+                byNamn.get(`${rentSv} (nivå 100)`) ||
+                byNamn.get(rentSv);
       }
 
       if (match) {
@@ -263,12 +267,25 @@ async function hanteraFoeHelperJson(inputEl) {
         if (!match.foe_entity_id && eid) diffFalt.foe_entity_id = eid;
         if ((!match.bredd || Number(match.bredd) <= 1) && defs.bredd > 1) diffFalt.bredd = defs.bredd;
         if ((!match.hojd || Number(match.hojd) <= 1) && defs.hojd > 1) diffFalt.hojd = defs.hojd;
-        const arFacitEra = String(defs.era || match.era || "") === "Rymdhubben";
-        for (const f of faltAttKolla) {
-          const nuVal = Number(match[f] || 0);
-          const nyVal = Number(defs[f] || 0);
-          if (nyVal > 0 && (nuVal === 0 || (arFacitEra && Math.abs(nuVal - nyVal) >= 1))) {
-            diffFalt[f] = nyVal;
+        const arMbKat = arMaktigByggnad(match.era) || arMbEntity;
+        if (arMbKat) {
+          const mbData = extraheraMbPersonligData(ent);
+          const mbNiv = Math.max(1, Number(mbData?.egen_niva) || 1);
+          const mbBonus = mbData?.egen_bonus || {};
+          for (const f of faltAttKolla) {
+            const nuVal = Number(match[f] || 0);
+            const rawMbVal = Number(mbBonus[f] || defs[f] || 0);
+            const skalat100 = Math.round(rawMbVal * (100 / mbNiv) * 10) / 10;
+            if (skalat100 > 0 && nuVal === 0) diffFalt[f] = skalat100;
+          }
+        } else {
+          const arFacitEra = String(defs.era || match.era || "") === "Rymdhubben";
+          for (const f of faltAttKolla) {
+            const nuVal = Number(match[f] || 0);
+            const nyVal = Number(defs[f] || 0);
+            if (nyVal > 0 && (nuVal === 0 || (arFacitEra && Math.abs(nuVal - nyVal) >= 1))) {
+              diffFalt[f] = nyVal;
+            }
           }
         }
         if (Object.keys(diffFalt).length > 0 && !katUppdateringar.has(match.id)) {
@@ -300,7 +317,7 @@ async function hanteraFoeHelperJson(inputEl) {
           antal: 0,
           payload: {
             namn: svNamn,
-            era: "Rymdhubben",
+            era: arMbEntity ? "MB" : "Rymdhubben",
             foe_entity_id: eid,
             verifierad: true,
             skapad_av: aktivAnvandare.id,
@@ -367,6 +384,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
