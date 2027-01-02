@@ -81,7 +81,7 @@ function byggStadFormularHtml() {
         '<div style="grid-column:span 2;"><label>Grundnamn</label><input type="text" id="sbNamn" list="sbGrundNamnLista" oninput="forifyllFranGrundNamn()" onchange="forifyllFranGrundNamn()" placeholder="T.ex. Neo Koloss" class="w-full"><datalist id="sbGrundNamnLista"></datalist></div>',
         '<div><label>Nivå / Variant</label><select id="sbNivaVal" onchange="forifyllFranGrundNamn()" class="w-full"><option value="">Standard</option><option value="Nivå 1">Nivå 1</option><option value="Nivå 2">Nivå 2</option><option value="Nivå 3">Nivå 3</option><option value="Nivå 4">Nivå 4</option><option value="Nivå 5">Nivå 5</option><option value="Nivå 6">Nivå 6</option><option value="Nivå 7">Nivå 7</option><option value="Nivå 8">Nivå 8</option><option value="Nivå 9">Nivå 9</option><option value="Nivå 10">Nivå 10</option><option value="Nivå 11">Nivå 11</option><option value="Nivå 12">Nivå 12</option><option value="Nivå 15">Nivå 15</option><option value="Silver">Silver</option><option value="Guld">Guld</option><option value="Upphöjd">Upphöjd</option></select></div>',
         '<div><label>Era</label><select id="sbEra" onchange="forifyllFranGrundNamn()" class="w-full"><option value="Rymdhubben">Rymdhubben</option><option value="MB">🏛️ MB (Mäktig byggnad)</option><option value="Stjärnupptäckt">Stjärnupptäckt</option><option value="Titan">Titan</option><option value="Jupiters måne">Jupiters måne</option><option value="Venus">Venus</option><option value="Asteroidbältet">Asteroidbältet</option><option value="Mars">Mars</option><option value="Virtuell framtid">Virtuell framtid</option><option value="Oceanisk framtid">Oceanisk framtid</option><option value="Arktisk framtid">Arktisk framtid</option><option value="Framtiden">Framtiden</option><option value="Morgondagen">Morgondagen</option><option value="Nutid">Nutid</option><option value="Postmodern">Postmodern</option><option value="Modern">Modern</option><option value="Progressiv">Progressiv</option><option value="Industriåldern">Industriåldern</option><option value="Kolonialåldern">Kolonialåldern</option><option value="Senmedeltiden">Senmedeltiden</option><option value="Högmedeltiden">Högmedeltiden</option><option value="Tidig medeltid">Tidig medeltid</option><option value="Järnåldern">Järnåldern</option></select></div>',
-        '<div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" class="w-full"></div>',
+        '<div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" oninput="forifyllFranGrundNamn()" onchange="forifyllFranGrundNamn()" class="w-full"></div>',
         '<div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" class="w-full"></div>',
       '</div>',
       '<details style="margin-top:8px;border-top:1px solid rgba(51,65,85,0.65);padding-top:6px;"><summary style="cursor:pointer;color:#94a3b8;font-size:0.78rem;user-select:none;">⚙️ Avancerat: justera förifyllda riktvärden manuellt (beräknas automatiskt från katalogsnitt)</summary>',
@@ -112,6 +112,7 @@ function byggStadFormularHtml() {
     '</div>'
   ].join("");
 }
+
 
 
 

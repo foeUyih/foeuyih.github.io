@@ -210,21 +210,38 @@ async function laddaStadStartMall(typ, btnEl = null) { const b = btnEl || window
 function forifyllFranGrundNamn() {
   if (stadRedigerarByggnadId) return;
   const bas = (document.getElementById("sbNamn")?.value || "").trim().toLowerCase();
-  if (bas.length < 2) return;
   const niva = (document.getElementById("sbNivaVal")?.value || "").trim().toLowerCase();
-  const valdEra = (document.getElementById("sbEra")?.value || "").trim();
+  const valdEra = (document.getElementById("sbEra")?.value || "").trim() || "Rymdhubben";
+  const yta = Math.max(1, Number(document.getElementById("sbStorlek")?.value) || 16);
 
-  const matchar = stadByggnadLista.filter(x => {
+  const matchar = bas.length >= 2 ? stadByggnadLista.filter(x => {
     const xBas = String(x.namn || "").replace(/\s*[–-]\s*(nivå\s*\d+|silver|guld|upphöjd).*$/i, "").trim().toLowerCase();
     return xBas === bas || xBas.startsWith(bas);
-  });
-  if (matchar.length === 0) return;
+  }) : [];
+
+  if (matchar.length === 0) {
+    const ef = typeof hamtaStadEraFaktor === "function" ? hamtaStadEraFaktor(valdEra) : 1;
+    let nivaFaktor = 1;
+    const mNiv = niva.match(/nivå\s*(\d+)/i);
+    if (mNiv) nivaFaktor = Math.min(1.15, Math.max(0.25, Number(mNiv[1]) / 10));
+    else if (niva === "silver") nivaFaktor = 1.1;
+    else if (niva === "guld" || niva === "upphöjd") nivaFaktor = 1.25;
+    const est = beraknaKatalogSnittDefaults(yta);
+    set("sbFp", Math.round(est.fp * ef * nivaFaktor));
+    set("sbSkattis", Math.round(est.skattis * nivaFaktor));
+    set("sbRAttIsf", Math.round(est.rod_att_isf * ef * nivaFaktor));
+    set("sbRForIsf", Math.round(est.rod_forsv_isf * ef * nivaFaktor));
+    set("sbBAttIsf", Math.round(est.bla_att_isf * ef * nivaFaktor));
+    set("sbBForIsf", Math.round(est.bla_forsv_isf * ef * nivaFaktor));
+    const rub = document.getElementById("sbFormRubrik");
+    if (rub) rub.textContent = `🤖 Riktvärden beräknade för ${valdEra}${niva ? " (" + niva + ")" : ""} • ${yta} rutor`;
+    return;
+  }
 
   const exaktNiva = niva ? matchar.find(x => String(x.namn || "").toLowerCase().includes(niva)) : null;
   const exaktEra = valdEra ? matchar.find(x => String(x.era || "").toLowerCase() === valdEra.toLowerCase()) : null;
   const mall = exaktNiva || exaktEra || matchar[0];
 
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   if (!valdEra) set("sbEra", mall.era || "Rymdhubben");
   set("sbStorlek", mall.storlek ?? 16);
   set("sbVag", mall.vag ?? 1);
@@ -268,7 +285,6 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
     : null;
   stadRedigerarByggnadId = (b && !somMall) ? byggnadId : null;
 
-  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   const dl = document.getElementById("sbGrundNamnLista");
   if (dl) {
     const basNamnSet = new Set(
@@ -410,6 +426,7 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
 
 
 
