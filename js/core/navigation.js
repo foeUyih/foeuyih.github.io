@@ -125,7 +125,7 @@ function bytFlik(flik, btn) {
     laddaByggnaderVy();
     return;
   }
-  if (flik === "minstad") {
+  if (flik === "minstad") { if (!window._franTrollspo) window._simFokusLage = false; window._franTrollspo = false;
     const arInloggad = typeof aktivAnvandare !== "undefined" && !!aktivAnvandare;
     const utEl = document.getElementById("minStadUtloggad");
     const inEl = document.getElementById("minStadInloggad");
@@ -207,6 +207,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
   }, 500);
 });
+
 
 
 
