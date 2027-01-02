@@ -253,15 +253,30 @@ async function hanteraFoeHelperJson(inputEl) {
       }
 
       if (match) {
-        const saknarEid = !match.foe_entity_id && eid;
-        const saknarQi = Number(match.qi_atgarder || 0) === 0 && defs.qi_atgarder > 0;
-        if ((saknarEid || saknarQi) && !katUppdateringar.has(match.id)) {
+        const faltAttKolla = [
+          "fp", "varor", "skattis", "qi_atgarder",
+          "rod_att_stad", "rod_forsv_stad", "bla_att_stad", "bla_forsv_stad",
+          "rod_att_isf", "rod_forsv_isf", "bla_att_isf", "bla_forsv_isf",
+          "kvantum_rod_att", "kvantum_rod_forsv", "kvantum_bla_att", "kvantum_bla_forsv"
+        ];
+        const diffFalt = {};
+        if (!match.foe_entity_id && eid) diffFalt.foe_entity_id = eid;
+        if ((!match.bredd || Number(match.bredd) <= 1) && defs.bredd > 1) diffFalt.bredd = defs.bredd;
+        if ((!match.hojd || Number(match.hojd) <= 1) && defs.hojd > 1) diffFalt.hojd = defs.hojd;
+        const arFacitEra = String(defs.era || match.era || "") === "Rymdhubben";
+        for (const f of faltAttKolla) {
+          const nuVal = Number(match[f] || 0);
+          const nyVal = Number(defs[f] || 0);
+          if (nyVal > 0 && (nuVal === 0 || (arFacitEra && Math.abs(nuVal - nyVal) >= 1))) {
+            diffFalt[f] = nyVal;
+          }
+        }
+        if (Object.keys(diffFalt).length > 0 && !katUppdateringar.has(match.id)) {
           katUppdateringar.set(match.id, {
             id: match.id,
             namn: match.namn,
             era: match.era,
-            ...(saknarEid ? { foe_entity_id: eid } : {}),
-            ...(saknarQi ? { qi_atgarder: defs.qi_atgarder } : {})
+            ...diffFalt
           });
         }
 
@@ -340,7 +355,7 @@ async function hanteraFoeHelperJson(inputEl) {
     const totEx = nyaRader.reduce((s, r) => s + r.antal, 0);
     await laddaMinStad(true);
     if (resEl) {
-      const rutorTxt = insikter.ledigaRutor !== null ? ` • 📐 ${insikter.ledigaRutor} tomma rutor i staden` : "";
+      const uppdTxt = katUppdateringar.size > 0 ? ` • 🔄 Kalibrerade ${katUppdateringar.size} katalogbyggnader` : ""; const rutorTxt = (insikter.ledigaRutor !== null ? ` • 📐 ${insikter.ledigaRutor} tomma rutor i staden` : "") + uppdTxt;
       resEl.innerHTML = `<div style="color:#6ee7b7;font-weight:600;">✅ Importerade ${totEx} byggnader (${nyaRader.length} typer)${rutorTxt}!</div>` +
         (antalNyaIKatalog > 0 ? `<div style="color:#38bdf8;font-size:0.8rem;margin-top:4px;">🆕 ${antalNyaIKatalog} nya byggnadstyper lades till direkt som godkända i katalogen.</div>` : "") +
         (katUppdateringar.size > 0 ? `<div style="color:#2dd4bf;font-size:0.8rem;margin-top:2px;">⚡ ${katUppdateringar.size} befintliga katalogbyggnader berikades med QI-åtgärder / ID från JSON.</div>` : "");
@@ -352,6 +367,7 @@ async function hanteraFoeHelperJson(inputEl) {
     inputEl.value = "";
   }
 }
+
 
 
 
