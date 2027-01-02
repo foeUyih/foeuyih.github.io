@@ -108,7 +108,7 @@ function startaApp() {
     }
   }
 
-  sasongEl.onchange = () => {
+  sasongEl.onchange = async () => { if (sasongEl.value === "ALLA" && typeof laddaFullHistorikForVarld === "function") await laddaFullHistorikForVarld();
     uppdateraDatumMenyer();
     byggImperieLista();
     uppdateraRapport();
@@ -416,6 +416,7 @@ async function loggaAnonymsBesok() {
     });
   } catch { /* Tyst fallback */ }
 }
+
 
 
 

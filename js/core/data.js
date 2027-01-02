@@ -91,7 +91,15 @@ async function hamtaSenasteImport(varldId) {
   return tider.at(-1) || null;
 }
 
-async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
+const RULLANDE_HISTORIK_DAGAR = 262; // Pågående + 2 hela omgångar (18 rundor + glidning)
+window._fullHistorikLaddadFor = window._fullHistorikLaddadFor || {};
+
+function hamtaRullandeStartDatum() {
+  const d = new Date(Date.now() - RULLANDE_HISTORIK_DAGAR * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "", fullHistorik = false) {
   const selectMap = {
     stridslogg: "varld_id,sasong_id,datum,spelare_id,imp_id,points,strider",
     kvantum_logg: "varld_id,datum,imp_id,imp_namn,ranking,qi_points,points_change,championships,reward_tier",
@@ -105,7 +113,9 @@ async function hamtaAllaRaderSupabase(tabell, varldId, ordning = "") {
     ? "datum.asc,varld_id.asc,spelare_id.asc"
     : (ordning || "varld_id.asc,id.asc");
   const varldFilter = varldId === "kamp" ? "" : `varld_id=eq.${varldId}&`;
-  const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}select=${cols}`;
+  const arLoggTabell = tabell === "stridslogg" || tabell === "kvantum_logg";
+  const datumFilter = (arLoggTabell && !fullHistorik) ? `datum=gte.${hamtaRullandeStartDatum()}&` : "";
+  const basUrl = `${SUPABASE_URL}/rest/v1/${tabell}?${varldFilter}${datumFilter}select=${cols}`;
 
   // 1. Hämta första sidan + totalantal rader (Content-Range) i ett enda anrop
   const forstaRes = await fetch(basUrl, {
@@ -352,3 +362,49 @@ async function uppdateraSupportersLive() {
 
 
 
+
+
+async function laddaFullHistorikForVarld() {
+  const varldId = hamtaValdVarld();
+  if (window._fullHistorikLaddadFor[varldId]) return;
+  const arKamp = varldId === "kamp";
+  const statusEl = document.getElementById("status");
+  if (statusEl) {
+    statusEl.style.color = "#f59e0b";
+    statusEl.textContent = "🕰️ Hämtar äldre totalhistorik från Supabase...";
+  }
+  try {
+    const [logg, kvantum] = await Promise.all([
+      hamtaAllaRaderSupabase("stridslogg", varldId, "datum.asc", true),
+      hamtaAllaRaderSupabase("kvantum_logg", varldId, "datum.asc,varld_id.asc,imp_id.asc", true)
+    ]);
+    const cacheKey = `foe_sb_cache_${varldId}`;
+    const sparat = await idbGet(cacheKey);
+    const raw = {
+      ...(sparat?.raw || {}),
+      logg,
+      kvantum
+    };
+    if (sparat?.raw) {
+      await idbSet(cacheKey, { tid: Date.now(), raw });
+      appliceraSupabaseData(raw, arKamp);
+    } else {
+      db.logg = (logg || []).map(l => ({
+        varldId: l.varld_id,
+        sasongId: l.sasong_id,
+        datum: l.datum,
+        spelareId: arKamp ? `${l.varld_id}_${l.spelare_id}` : l.spelare_id,
+        impId: arKamp ? `${l.varld_id}_${l.imp_id}` : l.imp_id,
+        points: Number(l.points) || 0,
+        strider: Number(l.strider) || 0
+      }));
+    }
+    window._fullHistorikLaddadFor[varldId] = true;
+    if (statusEl) {
+      statusEl.style.color = "#10b981";
+      statusEl.textContent = `✅ Totalhistorik laddad (${db.logg.length.toLocaleString("sv-SE")} stridsrader)`;
+    }
+  } catch (e) {
+    console.warn("Kunde inte hämta full historik:", e);
+  }
+}
