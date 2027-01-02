@@ -33,10 +33,10 @@ let byggnadSortering = "eff_per_ruta";
 let byggnadSortRiktning = "desc";
 let valdaByggnadIds = [];
 let byggnadTypFilter = "alla";
-let byggnadMbNiva = Number(localStorage.getItem("foe_byg_mb_niva") || 80);
+let byggnadMbNiva = Number(localStorage.getItem("foe_byg_mb_niva") || 100);
 
 function andraByggnadMbNiva(nyNiva) {
-  byggnadMbNiva = Math.max(1, Math.min(250, Number(nyNiva) || 80));
+  byggnadMbNiva = Math.max(1, Math.min(250, Number(nyNiva) || 100));
   localStorage.setItem("foe_byg_mb_niva", String(byggnadMbNiva));
   ritaByggnadTabell();
 }
@@ -46,7 +46,7 @@ function skalaMbTillValdNiva(b) {
   const arMb = era.includes("mäktig") || era === "mb" || String(b?.foe_entity_id || "").toUpperCase().startsWith("X_");
   if (!arMb) return b;
   const mNiv = String(b?.namn || "").match(/nivå\s*(\d+)/i);
-  const katNiv = mNiv ? Math.max(1, Number(mNiv[1])) : 80;
+  const katNiv = mNiv ? Math.max(1, Number(mNiv[1])) : 100;
   if (katNiv === byggnadMbNiva) return { ...b, _visadMbNiva: byggnadMbNiva };
   const faktor = byggnadMbNiva / katNiv;
   const sk = v => Math.round((Number(v) || 0) * faktor);
@@ -412,6 +412,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 
