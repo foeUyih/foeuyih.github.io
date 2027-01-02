@@ -228,7 +228,7 @@ function korBytSimulator() {
           <span>🛡️ ISF-förändring: <b style="color:${isfFarg};">${diffIsf >= 0 ? "+" : ""}${diffIsf.toLocaleString("sv-SE")}%</b></span>
           <span>📚 FP-förändring: <b style="color:${fpFarg};">${diffFp >= 0 ? "+" : ""}${diffFp.toLocaleString("sv-SE")} FP/dygn</b></span>
         </div>
-        <button type="button" class="btn-mini" onclick="genomforBytSimulator()">✅ Genomför bytet i Min stad</button>
+        <button type="button" class="btn-mini" onclick="genomforBytSimulator()">${aktivtBytForslag.attRiva.length === 0 ? "✅ Lägg in på lediga rutor (ingen rivning)" : "✅ Genomför bytet i Min stad"}</button>
       </div>
     </div>`;
 }
@@ -274,6 +274,7 @@ async function genomforBytSimulator() {
     alert("Kunde inte genomföra bytet: " + fel.message);
   }
 }
+
 
 
 

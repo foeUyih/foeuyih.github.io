@@ -385,9 +385,10 @@ function hamtaSenasteJsonInsikterHtml() {
 
     if (delar.length === 0) return "";
     const fotnotHtml = `<div style="margin-top:6px;padding-top:4px;border-top:1px dashed rgba(71,85,105,0.5);color:#94a3b8;font-size:0.72rem;">ℹ️ <i>Beräknat utifrån fullt motiverad skörd (Massjälvhjälp) i respektive byggnads tidsålder – exkl. ev. procentboostar från MB eller Eventbyggnader.</i></div>`;
-    return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;">${delar.join("")}${fotnotHtml}</div>`;
+    return `<div style="background:rgba(15,23,42,0.65);border:1px solid rgba(56,189,248,0.35);border-radius:8px;padding:8px 12px;margin:8px 0 10px 0;font-size:0.8rem;line-height:1.5;"><details><summary style="cursor:pointer;color:#38bdf8;font-weight:600;user-select:none;">📊 Visa era-uppdelade varor, upphöjda byggnader &amp; 100 % spårbarhet${(Array.isArray(d.okopplade) && d.okopplade.length !== 0) ? ` <span style="color:#f87171;">(⚠️ ${d.okopplade.length} vägvarning)</span>` : ""}</summary><div style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(51,65,85,0.65);">${delar.join("")}${fotnotHtml}</div></details></div>`;
   } catch { return ""; }
 }
+
 
 
 

@@ -93,6 +93,13 @@ async function synkaAnvandarProfil(onskatNamn = "") {
   if (aktivProfil?.vald_varld && localStorage.getItem("foe_vald_varld") !== "kamp") {
     localStorage.setItem("foe_vald_varld", aktivProfil.vald_varld);
   }
+  if (aktivProfil?.vald_era && !localStorage.getItem("foe_stad_vald_era")) {
+    localStorage.setItem("foe_stad_vald_era", aktivProfil.vald_era);
+  }
+  if (aktivProfil?.imp_namn) {
+    const egEl = document.getElementById("egLagInput");
+    if (egEl && !egEl.value.trim()) egEl.value = aktivProfil.imp_namn;
+  }
   return aktivProfil;
 }
 
@@ -199,7 +206,7 @@ async function sparaAnvandarProfil() {
       vald_varld: document.getElementById("profilVarldVal").value || "se5",
       vald_era: document.getElementById("profilEraInput").value.trim() || "Rymdhubben", ar_verifierad: Boolean(aktivProfil?.ar_verifierad || aktivAnvandare.email), imp_namn: (document.getElementById("profilImpInput")?.value || "").trim() || null, imp_id: (() => { const n = (document.getElementById("profilImpInput")?.value || "").trim().toLowerCase(); if (!n || typeof db === "undefined" || !db.imperier) return null; const m = Object.entries(db.imperier).find(([, v]) => (typeof v === "object" && v !== null ? (v.namn || "") : String(v)).trim().toLowerCase() === n); return m ? m[0] : null; })(), skylt_ikon: document.getElementById("profilSkyltVal")?.value || "", kronjuvel: (document.getElementById("profilKronjuvelInput")?.value || "").trim().slice(0, 60), publik_profil: Boolean(document.getElementById("profilPublikCheck")?.checked)
     };
-    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]); aktivProfil = Array.isArray(sparad) ? sparad[0] : rad; localStorage.setItem("foe_vald_varld", rad.vald_varld); ritaAuthStatus(); if (typeof laddaPublikaProfiler === "function") laddaPublikaProfiler();
+    const sparad = await supabaseUpsert("user_profiler", "user_id", [rad]); aktivProfil = Array.isArray(sparad) ? sparad[0] : rad; localStorage.setItem("foe_vald_varld", rad.vald_varld); if (rad.vald_era && typeof andraStadValdEra === "function") andraStadValdEra(rad.vald_era); else if (rad.vald_era) localStorage.setItem("foe_stad_vald_era", rad.vald_era); if (rad.imp_namn) { const egEl = document.getElementById("egLagInput"); if (egEl && !egEl.value.trim()) egEl.value = rad.imp_namn; } ritaAuthStatus(); if (typeof laddaPublikaProfiler === "function") laddaPublikaProfiler();
     const pa = document.getElementById("panelAuth");
     if (pa) pa.style.display = "none";
   } catch (fel) {
@@ -403,4 +410,5 @@ async function uppdateraProfilStadMini() {
     box.style.display = "none";
   }
 }
+
 
