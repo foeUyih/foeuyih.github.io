@@ -116,7 +116,7 @@ function skapaKvantumRapport(info) {
 
   const topp = sorterade.slice(0, antalTopp);
   const rubrikOmrade = (qiAllaServrar || valdV === "kamp") ? "HELA SVERIGE (SE1–SE5)" : valdV.toUpperCase();
-  const titelPrefix = qiSnittLage ? "KVANTUM (QI) PER SPELARE" : "KVANTUM (QI)"; let text = skapaRapportHeader("🌀", `${titelPrefix} TOPP ${topp.length} – ${rubrikOmrade}`, rubrikPeriod, `(Mätning ${senaste}${qiSnittLage ? " • Minst 3 aktiva krigare" : (forraDatum ? ` • Jämfört med ${forraDatum}` : "")})`);
+  const titelPrefix = qiSnittLage ? "KVANTUM (QI) PER SPELARE" : "KVANTUM (QI)"; let text = skapaRapportHeader("🌀", `${titelPrefix} TOPP ${topp.length} – ${rubrikOmrade}`, (window._aktivQiPeriodText || rubrikPeriod), `(Mätning ${senaste}${qiSnittLage ? " • Minst 3 aktiva krigare" : (forraDatum ? ` • Jämfört med ${forraDatum}` : "")})`);
 
   text += topp.map(r => {
     const prefix = arStjarnLag(r.rawNamn, stjarnLag) ? "⭐ " : "";
@@ -134,6 +134,7 @@ function skapaKvantumRapport(info) {
 
   return text + skapaRapportFotnot("Kvantum (QI) rankning");
 }
+
 
 
 
