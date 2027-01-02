@@ -43,7 +43,8 @@ function andraByggnadMbNiva(nyNiva) {
 
 function skalaMbTillValdNiva(b) {
   const era = String(b?.era || "").toLowerCase();
-  if (!era.includes("mäktig") && era !== "mb") return b;
+  const arMb = era.includes("mäktig") || era === "mb" || String(b?.foe_entity_id || "").toUpperCase().startsWith("X_");
+  if (!arMb) return b;
   const mNiv = String(b?.namn || "").match(/nivå\s*(\d+)/i);
   const katNiv = mNiv ? Math.max(1, Number(mNiv[1])) : 80;
   if (katNiv === byggnadMbNiva) return { ...b, _visadMbNiva: byggnadMbNiva };
@@ -75,7 +76,7 @@ function matcharByggnadTyp(b, typ) {
     if (!typ || typ === "alla") return true;
     const era = String(b?.era || "").toLowerCase();
     const namn = String(b?.namn || "").toLowerCase();
-    const arMb = era.includes("mäktig") || era === "mb";
+    const arMb = era.includes("mäktig") || era === "mb" || String(b?.foe_entity_id || "").toUpperCase().startsWith("X_");
     const eid = String(b?.foe_entity_id || '').toLowerCase(); const arBosatt = era.includes('bosätt') || /bosätt|settlement|cultural|yggdrasil|shinto|kungligt bad|kungliga bad|soltemplet|mogul|heliga instrument|runsten|tidslösa dojo|tidlös dojo|polynes|viking|egypt|aztek|obelisk|jade|piratens gömställe/i.test(namn) || /bosätt|settlement|cultural|yggdrasil|shinto|kungligt bad|kungliga bad|soltemplet|mogul|heliga instrument|runsten|tidslösa dojo|tidlös dojo|polynes|viking|egypt|aztek|obelisk|jade|piratens gömställe/i.test(eid);
     const arKvantum = !arMb && (namn.startsWith("neo") || /\bneo|kvantum|quantum/i.test(namn) || era.includes("kvantum"));
     if (typ === "mb") return arMb;
@@ -411,6 +412,7 @@ function ritaFristaendeByggDuell() {
 
   resEl.innerHTML = `${BYGG_REF_ETIKETT}<div class="stad-tabell-wrap"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;color:var(--text-main);"><thead><tr style="border-bottom:2px solid var(--border-subtle);color:#94a3b8;"><th style="padding:8px;text-align:left;">Egenskap</th><th style="padding:8px;text-align:right;color:#2dd4bf;">${b1.namn}</th><th style="padding:8px;text-align:right;color:#38bdf8;">${b2.namn}</th></tr></thead><tbody>${rader}</tbody></table></div><p style="margin:12px 0 0 0;color:#2dd4bf;font-weight:700;">🏆 Yteffektivast totalt: ${vinnare}</p>`;
 }
+
 
 
 

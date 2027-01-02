@@ -120,6 +120,7 @@ function byggStadCoachHtml(sorterade, katKarta, skalatSortVarde, arTidsbegransad
             const tempTxt = arTidsbegransad(kat || s) ? ' ⏳' : '';
             return escapeHtml(s.namn) + tempTxt + ' (' + formateraCoachVarde(skalatSortVarde(s, kat, coachKol)) + qTxt + ')';
           }).join(" • ") : "Alla byggnader är Mäktiga Byggnader") +
+          (flerSvaga.length ? '<details style="margin-top:4px;"><summary style="cursor:pointer;color:#38bdf8;font-size:0.76rem;font-weight:600;user-select:none;">Visa ' + flerSvaga.length + ' till ▾</summary><div style="margin-top:4px;padding:6px 8px;background:rgba(15,23,42,0.7);border:1px solid #334155;border-radius:6px;color:#cbd5e1;">' + flerSvaga.map(s => { const kat = katKarta.get(s.byggnad_id); return escapeHtml(s.namn) + ' (' + formateraCoachVarde(skalatSortVarde(s, kat, coachKol)) + ')'; }).join(" • ") + '</div></details>' : '') +
         '</div>',
         toppKatalog.length
           ? '<div style="margin-bottom:8px;"><strong style="color:var(--accent-secondary);">🚀 Topp 5 i katalogen du saknar:</strong> ' + toppKatalog.map(b => escapeHtml(b.namn) + (arTidsbegransad(b) ? ' ⏳' : '') + ' (' + formateraCoachVarde(skalatSortVarde(b, b, coachKol)) + ')').join(" • ") + '</div>'
@@ -287,6 +288,7 @@ function filtreraAutoRivDropdown(sokTerm) {
     korAutoRivningsRadgivare();
   }
 }
+
 
 
 
