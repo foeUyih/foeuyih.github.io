@@ -91,12 +91,13 @@ async function hamtaSenasteImport(varldId) {
   return tider.at(-1) || null;
 }
 
-const RULLANDE_DAGAR_SERVER = 262; // Pågående + 2 hela mästerskap för enskild server
-const RULLANDE_DAGAR_KAMP = 175;   // Pågående + senaste mästerskapet för Världskampen (SE1–SE5)
+const RULLANDE_DAGAR_SERVER = 262; // Pågående + 2 hela mästerskap (3 säsonger) för enskild server
+const RULLANDE_DAGAR_KAMP = 175;   // Pågående + senaste mästerskapet (2 säsonger) för Världskampen
+const MAX_TOTALHISTORIK_DAGAR = 350; // Exakt 4 hela ISF/QI-säsonger (24 rundor × 14d + 14d glidning)
 window._fullHistorikLaddadFor = window._fullHistorikLaddadFor || {};
 
-function hamtaRullandeStartDatum(varldId) {
-  const dagar = varldId === "kamp" ? RULLANDE_DAGAR_KAMP : RULLANDE_DAGAR_SERVER;
+function hamtaRullandeStartDatum(varldId, arTotal = false) {
+  const dagar = arTotal ? MAX_TOTALHISTORIK_DAGAR : (varldId === "kamp" ? RULLANDE_DAGAR_KAMP : RULLANDE_DAGAR_SERVER);
   const d = new Date(Date.now() - dagar * 86400000);
   return d.toISOString().slice(0, 10);
 }
@@ -417,6 +418,7 @@ async function laddaFullHistorikForVarld() {
     console.warn("Kunde inte hämta full historik:", e);
   }
 }
+
 
 
 
