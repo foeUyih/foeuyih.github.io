@@ -264,7 +264,7 @@ function ritaMinStad() {
         typKnapp("bosattning", "⛵ Bosättningar"),
         typKnapp("event", "🏰 Event"),
       '</div>',
-      '<input type="text" id="minStadSokInput" value="' + escapeHtml(stadSokFilter) + '" placeholder="🔍 Filtrera i min stad..." oninput="andraStadSokFilter(this.value)" style="padding:4px 8px;font-size:0.8rem;width:190px;">',
+      '<div style="display:inline-flex;align-items:center;gap:4px;"><input type="text" id="minStadSokInput" value="' + escapeHtml(stadSokFilter) + '" placeholder="🔍 Filtrera i min stad..." oninput="andraStadSokFilter(this.value)" style="padding:4px 8px;font-size:0.8rem;width:180px;">' + (stadSokFilter ? '<button type="button" class="btn-mini" style="padding:3px 6px;" title="Rensa sökning" onclick="andraStadSokFilter(\'\')">✖</button>' : '') + '</div>',
     '</div>'
   ].join("") + (typeof hamtaSenasteJsonInsikterHtml === "function" ? '<div style="margin-top:8px;">' + hamtaSenasteJsonInsikterHtml() + '</div>' : '');
 
@@ -362,6 +362,7 @@ function ritaMinStad() {
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 
