@@ -21,7 +21,7 @@ function byggStadFormularHtml() {
         '<select id="stadBytVal" onchange="korBytSimulator()" class="w-full"></select>',
         '<div style="display:flex;gap:8px;align-items:center;justify-content:flex-end;white-space:nowrap;">',
           '<label style="font-size:0.76rem;color:#94a3b8;">In: <input type="number" id="stadBytAntal" value="1" min="1" max="50" oninput="korBytSimulator()" style="width:46px;"></label>',
-          '<label style="font-size:0.76rem;color:#94a3b8;">Ledigt: <input type="number" id="stadBytLedigt" value="0" min="0" max="500" oninput="korBytSimulator()" style="width:52px;"></label>',
+          '<label style="font-size:0.76rem;color:#94a3b8;">Ledigt: <input type="number" id="stadBytLedigt" value="0" min="0" max="500" oninput="this.dataset.anvandarAndrad='1';korBytSimulator()" style="width:52px;"></label>',
         '</div>',
       '</div>',
       '<div style="display:grid;grid-template-columns:minmax(150px,1fr) minmax(200px,2fr) minmax(210px,1.2fr);gap:6px;align-items:center;margin-bottom:8px;">',
@@ -112,6 +112,7 @@ function byggStadFormularHtml() {
     '</div>'
   ].join("");
 }
+
 
 
 

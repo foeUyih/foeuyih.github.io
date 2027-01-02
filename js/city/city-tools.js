@@ -310,12 +310,12 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
   set("sbStorlek", b?.storlek ?? 16);
   set("sbVag", b?.vag ?? 1);
-  const est = b ? null : beraknaKatalogSnittDefaults(16); set("sbFp", b?.fp ?? est.fp);
+  const aktEra = (typeof stadValdEra !== "undefined" && stadValdEra) ? stadValdEra : "Rymdhubben"; if (!b) set("sbEra", aktEra); const efInit = (!b && typeof hamtaStadEraFaktor === "function") ? hamtaStadEraFaktor(aktEra) : 1; const est = b ? null : beraknaKatalogSnittDefaults(16); set("sbFp", b?.fp ?? Math.round(est.fp * efInit));
   set("sbSkattis", b?.skattis ?? est.skattis);
   set("sbQiAtgarder", b?.qi_atgarder ?? 0);
-  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? est.rod_att_isf);   set("sbRAttIe", b?.rod_att_ie ?? 0);
+  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? Math.round(est.rod_att_isf * efInit));   set("sbRAttIe", b?.rod_att_ie ?? 0);
   set("sbRForStad", b?.rod_forsv_stad ?? 0); set("sbRForIsf", b?.rod_forsv_isf ?? 0); set("sbRForIe", b?.rod_forsv_ie ?? 0);
-  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? est.bla_att_isf);   set("sbBAttIe", b?.bla_att_ie ?? 0);
+  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? Math.round(est.bla_att_isf * efInit));   set("sbBAttIe", b?.bla_att_ie ?? 0);
   set("sbBForStad", b?.bla_forsv_stad ?? 0); set("sbBForIsf", b?.bla_forsv_isf ?? 0); set("sbBForIe", b?.bla_forsv_ie ?? 0);
   set("sbKvRAtt", b?.kvantum_rod_att ?? 0);  set("sbKvRFor", b?.kvantum_rod_forsv ?? 0);
   set("sbKvBAtt", b?.kvantum_bla_att ?? 0);  set("sbKvBFor", b?.kvantum_bla_forsv ?? 0);
@@ -426,6 +426,7 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
 
 
 

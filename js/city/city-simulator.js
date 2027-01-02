@@ -12,12 +12,24 @@
  */
 let aktivtBytForslag = null;
 
+function forifyllBytLedigaRutor(tvinga = false) {
+  const inp = document.getElementById("stadBytLedigt");
+  if (!inp) return;
+  if (!tvinga && inp.dataset.anvandarAndrad === "1") return;
+  try {
+    const ins = JSON.parse(localStorage.getItem("foe_json_insikter") || "{}");
+    if (ins.ledigaRutor !== null && ins.ledigaRutor !== undefined && Number(ins.totUpplastaRutor) > 0) {
+      inp.value = Math.max(0, Number(ins.ledigaRutor) || 0);
+    }
+  } catch {}
+}
 function vaxlaBytSimulator() {
   const box = document.getElementById("stadBytSimBox");
   if (!box) return;
   const skaVisas = window.getComputedStyle(box).display === "none";
   if (skaVisas) {
     stangOvrigaStadPaneler("stadBytSimBox");
+    forifyllBytLedigaRutor(false);
     fyllBytSimDropdown("");
     fyllBytSimUtDropdown("");
     korBytSimulator();
@@ -156,6 +168,27 @@ function korBytSimulator() {
     rivLista.set(e.radId, bef);
   }
 
+  if (stadRader.length === 0) {
+    const valEra = typeof stadValdEra !== "undefined" ? stadValdEra : "Rymdhubben";
+    const efEra = hamtaStadEraFaktor(valEra);
+    const katEv = stadByggnadLista.filter(b => b.verifierad !== false && !arMaktigByggnad(b.era) && Number(b.effektiv_yta) > 0);
+    const snittIsfPerR = katEv.length > 0 ? katEv.reduce((s, b) => s + (Number(b.er_isf_tot) || 0), 0) / katEv.length : 0;
+    const snittFpPerR = katEv.length > 0 ? katEv.reduce((s, b) => s + ((Number(b.fp) || 0) / Math.max(1, Number(b.effektiv_yta) || 1)), 0) / katEv.length : 0;
+    const jmfIsf = Math.round(snittIsfPerR * efEra * behovYta);
+    const jmfFp = Math.round(snittFpPerR * efEra * behovYta);
+    const dIsf = Math.round(nyIsfTot - jmfIsf);
+    const dFp = Math.round(nyFpTot - jmfFp);
+    resEl.innerHTML = `<div style="background:rgba(30,41,59,0.7);border-radius:6px;padding:8px;">
+      <div style="margin-bottom:4px;"><b>In:</b> ${nyAntal}× ${escapeHtml(nyBygg.namn)} (${behovYta.toFixed(0)} rutor)</div>
+      <div style="color:#94a3b8;font-size:0.8rem;margin-bottom:6px;">📊 Du har ingen stad sparad ännu — jämförs mot en genomsnittsbyggnad i <b>${escapeHtml(valEra)}</b> (${behovYta.toFixed(0)} rutor):</div>
+      <div style="border-top:1px solid #334155;padding-top:6px;display:flex;gap:14px;flex-wrap:wrap;">
+        <span>🛡️ ISF vs snitt: <b style="color:${dIsf >= 0 ? "#6ee7b7" : "#f87171"};">${dIsf >= 0 ? "+" : ""}${dIsf.toLocaleString("sv-SE")}%</b></span>
+        <span>📚 FP/dygn vs snitt: <b style="color:${dFp >= 0 ? "#6ee7b7" : "#f87171"};">${dFp >= 0 ? "+" : ""}${dFp.toLocaleString("sv-SE")} FP</b></span>
+      </div>
+    </div>`;
+    return;
+  }
+
   if (frigjordYta < attFrigora) {
     aktivtBytForslag = null;
     const saknas = Math.ceil(attFrigora - frigjordYta);
@@ -241,6 +274,7 @@ async function genomforBytSimulator() {
     alert("Kunde inte genomföra bytet: " + fel.message);
   }
 }
+
 
 
 
