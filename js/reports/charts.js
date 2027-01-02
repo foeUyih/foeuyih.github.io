@@ -216,7 +216,7 @@ function ritaServerpuls() { if (typeof uppdateraAnalysKpiRad === "function" && a
     sammanfattning = `Dagssnitt: <b>${Math.round(varden.reduce((a, b) => a + b, 0) / varden.length).toLocaleString("sv-SE")}</b> • Median: <b>${beraknaMedianTal(varden).toLocaleString("sv-SE")}</b> Kvantum-strider/dag`;
   } else {
     if (!db.logg || db.logg.length === 0) return;
-    const filtreradLogg = db.logg.filter(r => (valdSasong === "ALLA" || r.sasongId === valdSasong) && (!franDatum || r.datum >= franDatum) && (!tillDatum || r.datum <= tillDatum));
+    const basPulsLogg = typeof hamtaSasongLogg === "function" ? hamtaSasongLogg(valdSasong) : db.logg; const filtreradLogg = basPulsLogg.filter(r => (!franDatum || r.datum >= franDatum) && (!tillDatum || r.datum <= tillDatum));
     datumLista = [...new Set(filtreradLogg.map(l => l.datum))].sort();
     if (datumLista.length === 0) { if (legendEl) legendEl.innerHTML = ""; container.innerHTML = "<p style='color:#94a3b8;'>Ingen stridsdata i valt intervall.</p>"; return; }
     const dagStat = {}; datumLista.forEach(d => { dagStat[d] = { strider: 0, spelare: new Set(), lista: [] }; });
@@ -275,5 +275,6 @@ function snabbKurvFraga(typ) {
     if (pulsBtns[2] && typeof bytPulsKurva === "function") bytPulsKurva("snitt_krigare", pulsBtns[2]);
   }
 }
+
 
 
