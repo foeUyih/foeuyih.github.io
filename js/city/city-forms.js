@@ -83,6 +83,9 @@ function byggStadFormularHtml() {
         '<div><label>Era</label><select id="sbEra" onchange="forifyllFranGrundNamn()" class="w-full"><option value="Rymdhubben">Rymdhubben</option><option value="MB">🏛️ MB (Mäktig byggnad)</option><option value="Stjärnupptäckt">Stjärnupptäckt</option><option value="Titan">Titan</option><option value="Jupiters måne">Jupiters måne</option><option value="Venus">Venus</option><option value="Asteroidbältet">Asteroidbältet</option><option value="Mars">Mars</option><option value="Virtuell framtid">Virtuell framtid</option><option value="Oceanisk framtid">Oceanisk framtid</option><option value="Arktisk framtid">Arktisk framtid</option><option value="Framtiden">Framtiden</option><option value="Morgondagen">Morgondagen</option><option value="Nutid">Nutid</option><option value="Postmodern">Postmodern</option><option value="Modern">Modern</option><option value="Progressiv">Progressiv</option><option value="Industriåldern">Industriåldern</option><option value="Kolonialåldern">Kolonialåldern</option><option value="Senmedeltiden">Senmedeltiden</option><option value="Högmedeltiden">Högmedeltiden</option><option value="Tidig medeltid">Tidig medeltid</option><option value="Järnåldern">Järnåldern</option></select></div>',
         '<div><label>Yta</label><input type="number" id="sbStorlek" step="0.5" value="16" class="w-full"></div>',
         '<div><label>Väg (1/0)</label><input type="number" id="sbVag" min="0" max="1" value="1" class="w-full"></div>',
+      '</div>',
+      '<details style="margin-top:8px;border-top:1px solid rgba(51,65,85,0.65);padding-top:6px;"><summary style="cursor:pointer;color:#94a3b8;font-size:0.78rem;user-select:none;">⚙️ Avancerat: justera förifyllda riktvärden manuellt (beräknas automatiskt från katalogsnitt)</summary>',
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:6px;margin-top:6px;">',
         '<div><label>FP</label><input type="number" id="sbFp" value="0" class="w-full"></div>',
         '<div><label>Skattis</label><input type="number" id="sbSkattis" value="0" class="w-full"></div>',
         '<div><label>⚡ QI-åtg/h</label><input type="number" id="sbQiAtgarder" value="0" class="w-full"></div>',
@@ -102,13 +105,14 @@ function byggStadFormularHtml() {
         '<div><label>🔴 QI Försv</label><input type="number" id="sbKvRFor" value="0" class="w-full"></div>',
         '<div><label>🔵 QI Att</label><input type="number" id="sbKvBAtt" value="0" class="w-full"></div>',
         '<div><label>🔵 QI Försv</label><input type="number" id="sbKvBFor" value="0" class="w-full"></div>',
-      '</div>',
+      '</div></details>',
       '<div style="margin-top:8px;text-align:right;">',
         '<button type="button" class="btn-mini" onclick="sparaStadEgenByggnad()">💾 Spara byggnad</button>',
       '</div>',
     '</div>'
   ].join("");
 }
+
 
 
 

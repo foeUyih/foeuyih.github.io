@@ -13,6 +13,7 @@
 let stadSubFlik = "";
 
 function bytStadSubFlik(flik) {
+  window._simFokusLage = false;
   stadSubFlik = (stadSubFlik === flik) ? "" : flik;
   ritaMinStad();
   if (stadSubFlik === "uppdatera") {
@@ -325,12 +326,14 @@ function ritaMinStad() {
   if (stadSubFlik === "oversikt") {
     subInnehallHtml = (coachHtml || '<p style="color:#94a3b8;font-size:0.84rem;">Din stad ser välbalanserad ut! Klicka på <b>🔄 Uppdatera &amp; Verktyg</b> för att importera ändringar eller <b>📋 Alla byggnader</b> för hela listan.</p>');
   } else if (stadSubFlik === "uppdatera") {
-    const formHtml = typeof byggStadFormularHtml === "function" ? byggStadFormularHtml().replace('id="stadVerktygPanel" style="display:none;', 'id="stadVerktygPanel" style="display:block;') : "";
-    subInnehallHtml = `
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-        <button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button>
-      </div>
-      ${formHtml}`;
+    const arFokus = Boolean(window._simFokusLage);
+    const basForm = typeof byggStadFormularHtml === "function" ? byggStadFormularHtml() : "";
+    const formHtml = arFokus
+      ? basForm
+      : basForm.replace('id="stadVerktygPanel" class="stad-box" style="display:none;"', 'id="stadVerktygPanel" class="stad-box" style="display:block;"');
+    subInnehallHtml = arFokus
+      ? `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.4);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:0.82rem;"><span>🪄 <b>Simuleringsläge</b> — se direkt hur byggnaden påverkar din stad</span><div style="display:flex;gap:6px;"><button type="button" class="btn-mini" onclick="bytHuvudFlik('byggnader', document.getElementById('tabByggnaderBtn'))">← Tillbaka till Byggnader</button><button type="button" class="btn-mini" onclick="window._simFokusLage=false;ritaMinStad()">⚙️ Visa alla verktyg</button></div></div>${formHtml}`
+      : `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><button type="button" class="btn-mini" onclick="vaxlaBytSimulator()">🔄 Byt-simulator</button></div>${formHtml}`;
   } else if (stadSubFlik === "lista") {
     subInnehallHtml = `
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
@@ -340,11 +343,26 @@ function ritaMinStad() {
       ${tabellHtml}`;
   }
 
-  listaEl.innerHTML = deladBanner + toppRadHtml + summeringHtml + subNavHtml + subInnehallHtml;
+  const tomStadValkommenHtml = (sorterade.length === 0 && (typeof deladStadInfo === "undefined" || !deladStadInfo))
+    ? `<div style="background:rgba(45,212,191,0.08);border:1px solid rgba(45,212,191,0.4);border-radius:8px;padding:12px 14px;margin-bottom:12px;font-size:0.84rem;">
+        <div style="font-weight:700;color:#2dd4bf;margin-bottom:4px;">👋 Välkommen till Min stad! Din stad är tom ännu.</div>
+        <div style="color:#cbd5e1;margin-bottom:8px;">Kom igång på 5 sekunder — ladda in din riktiga stad via FoE Helper eller prova direkt med en färdig startmall för din spelstil:</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-mini" style="background:rgba(56,189,248,0.2);border-color:#38bdf8;" onclick="stadSubFlik='uppdatera';window._simFokusLage=false;ritaMinStad();vaxlaJsonImport()">📂 Importera FoE Helper JSON (PC)</button>
+          <button type="button" class="btn-mini" onclick="laddaStadStartMall('endgame')">⚔️ Startmall: Slagfält &amp; Strid</button>
+          <button type="button" class="btn-mini" onclick="laddaStadStartMall('allround')">⚖️ Startmall: Allround</button>
+          <button type="button" class="btn-mini" onclick="laddaStadStartMall('utveckling')">🌱 Startmall: Utveckling</button>
+          <button type="button" class="btn-mini" onclick="stadSubFlik='uppdatera';window._simFokusLage=false;ritaMinStad();vaxlaSnabbByggare()">⚡ Snabbbyggare (Mobil)</button>
+        </div>
+      </div>`
+    : "";
+
+  listaEl.innerHTML = deladBanner + toppRadHtml + tomStadValkommenHtml + summeringHtml + subNavHtml + subInnehallHtml;
   if (typeof fyllStadByggnadDropdown === "function") fyllStadByggnadDropdown("");
   if (typeof fyllBytSimDropdown === "function") fyllBytSimDropdown("");
   if (typeof fyllBytSimUtDropdown === "function") fyllBytSimUtDropdown("");
 }
+
 
 
 

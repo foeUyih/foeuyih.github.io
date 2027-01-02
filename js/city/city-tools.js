@@ -242,6 +242,20 @@ function forifyllFranGrundNamn() {
   if (rub) rub.textContent = `📋 Förifylld från "${mall.namn}" – justera värdena för din nivå`;
 }
 
+function beraknaKatalogSnittDefaults(yta = 16) {
+  const kat = Array.isArray(stadByggnadLista) ? stadByggnadLista.filter(x => x.verifierad !== false && Number(x.effektiv_yta) > 0 && !String(x.era || "").toLowerCase().includes("mäktig")) : [];
+  if (kat.length === 0) return { fp: 24, skattis: 20, rod_att_isf: 30, rod_forsv_isf: 30, bla_att_isf: 25, bla_forsv_isf: 25 };
+  const med = arr => { const s = [...arr].sort((a, b) => a - b); return s[Math.floor(s.length / 2)] || 0; };
+  const perR = fn => med(kat.map(x => fn(x) / Math.max(1, Number(x.effektiv_yta) || 1)));
+  return {
+    fp: Math.round(perR(x => Number(x.fp) || 0) * yta),
+    skattis: Math.round(perR(x => Number(x.skattis) || 0) * yta),
+    rod_att_isf: Math.round(perR(x => (Number(x.rod_att_stad) || 0) + (Number(x.rod_att_isf) || 0)) * yta),
+    rod_forsv_isf: Math.round(perR(x => (Number(x.rod_forsv_stad) || 0) + (Number(x.rod_forsv_isf) || 0)) * yta),
+    bla_att_isf: Math.round(perR(x => (Number(x.bla_att_stad) || 0) + (Number(x.bla_att_isf) || 0)) * yta),
+    bla_forsv_isf: Math.round(perR(x => (Number(x.bla_forsv_stad) || 0) + (Number(x.bla_forsv_isf) || 0)) * yta)
+  };
+}
 function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   if (typeof aktivAnvandare === "undefined" || !aktivAnvandare) return;
   const vPanel = document.getElementById("stadVerktygPanel");
@@ -280,12 +294,12 @@ function oppnaStadByggnadForm(byggnadId = null, somMall = false) {
   set("sbEra", b?.era || aktivProfil?.vald_era || "Rymdhubben");
   set("sbStorlek", b?.storlek ?? 16);
   set("sbVag", b?.vag ?? 1);
-  set("sbFp", b?.fp ?? 0);
-  set("sbSkattis", b?.skattis ?? 0);
+  const est = b ? null : beraknaKatalogSnittDefaults(16); set("sbFp", b?.fp ?? est.fp);
+  set("sbSkattis", b?.skattis ?? est.skattis);
   set("sbQiAtgarder", b?.qi_atgarder ?? 0);
-  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? 0);   set("sbRAttIe", b?.rod_att_ie ?? 0);
+  set("sbRAttStad", b?.rod_att_stad ?? 0);   set("sbRAttIsf", b?.rod_att_isf ?? est.rod_att_isf);   set("sbRAttIe", b?.rod_att_ie ?? 0);
   set("sbRForStad", b?.rod_forsv_stad ?? 0); set("sbRForIsf", b?.rod_forsv_isf ?? 0); set("sbRForIe", b?.rod_forsv_ie ?? 0);
-  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? 0);   set("sbBAttIe", b?.bla_att_ie ?? 0);
+  set("sbBAttStad", b?.bla_att_stad ?? 0);   set("sbBAttIsf", b?.bla_att_isf ?? est.bla_att_isf);   set("sbBAttIe", b?.bla_att_ie ?? 0);
   set("sbBForStad", b?.bla_forsv_stad ?? 0); set("sbBForIsf", b?.bla_forsv_isf ?? 0); set("sbBForIe", b?.bla_forsv_ie ?? 0);
   set("sbKvRAtt", b?.kvantum_rod_att ?? 0);  set("sbKvRFor", b?.kvantum_rod_forsv ?? 0);
   set("sbKvBAtt", b?.kvantum_bla_att ?? 0);  set("sbKvBFor", b?.kvantum_bla_forsv ?? 0);
@@ -396,6 +410,7 @@ async function rensaHelaMinStad() {
     alert("Kunde inte rensa staden: " + err.message);
   }
 }
+
 
 
 
